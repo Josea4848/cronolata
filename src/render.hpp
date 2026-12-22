@@ -23,8 +23,9 @@ struct Shader {
 };
 
 struct GpuMesh {
-    GLuint vao = 0, vb = 0, ib = 0; int nOpaque = 0, nGlass = 0; AABB box;
-    void upload(const MeshData& d);
+    GLuint vao = 0, vb = 0, ib = 0; int nOpaque = 0, nGlass = 0; AABB box; std::vector<Chunk> chunks;
+    void upload(const MeshData& d) { size_t sent = 0; send(d, sent, ~size_t(0)); }
+    bool send(const MeshData& d, size_t& sent, size_t budget);  // envia até budget bytes por chamada; true quando acabou
     void free();
 };
 
@@ -47,11 +48,11 @@ struct Particle { vec3 p; float size; vec3 c; float a; float type, rot, stretch,
 struct DynItem { const GpuMesh* mesh; mat4 M; vec4 age; float emis = 1; bool shadow = true; };
 
 struct GIData { int nx, ny, nz; vec3 org, size; std::vector<float> r, g, b; };
-GIData bakeGI(const MeshData& mesh, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel = nullptr);
+GIData bakeGI(const MeshData& mesh, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel = nullptr, const std::atomic<bool>* gentle = nullptr);  // gentle: partida em andamento, poucas threads e prioridade baixa
 
 struct EraGpu {  // tudo que uma época precisa na GPU
     GpuMesh mesh; std::vector<Light> lights; Look look;
-    GLuint sunTex = 0, cubeTex = 0, gi[3] = {0, 0, 0}; vec3 giOrg, giSize; bool shadowDirty = true; int cubes = 0;
+    GLuint sunTex = 0, cubeTex = 0, gi[3] = {0, 0, 0}; vec3 giOrg, giSize; bool shadowDirty = true; std::vector<vec4> moved; int cubes = 0;  // moved: esferas onde algo andou, para refazer só as sombras de perto
 };
 
 struct Camera { vec3 pos; vec3 dir{0, 0, -1}, up{0, 1, 0}; float fov = 1.2f; };
@@ -73,6 +74,7 @@ struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 
 
 struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // resolução interna e de saída
+    std::vector<std::pair<const char*, float>> prof; uint64_t profT = 0; bool profOn = false; void mark(const char* n);  // tempo de cada etapa, para o comando "perfil"
     float time = 0; int frame = 0; int activeScreen = -1; bool resetTAA = true; float quality = 1;
     GLuint scr0 = 0, scr1 = 0, peek = 0; static constexpr int S0W = 640, S0H = 480, S1W = 832, S1H = 624, PW = 480, PH = 360;
     bool init(int w, int h, int ow, int oh);
@@ -83,6 +85,7 @@ struct Renderer {
     void prepareEra(EraGpu& e);                     // cria texturas
     void uploadGI(EraGpu& e, const GIData& d);
     void updateShadows(EraGpu& e, const std::vector<DynItem>& dyn);
+    void pace();  // no fim do quadro: no máximo um quadro na fila da placa
     // Desenha a cena da época em um alvo (0 principal, 1 espiada).
     void scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, const std::vector<Particle>& parts, const Camera& cam, const std::vector<Light>& extra);
     void finish(const Look& look, const FrameFx& fx, float dt);
@@ -102,6 +105,8 @@ struct Renderer {
     void makeRT(RT& r, int w, int h, bool full); void freeRT(RT& r);
     void sceneUniforms(Shader& s, EraGpu& e, const Camera& cam); void bindEra(EraGpu& e);
     void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
+    void drawChunks(const GpuMesh& m, const vec4* planes, vec3 eye, float radius);  // só o que aparece, do perto para o longe
+    GLsync fence = nullptr; std::vector<std::pair<float, const Chunk*>> vis; std::vector<GLsizei> mdN; std::vector<const void*> mdO;
     Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sTAA, sDown, sUp, sExpo, sFinal, s2D;
     GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
     GLuint hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;

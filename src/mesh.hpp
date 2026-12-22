@@ -18,7 +18,11 @@ struct Vtx {
 };
 static_assert(sizeof(Vtx) == 40);
 
-struct MeshData { std::vector<Vtx> v; std::vector<uint32_t> i, glass; };
+struct Chunk { AABB box; uint32_t first, count; };  // pedaço da malha que pode ser descartado inteiro
+struct MeshData {
+    std::vector<Vtx> v; std::vector<uint32_t> i, glass; std::vector<Chunk> chunks; AABB box;
+    void split(float cell);  // agrupa os triângulos por vizinhança; não usa a placa, pode rodar em outra thread
+};
 
 struct MeshB : MeshData {
     mat4 T; Mat m;

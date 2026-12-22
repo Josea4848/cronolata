@@ -1,7 +1,7 @@
 // Todo o texto do jogo.
 #pragma once
 #include <string>
-enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_LOOKN };
+enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_VALDIR, K_P_GUARANA, K_LEITOR, K_LOOKN };
 static const char* const LOOKS[K_LOOKN] = {
     "Ford Átomo 57, bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.",
     "O carro do diretor. Motor ligado, porta aberta, ninguém dentro. Ele nem chegou a sair da vaga.",
@@ -52,6 +52,12 @@ static const char* const LOOKS[K_LOOKN] = {
     "23h47. O ponteiro treme, mas não avança. Enquanto a Lata estiver ligada, este minuto não acaba.",
     "Rede Aurora: um pontinho vermelho na serra. Era para ser a primeira de quarenta estações.",
     "\"Aqui, em 1977, nada aconteceu.\" É a placa mais bonita que você já leu.",
+    "ÁTOMO AMIGO: \"luz, calor e progresso no seu lar\". A letrinha embaixo lista quarenta exceções.",
+    "O AMANHÃ JÁ TEM ENDEREÇO. É aqui mesmo. O foguete do cartaz é o mesmo do jardim, só que voando.",
+    "NÃO SALTE NO TEMPO SEM CAPACETE. Aviso da CIPA. Você olha para a Lata. A Lata não vem com capacete.",
+    "V.A.L.D.I.R. sorrindo em litogravura. \"Pergunte! Ele adora ajudar.\" Ele adora mesmo.",
+    "GUARANÁ ATÔMICO, \"agora com 3% mais isótopos\". Ninguém pediu os outros 97%.",
+    "Leitor de microfilme da recepção. A tela fica virada para quem atende: dá para passar por trás do balcão.",
 };
 enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_CAPS, N_NOTES };
 struct NoteText { const char* title; const char* body; };

@@ -29,7 +29,7 @@ enum Act {
     A_NONE, A_DEVICE, A_NOTE, A_LOOK, A_VALDIR, A_KEYPAD, A_LABDOOR, A_TLAB, A_TRECEP, A_TDIR, A_PANEL, A_SAFE, A_CONSOLE, A_CART77, A_CART40, A_SAPLING, A_BED,
     A_VAT, A_BAY, A_CAPSULE, A_SOCKCELL, A_SOCKCRYS, A_LEVER, A_OFIBTN, A_DIRDOOR, A_RADIO, A_SHUT, A_END
 };
-struct Interact { Act a; int arg; AABB box; std::string label; };
+struct Interact { Act a; int arg; AABB box; std::string label; vec3 side{}; };  // side: só vale para quem olha desse lado
 
 enum StationId { ST_KEYPAD, ST_LAB, ST_RECEP, ST_DIR, ST_PANEL, ST_SAFE, ST_CONSOLE, ST_N };
 struct Station { int id; vec3 c, n, up; float w, h, dist; };
@@ -38,7 +38,7 @@ enum EmitType { EM_DUST, EM_SMOKE, EM_FIRE, EM_SPARK, EM_FIREFLY, EM_PETAL, EM_S
 struct Emitter { EmitType t; vec3 p, ext; float rate; vec3 c{1, 1, 1}; };
 
 struct EraWorld {
-    MeshB mesh; std::vector<AABB> col; std::vector<Light> lights; Look look;
+    MeshB mesh; std::vector<AABB> col, walls; std::vector<Light> lights; Look look;  // walls repete só as paredes: a mira não as atravessa
     std::vector<Interact> acts; std::vector<Emitter> emits; std::vector<Station> stations;
 };
 Look eraLook(Era e);

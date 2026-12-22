@@ -1,5 +1,10 @@
 // Luz indireta: traça raios em CPU contra a malha da época e guarda SH-L1 numa grade de sondas.
 #include "render.hpp"
+#ifdef __linux__
+#include <sys/resource.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
 
 namespace {
 struct Tri { vec3 a, e1, e2, n, alb, emi; };
@@ -54,7 +59,12 @@ vec3 room(vec3 P, vec3 n, vec3 q) {
 }
 }  // namespace
 
-GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel) {
+static void lowPriority() {
+#ifdef __linux__
+    setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), 15);  // no Linux vale só para esta thread
+#endif
+}
+GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel, const std::atomic<bool>* gentle) {
     GIData g; g.nx = 41; g.ny = 9; g.nz = 48; g.org = {-20.5f, 0, -19}; g.size = {41, 9.9f, 48}; int N = g.nx * g.ny * g.nz; g.r.assign(N * 4, 0); g.g = g.r; g.b = g.r;
     BVH b; b.t.reserve(m.i.size() / 3); auto lin = [](uint8_t c) { return std::pow(c / 255.f, 2.2f); };
     for (size_t k = 0; k < m.i.size(); k += 3) {
@@ -83,7 +93,7 @@ GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& l
                 float mx = std::max(L.x, std::max(L.y, L.z)); if (mx > 12) L *= 12 / mx; c0 += L; cx += L * d.x; cy += L * d.y; cz += L * d.z; }
             bad[idx] = back > R / 5; float k0 = PI / R, k1 = 2 * PI / R; auto put = [&](std::vector<float>& c, float a, float bx, float by, float bz) { float* p = &c[idx * 4]; p[0] = a * k0; float lim = p[0] * 1.6f, q[3] = {bx * k1, by * k1, bz * k1}, l = std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]); float s = l > lim && l > 0 ? lim / l : 1; for (int i = 0; i < 3; i++) p[i + 1] = q[i] * s; };
             put(g.r, c0.x, cx.x, cy.x, cz.x); put(g.g, c0.y, cx.y, cy.y, cz.y); put(g.b, c0.z, cx.z, cy.z, cz.z); } } };
-        std::vector<std::thread> th; for (int k = 0; k < nth; k++) th.emplace_back(work); for (auto& t : th) t.join();
+        int use = gentle && *gentle ? std::max(1, nth / 3) : nth; std::vector<std::thread> th; for (int k = 0; k < use; k++) th.emplace_back([&] { lowPriority(); work(); }); for (auto& t : th) t.join();
         if (cancel && *cancel) return g;
         // Sondas dentro de paredes herdam a média das vizinhas válidas.
         std::vector<uint8_t> bd = bad; for (int it = 0; it < 3; it++) { auto nb = bd; for (int z = 0; z < g.nz; z++) for (int y = 0; y < g.ny; y++) for (int x = 0; x < g.nx; x++) { int i = (z * g.ny + y) * g.nx + x; if (!bd[i]) continue; float a[12] = {}; int n = 0; for (int k = 0; k < 6; k++) { int X = x + (k == 0) - (k == 1), Y = y + (k == 2) - (k == 3), Z = z + (k == 4) - (k == 5); if (X < 0 || Y < 0 || Z < 0 || X >= g.nx || Y >= g.ny || Z >= g.nz) continue; int j = (Z * g.ny + Y) * g.nx + X; if (bd[j]) continue; n++; for (int q = 0; q < 4; q++) { a[q] += g.r[j * 4 + q]; a[4 + q] += g.g[j * 4 + q]; a[8 + q] += g.b[j * 4 + q]; } } if (!n) continue; nb[i] = 0; for (int q = 0; q < 4; q++) { g.r[i * 4 + q] = a[q] / n; g.g[i * 4 + q] = a[4 + q] / n; g.b[i * 4 + q] = a[8 + q] / n; } } bd = nb; }
