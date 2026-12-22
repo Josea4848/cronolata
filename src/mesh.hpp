@@ -44,6 +44,7 @@ struct MeshB : MeshData {
     void torus(vec3 c, vec3 axis, float R, float r, int seg = 32, int sides = 10, float a0 = 0, float a1 = 2 * PI);
     void lathe(vec3 c, const std::vector<vec2>& prof, int seg = 24, bool smoothN = true);  // (raio, altura)
     void tube(const std::vector<vec3>& p, float r, int seg = 8);
+    void limb(const std::vector<vec3>& p, const std::vector<float>& r, int seg = 10, int sub = 3);  // tubo contínuo que afina: tronco, galho, raiz
     void cable(vec3 a, vec3 b, float sag, float r, int n = 12);
     void rock(vec3 c, vec3 r, uint32_t seed, int sub = 2);
     void slab(vec3 c, vec3 size, const mat4& rot, uint32_t seed);     // laje quebrada

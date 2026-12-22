@@ -37,6 +37,7 @@ struct Props : MeshB {
     void grass(vec3 p, float h, vec3 c, int layer = T_GRASS);
     void mushroom(vec3 p, float h, vec3 c, float emis);
     void ivyWall(vec3 a, vec3 b, float h, vec3 n, float dens, vec3 c);
+    float keepZ = -1e9f;  // parede atrás da árvore: os galhos viram antes dela
     void rubble(vec3 c, vec3 ext, int n, float smin, float smax, vec3 col);
     void rebar(vec3 p, int n, float h);
     void radio(vec3 p, float yaw);

@@ -129,6 +129,13 @@ void MeshB::tube(const std::vector<vec3>& p, float r, int seg) {
     }
     for (size_t k = 0; k + 1 < p.size(); k++) for (int i = 0; i < seg; i++) { uint32_t A = base + (uint32_t)k * (seg + 1) + i, B = A + seg + 1; quadv(A, B, B + 1, A + 1); }
 }
+void MeshB::limb(const std::vector<vec3>& c, const std::vector<float>& cr, int seg, int sub) {
+    std::vector<vec3> p; std::vector<float> r; int n = (int)c.size(); auto at = [&](int i) { return i < 0 ? c[0] * 2.f - c[1] : i >= n ? c[n - 1] * 2.f - c[n - 2] : c[i]; };
+    for (int i = 0; i + 1 < n; i++) for (int k = 0; k < sub; k++) { float t = (float)k / sub; vec3 a = at(i - 1), b = at(i), d = at(i + 1), e = at(i + 2); p.push_back((b * 2.f + (d - a) * t + (a * 2.f - b * 5.f + d * 4.f - e) * (t * t) + (b * 3.f - a - d * 3.f + e) * (t * t * t)) * .5f); r.push_back(mixf(cr[i], cr[i + 1], t)); }
+    p.push_back(c[n - 1]); r.push_back(cr[n - 1]); vec3 x, y; frameOf(normalize(p[1] - p[0]), x, y); uint32_t base = (uint32_t)v.size(); size_t N = p.size();
+    for (size_t k = 0; k < N; k++) { size_t a = k ? k - 1 : 0, b = std::min(k + 1, N - 1); vec3 d = p[b] - p[a]; float L = std::max(1e-5f, length(d)), sl = (r[a] - r[b]) / L; d = d / L; x = normalize(x - d * dot(x, d)); y = cross(x, d); for (int i = 0; i <= seg; i++) { float t = 2 * PI * i / seg; vec3 q = x * std::cos(t) + y * std::sin(t); vert(p[k] + q * r[k], normalize(q + d * sl), {(float)i / seg, (float)k}); } }
+    for (size_t k = 0; k + 1 < N; k++) for (int i = 0; i < seg; i++) { uint32_t A = base + (uint32_t)k * (seg + 1) + i, B = A + seg + 1; quadv(A, B, B + 1, A + 1); }
+}
 void MeshB::cable(vec3 a, vec3 b, float sag, float r, int n) {
     std::vector<vec3> p; for (int i = 0; i <= n; i++) { float t = (float)i / n; vec3 q = mix(a, b, t); q.y -= sag * 4 * t * (1 - t); p.push_back(q); }
     tube(p, r, 6);
