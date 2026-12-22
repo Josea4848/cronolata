@@ -25,7 +25,7 @@ std::string bindLabel(int code);
 std::string joyLabel(int code, SDL_Gamepad* gp);  // nome do botão conforme a marca do controle
 
 enum Mode { G_LOADING, G_MENU, G_PLAY, G_PAUSE, G_SETTINGS, G_BINDS, G_STATION, G_PAPER, G_PAD, G_CREDITS };
-enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_N };
+enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_ENT, AN_N };
 
 struct Panel {  // quadro de força: girar peças até a corrente chegar às duas saídas
     static constexpr int W = 5, H = 4; int rot[W * H]; int cx = 0, cy = 0; Panel(); int bits(int x, int y) const; std::vector<bool> flow(bool& a, bool& b) const; static int solution(int i);
@@ -41,7 +41,7 @@ struct Game {
     // Jogador
     vec3 vel; bool ground = true, held[B_N] = {}; float walk = 0, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; bool lamp = false; int target = -1; int prevRoom = -1;
     // Crono-Lata
-    bool raised = false; float raise = 0, knob = 0, snowT = 0; int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1;  /* ponteiro do mouse na tela da Lata, 640 x 480 */ int lastJump = 0;
+    bool raised = false; float raise = 0, knob = 0, snowT = 0; int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1; bool entNear = false;  /* ponteiro do mouse na tela da Lata, 640 x 480 */ int lastJump = 0;
     // Telas fixas
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
     // Interface

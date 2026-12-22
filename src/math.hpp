@@ -38,6 +38,7 @@ inline float clampf(float x, float a, float b) { return x < a ? a : x > b ? b : 
 inline float sat(float x) { return clampf(x, 0, 1); }
 inline float mixf(float a, float b, float t) { return a + (b - a) * t; }
 inline vec3 mix(vec3 a, vec3 b, float t) { return a + (b - a) * t; }
+inline vec2 mix(vec2 a, vec2 b, float t) { return {a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t}; }
 inline float smooth(float a, float b, float x) { float t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 inline float damp(float a, float b, float rate, float dt) { return mixf(a, b, 1 - std::exp(-rate * dt)); }
 inline float rad(float d) { return d * PI / 180.0f; }

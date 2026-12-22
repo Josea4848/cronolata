@@ -45,7 +45,7 @@ Look eraLook(Era e);
 void buildEra(Era e, const State& s, EraWorld& out);
 
 // Peças móveis (malhas únicas, transformadas a cada quadro).
-enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_N };
+enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_N };
 MeshB buildPart(Part p);
 
 // Lugares usados tanto pela construção quanto pela lógica.

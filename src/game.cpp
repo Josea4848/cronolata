@@ -196,6 +196,8 @@ Camera Game::camera() const {
 }
 void Game::animate() {
     auto mv = [&](int a, float to, float sp, int e) { float o = an[a]; an[a] = to > o ? std::min(to, o + sp * dt) : std::max(to, o - sp * dt); if (an[a] != o) { static const vec4 AT[AN_N] = {{-12, 1.2f, -4, 2}, {8, 1.2f, -4, 2}, {0, 2.5f, -4, 4}, {-12, 1.5f, 6, 3}, {POS_SAFE.x, 1, POS_SAFE.z, 1.5f}, {POS_VAT.x, 1.5f, POS_VAT.z, 2}}; er[e].g.moved.push_back(AT[a]); } }; mv(AN_LAB, (float)s.labOpen, 1.0f, E57); mv(AN_DIR, (float)s.dirOpen, 1.1f, E57); mv(AN_BLAST, (float)s.coreOpen, .42f, E77); mv(AN_OFI, (float)s.ofiOpen, .8f, E77); mv(AN_SAFE, (float)s.safeOpen, .8f, E57); mv(AN_SHIELD, (float)s.shield, .5f, E77);
+    if (s.era == E57 || s.era == E77 || s.era == EFIM) {  // porta automática da entrada
+        vec3 p = pos(); bool near = mode != G_MENU && std::fabs(p.x) < 2.6f && std::fabs(p.z - 6) < 3.1f; if (near != entNear) { entNear = near; A.play(S_DOOR, .32f, 1.45f); if (near && s.era != E77) A.play(S_CHIME, .10f, 1.3f); } an[AN_ENT] = clampf(an[AN_ENT] + (near ? 2.3f : -1.6f) * dt, 0, 1); }
     static float cur[3] = {0, 0, 0}; (void)cur; shake = damp(shake, s.era == E77 && !s.done ? .05f : 0, 2.2f, dt); landT = damp(landT, 0, 9, dt);
 }
 void Game::lights(int e) {
@@ -206,6 +208,7 @@ void Game::dynList(int e, std::vector<DynItem>& o) {
     vec4 ag = er[e].w.look.age; auto add = [&](Part p, const mat4& m, float em = 1, bool sh = true, float wk = 1) { vec4 a = ag; a.x *= wk; o.push_back({&part[p], m, a, em, sh}); }; auto T = [](float x, float y, float z) { return translate({x, y, z}); }; bool ruin = e == E89 || e == E40;
     auto ez = [](float t) { return t * t * (3 - 2 * t); }; float lab = e == E57 ? ez(an[AN_LAB]) : 1; if (e != E89) add(P_DOOR, T(-12 + lab * 2.0f, 0, -4.21f)); if (e != E89) { if (e == E77) { add(P_SHUTTER, T(-12, ez(an[AN_OFI]) * 2.5f, 6)); } else add(P_DOOR, T(-14.0f, 0, 6.22f)); }
     if (e == E57 || e == EFIM) { float t = e == EFIM ? 1 : ez(an[AN_DIR]); add(P_DOOR, T(7.2f, 0, -4.0f) * rotY(t * 1.7f) * scale({.8f, .965f, 1}) * T(1, 0, 0)); } else if (e == E77) add(P_SHUTTER, T(8, 0, -4) * scale({.8f, .98f, 1})); else add(P_DOOR, T(8, 0, -4) * scale({.8f, .965f, 1}));
+    if (e == E57 || e == E77 || e == EFIM) { float t = ez(an[AN_ENT]) * .98f; add(P_GLASSDOOR, T(.555f + t, .01f, 5.93f), 1, false); add(P_GLASSDOOR, T(-.555f - t, .01f, 5.93f) * rotY(PI), 1, false); } else if (e == E40) { add(P_GLASSDOOR, T(-1.42f, .01f, 5.93f) * rotY(PI), 1, false); add(P_GLASSDOOR, T(1.30f, -.02f, 5.90f) * rotZ(-.05f), 1, false); }
     float bl = e == E57 || e == EFIM ? 1 : e == E77 ? ez(an[AN_BLAST]) : 0; add(P_BLAST, T(0, bl * 3.12f, -4));
     // Cofre
     float sf = e == E57 ? ez(an[AN_SAFE]) : e == E89 ? .12f : 1; add(P_SAFEDOOR, translate(POS_SAFE + vec3{-.55f, .63f, .42f}) * rotY(-sf * 1.9f), e == E57 && !s.safeOpen ? 1 : .0f);
