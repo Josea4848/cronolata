@@ -293,8 +293,8 @@ static const char* VS_2D = R"(
 layout(location=0) in vec2 aP; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aC; layout(location=3) in float aT; uniform vec2 uSize; uniform float uFlip; out vec2 uv; out vec4 c; flat out int t;
 void main(){ uv=aUV; c=aC; t=int(aT+.5); vec2 p=aP/uSize*2-1; gl_Position=vec4(p.x,-p.y*uFlip,0,1); })";
 static const char* FS_2D = R"(
-in vec2 uv; in vec4 c; flat in int t; out vec4 o; uniform sampler2D uMono,uDisp,uUi,uPeek; uniform float uTime;
-void main(){ if(t==0){ o=c; } else if(t==1||t==2||t==6){ float d=t==1?texture(uMono,uv).r:t==2?texture(uDisp,uv).r:texture(uUi,uv).r; float w=max(fwidth(d),.001)*.7; o=vec4(c.rgb,c.a*smoothstep(.5-w,.5+w,d)); }
+in vec2 uv; in vec4 c; flat in int t; out vec4 o; uniform sampler2D uMono,uDisp,uUi,uPeek; uniform sampler2DArray uTex; uniform float uTime;
+void main(){ if(t==0){ o=c; } else if(t>=100){ o=texture(uTex,vec3(uv,t-100))*c; } else if(t==1||t==2||t==6){ float d=t==1?texture(uMono,uv).r:t==2?texture(uDisp,uv).r:texture(uUi,uv).r; float w=max(fwidth(d),.001)*.7; o=vec4(c.rgb,c.a*smoothstep(.5-w,.5+w,d)); }
   else if(t==3){ vec3 s=texture(uPeek,uv).rgb; float l=luma(s*c.a); l=l/(l+.55); l=pow(l,.85); vec2 px=1./vec2(textureSize(uPeek,0)); float e=abs(luma(texture(uPeek,uv+vec2(px.x,0)).rgb)-luma(texture(uPeek,uv-vec2(px.x,0)).rgb))+abs(luma(texture(uPeek,uv+vec2(0,px.y)).rgb)-luma(texture(uPeek,uv-vec2(0,px.y)).rgb)); l+=sat(e*c.a*.8)*.35; l*=.86+.14*sin(uv.y*700.); l+=(h12(uv*999.+uTime)-.5)*.10; o=vec4(c.rgb*l,1); } 
   else if(t==5){ float f=floor(uTime*40.); float n=h12(floor(uv*vec2(200,150))+vec2(fract(f*.37)*511.,fract(f*.73)*217.)); o=vec4(c.rgb*n*(.6+.4*sin(uv.y*11.+uTime*30.)),c.a); }
   else if(t==4){ float r=length(uv); o=vec4(c.rgb,c.a*smoothstep(1.,.92,r)); } else o=c; })";

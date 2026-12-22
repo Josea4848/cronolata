@@ -29,6 +29,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Quero mudar | Lugar |
 |---|---|
 | Textos, bilhetes, falas | `src/story.hpp` |
+| Livro de plantas | texto em `N_LIVRO` (`src/story.hpp`), página em `Game::drawBook` (`src/ui.cpp`), desenhos em `T_HERBAL` (`src/textures.cpp`) |
 | Textos dos painéis e leitores | `src/ui.cpp` |
 | Paredes, portas e peças dos puzzles | a função de cada sala, em `src/world.cpp` |
 | Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
@@ -57,6 +58,13 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 5. Trate a ação em `Game::use`.
 6. Acrescente o objetivo em `Game::tasks` e a dica em `Game::hint`.
 7. Acrescente os passos em `tests/partida.txt` e rode o teste.
+
+## Acrescentar um papel para ler
+
+1. Ponha o nome em `Note_` e o texto em `NOTES`, em `src/story.hpp`, sempre no fim: o save guarda a
+   posição. Cabem 16 papéis; dali em diante os bits de `s.notes` são das pistas.
+2. Coloque-o na sala com `note(...)` ou, se tiver modelo próprio, com `act(A_NOTE, id, ...)`.
+3. Papel dá pista, não resposta. A dica direta fica com o V.A.L.D.I.R., em `Game::hint`.
 
 ## Acrescentar um objeto a uma sala
 

@@ -26,7 +26,7 @@ struct Props : MeshB {
     void microscope(vec3 p, float yaw);
     void vine(vec3 p, float L, uint32_t seed);
     void phone(vec3 p, float yaw, vec3 c);
-    void openBook(vec3 p, float yaw, float s);
+    void openBook(vec3 p, float yaw, float s, vec3 cover = {.42f, .12f, .09f}, int art = 0);  // art: textura de quatro quadrantes para ilustrar as páginas
     void deskSet(vec3 p);
     void bench(vec3 p, float yaw, vec3 c);
     void clockWall(vec3 p, vec3 n, int layer);

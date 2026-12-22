@@ -36,9 +36,9 @@ static const char* const LOOKS[K_LOOKN] = {
     "Desenhos de circuito e um bilhete: \"Tião, a trava da célula só solta com o quadro de força ligado. Assinado: Tião\".",
     "Um ipê de vinte anos, florido em pleno alarme. Alguém plantou isto aqui em 1957.",
     "O tronco está carbonizado, mas tem um broto verde na base. Teimoso.",
-    "O ipê tem quase trezentos anos. As raízes derrubaram a parede da diretoria, como o Dr. Ferraz temia.",
+    "O ipê tem quase trezentos anos. As raízes derrubaram a parede da diretoria sem pressa nenhuma.",
     "O ipê da Aurora. Está em todos os cartões-postais.",
-    "Mudas para o jardim: samambaia, manacá, comigo-ninguém-pode. A muda de ipê está separada, com um bilhete: \"NÃO PLANTAR\".",
+    "Mudas do seu Jurandir: samambaia, manacá, comigo-ninguém-pode e ipê. Quem quiser saber a diferença, que leia o livro.",
     "O sistema de irrigação disparou com o alarme. As plantas são as únicas calmas aqui.",
     "Terra seca e ferros retorcidos. Nada cresce em 2089.",
     "A estufa venceu. Ela agora é do tamanho do vale.",
@@ -65,7 +65,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "Relógio de sol. O único da estação que nunca precisou de conserto, e o único que ninguém consulta.",
     "O espelho-d'água do jardim. Reflete o céu da época em que você está, o que já é mais do que muito relógio faz.",
 };
-enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_CAPS, N_NOTES };
+enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_CAPS, N_LIVRO, N_NOTES };
 struct NoteText { const char* title; const char* body; };
 static const NoteText NOTES[N_NOTES] = {
     {"Bilhete do Tião (2089)", "Se você achou esta lata: não é biscoito. É a máquina da doutora Íris. Ela salta no TEMPO, mas não no ESPAÇO: você sai no mesmo lugar, em outro ano. Porta fechada hoje pode estar aberta em 1957. Parede de ontem pode não existir amanhã.\nEu tentei consertar o Clarão e não deu. Tenta você. - Tião"},
@@ -76,6 +76,8 @@ static const NoteText NOTES[N_NOTES] = {
     {"Registro da Dra. Íris, 23h31 (1977)", "Ferraz ligou o Cronotron antes da hora. Os anéis perderam o ponto e às 23h47 tudo vai pelos ares. Para estabilizar eu preciso de três coisas que não tenho:\n1. CÉLULA DE FUSÃO nova, de 1957.\n2. CRISTAL DE FASE adulto. Só no futuro.\n3. As posições dos três ANÉIS. Cada uma ficou registrada na sala do Cronotron numa época: ALFA em 1957, BETA em 2089, GAMA em 2240."},
     {"Leitor do Dr. Ferraz (1957)", "COMBINAÇÃO DO COFRE (para eu não esquecer):\n1º número: o dia da INAUGURAÇÃO. Está no calendário.\n2º número: o do CONGRESSO que ainda vou ganhar. A Íris garante que ganho antes de 1977.\n3º número: gravei na parede ATRÁS DE MIM MESMO. Só cai se eu cair."},
     {"Placa do Cronotron (1957)", "CRONOTRON AURORA. Três anéis concêntricos, ALFA, BETA e GAMA, mantêm a fase do núcleo. Fora de posição, o núcleo perde a noção do tempo. O tempo, por sua vez, perde a paciência."},
-    {"Memória do V.A.L.D.I.R. (2240)", "Dia 103.369 de espera. Reguei o carro. Conversei com o ipê. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo."},
+    {"Memória do V.A.L.D.I.R. (2240)", "Dia 103.369 de espera. Reguei o carro. Conversei com as plantas. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo."},
     {"Cápsula do tempo", "CÁPSULA DO TEMPO DA ESTAÇÃO AURORA. Chumbo de 40 mm. O que entrar aqui em 1957 chega ao futuro do jeito antigo: esperando."},
+    // Livro: nome e texto de cada planta, em linhas alternadas; a última linha é o rabisco a lápis na margem
+    {"Plantas da Serra", "Samambaia\nGosta de sombra e de umidade. Raiz rasa: passa a vida inteira em um vaso e não reclama.\nManacá-da-serra\nA flor abre branca, fica rosa e termina roxa. Porte médio e raiz comportada: pode morar perto de casa.\nComigo-ninguém-pode\nFolha linda, seiva tóxica. Longe de crianças, cachorros e diretores curiosos. Raiz curta.\nIpê-amarelo\nCresce devagar e vive séculos. A raiz engrossa sem pressa e empurra o que houver no caminho: calçada, muro, alicerce. Plante em campo aberto.\nParede também? - Í."},
 };

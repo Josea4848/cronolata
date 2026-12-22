@@ -63,6 +63,7 @@ struct Draw2D {  // lote 2D: tela da Lata, painéis e interface
     void quad(float x0, float y0, float x1, float y1, vec2 u0, vec2 u1, vec3 c, float a, int t);
     void rect(float x0, float y0, float x1, float y1, vec3 c, float a = 1) { quad(x0, y0, x1, y1, {}, {}, c, a, 0); }
     void gradX(float x0, float y0, float x1, float y1, vec3 c, float a0, float a1);  // some da esquerda para a direita
+    void image(float x0, float y0, float x1, float y1, int layer, vec2 u0 = {0, 0}, vec2 u1 = {1, 1}, float a = 1) { quad(x0, y0, x1, y1, u0, u1, {1, 1, 1}, a, 100 + layer); }  // desenho de textures.cpp
     void frame(float x0, float y0, float x1, float y1, float w, vec3 c, float a = 1);
     void line(float x0, float y0, float x1, float y1, float w, vec3 c, float a = 1);
     void circle(float x, float y, float r, float w, vec3 c, float a = 1, int seg = 48);

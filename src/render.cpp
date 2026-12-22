@@ -206,7 +206,7 @@ void Renderer::flush2D(Draw2D& d, GLuint fbo, int w, int h, float vw, float vh, 
     if (d.v.empty()) return;
     if (!d.vao) { glCreateVertexArrays(1, &d.vao); glCreateBuffers(1, &d.vb); glVertexArrayVertexBuffer(d.vao, 0, d.vb, 0, sizeof(Draw2D::V)); int sz[4] = {2, 2, 4, 1}, off[4] = {0, 8, 16, 32}; for (int k = 0; k < 4; k++) { glEnableVertexArrayAttrib(d.vao, k); glVertexArrayAttribFormat(d.vao, k, sz[k], GL_FLOAT, false, off[k]); glVertexArrayAttribBinding(d.vao, k, 0); } }
     glNamedBufferData(d.vb, d.v.size() * sizeof(Draw2D::V), d.v.data(), GL_STREAM_DRAW); glEnable(GL_BLEND); glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE); s2D.use(); s2D.v2("uSize", vw, vh); s2D.f("uFlip", flip ? 1.f : -1.f); s2D.f("uTime", time);
-    glBindTextureUnit(4, monoTex); glBindTextureUnit(5, dispTex); glBindTextureUnit(6, peek); glBindTextureUnit(7, uiTex); s2D.i("uUi", 7); s2D.i("uMono", 4); s2D.i("uDisp", 5); s2D.i("uPeek", 6); glBindVertexArray(d.vao); glDrawArrays(GL_TRIANGLES, 0, (GLsizei)d.v.size()); glDisable(GL_BLEND); d.v.clear();
+    glBindTextureUnit(4, monoTex); glBindTextureUnit(5, dispTex); glBindTextureUnit(6, peek); glBindTextureUnit(7, uiTex); glBindTextureUnit(1, texArr); s2D.i("uTex", 1); s2D.i("uUi", 7); s2D.i("uMono", 4); s2D.i("uDisp", 5); s2D.i("uPeek", 6); glBindVertexArray(d.vao); glDrawArrays(GL_TRIANGLES, 0, (GLsizei)d.v.size()); glDisable(GL_BLEND); d.v.clear();
 }
 void Renderer::drawFace(Draw2D& d, int layer) { if (!fFace) glCreateFramebuffers(1, &fFace); glNamedFramebufferTextureLayer(fFace, GL_COLOR_ATTACHMENT0, texArr, 0, layer); flush2D(d, fFace, texW, texH, S1W, S1H, true, false); }
 bool Renderer::saveShot(const std::string& path) {

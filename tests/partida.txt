@@ -108,8 +108,15 @@ conferir panel 1
 foto quadro_ligado
 tecla Escape
 esperar 1
-# Muda de ipê
+# Livro de plantas e muda de ipê
 ir 11.8 15.6 0.4
+olhar 11.93 0.97 16.64
+foto livro_na_bancada
+usar livro
+conferir modo 7
+foto livro
+tecla Escape
+conferir modo 2
 olhar 12.24 1.15 16.9
 usar muda
 conferir sapling 1

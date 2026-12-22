@@ -6,7 +6,7 @@
 4. **Painel do laboratório, 1977.** Descubra a senha pelas letras certas e **feche a blindagem do tanque**.
 5. **Cartucho de 2240.** Oficina: entre em 1957, salte para 1977, pegue e calibre. Abra a porta por dentro.
 6. **Quadro de força, oficina, 1957.** Leve a corrente às duas saídas. Isso solta a célula.
-7. **Ipê.** Na estufa de 1957, pegue a muda e plante no canteiro ao lado da diretoria. Em 2240 a raiz abriu a parede: entre.
+7. **Ipê.** Na estufa de 1957, o livro de plantas conta que a raiz do ipê, com o tempo, empurra até alicerce. Pegue a muda na mesma bancada e plante no canteiro do saguão, encostado na parede da diretoria. Em 2240 a raiz abriu a parede: entre.
 8. **Cofre.** Dentro da diretoria, a combinação está espalhada: calendário de 1957 (**17**), troféu de 1977 (**42**), atrás do retrato em 2089 (**08**).
    Abra o cofre em 1957 e pegue a semente.
 9. **Cristal.** Plante a semente no tanque do laboratório em 1957 e colha em 2240. Só dá certo com a blindagem fechada em 1977.
