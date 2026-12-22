@@ -45,6 +45,48 @@ struct Props : MeshB {
     void easel(vec3 p, float yaw, int layer);
     void plantPot(vec3 p, float s, int leaf, vec3 c, bool dead);
     void rocketStatue(vec3 p);
+    // Mobília e tralha das salas (decor.cpp). Frente = +z antes do giro; origem no chão, salvo indicação.
+    void filing(vec3 p, float yaw, int drawers, vec3 c, int open = -1);
+    void typewriter(vec3 p, float yaw);
+    void waterCooler(vec3 p, float yaw, bool dry);
+    void loungeTable(vec3 p, float yaw, bool mags);
+    void vending(vec3 p, float yaw, float emis);
+    void coatRack(vec3 p, bool clothes);
+    void trashCan(vec3 p, vec3 c, bool lying);
+    void extinguisher(vec3 p, vec3 n);
+    void framed(vec3 c, vec3 n, float w, float h, int layer, vec3 frame, float tilt = 0);
+    void sputnik(vec3 p, float drop, float r, float emis);
+    void sunClock(vec3 c, vec3 n, float r);
+    void fumeHood(vec3 p, float yaw, float emis);
+    void oscilloscope(vec3 p, float yaw, float emis);
+    void computer(vec3 p, float yaw, int n, float emis);
+    void gasCylinders(vec3 p, float yaw, int n);
+    void sink(vec3 p, float yaw, float w);
+    void cart(vec3 p, float yaw, int kind);  // 0 vidraria, 1 peças
+    void sofa(vec3 p, float yaw, float w, vec3 c);
+    void floorLamp(vec3 p, vec3 c, float emis);
+    void sideboard(vec3 p, float yaw, float w, bool bar);
+    void curtain(vec3 a, vec3 b, float h, vec3 c, float open);
+    void drillPress(vec3 p, float yaw);
+    void toolChest(vec3 p, float yaw, vec3 c);
+    void tires(vec3 p, int n);
+    void jerrycan(vec3 p, float yaw, vec3 c);
+    void ladder(vec3 p, float yaw, float h);
+    void cableReel(vec3 p, float yaw, vec3 c);
+    void cabinet(vec3 p, float yaw, int n, float emis);  // quadro de comando
+    void wateringCan(vec3 p, float yaw, vec3 c);
+    void hoseReel(vec3 p, vec3 n);
+    void sacks(vec3 p, float yaw, int n);
+    void hangingPot(vec3 p, float len, vec3 leaf, bool dead);
+    void wheelbarrow(vec3 p, float yaw, vec3 c);
+    void potStack(vec3 p, int n);
+    void mopBucket(vec3 p, float yaw);
+    void maquette(vec3 p, float yaw, bool broken);
+    void planter(vec3 p, float yaw, float w, vec3 box, bool dead);
+    void suitcase(vec3 p, float yaw, vec3 c);
+    void papers(vec3 p, int n, float r);
+    void boxes(vec3 p, float yaw, int n, uint32_t seed);
+    void medCross(vec3 c, vec3 n);
     // Superfície de pos(u, v), com normais por diferença. flip inverte o lado de fora.
     template <class F> void skin(int nu, int nv, F f, bool flip) {
         uint32_t b = (uint32_t)v.size(); const float e = .002f;
