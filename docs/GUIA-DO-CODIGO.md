@@ -93,7 +93,12 @@ O save guarda a época como número. Pôr a nova no meio do enum muda o signific
 | Geometria e sombras | sol com mapa de até 4096, lâmpadas com sombra em cubo |
 | Iluminação | materiais, reflexos em tela, névoa com volume |
 | Acabamento | antisserrilhado temporal, brilho, exposição automática, cor da época |
-| Salto | esfera que troca uma época pela outra, com chiado e imagem rolando |
+| Salto | troca de canal de TV analógica, com falhas de fita VHS |
+
+O salto é a função `channel`, em `src/game.cpp`. Ela recebe o tempo desde o início e devolve quatro
+forças: `stat` (chiado), `sync` (imagem inclinada e rasgada), `roll` (quadro rolando) e `tape` (cor
+atrasada, fantasma e faixas de VHS). O desenho está em `FS_FINAL`. A época muda em `TV_CUT`, escondida
+pelo chiado; por isso o chiado precisa estar no máximo nesse instante. O som é `S_CHANNEL`.
 
 As opções de sombras, reflexos, névoa e oclusão entram por `Renderer::setQuality`.
 

@@ -69,7 +69,7 @@ struct Draw2D {  // lote 2D: tela da Lata, painéis e interface
     float text(float x, float y, float size, const std::string& s, vec3 c, int align = 0, float a = 1, bool disp = false);
 };
 
-struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; };
+struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; };
 
 struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // resolução interna e de saída
@@ -83,9 +83,8 @@ struct Renderer {
     void prepareEra(EraGpu& e);                     // cria texturas
     void uploadGI(EraGpu& e, const GIData& d);
     void updateShadows(EraGpu& e, const std::vector<DynItem>& dyn);
-    // Desenha a cena da época em um alvo (0 principal, 1 alternativo, 2 espiada).
+    // Desenha a cena da época em um alvo (0 principal, 1 espiada).
     void scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, const std::vector<Particle>& parts, const Camera& cam, const std::vector<Light>& extra);
-    void warp(float radius, vec3 tint, const Camera& cam);  // funde alvo 1 (antes) e 0 (depois)
     void finish(const Look& look, const FrameFx& fx, float dt);
     void flush2D(Draw2D& d, GLuint fbo, int w, int h, float vw, float vh, bool clear, bool flip);
     void drawScreen0(Draw2D& d) { flush2D(d, fS0, S0W, S0H, S0W, S0H, true, true); glGenerateTextureMipmap(scr0); }
@@ -99,13 +98,13 @@ struct Renderer {
 
   private:
     int sunRes = 4096, cubeRes = 512, aoN = 12, fogN = 22; bool ssr = true;
-    struct RT { int w = 0, h = 0; GLuint g0 = 0, g1 = 0, g2 = 0, d = 0, hdr = 0, ao = 0, ao2 = 0, fog = 0; GLuint fG = 0, fH = 0, fA = 0, fA2 = 0, fF = 0; } rt[3];
+    struct RT { int w = 0, h = 0; GLuint g0 = 0, g1 = 0, g2 = 0, d = 0, hdr = 0, ao = 0, ao2 = 0, fog = 0; GLuint fG = 0, fH = 0, fA = 0, fA2 = 0, fF = 0; } rt[2];
     void makeRT(RT& r, int w, int h, bool full); void freeRT(RT& r);
     void sceneUniforms(Shader& s, EraGpu& e, const Camera& cam); void bindEra(EraGpu& e);
     void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
-    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sWarp, sTAA, sDown, sUp, sExpo, sFinal, s2D;
+    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sTAA, sDown, sUp, sExpo, sFinal, s2D;
     GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
-    GLuint hist[2] = {0, 0}, fHist[2] = {0, 0}, warpTex = 0, fWarp = 0, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0; bool warped = false;
+    GLuint hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
     std::vector<GLuint> bloom, fBloom; std::vector<std::pair<int, int>> bloomSz;
     mat4 VP, prevVP, invVP; float nearZ = 0.02f;
 };

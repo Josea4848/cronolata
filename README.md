@@ -19,6 +19,11 @@ esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
 |---|---|
 | ![Crono-Lata](imagens/crono-lata.jpg) | ![Quadro de força](imagens/quadro.jpg) |
 
+Saltar no tempo é trocar de canal em uma TV velha: a imagem perde o sincronismo, chia e a
+outra época entra rolando, em preto e branco, até a cor travar. Leva cerca de um segundo.
+
+![Salto](imagens/salto.jpg)
+
 ## Montar e jogar
 
 Precisa de um compilador C++20, CMake 3.20+, SDL3 e uma placa com OpenGL 4.5.

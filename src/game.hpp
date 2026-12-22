@@ -67,4 +67,3 @@ struct Game {
     // Trabalho em segundo plano (luz indireta)
     struct Job { int era, gen; MeshData mesh; std::vector<Light> lights; Look look; }; struct Done { int era, gen; GIData gi; }; std::deque<Job> jobs; std::vector<Done> done; std::mutex mx; std::condition_variable cv; std::thread worker; std::atomic<bool> stopWorker{false}, cancelGI{false}; int curJob = -1; void workerMain(); void queueGI(int e); void collectGI(); int giLeft = 0; bool busyGI() { std::lock_guard<std::mutex> l(mx); return curJob >= 0 || !jobs.empty() || !done.empty(); }
 };
-Look mixLook(const Look& a, const Look& b, float t);
