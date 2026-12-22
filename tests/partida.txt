@@ -59,7 +59,7 @@ esperar 1.6
 foto lab_1977
 ir -10.6 -14.3 0.3
 olhar -10.65 1.16 -15.2
-usar terminal do lab
+usar painel do lab
 esperar 1
 foto senha
 hackear
@@ -69,7 +69,7 @@ tecla Return
 foto registro
 tecla Escape Down Return
 conferir shield 1
-foto terminal_lab
+foto painel_lab
 tecla Escape
 esperar 2
 # Oficina: entrar em 1957, sair em 1977
@@ -146,10 +146,10 @@ saltar 1957
 esperar 1.5
 ir 16.4 -7.0 0.35
 olhar 17.35 1.05 -7
-usar terminal do diretor
+usar leitor do diretor
 esperar 1
 tecla Return
-foto terminal_diretor
+foto leitor_diretor
 tecla Escape Escape
 esperar 1
 ir 16.6 -12.1 0.3

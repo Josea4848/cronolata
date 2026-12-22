@@ -1,6 +1,7 @@
 // Gera src/font_data.inc (atlas SDF) a partir de fontes OFL do sistema.
 // Só é preciso rodar de novo para trocar de fonte:
-//   g++ tools/bake_font.cpp -o /tmp/bake $(pkg-config --cflags --libs freetype2) && /tmp/bake mono.ttf display.ttf > src/font_data.inc
+//   g++ tools/bake_font.cpp -o /tmp/bake $(pkg-config --cflags --libs freetype2) && /tmp/bake mono.ttf display.ttf interface.ttf > src/font_data.inc
+// Hoje: JetBrainsMonoNerdFont-Bold, NotoSans-Black e NotoSans-Medium.
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include FT_MODULE_H
@@ -22,7 +23,8 @@ static void bake(FT_Library lib, const char* path, const char* name, int px, int
     for (size_t k = 0; k < cs.size(); k++) {
         int gi = FT_Get_Char_Index(f, cs[k]);
         if (!gi) fprintf(stderr, "%s: sem glifo U+%04X\n", name, cs[k]);
-        FT_Load_Glyph(f, gi, FT_LOAD_NO_HINTING); adv.push_back(f->glyph->advance.x / 64.0f);
+        FT_Load_Glyph(f, gi, FT_LOAD_NO_HINTING); adv.push_back(gi ? f->glyph->advance.x / 64.0f : 0);  // avanço 0: o jogo usa a letra da mono
+        if (!gi) continue;
         FT_Render_Glyph(f->glyph, FT_RENDER_MODE_NORMAL);
         if (f->glyph->bitmap.width && FT_Render_Glyph(f->glyph, FT_RENDER_MODE_SDF)) fprintf(stderr, "sdf falhou %x\n", cs[k]);
         auto& b = f->glyph->bitmap; int ox = (k % cols) * cw + pad + f->glyph->bitmap_left, oy = (k / cols) * ch + base - f->glyph->bitmap_top;
@@ -43,4 +45,5 @@ int main(int, char** v) {
     printf("// Gerado por tools/bake_font.cpp. JetBrains Mono e Noto Sans, licença SIL OFL 1.1.\n");
     bake(lib, v[1], "mono", 32, 32, 54, 38, 6);
     bake(lib, v[2], "disp", 44, 64, 68, 50, 6);
+    bake(lib, v[3], "ui", 34, 50, 56, 39, 6);
 }

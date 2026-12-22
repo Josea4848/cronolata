@@ -3,6 +3,9 @@
 
 static const Font MONO{mono_cw, mono_ch, mono_cols, mono_n, mono_w, mono_h, mono_pad, mono_base, mono_px, mono_cp, mono_adv, mono_px_data};
 static const Font DISP{disp_cw, disp_ch, disp_cols, disp_n, disp_w, disp_h, disp_pad, disp_base, disp_px, disp_cp, disp_adv, disp_px_data};
+static const Font UI{ui_cw, ui_ch, ui_cols, ui_n, ui_w, ui_h, ui_pad, ui_base, ui_px, ui_cp, ui_adv, ui_px_data};
+const Font& fontUi() { return UI; }
+const Font& pickFont(const Font& f, uint32_t c, int& g) { g = f.find(c); if (f.adv[g] > 0) return f; g = MONO.find(c); return MONO; }
 const Font& fontMono() { return MONO; }
 const Font& fontDisp() { return DISP; }
 
@@ -23,11 +26,11 @@ uint32_t utf8next(const char*& s) {
 }
 int utf8len(const std::string& s) { int n = 0; for (unsigned char c : s) n += (c & 0xC0) != 0x80; return n; }
 
-std::vector<std::string> wrapText(const std::string& s, int cols) {
+template <class F> static std::vector<std::string> wrapBy(const std::string& s, F fits) {
     std::vector<std::string> out; std::string line, word;
     auto flushWord = [&] {
         if (word.empty()) return;
-        if (!line.empty() && utf8len(line) + 1 + utf8len(word) > cols) { out.push_back(line); line.clear(); }
+        if (!line.empty() && !fits(line, word)) { out.push_back(line); line.clear(); }
         if (!line.empty()) line += ' ';
         line += word; word.clear();
     };
@@ -39,9 +42,11 @@ std::vector<std::string> wrapText(const std::string& s, int cols) {
     flushWord(); out.push_back(line);
     return out;
 }
+std::vector<std::string> wrapText(const std::string& s, int cols) { return wrapBy(s, [&](const std::string& l, const std::string& w) { return utf8len(l) + 1 + utf8len(w) <= cols; }); }
+std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width) { return wrapBy(s, [&](const std::string& l, const std::string& w) { return textWidth(f, (l + ' ' + w).c_str(), size) <= width; }); }
 float textWidth(const Font& f, const char* s, float size) {
-    float w = 0; while (uint32_t c = utf8next(s)) w += f.adv[f.find(c)];
-    return w * size / f.px;
+    float w = 0; int g; while (uint32_t c = utf8next(s)) { const Font& q = pickFont(f, c, g); w += q.adv[g] / q.px; }
+    return w * size;
 }
 
 void Canvas::put(int x, int y, vec3 c, float a, bool alphaOnly) {
@@ -113,11 +118,10 @@ void Canvas::rays(float x, float y, int n, float r, vec3 c, float a, float phase
         poly({{x, y}, {x + r * std::cos(a0), y + r * std::sin(a0)}, {x + r * std::cos(a1), y + r * std::sin(a1)}}, c, a);
     }
 }
-void Canvas::text(const Font& f, float x, float y, float size, const char* s, vec3 c, int align, float squeeze, float a) {
-    float k = size / f.px;
-    if (align) x -= textWidth(f, s, size) * squeeze * (align == 1 ? 0.5f : 1.f);
+void Canvas::text(const Font& face, float x, float top, float size, const char* s, vec3 c, int align, float squeeze, float a) {
+    if (align) x -= textWidth(face, s, size) * squeeze * (align == 1 ? 0.5f : 1.f);
     while (uint32_t u = utf8next(s)) {
-        int g = f.find(u), gx = (g % f.cols) * f.cw, gy = (g / f.cols) * f.ch;
+        int g; const Font& f = pickFont(face, u, g); const float k = size / f.px, y = top + (face.base / (float)face.px - f.base / (float)f.px) * size; int gx = (g % f.cols) * f.cw, gy = (g / f.cols) * f.ch;
         float x0 = x - f.pad * k * squeeze;
         for (int py = std::max(0, (int)y); py < std::min((float)h, y + f.ch * k); py++)
             for (int px_ = std::max(0, (int)x0); px_ < std::min((float)w, x0 + f.cw * k * squeeze); px_++) {

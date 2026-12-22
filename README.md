@@ -12,6 +12,13 @@ Você acha uma lata de biscoito com tela verde que salta no tempo. O que falta e
 | **2089** | **2240** |
 | ![2089](imagens/2089.jpg) | ![2240](imagens/2240.jpg) |
 
+O visual de terminal verde é só da máquina do tempo. O resto da Estação é de madeira,
+esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
+
+| Crono-Lata | Quadro de força |
+|---|---|
+| ![Crono-Lata](imagens/crono-lata.jpg) | ![Quadro de força](imagens/quadro.jpg) |
+
 ## Montar e jogar
 
 Precisa de um compilador C++20, CMake 3.20+, SDL3 e uma placa com OpenGL 4.5.
@@ -42,7 +49,7 @@ Todos os da primeira parte podem ser trocados em Configurações > Controles.
 | Saltar direto para 1957, 1977, 2089, 2240 | 1, 2, 3, 4 |
 
 Com a Lata erguida: a roda escolhe a época, o clique esquerdo salta e o direito muda de
-página (salto, itens, diário, mapa). Nos terminais: setas ou mouse, Enter confirma, Esc sai.
+página (salto, itens, diário, mapa). Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai.
 Para calibrar um cartucho, use as teclas de andar até as duas ondas ficarem iguais; em 2240
 a fase vai em Espaço e Shift.
 
@@ -61,7 +68,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/world.cpp` | constrói o lugar em cada época, a partir do estado do jogo |
 | `src/story.hpp` | todos os textos, papéis e falas |
 | `src/game.cpp` | regras, movimento, saltos, dicas |
-| `src/ui.cpp` | tela da Lata, terminais, menus, bloco de notas |
+| `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/audio.cpp` | sons e música, tudo sintetizado |

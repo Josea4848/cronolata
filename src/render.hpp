@@ -56,9 +56,9 @@ struct EraGpu {  // tudo que uma época precisa na GPU
 
 struct Camera { vec3 pos; vec3 dir{0, 0, -1}, up{0, 1, 0}; float fov = 1.2f; };
 
-struct Draw2D {  // lote 2D: telas verdes e interface
+struct Draw2D {  // lote 2D: tela da Lata, painéis e interface
     struct V { float x, y, u, v, r, g, b, a, t; };
-    std::vector<V> v; GLuint vao = 0, vb = 0; size_t cap = 0; float alpha = 1;
+    std::vector<V> v; GLuint vao = 0, vb = 0; size_t cap = 0; float alpha = 1; bool term = false;  // term: letra de terminal, só na Crono-Lata
     void quad(float x0, float y0, float x1, float y1, vec2 u0, vec2 u1, vec3 c, float a, int t);
     void rect(float x0, float y0, float x1, float y1, vec3 c, float a = 1) { quad(x0, y0, x1, y1, {}, {}, c, a, 0); }
     void gradX(float x0, float y0, float x1, float y1, vec3 c, float a0, float a1);  // some da esquerda para a direita
@@ -89,6 +89,8 @@ struct Renderer {
     void drawScreen0(Draw2D& d) { flush2D(d, fS0, S0W, S0H, S0W, S0H, true, true); glGenerateTextureMipmap(scr0); }
     void drawScreen1(Draw2D& d) { flush2D(d, fS1, S1W, S1H, S1W, S1H, true, true); glGenerateTextureMipmap(scr1); }
     float viewW() const { return 1080.f * OW / OH; }  // interface em coordenadas virtuais: 1080 de altura
+    void faceMips() { glGenerateTextureMipmap(texArr); }
+    void drawFace(Draw2D& d, int layer);  // pinta o painel parado de um aparelho em uma camada das texturas
     void overlay(Draw2D& d) { flush2D(d, outFbo, OW, OH, viewW(), 1080, false, true); }
     bool saveShot(const std::string& path);
     GLuint outFbo = 0;
@@ -99,7 +101,7 @@ struct Renderer {
     void sceneUniforms(Shader& s, EraGpu& e, const Camera& cam); void bindEra(EraGpu& e);
     void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
     Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sWarp, sTAA, sDown, sUp, sExpo, sFinal, s2D;
-    GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, fS0 = 0, fS1 = 0;
+    GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
     GLuint hist[2] = {0, 0}, fHist[2] = {0, 0}, warpTex = 0, fWarp = 0, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0; bool warped = false;
     std::vector<GLuint> bloom, fBloom; std::vector<std::pair<int, int>> bloomSz;
     mat4 VP, prevVP, invVP; float nearZ = 0.02f;

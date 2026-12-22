@@ -29,7 +29,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Quero mudar | Lugar |
 |---|---|
 | Textos, bilhetes, falas | `src/story.hpp` |
-| Textos dos terminais e telas | `src/ui.cpp` |
+| Textos dos painéis e leitores | `src/ui.cpp` |
 | Salas e objetos do cenário | `src/world.cpp` (móveis reutilizáveis em `src/props.cpp`) |
 | Céu, sol, névoa e cor de uma época | `eraLook`, em `src/world.cpp` |
 | Cartazes e placas | `src/textures.cpp` |
@@ -78,6 +78,20 @@ O save guarda a época como número. Pôr a nova no meio do enum muda o signific
 
 Os shaders ficam todos em `src/shaders.hpp`. Um erro neles aparece no terminal ao abrir o jogo.
 
+## Estilo
+
+Retrofuturismo dos anos 50: formas simples e arredondadas, cores de placa esmaltada, desgaste
+conforme a época. Não busca fotorrealismo.
+
+- **Tela verde é só na Crono-Lata.** Ela desenha em `d0`, com `Draw2D::term` ligado, e é a única
+  que passa pelo filtro de tubo em `src/shaders.hpp`.
+- Os aparelhos da Estação são desenhados em `Game::drawStation`, com papel, esmalte e latão.
+  `Game::drawFaces` pinta os mesmos painéis parados, para quem olha de longe, sempre que o estado muda.
+- Um aparelho novo precisa de um `ST_`, de uma textura `T_I_` e de uma linha em `drawFaces`.
+- Superfícies curvas, como a lataria do carro, usam `Props::skin`: uma função que devolve o ponto
+  para cada (u, v). Se a peça sair preta, o lado está invertido: troque `flip`.
+- Depois de mexer em um modelo, fotografe de perto com o comando `retrato` do jogador automático.
+
 ## Som
 
 Não há arquivos de áudio. `makeFx`, `makeAmb` e `makeTracks` geram tudo ao abrir. Cada efeito
@@ -106,11 +120,20 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `conferir campo valor` | falha se o `State` não tiver esse valor |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `foto nome` | grava uma imagem na pasta de saída |
+| `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |
 | `medir` | mede o tempo por quadro |
 
 O teste usa a pasta de saída para os saves, então não toca na partida de quem joga.
 
 ## Fontes
 
-`src/font_data.inc` é gerado por `tools/bake_font.cpp` a partir de JetBrains Mono e Noto Sans.
+`src/font_data.inc` é gerado por `tools/bake_font.cpp` a partir de três fontes:
+
+| Fonte | Função | Onde aparece |
+|---|---|---|
+| JetBrains Mono Bold | `fontMono` | só na tela da Crono-Lata |
+| Noto Sans Black | `fontDisp` | títulos e placas |
+| Noto Sans Medium | `fontUi` | menus, legendas, papéis e painéis |
+
+Letra que falta em uma fonte, como as setas, vem da JetBrains Mono.
 A licença está em [licencas/OFL-fontes.txt](../licencas/OFL-fontes.txt).

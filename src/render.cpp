@@ -79,7 +79,7 @@ bool Renderer::init(int w, int h, int ow, int oh) {
     if (!ok) return false;
     glCreateVertexArrays(1, &emptyVao); noise = makeNoise(); glCreateBuffers(1, &ubo); glNamedBufferData(ubo, 24 * 80 + 16, nullptr, GL_DYNAMIC_DRAW); glCreateFramebuffers(1, &fShadow); glNamedFramebufferDrawBuffer(fShadow, GL_NONE);
     glCreateVertexArrays(1, &partVao); glCreateBuffers(1, &partVb); glVertexArrayVertexBuffer(partVao, 0, partVb, 0, 48); glVertexArrayBindingDivisor(partVao, 0, 1); for (int k = 0; k < 3; k++) { glEnableVertexArrayAttrib(partVao, k); glVertexArrayAttribFormat(partVao, k, 4, GL_FLOAT, false, k * 16); glVertexArrayAttribBinding(partVao, k, 0); }
-    auto fontTex = [](const Font& f) { GLuint t = tex2D(f.w, f.h, GL_R8); glTextureSubImage2D(t, 0, 0, 0, f.w, f.h, GL_RED, GL_UNSIGNED_BYTE, f.data); return t; }; monoTex = fontTex(fontMono()); dispTex = fontTex(fontDisp());
+    auto fontTex = [](const Font& f) { GLuint t = tex2D(f.w, f.h, GL_R8); glTextureSubImage2D(t, 0, 0, 0, f.w, f.h, GL_RED, GL_UNSIGNED_BYTE, f.data); return t; }; monoTex = fontTex(fontMono()); dispTex = fontTex(fontDisp()); uiTex = fontTex(fontUi());
     scr0 = tex2D(S0W, S0H, GL_RGBA16F, true, 6); fS0 = fboOf({scr0}); scr1 = tex2D(S1W, S1H, GL_RGBA16F, true, 6); fS1 = fboOf({scr1}); for (int k = 0; k < 2; k++) { expo[k] = tex2D(1, 1, GL_R32F, false); fExpo[k] = fboOf({expo[k]}); float z[4] = {0, 0, 0, 0}; glClearNamedFramebufferfv(fExpo[k], GL_COLOR, 0, z); }
     makeRT(rt[2], PW, PH, false); peek = rt[2].hdr; resize(w, h, ow, oh); return true;
 }
@@ -97,7 +97,7 @@ void Renderer::resize(int w, int h, int ow, int oh) {
     for (int k = 0; k < 7; k++) { w = std::max(4, w / 2); h = std::max(4, h / 2); GLuint t = tex2D(w, h, GL_R11F_G11F_B10F); bloom.push_back(t); fBloom.push_back(fboOf({t})); bloomSz.push_back({w, h}); }
 }
 void Renderer::setTexArray(const std::vector<Canvas>& L) {
-    int w = L[0].w, h = L[0].h; if (texArr) glDeleteTextures(1, &texArr); glCreateTextures(GL_TEXTURE_2D_ARRAY, 1, &texArr); glTextureStorage3D(texArr, 9, GL_RGBA8, w, h, (int)L.size());
+    int w = texW = L[0].w, h = texH = L[0].h; if (texArr) glDeleteTextures(1, &texArr); glCreateTextures(GL_TEXTURE_2D_ARRAY, 1, &texArr); glTextureStorage3D(texArr, 9, GL_RGBA8, w, h, (int)L.size());
     for (size_t k = 0; k < L.size(); k++) glTextureSubImage3D(texArr, 0, 0, 0, (int)k, w, h, 1, GL_RGBA, GL_UNSIGNED_BYTE, L[k].px.data());
     glGenerateTextureMipmap(texArr); glTextureParameteri(texArr, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTextureParameteri(texArr, GL_TEXTURE_MAG_FILTER, GL_LINEAR); glTextureParameteri(texArr, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTextureParameteri(texArr, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); glTextureParameterf(texArr, 0x84FE, 8.f);
 }
@@ -189,8 +189,8 @@ void Draw2D::line(float x0, float y0, float x1, float y1, float w, vec3 c, float
 }
 void Draw2D::circle(float x, float y, float r, float w, vec3 c, float a, int seg) { for (int i = 0; i < seg; i++) { float t0 = 2 * PI * i / seg, t1 = 2 * PI * (i + 1) / seg; line(x + r * std::cos(t0), y + r * std::sin(t0), x + r * std::cos(t1), y + r * std::sin(t1), w, c, a); } }
 float Draw2D::text(float x, float y, float size, const std::string& str, vec3 c, int align, float a, bool dsp) {
-    const Font& f = dsp ? fontDisp() : fontMono(); float k = size / f.px; const char* s = str.c_str(); if (align) x -= textWidth(f, s, size) * (align == 1 ? 0.5f : 1); y -= size * (dsp ? .06f : .13f);  // centraliza as maiúsculas na linha
-    while (uint32_t u = utf8next(s)) { int g = f.find(u); if (u != ' ') { float gx = (float)(g % f.cols * f.cw), gy = (float)(g / f.cols * f.ch), X = x - f.pad * k; quad(X, y, X + f.cw * k, y + f.ch * k, {gx / f.w, gy / f.h}, {(gx + f.cw) / f.w, (gy + f.ch) / f.h}, c, a, dsp ? 2 : 1); } x += f.adv[g] * k; }
+    const Font& face = dsp ? fontDisp() : term ? fontMono() : fontUi(); const char* s = str.c_str(); if (align) x -= textWidth(face, s, size) * (align == 1 ? 0.5f : 1); y -= size * (dsp ? .06f : term ? .13f : .087f);  // centraliza as maiúsculas na linha
+    while (uint32_t u = utf8next(s)) { int g; const Font& f = pickFont(face, u, g); float k = size / f.px; if (u != ' ') { float gx = (float)(g % f.cols * f.cw), gy = (float)(g / f.cols * f.ch), X = x - f.pad * k, Y = y + (face.base / (float)face.px - f.base / (float)f.px) * size; quad(X, Y, X + f.cw * k, Y + f.ch * k, {gx / f.w, gy / f.h}, {(gx + f.cw) / f.w, (gy + f.ch) / f.h}, c, a, &f == &fontDisp() ? 2 : &f == &fontMono() ? 1 : 6); } x += f.adv[g] * k; }
     return x;
 }
 void Renderer::flush2D(Draw2D& d, GLuint fbo, int w, int h, float vw, float vh, bool clear, bool flip) {
@@ -198,8 +198,9 @@ void Renderer::flush2D(Draw2D& d, GLuint fbo, int w, int h, float vw, float vh, 
     if (d.v.empty()) return;
     if (!d.vao) { glCreateVertexArrays(1, &d.vao); glCreateBuffers(1, &d.vb); glVertexArrayVertexBuffer(d.vao, 0, d.vb, 0, sizeof(Draw2D::V)); int sz[4] = {2, 2, 4, 1}, off[4] = {0, 8, 16, 32}; for (int k = 0; k < 4; k++) { glEnableVertexArrayAttrib(d.vao, k); glVertexArrayAttribFormat(d.vao, k, sz[k], GL_FLOAT, false, off[k]); glVertexArrayAttribBinding(d.vao, k, 0); } }
     glNamedBufferData(d.vb, d.v.size() * sizeof(Draw2D::V), d.v.data(), GL_STREAM_DRAW); glEnable(GL_BLEND); glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE); s2D.use(); s2D.v2("uSize", vw, vh); s2D.f("uFlip", flip ? 1.f : -1.f); s2D.f("uTime", time);
-    glBindTextureUnit(4, monoTex); glBindTextureUnit(5, dispTex); glBindTextureUnit(6, peek); s2D.i("uMono", 4); s2D.i("uDisp", 5); s2D.i("uPeek", 6); glBindVertexArray(d.vao); glDrawArrays(GL_TRIANGLES, 0, (GLsizei)d.v.size()); glDisable(GL_BLEND); d.v.clear();
+    glBindTextureUnit(4, monoTex); glBindTextureUnit(5, dispTex); glBindTextureUnit(6, peek); glBindTextureUnit(7, uiTex); s2D.i("uUi", 7); s2D.i("uMono", 4); s2D.i("uDisp", 5); s2D.i("uPeek", 6); glBindVertexArray(d.vao); glDrawArrays(GL_TRIANGLES, 0, (GLsizei)d.v.size()); glDisable(GL_BLEND); d.v.clear();
 }
+void Renderer::drawFace(Draw2D& d, int layer) { if (!fFace) glCreateFramebuffers(1, &fFace); glNamedFramebufferTextureLayer(fFace, GL_COLOR_ATTACHMENT0, texArr, 0, layer); flush2D(d, fFace, texW, texH, S1W, S1H, true, false); }
 bool Renderer::saveShot(const std::string& path) {
     std::vector<unsigned char> px((size_t)OW * OH * 4); glBindFramebuffer(GL_FRAMEBUFFER, outFbo); glReadPixels(0, 0, OW, OH, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
     std::vector<unsigned char> f(px.size()); for (int y = 0; y < OH; y++) std::memcpy(&f[(size_t)y * OW * 4], &px[(size_t)(OH - 1 - y) * OW * 4], (size_t)OW * 4); for (size_t i = 3; i < f.size(); i += 4) f[i] = 255;

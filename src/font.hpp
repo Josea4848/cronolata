@@ -11,9 +11,12 @@ struct Font {
 };
 const Font& fontMono();
 const Font& fontDisp();
+const Font& fontUi();                           // menus, legendas e placas; a mono é só da Crono-Lata
+const Font& pickFont(const Font& f, uint32_t c, int& g);  // letra que falta em f vem da mono
 uint32_t utf8next(const char*& s);              // 0 no fim
 int utf8len(const std::string& s);
-std::vector<std::string> wrapText(const std::string& s, int cols);
+std::vector<std::string> wrapText(const std::string& s, int cols);  // por colunas, para a mono
+std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width);
 float textWidth(const Font& f, const char* s, float size);
 
 struct Canvas {

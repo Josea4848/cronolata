@@ -60,7 +60,7 @@ GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& l
     for (size_t k = 0; k < m.i.size(); k += 3) {
         const Vtx &A = m.v[m.i[k]], &B = m.v[m.i[k + 1]], &C = m.v[m.i[k + 2]]; int id = A.m[0]; if (id == M_LEAF) continue;
         Tri t; t.a = A.p; t.e1 = B.p - A.p; t.e2 = C.p - A.p; t.n = normalize(A.n + B.n + C.n); if (length(cross(t.e1, t.e2)) < 1e-9f) continue; t.alb = {lin(A.c[0]), lin(A.c[1]), lin(A.c[2])}; float e = A.c[3] / 255.f; e = e * e * 32;
-        if (id == M_SCREEN) { t.alb = {.05f, .05f, .05f}; t.emi = {0.05f, 0.35f, 0.10f}; } else t.emi = t.alb * std::min(e, id == M_CRYSTAL ? 4.f : 0.9f);
+        if (id == M_SCREEN) { t.alb = {.05f, .05f, .05f}; t.emi = vec3{.30f, .25f, .17f} * std::min(1.f, e); } else t.emi = t.alb * std::min(e, id == M_CRYSTAL ? 4.f : 0.9f);
         if (id == M_DECAL) t.alb = {0.3f, 0.28f, 0.22f}; if (id == M_LINO) t.alb = mix(t.alb, {0.55f, 0.5f, 0.4f}, 0.5f);
         t.alb = mix(t.alb, vec3{0.2f, 0.16f, 0.11f}, look.age.x * 0.45f * A.m[3] / 255.f); if (t.n.y > 0.7f) { t.alb = mix(t.alb, look.dust, look.age.y * 0.5f); t.alb = mix(t.alb, vec3{0.07f, 0.13f, 0.03f}, look.age.z * 0.5f); } b.t.push_back(t);
     }

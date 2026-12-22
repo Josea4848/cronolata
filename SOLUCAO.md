@@ -3,7 +3,7 @@
 1. **2089.** Pegue a lata ao lado do esqueleto. A entrada está soterrada: salte para 1957 e entre.
 2. **Código do laboratório.** Está pintado na parede do saguão em 2089: **4719**. Digite no teclado em 1957.
 3. **Cartucho de 1977.** Dentro do laboratório, salte para 2089, pegue o cartucho e calibre.
-4. **Terminal do laboratório, 1977.** Descubra a senha pelas letras certas e **feche a blindagem do tanque**.
+4. **Painel do laboratório, 1977.** Descubra a senha pelas letras certas e **feche a blindagem do tanque**.
 5. **Cartucho de 2240.** Oficina: entre em 1957, salte para 1977, pegue e calibre. Abra a porta por dentro.
 6. **Quadro de força, oficina, 1957.** Leve a corrente às duas saídas. Isso solta a célula.
 7. **Ipê.** Na estufa de 1957, pegue a muda e plante no canteiro ao lado da diretoria. Em 2240 a raiz abriu a parede: entre.

@@ -14,7 +14,7 @@ struct Props : MeshB {
     void chrome() { mat({.78f, .78f, .76f}, M_METAL, .22f, 1); }
     void steel() { mat(pal::steel, M_METAL, .42f, 1); }
     void screen(vec3 c, vec3 n, vec3 up, float w, float h, int station, int idle, float emis = 3.2f);
-    void terminal(vec3 p, float yaw, int station, int idle, bool dead);   // terminal de mesa; frente = +z antes do giro
+    void reader(vec3 p, float yaw, int station, int idle, bool dead);   // leitor de microfilme; frente = +z antes do giro
     void desk(vec3 p, float yaw, vec3 size, vec3 top, vec3 body);
     void chair(vec3 p, float yaw, vec3 c, bool fallen = false);
     void stool(vec3 p, vec3 c);
@@ -23,6 +23,11 @@ struct Props : MeshB {
     void crate(vec3 p, float yaw, vec3 s, vec3 c);
     void barrel(vec3 p, vec3 c, bool lying, float yaw = 0);
     void flask(vec3 p, float h, vec3 liquid, int kind, float emis);
+    void microscope(vec3 p, float yaw);
+    void vine(vec3 p, float L, uint32_t seed);
+    void phone(vec3 p, float yaw, vec3 c);
+    void openBook(vec3 p, float yaw, float s);
+    void deskSet(vec3 p);
     void bench(vec3 p, float yaw, vec3 c);
     void clockWall(vec3 p, vec3 n, int layer);
     void skeleton(const mat4& pose);
@@ -40,6 +45,15 @@ struct Props : MeshB {
     void easel(vec3 p, float yaw, int layer);
     void plantPot(vec3 p, float s, int leaf, vec3 c, bool dead);
     void rocketStatue(vec3 p);
+    // Superfície de pos(u, v), com normais por diferença. flip inverte o lado de fora.
+    template <class F> void skin(int nu, int nv, F f, bool flip) {
+        uint32_t b = (uint32_t)v.size(); const float e = .002f;
+        for (int i = 0; i <= nu; i++) for (int j = 0; j <= nv; j++) {
+            float u = (float)i / nu, w = (float)j / nv; vec3 n = cross(f(std::min(1.f, u + e), w) - f(std::max(0.f, u - e), w), f(u, std::min(1.f, w + e)) - f(u, std::max(0.f, w - e)));
+            if (length(n) < 1e-11f) { float uu = clampf(u, .01f, .99f); n = cross(f(uu + e, w) - f(uu - e, w), f(uu, std::min(1.f, w + e)) - f(uu, std::max(0.f, w - e))); } if (length(n) < 1e-11f) n = {0, 1, 0}; n = normalize(n); vert(f(u, w), flip ? n * -1.f : n);
+        }
+        for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) { uint32_t a = b + i * (nv + 1) + j, c = a + nv + 1; if (flip) quadv(a, a + 1, c + 1, c); else quadv(a, c, c + 1, a + 1); }
+    }
   private:
     void branch(vec3 p, vec3 d, float len, float r, int depth, Rng& q, int leaf, vec3 lc, int dens, const Mat& bark);
 };
