@@ -37,24 +37,51 @@ Abre em tela cheia. Para abrir em janela: `./cronolata --janela`. F11 alterna.
 
 ## Controles
 
-Todos os da primeira parte podem ser trocados em Configurações > Controles.
+Teclado, mouse ou controle. O jogo percebe qual você está usando e troca as dicas na tela.
+Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e olhar no controle.
 
-| Ação | Tecla |
-|---|---|
-| Andar, correr, pular | WASD, Shift, Espaço |
-| Usar, pegar, ler | E |
-| Erguer a Crono-Lata | Tab |
-| Lanterna | F |
-| Bloco de notas (escrever e desenhar) | N |
-| Saltar direto para 1957, 1977, 2089, 2240 | 1, 2, 3, 4 |
+| Ação | Teclado e mouse | Controle (nomes do Xbox) |
+|---|---|---|
+| Andar | WASD | analógico esquerdo |
+| Olhar | mouse | analógico direito |
+| Correr | Shift | L3 (vale até soltar o analógico) |
+| Pular | Espaço | A |
+| Usar, pegar, ler | E | X |
+| Erguer a Crono-Lata | Tab | Y |
+| Lanterna | F | R3 |
+| Bloco de notas (escrever e desenhar) | N | VIEW |
+| Saltar direto para 1957, 1977, 2089, 2240 | 1, 2, 3, 4 | direcional ↑, →, ↓, ← |
+| Pausa | Esc | MENU |
 
-Com a Lata erguida: a roda escolhe a época, o clique esquerdo salta e o direito muda de
-página (salto, itens, diário, mapa). Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai.
-Para calibrar um cartucho, use as teclas de andar até as duas ondas ficarem iguais; em 2240
-a fase vai em Espaço e Shift.
+| Com a Lata erguida | Teclado e mouse | Controle |
+|---|---|---|
+| Escolher a época | roda do mouse | direcional ↑ ↓ |
+| Saltar | clique esquerdo | A |
+| Mudar de página (salto, itens, diário, mapa) | clique direito | LB, RB |
+| Abaixar | Esc ou Tab | B ou Y |
+| Calibrar: frequência e amplitude | teclas de andar | analógico esquerdo |
+| Calibrar: fase, só em 2240 | Espaço e Shift | LB, RB |
+
+Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
+No bloco de notas o controle desenha, mas escrever precisa do teclado.
 
 Travou? O DIÁRIO da Lata lista objetivos e pistas, e o robô V.A.L.D.I.R. dá dicas.
 O passo a passo está em [SOLUCAO.md](SOLUCAO.md) (conta tudo).
+
+## Configurações
+
+Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam de aba.
+
+| Aba | Opções |
+|---|---|
+| Vídeo | tela cheia, VSync, FPS máximo, FPS mínimo, escala de resolução, sombras, reflexos, névoa e oclusão, campo de visão, mostrar FPS |
+| Jogo | sensibilidade do mouse e do controle, inverter eixo vertical, balanço, tremor, vibração |
+| Som | volume geral, da música e dos efeitos |
+| Controles | teclas e botões |
+
+O FPS mínimo é uma meta: se o jogo cair abaixo dela, a resolução interna baixa sozinha, até a metade.
+
+![Controles](imagens/controles.jpg)
 
 ## Onde ficam os dados
 
@@ -69,10 +96,11 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/story.hpp` | todos os textos, papéis e falas |
 | `src/game.cpp` | regras, movimento, saltos, dicas |
 | `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
+| `src/gamepad.cpp` | controle: botões, analógicos, vibração |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/audio.cpp` | sons e música, tudo sintetizado |
-| `src/bot.cpp`, `tests/partida.txt` | jogador automático |
+| `src/bot.cpp`, `tests/` | jogador automático e seus roteiros |
 
 Como tudo se encaixa, e como criar puzzles e épocas: [docs/GUIA-DO-CODIGO.md](docs/GUIA-DO-CODIGO.md).
 
@@ -88,6 +116,17 @@ Nenhum abre janela nem toca som.
 mkdir -p saida && ./cronolata --tamanho 1280 720 --teste tests/partida.txt --saida saida
 ```
 Joga do início aos créditos com teclas e colisão de verdade e grava uma foto por etapa.
+Com `--controle` no fim, joga a mesma partida só com um controle virtual.
+
+```bash
+./cronolata --teste tests/config.txt --saida saida
+```
+Abre as configurações pelo Esc e confere opções e troca de teclas, com teclado e mouse.
+
+```bash
+./cronolata --teste tests/controle.txt --saida saida --controle
+```
+Confere menus, troca de botões, pausa e telas pelo controle.
 
 ```bash
 ./cronolata --som som.wav

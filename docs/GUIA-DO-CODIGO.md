@@ -36,7 +36,8 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp` |
 | Objetivos do diário e dicas do robô | `Game::tasks` e `Game::hint`, em `src/game.cpp` |
 | Sons, ambientes e músicas | `src/audio.cpp` |
-| Teclas e opções padrão | `Config`, em `src/game.hpp`, e `src/ui.cpp` |
+| Teclas, botões e valores padrão | `Config`, em `src/game.hpp`, e `Config::defaults`, em `src/game.cpp` |
+| Controle | `src/gamepad.cpp` |
 
 ## Acrescentar um puzzle
 
@@ -50,6 +51,24 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 5. Trate a ação em `Game::use`.
 6. Acrescente o objetivo em `Game::tasks` e a dica em `Game::hint`.
 7. Acrescente os passos em `tests/partida.txt` e rode o teste.
+
+## Acrescentar uma opção
+
+1. Crie o campo em `Config` (`src/game.hpp`) e inclua-o na lista `CFG`, em `src/game.cpp`.
+2. Em `src/ui.cpp`, acrescente a opção em `SetId`, `FIELD` e `SET_NAME`, na mesma posição, e
+   coloque-a em uma aba de `SET_TAB`.
+3. Trate a mudança em `Game::adjust` e, se o valor não for Ligado/Desligado, em `Game::setValue`.
+
+## Entrada
+
+Teclado e mouse chegam por `Game::key` e `Game::mouseButton`; o controle, por `Game::joyEvent`.
+Uma ação com tecla própria é um `Bind`: tem uma tecla em `Config::bind` e um botão em `Config::joy`.
+
+- Nos menus e aparelhos o controle vira tecla: direcional são as setas, A é Enter, B é Esc.
+  Por isso uma tela nova que funciona com setas, Enter e Esc já funciona no controle.
+- `joyOn` diz qual foi o último usado. Dicas na tela usam `keyName(B_...)` para ações e
+  `hintText("[SETAS] ... [ENTER] ...")` para telas, e os dois trocam o texto sozinhos.
+- Os nomes dos botões seguem a marca do controle, em `joyLabel`.
 
 ## Acrescentar uma época
 
@@ -71,10 +90,12 @@ O save guarda a época como número. Pôr a nova no meio do enum muda o signific
 | Etapa | O que faz |
 |---|---|
 | Luz indireta (`src/bake.cpp`) | traça raios na CPU e guarda a luz em uma grade de sondas |
-| Geometria e sombras | sol com mapa de 4096, lâmpadas com sombra em cubo |
+| Geometria e sombras | sol com mapa de até 4096, lâmpadas com sombra em cubo |
 | Iluminação | materiais, reflexos em tela, névoa com volume |
 | Acabamento | antisserrilhado temporal, brilho, exposição automática, cor da época |
 | Salto | esfera que troca uma época pela outra, com chiado e imagem rolando |
+
+As opções de sombras, reflexos, névoa e oclusão entram por `Renderer::setQuality`.
 
 Os shaders ficam todos em `src/shaders.hpp`. Um erro neles aparece no terminal ao abrir o jogo.
 
@@ -115,13 +136,21 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `usar texto` | usa a interação cujo rótulo contém o texto |
 | `saltar ano`, `saltar_nao ano` | salta, ou confere que o salto é recusado |
 | `tecla A B ...` | aperta teclas |
+| `clicar x y` | clica em um ponto da tela, com 1080 de altura |
+| `modo nome` | abre `menu`, `pausa`, `config`, `teclas`, `bloco`, `creditos` ou `play` |
+| `botao A B ...` | aperta botões do controle: `A B X Y LB RB LT RT L3 R3 VIEW MENU CIMA BAIXO ESQ DIR` |
+| `eixo número valor segundos` | segura um analógico (0 e 1 esquerdo, 2 e 3 direito); com segundos negativos, não solta |
+| `conectar`, `desconectar` | liga ou tira o controle virtual |
 | `erguer`, `calibrar`, `baixar` | mexe na Lata |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
-| `conferir campo valor` | falha se o `State` não tiver esse valor |
+| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `foto nome` | grava uma imagem na pasta de saída |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |
 | `medir` | mede o tempo por quadro |
+
+Com `--controle`, o SDL cria um controle virtual e o jogador automático anda, mira a Lata, resolve os
+painéis e salta por ele. `tecla` com setas, Enter, Esc e números também vira botão.
 
 O teste usa a pasta de saída para os saves, então não toca na partida de quem joga.
 

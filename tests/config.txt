@@ -1,0 +1,60 @@
+# Configurações abertas pelo ESC durante a partida, com teclado e mouse.
+novo
+esperar 1
+tecla Escape
+conferir modo 3
+tecla Down Down Return
+conferir modo 4
+conferir aba 0
+# Vídeo: FPS máximo pelas setas do teclado, depois pelo mouse (→ aumenta, ← e botão direito diminuem)
+tecla Down Down Right Right Right
+conferir fpsmax 75
+clicar 1545 368
+conferir fpsmax 90
+clicar 1270 368
+conferir fpsmax 75
+foto video
+# Qualidade: tudo no mínimo e de volta
+tecla Down Down Down Left Left Down Left Down Left Left
+conferir sombra 0
+foto minimo
+tecla Escape Escape
+conferir modo 2
+foto cena_minimo
+tecla Escape Down Down Return
+clicar 600 860
+conferir sombra 2
+conferir fpsmax 0
+tecla Escape Escape
+foto cena_padrao
+# Teclas: trocar "Usar / pegar" para G, com teclado e com mouse
+tecla Escape Down Down Return Q
+conferir modo 5
+conferir aba 3
+tecla Down Down Down Down Down Down Return
+foto espera
+tecla G
+conferir tecla6 10
+clicar 1080 592
+tecla Escape
+conferir modo 5
+conferir tecla6 10
+# Uma tecla não entra na coluna do controle
+clicar 1420 592
+tecla K
+conferir botao6 2
+tecla Escape
+conferir modo 5
+# Abas pelo mouse
+clicar 805 158
+conferir aba 1
+clicar 1115 158
+conferir aba 2
+clicar 1425 158
+conferir aba 3
+clicar 600 910
+conferir tecla6 8
+tecla Escape
+conferir modo 3
+tecla Escape
+conferir modo 2

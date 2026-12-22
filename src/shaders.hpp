@@ -196,9 +196,9 @@ void main(){
 })";
 
 static const char* FS_AO = R"(
-in vec2 uv; out float o; uniform sampler2D uG1,uD; uniform mat4 uInvVP,uVP; uniform float uNear,uFrame;
+in vec2 uv; out float o; uniform sampler2D uG1,uD; uniform mat4 uInvVP,uVP; uniform float uNear,uFrame; uniform int uK;
 void main(){ float d=texture(uD,uv).r; if(d<=0.){o=1.;return;} vec4 h=uInvVP*vec4(uv*2-1,d,1); vec3 P=h.xyz/h.w,N=normalize(texture(uG1,uv).xyz); float vz=uNear/d; float R=min(.6,vz*.3);
-  float rnd=ign(gl_FragCoord.xy+5.588*mod(uFrame,64.))*6.283; vec3 t=normalize(abs(N.y)<.9?cross(N,vec3(0,1,0)):cross(N,vec3(1,0,0))),b=cross(N,t); float occ=0.; const int K=12;
+  float rnd=ign(gl_FragCoord.xy+5.588*mod(uFrame,64.))*6.283; vec3 t=normalize(abs(N.y)<.9?cross(N,vec3(0,1,0)):cross(N,vec3(1,0,0))),b=cross(N,t); float occ=0.; int K=uK;
   for(int i=0;i<K;i++){ float a=rnd+float(i)*2.39996,u=(float(i)+.5)/float(K); float r=sqrt(u); vec3 s=t*cos(a)*r+b*sin(a)*r+N*sqrt(1.-u*.96); vec3 q=P+N*.012*min(vz,3.)+s*R*mix(.15,1.,fract(u*7.3+rnd)); vec4 c=uVP*vec4(q,1); vec2 su=c.xy/c.w*.5+.5; float sd=uNear/max(texture(uD,su).r,1e-6); float dz=c.w-sd; occ+=dz>.004*vz?smoothstep(1.,.0,dz/(R*2.)):0.; }
   o=pow(sat(1.-occ/float(K)),1.5); })";
 static const char* FS_AOBLUR = R"(
@@ -206,9 +206,9 @@ in vec2 uv; out float o; uniform sampler2D uAO,uD; uniform float uNear;
 void main(){ vec2 px=1./vec2(textureSize(uAO,0)); float z=uNear/max(texture(uD,uv).r,1e-6),s=0.,w=0.; for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){ vec2 u=uv+(vec2(x,y)+.5)*px; float zz=uNear/max(texture(uD,u).r,1e-6); float k=max(0.,1.-abs(zz-z)/(z*.04+.01))+1e-4; s+=texture(uAO,u).r*k; w+=k; } o=s/w; })";
 
 static const char* FS_FOG = R"(
-in vec2 uv; out vec4 o; uniform sampler2D uD; uniform mat4 uInvVP; uniform vec4 uFog; uniform vec3 uFogCol; // densidade, decaimento, sol, luzes
+in vec2 uv; out vec4 o; uniform sampler2D uD; uniform mat4 uInvVP; uniform vec4 uFog; uniform vec3 uFogCol; uniform int uK; // densidade, decaimento, sol, luzes
 void main(){ float d=texture(uD,uv).r; vec4 h=uInvVP*vec4(uv*2-1,max(d,1e-5),1); vec3 P=h.xyz/h.w; vec3 rd=P-uCam; float len=length(rd); rd/=len; len=min(len,46.);
-  const int K=22; float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float T=1.; vec3 S=vec3(0); float g=.55,cs=dot(rd,uSunDir); float ph=(1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*cs,1.5))+.03; float t0=0.; int n=int(cnt.x);
+  int K=uK; float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float T=1.; vec3 S=vec3(0); float g=.55,cs=dot(rd,uSunDir); float ph=(1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*cs,1.5))+.03; float t0=0.; int n=int(cnt.x);
   for(int i=0;i<K;i++){ float u=(float(i)+rnd)/float(K); float t=len*u*u; float dt=len*(2.*u)/float(K); vec3 p=uCam+rd*t; float de=uFog.x*(exp(-max(p.y,0.)*uFog.y))*(.55+.9*texture(uNoise,p*.06+vec3(uTime*.006,0,uTime*.004)).r);
     vec3 a=giA(p)*.10*uFogCol; a+=uSunCol*ph*uFog.z*sunVis(p,vec3(0),fract(rnd+float(i)*.37),1);
     for(int k=0;k<n;k++){ vec3 l; float at=lightAtt(k,p,true,l); if(at>.001) a+=L[k].col.rgb*min(at,6.)*.055*uFog.w; }

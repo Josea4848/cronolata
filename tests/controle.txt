@@ -1,0 +1,138 @@
+# Controle: menus, abas, troca de botões, pausa e telas, só com um controle virtual (use com --controle).
+modo menu
+conferir controle 0
+botao BAIXO
+conferir controle 1
+conferir linha 1
+foto menu
+botao CIMA
+# Configurações: abas com LB e RB, valores com o direcional
+modo config
+conferir aba 0
+foto video
+botao BAIXO BAIXO DIR DIR
+conferir fpsmax 60
+botao ESQ
+conferir fpsmax 30
+botao BAIXO BAIXO BAIXO ESQ ESQ
+conferir sombra 0
+botao DIR DIR
+conferir sombra 2
+botao RB
+conferir aba 1
+botao BAIXO DIR
+conferir sens 110
+foto jogo
+botao RB
+conferir aba 2
+foto som
+botao RB
+conferir aba 3
+conferir modo 5
+# Troca: "Usar / pegar" (6) passa para RB no controle; o teclado não muda
+botao BAIXO BAIXO BAIXO BAIXO BAIXO BAIXO DIR
+conferir linha 6
+botao A
+foto esperando
+botao RB
+conferir botao6 10
+conferir tecla6 8
+foto trocado
+# MENU cancela a troca
+botao A MENU
+conferir botao6 10
+# Andar é sempre no analógico
+botao CIMA CIMA CIMA CIMA CIMA A
+conferir modo 5
+# Restaurar volta ao padrão
+botao CIMA CIMA CIMA
+conferir linha 14
+botao A
+conferir botao6 2
+botao B
+conferir modo 1
+# Partida: andar, olhar, correr, usar, pausar e voltar
+novo
+conferir modo 2
+esperar 1
+foto dica
+ir 2.1 25.1 0.3
+olhar 2.62 0.02 25.2
+foto mira
+botao X
+conferir modo 7
+botao B
+conferir modo 2
+olhar 2.4 0.14 24.2
+botao X
+conferir device 1
+conferir lata 1
+foto lata
+botao RB
+conferir pagina 1
+botao LB
+conferir pagina 0
+botao B
+conferir lata 0
+botao MENU
+conferir modo 3
+foto pausa
+botao BAIXO BAIXO A
+conferir modo 4
+botao B
+conferir modo 3
+botao MENU
+conferir modo 2
+botao L3
+conferir correndo 0
+# Bloco de notas: lápis no analógico
+botao VIEW
+conferir modo 8
+eixo 0 0.7 0.3
+foto bloco
+botao B
+conferir modo 2
+# Salto pelo direcional, com a Lata abaixada
+ir 0 11 0.5
+botao CIMA
+conferir ano 1957
+esperar 2
+botao Y
+esperar 1
+foto epoca
+botao B
+# Tirar o controle pausa o jogo; as dicas voltam a ser do teclado
+desconectar
+conferir modo 3
+conferir controle 0
+tecla Escape
+conferir modo 2
+conectar
+botao B
+conferir controle 1
+# Lata com o controle: gatilho direito salta, direcional muda de página, analógico direito olha
+estado device 1 jumps 3 cart77 2 cart40 2
+camera 1957 -9 0 4.6 60 0
+botao Y
+esperar 1
+conferir lata 1
+botao RT
+conferir ano 2089
+esperar 2
+botao DIR DIR DIR
+conferir pagina 3
+botao DIR
+conferir pagina 0
+botao B
+conferir lata 0
+foto antes_de_olhar
+eixo 2 1 0.5
+foto olhou
+eixo 3 -1 0.3
+foto olhou_para_cima
+# L3 corre até o analógico voltar ao centro
+eixo 1 -1 -0.1
+botao L3
+conferir correndo 1
+eixo 1 0 0.1
+conferir correndo 0

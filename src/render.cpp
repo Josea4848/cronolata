@@ -101,14 +101,15 @@ void Renderer::setTexArray(const std::vector<Canvas>& L) {
     for (size_t k = 0; k < L.size(); k++) glTextureSubImage3D(texArr, 0, 0, 0, (int)k, w, h, 1, GL_RGBA, GL_UNSIGNED_BYTE, L[k].px.data());
     glGenerateTextureMipmap(texArr); glTextureParameteri(texArr, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTextureParameteri(texArr, GL_TEXTURE_MAG_FILTER, GL_LINEAR); glTextureParameteri(texArr, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTextureParameteri(texArr, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); glTextureParameterf(texArr, 0x84FE, 8.f);
 }
-static const int CUBE_RES = 512, SUN_RES = 4096;
+bool Renderer::setQuality(int sh, bool refl, int li) { static const int SU[3] = {1024, 2048, 4096}, CU[3] = {128, 256, 512}, AN[3] = {5, 8, 12}, FN[3] = {8, 14, 22}; ssr = refl; aoN = AN[li]; fogN = FN[li]; bool ch = sunRes != SU[sh]; sunRes = SU[sh]; cubeRes = CU[sh]; return ch; }
+void Renderer::dropShadows(EraGpu& e) { if (e.sunTex) glDeleteTextures(1, &e.sunTex); if (e.cubeTex) glDeleteTextures(1, &e.cubeTex); e.sunTex = e.cubeTex = 0; e.cubes = 0; }
 void Renderer::prepareEra(EraGpu& e) {
     if (!e.sunTex) {
-        e.sunTex = tex2D(SUN_RES, SUN_RES, GL_DEPTH_COMPONENT32F); glTextureParameteri(e.sunTex, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE); glTextureParameteri(e.sunTex, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+        e.sunTex = tex2D(sunRes, sunRes, GL_DEPTH_COMPONENT32F); glTextureParameteri(e.sunTex, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE); glTextureParameteri(e.sunTex, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
         float b[4] = {1, 1, 1, 1}; glTextureParameteri(e.sunTex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER); glTextureParameteri(e.sunTex, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER); glTextureParameterfv(e.sunTex, GL_TEXTURE_BORDER_COLOR, b);
     }
     int n = 0; for (auto& l : e.lights) n += l.shadow; n = std::max(n, 1);
-    if (n > e.cubes) { if (e.cubeTex) glDeleteTextures(1, &e.cubeTex); e.cubes = n; glCreateTextures(GL_TEXTURE_CUBE_MAP_ARRAY, 1, &e.cubeTex); glTextureStorage3D(e.cubeTex, 1, GL_DEPTH_COMPONENT16, CUBE_RES, CUBE_RES, n * 6);
+    if (n > e.cubes) { if (e.cubeTex) glDeleteTextures(1, &e.cubeTex); e.cubes = n; glCreateTextures(GL_TEXTURE_CUBE_MAP_ARRAY, 1, &e.cubeTex); glTextureStorage3D(e.cubeTex, 1, GL_DEPTH_COMPONENT16, cubeRes, cubeRes, n * 6);
         glTextureParameteri(e.cubeTex, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTextureParameteri(e.cubeTex, GL_TEXTURE_MAG_FILTER, GL_LINEAR); glTextureParameteri(e.cubeTex, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE); glTextureParameteri(e.cubeTex, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL); }
     e.shadowDirty = true;
 }
@@ -125,8 +126,8 @@ void Renderer::updateShadows(EraGpu& e, const std::vector<DynItem>& dyn) {
     auto drawAll = [&](const mat4& vp, vec3 lp, float r) { sShadow.m4("uVP", vp); sShadow.m4("uM", mat4()); glBindVertexArray(e.mesh.vao); glDrawElements(GL_TRIANGLES, e.mesh.nOpaque, GL_UNSIGNED_INT, nullptr);
         for (auto& d : dyn) { if (!d.shadow) continue; vec3 c = xpoint(d.M, d.mesh->box.center()); if (length(c - lp) > r + length(d.mesh->box.hi - d.mesh->box.lo)) continue; sShadow.m4("uM", d.M); glBindVertexArray(d.mesh->vao); glDrawElements(GL_TRIANGLES, d.mesh->nOpaque, GL_UNSIGNED_INT, nullptr); } };
     glBindFramebuffer(GL_FRAMEBUFFER, fShadow);
-    if (dot(e.look.sunCol, vec3{1, 1, 1}) > 0) { glNamedFramebufferTexture(fShadow, GL_DEPTH_ATTACHMENT, e.sunTex, 0); glViewport(0, 0, SUN_RES, SUN_RES); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 2); drawAll(sunMatrix(e.look), {0, 0, 0}, 1e5f); glDisable(GL_POLYGON_OFFSET_FILL); }
-    static const vec3 D[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}, U[6] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}}; int idx = 0; glViewport(0, 0, CUBE_RES, CUBE_RES);
+    if (dot(e.look.sunCol, vec3{1, 1, 1}) > 0) { glNamedFramebufferTexture(fShadow, GL_DEPTH_ATTACHMENT, e.sunTex, 0); glViewport(0, 0, sunRes, sunRes); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 2); drawAll(sunMatrix(e.look), {0, 0, 0}, 1e5f); glDisable(GL_POLYGON_OFFSET_FILL); }
+    static const vec3 D[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}, U[6] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}}; int idx = 0; glViewport(0, 0, cubeRes, cubeRes);
     for (auto& l : e.lights) { if (!l.shadow) continue; mat4 P = persp01(PI / 2, 1, 0.04f, l.radius); for (int f = 0; f < 6; f++) { glNamedFramebufferTextureLayer(fShadow, GL_DEPTH_ATTACHMENT, e.cubeTex, 0, idx * 6 + f); glClear(GL_DEPTH_BUFFER_BIT); drawAll(P * lookDir(l.pos, D[f], U[f]), l.pos, l.radius); } idx++; }
 }
 void Renderer::bindEra(EraGpu& e) { glBindTextureUnit(8, noise); glBindTextureUnit(9, e.sunTex); glBindTextureUnit(10, e.cubeTex); for (int k = 0; k < 3; k++) glBindTextureUnit(11 + k, e.gi[k]); glBindBufferBase(GL_UNIFORM_BUFFER, 0, ubo); }
@@ -150,12 +151,12 @@ void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, con
     draw(e.mesh, mat4(), k.age, 1, 0); for (auto& d : dyn) draw(*d.mesh, d.M, d.age, d.emis, 1);
     glDisable(GL_DEPTH_TEST);
     glBindTextureUnit(4, r.g0); glBindTextureUnit(5, r.g1); glBindTextureUnit(6, r.g2); glBindTextureUnit(7, r.d);
-    if (main) { sAO.use(); sAO.i("uG1", 5); sAO.i("uD", 7); sAO.m4("uVP", VP); sAO.m4("uInvVP", invVP); sAO.f("uNear", nearZ); sAO.f("uFrame", (float)(frame % 512)); glBindFramebuffer(GL_FRAMEBUFFER, r.fA); full();
+    if (main) { sAO.use(); sAO.i("uG1", 5); sAO.i("uK", aoN); sAO.i("uD", 7); sAO.m4("uVP", VP); sAO.m4("uInvVP", invVP); sAO.f("uNear", nearZ); sAO.f("uFrame", (float)(frame % 512)); glBindFramebuffer(GL_FRAMEBUFFER, r.fA); full();
         sAOB.use(); glBindTextureUnit(14, r.ao); sAOB.i("uAO", 14); sAOB.i("uD", 7); sAOB.f("uNear", nearZ); glBindFramebuffer(GL_FRAMEBUFFER, r.fA2); full(); }
     // Iluminação
-    glDepthMask(GL_FALSE); glBindFramebuffer(GL_FRAMEBUFFER, r.fH); glNamedFramebufferTexture(r.fH, GL_DEPTH_ATTACHMENT, 0, 0); Shader& l = sLight; l.use(); sceneUniforms(l, e, cam); l.i("uG0", 4); l.i("uG1", 5); l.i("uG2", 6); l.i("uD", 7); glBindTextureUnit(14, r.ao2); l.i("uAO", 14); glBindTextureUnit(15, hist[histI]); l.i("uHist", 15); l.i("uSSR", main && !resetTAA && !warped); full();
+    glDepthMask(GL_FALSE); glBindFramebuffer(GL_FRAMEBUFFER, r.fH); glNamedFramebufferTexture(r.fH, GL_DEPTH_ATTACHMENT, 0, 0); Shader& l = sLight; l.use(); sceneUniforms(l, e, cam); l.i("uG0", 4); l.i("uG1", 5); l.i("uG2", 6); l.i("uD", 7); glBindTextureUnit(14, r.ao2); l.i("uAO", 14); glBindTextureUnit(15, hist[histI]); l.i("uHist", 15); l.i("uSSR", ssr && main && !resetTAA && !warped); full();
     if (main) { // névoa em meia resolução
-        glBindFramebuffer(GL_FRAMEBUFFER, r.fF); glViewport(0, 0, (r.w + 1) / 2, (r.h + 1) / 2); sFog.use(); sceneUniforms(sFog, e, cam); sFog.i("uD", 7); sFog.v4("uFog", k.fog); sFog.v3("uFogCol", k.fogCol); full();
+        glBindFramebuffer(GL_FRAMEBUFFER, r.fF); glViewport(0, 0, (r.w + 1) / 2, (r.h + 1) / 2); sFog.use(); sceneUniforms(sFog, e, cam); sFog.i("uD", 7); sFog.i("uK", fogN); sFog.v4("uFog", k.fog); sFog.v3("uFogCol", k.fogCol); full();
         glBindFramebuffer(GL_FRAMEBUFFER, r.fH); glViewport(0, 0, r.w, r.h); glEnable(GL_BLEND); glBlendFuncSeparate(GL_ONE, GL_SRC_ALPHA, GL_ZERO, GL_ONE); sFogA.use(); glBindTextureUnit(15, r.fog); sFogA.i("uFogT", 15); sFogA.i("uD", 7); sFogA.f("uNear", nearZ); full(); glDisable(GL_BLEND); }
     // Vidro e partículas
     glEnable(GL_BLEND); glNamedFramebufferTexture(r.fH, GL_DEPTH_ATTACHMENT, r.d, 0); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_GREATER); Shader& q = sGlass; q.use(); sceneUniforms(q, e, cam); q.v3("uDust", k.dust); q.f("uWind", 0); glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);

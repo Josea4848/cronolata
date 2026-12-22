@@ -13,11 +13,14 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_JUMP, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int full = 1, vsync = 1, fpsMax = 0, fpsMin = 0, scale = 100, fov = 75, sens = 100, invY = 0, bob = 1, shake = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90;
+    int full = 1, vsync = 1, fpsMax = 0, fpsMin = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2;
     int bind[B_N];  // código de tecla do SDL, ou 1000 + botão do mouse
+    int joy[B_N];   // botão do controle, ou JOY_AXIS + eixo do gatilho; -1 = nenhum
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const;
 };
+constexpr int JOY_AXIS = 100;  // somado ao eixo do gatilho nos códigos de botão
 std::string bindLabel(int code);
+std::string joyLabel(int code, SDL_Gamepad* gp);  // nome do botão conforme a marca do controle
 
 enum Mode { G_LOADING, G_MENU, G_PLAY, G_PAUSE, G_SETTINGS, G_BINDS, G_STATION, G_PAPER, G_PAD, G_CREDITS };
 enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_N };
@@ -46,6 +49,12 @@ struct Game {
     bool init(int w, int h); void shutdown(); void resize(int w, int h);
     void update(float dt); void render();
     void key(SDL_Scancode k, bool down, bool rep); void text(const char* t); void mouseMove(float dx, float dy, float x, float y); void mouseButton(int b, bool down); void wheel(float y); void action(int bind);
+    // Controle (src/gamepad.cpp)
+    SDL_Gamepad* gp = nullptr; bool joyOn = false, joyHeld[B_N] = {}, joyRun = false, dpad[4] = {}; float ax[6] = {}; int navDir = 0; float navT = 0, rumbleN = 0;
+    void joyEvent(const SDL_Event& e); void joyButton(int code, bool down); void joyUpdate(float d); void joyClear(); void device(bool joy); vec2 joyStick(int axis) const; bool on(int b) const { return held[b] || joyHeld[b]; }
+    std::string keyName(int bind) const; std::string hintText(std::string t) const;
+    // Configurações
+    int tab = 0, bindCol = 0; bool hoverOn = false; void setTab(int t); int tabAt() const; void drawTabs(); std::string setValue(int id) const; void applyGfx();
     // Regras
     void newGame(); void save(); bool load(); bool hasSave() const; void changed(); void rebuild(int e, bool sync); std::string signature(int e) const;
     bool available(int e) const { return s.device && (e == E57 || e == E89 || (e == E77 && s.cart77 == 2) || (e == E40 && s.cart40 == 2)); }
@@ -54,7 +63,7 @@ struct Game {
     bool freeCam = false; Camera freeC;  // retrato de modelo, sem mão nem textos (jogador automático)
     Camera camera() const; Camera menuCam() const; int menuEra() const; void movePlayer(); void findTarget(); void updateLata(); void dynList(int e, std::vector<DynItem>& out); void viewModel(std::vector<DynItem>& out, const Camera& c); void animate(); void lights(int e); void particles(int e, vec3 cam); bool calibrating() const { return raised && (s.cart77 == 1 || s.cart40 == 1); } vec3 waveGoal() const;
     // Telas
-    void drawLata(); void drawStation(int st, bool live); void drawFaces(); bool facesDirty = true; void stationKey(SDL_Scancode k, bool rep); void drawHud(); void drawMenu(); void drawSettings(); void drawBinds(); void drawPaper(); void drawPad(); void drawCredits(); void drawLoading(); void menuKey(SDL_Scancode k); void menuPick(int i); std::vector<std::string> menuItems() const; void adjust(int row, int dir); void setMode(Mode m); void startHack(); void savePad(); void loadPad(); int hoverRow(float x0, float x1, float y0, float step, int n) const;
+    void drawLata(); void drawStation(int st, bool live); void drawFaces(); bool facesDirty = true; void stationKey(SDL_Scancode k, bool rep); void drawHud(); void drawMenu(); void drawSettings(); void drawBinds(); void drawPaper(); void drawPad(); void drawCredits(); void drawLoading(); void menuKey(SDL_Scancode k); void menuPick(int i); std::vector<std::string> menuItems() const; void adjust(int id, int dir); void setMode(Mode m); void startHack(); void savePad(); void loadPad(); int hoverRow(float x0, float x1, float y0, float step, int n) const;
     // Trabalho em segundo plano (luz indireta)
     struct Job { int era, gen; MeshData mesh; std::vector<Light> lights; Look look; }; struct Done { int era, gen; GIData gi; }; std::deque<Job> jobs; std::vector<Done> done; std::mutex mx; std::condition_variable cv; std::thread worker; std::atomic<bool> stopWorker{false}, cancelGI{false}; int curJob = -1; void workerMain(); void queueGI(int e); void collectGI(); int giLeft = 0; bool busyGI() { std::lock_guard<std::mutex> l(mx); return curJob >= 0 || !jobs.empty() || !done.empty(); }
 };
