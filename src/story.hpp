@@ -1,7 +1,7 @@
 // Todo o texto do jogo.
 #pragma once
 #include <string>
-enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_VALDIR, K_P_GUARANA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LOOKN };
+enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_VALDIR, K_P_GUARANA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LAREIRA, K_LAREIRA89, K_LAREIRA40, K_BUSTO, K_CABECA, K_ORGANO, K_GLOBO, K_TELESC, K_VITROLA, K_PENDULO, K_PENDULO77, K_CADEIRA, K_DISCURSO, K_FOTOS, K_LUSTRE, K_LOOKN };
 static const char* const LOOKS[K_LOOKN] = {
     "Ford Átomo 57, bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.",
     "O carro do diretor. Motor ligado, porta aberta, ninguém dentro. Ele nem chegou a sair da vaga.",
@@ -64,6 +64,21 @@ static const char* const LOOKS[K_LOOKN] = {
     "CÉREBRO 57: quatro armários, duas fitas e menos memória do que um bilhete na geladeira.",
     "Relógio de sol. O único da estação que nunca precisou de conserto, e o único que ninguém consulta.",
     "O espelho-d'água do jardim. Reflete o céu da época em que você está, o que já é mais do que muito relógio faz.",
+    "Lareira de pedra da serra. Em cima, uma fila de prêmios de Melhor Diretor da Estação. Nunca houve outro candidato.",
+    "Cinza fria. Alguém queimou aqui os prêmios de Melhor Diretor e, depois, as cadeiras.",
+    "A última brasa apagou há mais de um século. Hoje quem mora aqui é uma samambaia.",
+    "Dr. Anselmo Ferraz em bronze. O escultor pediu para não assinar.",
+    "A cabeça do V.A.L.D.I.R. I, empalhada com algodão e jornal. O V.A.L.D.I.R. atual não entra nesta sala.",
+    "Organograma da estação. Todas as setas saem do Dr. Ferraz, e quase todas voltam para ele.",
+    "Globo terrestre. Abre ao meio e guarda conhaque. A geografia ficou em segundo plano.",
+    "Telescópio de latão, apontado para a serra. O Dr. Ferraz desistiu das estrelas: elas não obedecem.",
+    "Vitrola hi-fi. No prato, \"Grandes Discursos do Dr. Ferraz\", lado A. O lado B são os aplausos.",
+    "Relógio de pêndulo, cinco minutos atrasado. Os outros relógios da estação foram acertados por ele.",
+    "23h47. O pêndulo parou inclinado, no meio do caminho, e não cai.",
+    "As cadeiras das visitas são dez centímetros mais baixas. Alguém serrou as pernas com muito capricho.",
+    "O discurso de amanhã, com fita e tudo. A Dra. Íris é citada na penúltima página, logo depois do estacionamento.",
+    "Dr. Ferraz corta a fita, cumprimenta alguém muito parecido com o Dr. Ferraz, ensina o robô e explica o foguete.",
+    "O lustre caiu bem em cima do tapete. Pelo menos acertou o centro.",
 };
 enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_CAPS, N_LIVRO, N_NOTES };
 struct NoteText { const char* title; const char* body; };

@@ -231,7 +231,7 @@ uniform mat4 uVP; uniform vec3 uRight,uUp; out vec2 q; out vec4 c; flat out vec4
 void main(){ vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*2-1; q=v; k=aK; float cs=cos(aK.y),sn=sin(aK.y); vec2 r=vec2(v.x*cs-v.y*sn*aK.z,v.x*sn+v.y*cs*aK.z)*aP.w; vec3 w=aP.xyz+uRight*r.x+uUp*r.y; vec3 li=mix(vec3(1),giA(aP.xyz)*.35+uSunCol*.12*sunVis(aP.xyz,vec3(0),.2,1),aK.w); c=vec4(aC.rgb*li,aC.a); gl_Position=uVP*vec4(w,1); vz=gl_Position.w; })";
 static const char* FS_PART = R"(
 in vec2 q; in vec4 c; flat in vec4 k; in float vz; out vec4 o; uniform sampler2D uD; uniform float uNear; 
-void main(){ float r=length(q); float a; int t=int(k.x+.5); if(t==0) a=smoothstep(1.,.0,r); else if(t==1){ float n=texture(uNoise,vec3(q*.22+k.y,k.y*.3)).r; a=smoothstep(1.,.15,r+(n-.5)*.9)*.8; } else if(t==2) a=smoothstep(1.,.7,abs(q.x)*2.2+q.y*q.y); else a=step(r,.8);
+void main(){ float r=length(q); float a; int t=int(k.x+.5); if(t==0) a=smoothstep(1.,.0,r); else if(t==1){ float n=texture(uNoise,vec3(q*.22+k.y,k.y*.3)).r; a=smoothstep(1.,.15,r+(n-.5)*.9)*.8; } else if(t==2) a=smoothstep(1.,.7,abs(q.x)*2.2+q.y*q.y); else if(t==4){ float y=q.y*.5+.5; float n=texture(uNoise,vec3(q.x*.18+k.z*.37,y*.35-uTime*.55,k.z*.21)).r-.5; float x=abs(q.x+n*1.5*y); float w=.62*sqrt(sat(y*5.))*pow(max(1.-y,0.),.75); a=smoothstep(w,w*.25,x)*smoothstep(0.,.12,y)*step(.001,w); } else a=step(r,.8);
   float sd=uNear/max(texelFetch(uD,ivec2(gl_FragCoord.xy),0).r,1e-6); a*=sat((sd-vz)/(t==1?.6:.05))*sat((vz-.25)*3.); a*=abs(c.a); if(a<.002) discard; o=c.a<0.?vec4(c.rgb*a,0.):vec4(c.rgb*a,a); })";
 
 // ---------------------------------------------------------------- Pós

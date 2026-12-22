@@ -54,7 +54,7 @@ struct Props : MeshB {
     void coatRack(vec3 p, bool clothes);
     void trashCan(vec3 p, vec3 c, bool lying);
     void extinguisher(vec3 p, vec3 n);
-    void framed(vec3 c, vec3 n, float w, float h, int layer, vec3 frame, float tilt = 0);
+    void framed(vec3 c, vec3 n, float w, float h, int layer, vec3 frame, float tilt = 0, vec2 uv0 = {0, 0}, vec2 uv1 = {1, 1});
     void sputnik(vec3 p, float drop, float r, float emis);
     void sunClock(vec3 c, vec3 n, float r);
     void fumeHood(vec3 p, float yaw, float emis);
@@ -87,6 +87,18 @@ struct Props : MeshB {
     void papers(vec3 p, int n, float r);
     void boxes(vec3 p, float yaw, int n, uint32_t seed);
     void medCross(vec3 c, vec3 n);
+    // Sala do Dr. Ferraz (office.cpp).
+    void fireplace(vec3 p, float w, float h, int fire);
+    void award(vec3 p, int kind, float s);
+    void chandelier(vec3 p, float drop, float r, float emis);
+    void bust(vec3 p, float yaw);
+    void pendulumClock(vec3 p, float yaw, int face, float swing);
+    void telescope(vec3 p, float yaw, float pitch);
+    void globeBar(vec3 p, float yaw, bool open);
+    void hifi(vec3 p, float yaw, float emis);
+    void robotTrophy(vec3 c, vec3 n);
+    void flagStand(vec3 p, float yaw, int kind, bool bare);
+    void speech(vec3 p, float yaw);
     // Jardim e paisagem (garden.cpp).
     void leafCard(vec3 o, vec3 ex, vec3 ey, int layer, vec3 shadeN);  // folha desenhada, presa pelo canto
     void blade(vec3 p, vec3 d, float len, float w, float droop, vec3 c0, vec3 c1, float fold = .25f);

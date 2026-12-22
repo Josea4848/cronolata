@@ -35,6 +35,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
 | Terreno, estrada e mata | `landY`, `roadZ` e `Build::ground`, em `src/world.cpp` |
 | Jardim | `BEDS` (canteiros) e `Build::garden`, em `src/world.cpp`; as plantas estão em `src/garden.cpp` |
+| Sala do diretor | `Build::diretoria` (paredes, teto, papel de parede) e `Build::furnish` (móveis), em `src/world.cpp`; os modelos estão em `src/office.cpp` |
 | Letreiro e fonte da Estação | `src/aurora.cpp` |
 | Placas das salas | `Build::signAt`, em `src/world.cpp` |
 | Filtro de imagem | tabela `LV` em `Renderer::finish` (`src/render.cpp`) e `uFilt` em `FS_FINAL` (`src/shaders.hpp`) |

@@ -120,6 +120,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
+| `src/office.cpp` | sala do diretor: lareira, lustre, busto, globo, telescópio, vitrola e afins |
 | `src/aurora.cpp` | o letreiro da Estação, com fonte própria |
 | `src/audio.cpp` | sons e música, tudo sintetizado |
 | `src/bot.cpp`, `tests/` | jogador automático e seus roteiros |
