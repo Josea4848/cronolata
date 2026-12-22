@@ -14,7 +14,7 @@ float para(Draw2D& d, float x, float y, float sz, float lh, int cols, const std:
 const char* ERA_SUB[ERA_N] = {"véspera da inauguração", "dia do acidente, 23h47", "depois do Clarão", "a mata venceu", "o futuro consertado"};
 const Era ORD[4] = {E57, E77, E89, E40};
 int ordOf(int e) { for (int i = 0; i < 4; i++) if (ORD[i] == e) return i; return 0; }
-const char* CLUE[7] = {"Planta de 1957: anel ALFA marca 2 h", "Parede queimada de 2089: anel BETA marca 7 h", "Fungos de 2240: anel GAMA marca 10 h", "Calendário de 1957: inauguração no dia 17", "Troféu de 1977: 42º Congresso", "Atrás do retrato, 2089: 08", "Parede do saguão, 2089: LAB = 4719"};
+const char* CLUE[7] = {"Planta de 1957: anel ALFA marca 2 h", "Parede queimada de 2089: anel BETA marca 7 h", "Fungos de 2240: anel GAMA marca 10 h", "Calendário de 1957: inauguração no dia 17", "Troféu de 1977: 42º Congresso", "Atrás do retrato, 2089: riscos no reboco", "Saguão, 2089: rabiscos atrás do cartaz"};
 }  // namespace
 
 // ---------------------------------------------------------------- Crono-Lata (640 x 480)
