@@ -279,8 +279,9 @@ void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floo
   c=aces(c); c=pow(c,vec3(1./2.2)); c=pow(max(c*uGain+uLift*(1.-c),0.),vec3(uGamma)); c=mix(vec3(luma(c)),c,uSatu);
   float g=h12(gl_FragCoord.xy+fract(uTime*7.13)*511.)-.5; c+=g*.028*(1.-.5*luma(c));
   if(F>0.){ // filme granulado visto num monitor velho: contraste, grão, poucos tons com pontilhado, linhas e uma faixa que passa devagar
-    float k=F*mix(.35,1.,raw),l=luma(c); c=mix(c,c*c*(3.-2.*c),.34*k); c=mix(vec3(l),c,1.-.10*k); c*=1.-.30*k*smoothstep(.10,.62,r2); float t=floor(uTime*24.); vec2 s=cell+vec2(fract(t*.317)*733.,fract(t*.731)*419.); float n=h12(s)+h12(s+61.7)-1.; c+=n*(.125*k)*(1.-.55*l)+(vec3(h12(s+7.1),h12(s+19.3),h12(s+37.9))-.5)*.035*k;
-    ivec2 b=ivec2(cell)&3; int m=b.x^b.y; float by=(float(((m&1)<<3)|((b.y&1)<<2)|(m&2)|((b.y&2)>>1))+.5)/16.-.5; c=mix(c,floor(c*uFilt.w+.5+by)/uFilt.w,.7*k*raw);
+    float k=F*mix(.35,1.,raw),l=luma(c); c=mix(c,c*c*(3.-2.*c),.34*k); c=mix(vec3(l),c,1.-.10*k); c*=1.-.30*k*smoothstep(.10,.62,r2); float t=floor(uTime*24.); vec2 s=floor(gl_FragCoord.xy/floor(uFilt.x*.5+.5))+vec2(fract(t*.317)*733.,fract(t*.731)*419.); float n=h12(s)+h12(s+61.7)-1.; c+=n*(.058*k)*(.45+.55*smoothstep(0.,.35,l)-.4*l)+(vec3(h12(s+7.1),h12(s+19.3),h12(s+37.9))-.5)*.012*k;  // grão mais fino que o bloco e mais fraco no escuro
+   
+    ivec2 b=ivec2(cell)&3; int m=b.x^b.y; float by=(float(((m&1)<<3)|((b.y&1)<<2)|(m&2)|((b.y&2)>>1))+.5)/16.-.5; c=mix(c,floor(c*uFilt.w+.5+by)/uFilt.w,.45*k*raw);
     float ln=.5+.5*cos(gl_FragCoord.y/uFilt.z*2.*PI); c*=1.-.20*k*ln+.07*k; c*=1.+.05*k*smoothstep(.10,.0,abs(uv.y-fract(-uTime*.055)*1.3+.15)); c=max(c,0.); }
   if(tv>0.){ vec2 sp=floor(uv*vec2(300.*uAspect*.75,300.)); float t=floor(uTime*60.); float n=h12(sp+vec2(fract(t*.317)*733.,fract(t*.731)*419.)); float n2=h12(vec2(floor(sp.x*.22),sp.y)+fract(t*.513)*391.); float snow=.06+1.15*mix(n,n*n2*1.7,.5); float band=.55+.45*sin(uv.y*7.-uTime*17.);
     float k=sat(st*st*1.15*band+smoothstep(.75,1.,st)); c=mix(vec3(luma(c)),c,1.-.6*st); c*=1.-seam*.94; c=mix(c,vec3(snow)*vec3(.92,1.,.96),k*.95); c+=step(1.-.06*st,n2)*st*.45;
