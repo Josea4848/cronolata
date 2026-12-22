@@ -12,6 +12,15 @@ Você acha uma lata de biscoito com tela verde que salta no tempo. O que falta e
 | **2089** | **2240** |
 | ![2089](imagens/2089.jpg) | ![2240](imagens/2240.jpg) |
 
+A Estação fica isolada em um vale da serra. O jardim é o mesmo nas quatro épocas: cuidado em
+1957, largado em 1977, morto em 2089 e tomado pela mata em 2240.
+
+| Jardim | Praça |
+|---|---|
+| ![Jardim](imagens/jardim.jpg) | ![Praça](imagens/praca.jpg) |
+| **Laboratório** | **Diretoria** |
+| ![Laboratório](imagens/laboratorio.jpg) | ![Diretoria](imagens/diretoria.jpg) |
+
 O visual de terminal verde é só da máquina do tempo. O resto da Estação é de madeira,
 esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
 
@@ -60,12 +69,12 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 
 | Com a Lata erguida | Teclado e mouse | Controle |
 |---|---|---|
-| Escolher a época | roda do mouse | direcional ↑ ↓ |
-| Saltar | clique esquerdo | A |
-| Mudar de página (salto, itens, diário, mapa) | clique direito | LB, RB |
+| Escolher a época | roda do mouse, ou clique no ano | direcional ↑ ↓ |
+| Saltar | clique na imagem, ou de novo no ano escolhido | A |
+| Mudar de página (salto, itens, diário, mapa) | clique na aba, ou botão direito | LB, RB |
 | Abaixar | Esc ou Tab | B ou Y |
-| Calibrar: frequência e amplitude | teclas de andar | analógico esquerdo |
-| Calibrar: fase, só em 2240 | Espaço e Shift | LB, RB |
+| Calibrar: frequência e amplitude | arraste as barras, ou teclas de andar | analógico esquerdo |
+| Calibrar: fase, só em 2240 | arraste a barra, ou Espaço e Shift | LB, RB |
 
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
 
@@ -82,10 +91,13 @@ Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam
 
 | Aba | Opções |
 |---|---|
-| Vídeo | tela cheia, VSync, FPS máximo, FPS mínimo, escala de resolução, sombras, reflexos, névoa e oclusão, campo de visão, mostrar FPS |
+| Vídeo | tela cheia, VSync, FPS máximo, FPS mínimo, escala de resolução, sombras, reflexos, névoa e oclusão, filtro de imagem, campo de visão, mostrar FPS |
 | Jogo | sensibilidade do mouse e do controle, inverter eixo vertical, balanço, tremor, vibração |
 | Som | volume geral, da música e dos efeitos |
 | Controles | teclas e botões |
+
+O filtro de imagem põe grão, linhas de monitor e um leve pontilhado sobre a cena: Desligado, Leve,
+Médio (padrão) ou Forte. Ele some quando você ergue a Lata ou usa um aparelho, para não atrapalhar a leitura.
 
 O FPS mínimo é uma meta: se o jogo cair abaixo dela, a resolução interna baixa sozinha, até a metade.
 
@@ -107,6 +119,8 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/gamepad.cpp` | controle: botões, analógicos, vibração |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
+| `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
+| `src/aurora.cpp` | o letreiro da Estação, com fonte própria |
 | `src/audio.cpp` | sons e música, tudo sintetizado |
 | `src/bot.cpp`, `tests/` | jogador automático e seus roteiros |
 
@@ -136,7 +150,7 @@ Abre as configurações pelo Esc e confere opções e troca de teclas, com tecla
 ```
 Confere menus, troca de botões, pausa e telas pelo controle.
 
-`tests/bloco.txt` confere o bloco de notas do mesmo jeito, sem `--controle`.
+`tests/bloco.txt` (bloco de notas) e `tests/lata.txt` (mouse na tela da Lata) rodam do mesmo jeito, sem `--controle`.
 
 ```bash
 ./cronolata --som som.wav

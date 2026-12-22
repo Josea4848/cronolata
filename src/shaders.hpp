@@ -158,8 +158,8 @@ vec3 giE(vec3 P,vec3 N){ vec3 u=(giRoom(P,N,P+N*.55)-uGIo)/uGIs; vec4 n=vec4(1,N
 vec3 giS(vec3 P,vec3 N,vec3 R){ vec3 u=(giRoom(P,N,P+R*.6)-uGIo)/uGIs; vec4 n=vec4(1,R); return max(vec3(dot(texture(uGIr,u),n),dot(texture(uGIg,u),n),dot(texture(uGIb,u),n)),0.)*uAmb; }
 vec3 giA(vec3 P){ vec3 u=(P-uGIo)/uGIs; return max(vec3(texture(uGIr,u).x,texture(uGIg,u).x,texture(uGIb,u).x),0.)*uAmb; }
 const vec2 PD[8]=vec2[](vec2(-.33,-.93),vec2(.79,-.53),vec2(-.86,.11),vec2(.12,-.15),vec2(.55,.35),vec2(-.35,.55),vec2(.22,.92),vec2(.95,.12));
-float sunVis(vec3 P,vec3 N,float rnd,int n){ vec3 q=(uSunVP*vec4(P+N*.035,1)).xyz; if(any(greaterThan(abs(q.xy),vec2(1)))) return 1.; q.xy=q.xy*.5+.5; float s=0.; float a=rnd*6.283; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));
-  for(int i=0;i<n;i++) s+=texture(uSunSh,vec3(q.xy+R*PD[i]*.00055,q.z-.0004)); return s/float(n); }
+float sunVis(vec3 P,vec3 N,float rnd,int n){ vec3 q=(uSunVP*vec4(P+N*.035,1)).xyz; if(any(greaterThan(abs(q.xy),vec2(1)))) return 1.; q.xy=q.xy*.5+.5; float s=0.; float a=rnd*6.283; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); float w=.00055*mix(5.,1.,smoothstep(.6,.95,distance(P,uCam)));  // o que está na mão mostraria os quadradinhos do mapa de sombra
+  for(int i=0;i<n;i++) s+=texture(uSunSh,vec3(q.xy+R*PD[i]*w,q.z-.0004)); return s/float(n); }
 float cubeVis(int idx,vec3 lp,float r,vec3 P,vec3 N,float rnd){ vec3 v=P+N*.045-lp; vec3 a=abs(v); float z=max(a.x,max(a.y,a.z)); float n=.04; float dref=r/(r-n)-(r*n)/(r-n)/z;
   float s=0.; vec3 t=normalize(cross(v,vec3(.3,.9,.2))),b=normalize(cross(v,t)); float ang=rnd*6.283; for(int i=0;i<4;i++){ vec2 o=PD[i*2]; o=vec2(o.x*cos(ang)-o.y*sin(ang),o.x*sin(ang)+o.y*cos(ang))*.035; s+=texture(uCubeSh,vec4(v+(t*o.x+b*o.y)*min(z,2.5),float(idx)),dref-.0006); } return s*.25; }
 float lightAtt(int i,vec3 P,bool bx,out vec3 l){ vec3 d=L[i].pr.xyz-P; float r=L[i].pr.w,dd=dot(d,d); l=vec3(0,1,0); if(dd>r*r) return 0.; if((bx||L[i].lo.w<0.)&&(any(lessThan(P,L[i].lo.xyz))||any(greaterThan(P,L[i].hi.xyz)))) return 0.;

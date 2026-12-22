@@ -30,7 +30,13 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 |---|---|
 | Textos, bilhetes, falas | `src/story.hpp` |
 | Textos dos painéis e leitores | `src/ui.cpp` |
-| Salas e objetos do cenário | `src/world.cpp` (móveis reutilizáveis em `src/props.cpp`) |
+| Paredes, portas e peças dos puzzles | a função de cada sala, em `src/world.cpp` |
+| Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
+| Terreno, estrada e mata | `landY`, `roadZ` e `Build::ground`, em `src/world.cpp` |
+| Jardim | `BEDS` (canteiros) e `Build::garden`, em `src/world.cpp`; as plantas estão em `src/garden.cpp` |
+| Letreiro e fonte da Estação | `src/aurora.cpp` |
+| Placas das salas | `Build::signAt`, em `src/world.cpp` |
+| Filtro de imagem | tabela `LV` em `Renderer::finish` (`src/render.cpp`) e `uFilt` em `FS_FINAL` (`src/shaders.hpp`) |
 | Céu, sol, névoa e cor de uma época | `eraLook`, em `src/world.cpp` |
 | Cartazes e placas | `src/textures.cpp` |
 | Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp` |
@@ -51,6 +57,15 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 5. Trate a ação em `Game::use`.
 6. Acrescente o objetivo em `Game::tasks` e a dica em `Game::hint`.
 7. Acrescente os passos em `tests/partida.txt` e rode o teste.
+
+## Acrescentar um objeto a uma sala
+
+1. Escreva o modelo como um método de `Props`: origem no chão, frente para +z.
+2. Coloque-o em `Build::furnish`. `keep(id)` decide se ele ainda existe nas ruínas e `tilt(id)` entorta
+   quadros; o mesmo `id` dá o mesmo resultado em 2089 e 2240.
+3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`.
+4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
+   próprio (`emis`), que entra na luz indireta.
 
 ## Acrescentar uma opção
 
@@ -102,7 +117,25 @@ pelo chiado; por isso o chiado precisa estar no máximo nesse instante. O som é
 
 As opções de sombras, reflexos, névoa e oclusão entram por `Renderer::setQuality`.
 
+O filtro de imagem fica em `FS_FINAL`, depois da correção de cor. Blocos e linhas têm sempre um número
+inteiro de pixels, para não formar ondas na tela. `FrameFx::fine` vai a 1 quando há algo para ler e tira
+os blocos e o pontilhado.
+
 Os shaders ficam todos em `src/shaders.hpp`. Um erro neles aparece no terminal ao abrir o jogo.
+
+## Desempenho
+
+O alvo é não passar de 5,5 ms por quadro em 1920x1080, o tempo de um monitor de 180 Hz.
+
+- `MeshData::split` divide a época em pedaços, maiores longe da Estação, e `Renderer::drawChunks` só
+  desenha os que aparecem na tela.
+- As sombras das lâmpadas só são refeitas perto do que se mexeu (`EraGpu::moved`).
+- Quando o estado muda, a época é remontada em outra thread (`Game::make`) e enviada à placa em partes
+  (`Game::pumpBuild`). A luz indireta usa menos threads enquanto alguém joga (`gentle`).
+- `Renderer::pace` impede a placa de acumular quadros e `Pace` (`src/pace.hpp`) alisa o tempo entre eles.
+  Sem isso o jogo engasga com o FPS solto, mesmo com média alta.
+
+Para medir, use `perfil`, `cadencia`, `percurso` e `refazer` no jogador automático.
 
 ## Estilo
 
@@ -152,7 +185,15 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `foto nome` | grava uma imagem na pasta de saída |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |
+| `lata x y [clique]` | leva o ponteiro do mouse a um ponto da tela da Lata (640 x 480); `arrastar x y` no lugar de `clique` segura e leva |
+| `lata ondas` | calibra arrastando as barras com o mouse |
+| `filtro n` | troca o filtro de imagem, de 0 a 3 |
 | `medir` | mede o tempo por quadro |
+| `perfil` | mede cada etapa do desenho |
+| `cadencia n` | mede o intervalo entre n quadros, como o jogador sente |
+| `percurso x z x z ...` | anda em linha reta pelos pontos e aponta o pior quadro e o lugar dele |
+| `refazer ano` | remonta uma época em segundo plano e mede o pior quadro |
+| `mapa ano` | lista as caixas de colisão (`C`) e as interações (`A`) da época |
 
 Com `--controle`, o SDL cria um controle virtual e o jogador automático anda, mira a Lata, resolve os
 painéis e salta por ele. `tecla` com setas, Enter, Esc e números também vira botão.
