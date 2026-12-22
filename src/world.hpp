@@ -1,0 +1,52 @@
+// Estado do jogo e construção do cenário: cada época é uma função pura de (época, estado).
+#pragma once
+#include <string>
+#include <vector>
+#include "render.hpp"
+
+enum Era { E57, E77, E89, E40, EFIM, ERA_N };
+inline const int ERA_YEAR[ERA_N] = {1957, 1977, 2089, 2240, 2089};
+
+enum CellLoc { CELL_BAY, CELL_HAND, CELL_CAP57, CELL_CAP77, CELL_CORE };
+
+struct State {  // tudo que é salvo
+    int era = E89;
+    float x = 0, y = 0, z = 27.2f, yaw = 0, pitch = 0;
+    int device = 0, cart77 = 0, cart40 = 0;          // cartucho: 0 não, 1 na mão, 2 calibrado
+    int labOpen = 0, dirOpen = 0, ofiOpen = 0, coreOpen = 0;
+    int sapling = 0;                                 // 1 na mão, 2 plantada
+    int safeOpen = 0, seed = 0;                      // 1 na mão, 2 no tanque
+    int hacked = 0, shield = 0, crystal = 0;         // cristal: 1 na mão, 2 no Cronotron
+    int panel = 0, cell = CELL_BAY;
+    int ring0 = 0, ring1 = 0, ring2 = 0, rings = 0, done = 0;
+    int notes = 0, jumps = 0, talks = 0, hints = 0;
+    float time = 0;
+    int& ring(int i) { return i == 0 ? ring0 : i == 1 ? ring1 : ring2; }
+    int ring(int i) const { return i == 0 ? ring0 : i == 1 ? ring1 : ring2; }
+};
+
+enum Act {
+    A_NONE, A_DEVICE, A_NOTE, A_LOOK, A_VALDIR, A_KEYPAD, A_LABDOOR, A_TLAB, A_TRECEP, A_TDIR, A_PANEL, A_SAFE, A_CONSOLE, A_CART77, A_CART40, A_SAPLING, A_BED,
+    A_VAT, A_BAY, A_CAPSULE, A_SOCKCELL, A_SOCKCRYS, A_LEVER, A_OFIBTN, A_DIRDOOR, A_RADIO, A_SHUT, A_END
+};
+struct Interact { Act a; int arg; AABB box; std::string label; };
+
+enum StationId { ST_KEYPAD, ST_LAB, ST_RECEP, ST_DIR, ST_PANEL, ST_SAFE, ST_CONSOLE, ST_N };
+struct Station { int id; vec3 c, n, up; float w, h, dist; };
+
+enum EmitType { EM_DUST, EM_SMOKE, EM_FIRE, EM_SPARK, EM_FIREFLY, EM_PETAL, EM_STEAM, EM_CORE, EM_ASH, EM_POLLEN };
+struct Emitter { EmitType t; vec3 p, ext; float rate; vec3 c{1, 1, 1}; };
+
+struct EraWorld {
+    MeshB mesh; std::vector<AABB> col; std::vector<Light> lights; Look look;
+    std::vector<Interact> acts; std::vector<Emitter> emits; std::vector<Station> stations;
+};
+Look eraLook(Era e);
+void buildEra(Era e, const State& s, EraWorld& out);
+
+// Peças móveis (malhas únicas, transformadas a cada quadro).
+enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_N };
+MeshB buildPart(Part p);
+
+// Lugares usados tanto pela construção quanto pela lógica.
+inline const vec3 POS_CORE{0, 3.35f, -12.2f}, POS_VAT{-15.6f, 0, -12.4f}, POS_CAPS{4.7f, 0, -2.3f}, POS_VALDIR{3.4f, 0, 1.6f}, POS_BAY{-14.6f, 0, 15.35f}, POS_SAFE{16.6f, 0, -13.35f};

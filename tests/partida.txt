@@ -1,0 +1,268 @@
+# Partida completa: do primeiro passo ao final, com teclas, colisão e mira de verdade.
+novo
+conferir ano 2089
+foto inicio
+ir 2.1 25.1 0.3
+olhar 2.62 0.02 25.2
+usar Ler bilhete
+foto bilhete
+tecla Escape
+olhar 2.4 0.14 24.2
+foto lata_no_chao
+usar LATA
+conferir device 1
+foto lata_erguida
+baixar
+ir 0 11 0.5
+# A entrada está soterrada em 2089: saltar para 1957
+saltar 1957
+ir 0 2 0.4
+foto saguao_1957
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+falas
+# Código do laboratório: visível em 2089
+ir -9.8 -2.9 0.3
+saltar 2089
+esperar 2
+olhar -9.4 1.6 -4
+foto codigo_2089
+saltar 1957
+esperar 1
+olhar -10.35 1.42 -3.74
+usar Digitar
+esperar 1
+tecla 1 2 3 4
+conferir labOpen 0
+tecla 4 7
+foto teclado
+tecla 1 9
+conferir labOpen 1
+esperar 2
+# Dentro do laboratório, 2089: cartucho de 1977
+ir -11 -8.5 0.4
+foto lab_1957
+saltar 2089
+esperar 1.5
+ir -8.4 -7.2 0.3
+olhar -7.55 0.1 -7.95
+foto cartucho_1977
+usar cartucho
+conferir cart77 1
+erguer
+foto calibrar_1977
+calibrar
+conferir cart77 2
+saltar 1977
+esperar 1.6
+foto lab_1977
+ir -10.6 -14.3 0.3
+olhar -10.65 1.16 -15.2
+usar terminal do lab
+esperar 1
+foto senha
+hackear
+conferir hacked 1
+esperar 0.5
+tecla Return
+foto registro
+tecla Escape Down Return
+conferir shield 1
+foto terminal_lab
+tecla Escape
+esperar 2
+# Oficina: entrar em 1957, sair em 1977
+saltar 1957
+esperar 1.5
+ir -12 9 0.5
+saltar 1977
+esperar 1.5
+foto oficina_1977
+ir -7.9 10.6 0.3
+olhar -6.75 0.95 11.4
+usar bilhete da Dra
+tecla Escape
+olhar -6.75 0.98 10.4
+usar cartucho
+conferir cart40 1
+erguer
+foto calibrar_2240
+calibrar
+conferir cart40 2
+ir -10.45 7.3 0.3
+olhar -10.45 1.35 6.2
+usar Abrir
+conferir ofiOpen 1
+esperar 2
+# Quadro de força, 1957
+saltar 1957
+esperar 1.5
+ir -16.6 9.6 0.3
+olhar -17.7 1.5 9.6
+usar Quadro
+esperar 1
+foto quadro
+circuito
+conferir panel 1
+foto quadro_ligado
+tecla Escape
+esperar 1
+# Muda de ipê
+ir 11.8 15.6 0.4
+olhar 12.24 1.15 16.9
+usar muda
+conferir sapling 1
+ir 10.7 -1.7 0.3
+olhar 10.7 0.5 -3.1
+usar Canteiro
+conferir sapling 2
+foto canteiro
+saltar 2240
+esperar 1.6
+foto ipe_2240
+ir 13.4 -7 0.5
+foto diretoria_2240
+# Pistas do cofre: uma por época, na mesma sala
+saltar 1957
+esperar 1
+ir 8.4 -8.6 0.4
+olhar 6.25 1.75 -8.6
+usar Ver calend
+foto pista_calendario
+saltar 1977
+esperar 1
+ir 14.0 -11.4 0.5
+olhar 14.6 1.0 -13.35
+usar Examinar troféu
+foto pista_trofeu
+saltar 2089
+esperar 1
+ir 12 -11.6 0.5
+olhar 12 2.15 -13.85
+usar Examinar parede
+foto pista_retrato
+saltar 1957
+esperar 1.5
+ir 16.4 -7.0 0.35
+olhar 17.35 1.05 -7
+usar terminal do diretor
+esperar 1
+tecla Return
+foto terminal_diretor
+tecla Escape Escape
+esperar 1
+ir 16.6 -12.1 0.3
+olhar 16.6 0.75 -12.9
+usar Abrir cofre
+esperar 1
+tecla 1 7 4 2 0 9
+tecla Return
+conferir safeOpen 0
+foto cofre
+tecla Down Return
+conferir safeOpen 1
+esperar 2
+olhar 16.6 0.7 -13.1
+usar Cofre
+conferir seed 1
+foto cofre_aberto
+ir 8 -5.2 0.3
+olhar 8 1.25 -4.2
+usar Destrancar
+conferir dirOpen 1
+esperar 2
+# Semente no tanque, 1957
+ir -14.2 -11.4 0.4
+olhar -15.6 1.2 -12.4
+usar Tanque
+conferir seed 2
+foto tanque_1957
+saltar 2240
+esperar 1.5
+olhar -15.6 1.2 -12.4
+foto cristal_2240
+usar Tanque
+conferir crystal 1
+# Célula: 1957, cápsula de chumbo, 1977
+saltar 1957
+esperar 1.5
+ir -14.6 13.9 0.3
+olhar -14.6 1.1 15.2
+foto baia
+usar Célula
+conferir cell 1
+saltar_nao 1977
+ir 4.4 -0.9 0.4
+olhar 4.7 0.8 -2.3
+usar Cápsula
+conferir cell 2
+foto capsula_1957
+# Pistas dos anéis: uma por época, na sala do Cronotron
+ir 3.4 -6.4 0.3
+olhar 4.4 1.3 -7.0
+usar Examinar planta
+saltar 2089
+esperar 1
+ir 4.4 -9.3 0.4
+olhar 5.8 2.4 -9.3
+usar Examinar marca
+foto anel_beta
+saltar 2240
+esperar 1
+ir -4.4 -9.3 0.4
+olhar -5.8 2.4 -9.3
+usar Examinar fungos
+foto anel_gama
+saltar 1957
+esperar 1
+# Porta blindada: entrar em 1957, abrir por dentro em 1977
+ir 1.6 -6.0 0.3
+saltar 1977
+esperar 1.6
+foto cronotron_1977
+ir 2.4 -5.4 0.3
+olhar 2.55 1.35 -4.28
+usar alavanca
+conferir coreOpen 1
+esperar 3
+ir 4.4 -0.9 0.4
+olhar 4.7 0.8 -2.3
+usar Cápsula
+conferir cell 1
+ir -2.5 -6.7 0.35
+olhar -2.5 1.0 -7.9
+usar élula
+conferir cell 4
+ir 2.5 -6.7 0.35
+olhar 2.5 1.0 -7.9
+usar ristal
+conferir crystal 2
+foto soquetes
+ir 0 -6.4 0.3
+olhar 0 1 -7.6
+usar Console
+esperar 1
+aneis 3 7 10
+tecla Return
+conferir done 0
+foto console_errado
+aneis 2 7 10
+foto console
+tecla Return
+conferir done 1
+esperar 3
+foto estabilizando
+esperar 6
+conferir era 4
+esperar 4
+foto futuro
+falas
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+foto valdir_final
+falas
+esperar 4
+foto creditos
+conferir modo 9

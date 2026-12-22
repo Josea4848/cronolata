@@ -1,0 +1,140 @@
+#include "font.hpp"
+#include "font_data.inc"
+
+static const Font MONO{mono_cw, mono_ch, mono_cols, mono_n, mono_w, mono_h, mono_pad, mono_base, mono_px, mono_cp, mono_adv, mono_px_data};
+static const Font DISP{disp_cw, disp_ch, disp_cols, disp_n, disp_w, disp_h, disp_pad, disp_base, disp_px, disp_cp, disp_adv, disp_px_data};
+const Font& fontMono() { return MONO; }
+const Font& fontDisp() { return DISP; }
+
+int Font::find(uint32_t c) const {
+    if (c >= 32 && c < 127) return (int)c - 32;
+    for (int i = 95; i < n; i++) if (cp[i] == (int)c) return i;
+    return '?' - 32;
+}
+uint32_t utf8next(const char*& s) {
+    unsigned char c = (unsigned char)*s;
+    if (!c) return 0;
+    s++;
+    if (c < 0x80) return c;
+    int n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1;
+    uint32_t v = c & (0x3F >> n);
+    while (n-- && *s) v = (v << 6) | ((unsigned char)*s++ & 0x3F);
+    return v;
+}
+int utf8len(const std::string& s) { int n = 0; for (unsigned char c : s) n += (c & 0xC0) != 0x80; return n; }
+
+std::vector<std::string> wrapText(const std::string& s, int cols) {
+    std::vector<std::string> out; std::string line, word;
+    auto flushWord = [&] {
+        if (word.empty()) return;
+        if (!line.empty() && utf8len(line) + 1 + utf8len(word) > cols) { out.push_back(line); line.clear(); }
+        if (!line.empty()) line += ' ';
+        line += word; word.clear();
+    };
+    for (char c : s) {
+        if (c == '\n') { flushWord(); out.push_back(line); line.clear(); }
+        else if (c == ' ') { if (line.empty() && word.empty()) line += ""; flushWord(); }
+        else word += c;
+    }
+    flushWord(); out.push_back(line);
+    return out;
+}
+float textWidth(const Font& f, const char* s, float size) {
+    float w = 0; while (uint32_t c = utf8next(s)) w += f.adv[f.find(c)];
+    return w * size / f.px;
+}
+
+void Canvas::put(int x, int y, vec3 c, float a, bool alphaOnly) {
+    if (x < 0 || y < 0 || x >= w || y >= h || a <= 0) return;
+    unsigned char* p = &px[(y * w + x) * 4]; a = std::min(a, 1.f);
+    if (alphaOnly) { p[3] = (unsigned char)(p[3] * (1 - a)); return; }
+    float A0 = p[3] / 255.f, A = a + A0 * (1 - a);
+    for (int i = 0; i < 3; i++) p[i] = (unsigned char)clampf((comp(c, i) * 255 * a + p[i] * A0 * (1 - a)) / A + 0.5f, 0, 255);
+    p[3] = (unsigned char)(A * 255 + 0.5f);
+}
+void Canvas::fill(vec3 c, float a) {
+    for (int i = 0; i < w * h; i++) { for (int k = 0; k < 3; k++) px[i * 4 + k] = (unsigned char)(sat(comp(c, k)) * 255); px[i * 4 + 3] = (unsigned char)(a * 255); }
+}
+// Pinta tudo que tiver distância negativa segundo d(x, y).
+template <class F> static void sdf(Canvas& c, float x0, float y0, float x1, float y1, vec3 col, float a, F d) {
+    for (int y = std::max(0, (int)y0 - 1); y <= std::min(c.h - 1, (int)y1 + 1); y++)
+        for (int x = std::max(0, (int)x0 - 1); x <= std::min(c.w - 1, (int)x1 + 1); x++) {
+            float k = sat(0.5f - d(x + 0.5f, y + 0.5f));
+            if (k > 0) c.put(x, y, col, k * a);
+        }
+}
+void Canvas::circle(float x, float y, float r, vec3 c, float a) {
+    sdf(*this, x - r, y - r, x + r, y + r, c, a, [=](float px, float py) { return std::hypot(px - x, py - y) - r; });
+}
+void Canvas::ring(float x, float y, float r, float wd, vec3 c, float a) {
+    sdf(*this, x - r - wd, y - r - wd, x + r + wd, y + r + wd, c, a, [=](float px, float py) { return std::fabs(std::hypot(px - x, py - y) - r) - wd / 2; });
+}
+void Canvas::ellipse(float x, float y, float rx, float ry, float rot, float wd, vec3 c, float a) {
+    float m = std::max(rx, ry) + wd, cs = std::cos(rot), sn = std::sin(rot);
+    sdf(*this, x - m, y - m, x + m, y + m, c, a, [=](float px, float py) {
+        float dx = px - x, dy = py - y, u = (dx * cs + dy * sn) / rx, v = (-dx * sn + dy * cs) / ry;
+        float k = std::sqrt(u * u + v * v), g = std::sqrt(u * u / (rx * rx) + v * v / (ry * ry)) / std::max(k, 1e-4f);
+        float d = (k - 1) / std::max(g, 1e-5f);
+        return wd > 0 ? std::fabs(d) - wd / 2 : d;
+    });
+}
+void Canvas::rect(float x0, float y0, float x1, float y1, vec3 c, float a, float round) {
+    float cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2 - round, hy = (y1 - y0) / 2 - round;
+    sdf(*this, x0, y0, x1, y1, c, a, [=](float px, float py) {
+        float qx = std::fabs(px - cx) - hx, qy = std::fabs(py - cy) - hy;
+        return std::hypot(std::max(qx, 0.f), std::max(qy, 0.f)) + std::min(std::max(qx, qy), 0.f) - round;
+    });
+}
+void Canvas::frame(float x0, float y0, float x1, float y1, float wd, vec3 c, float a) {
+    rect(x0, y0, x1, y0 + wd, c, a); rect(x0, y1 - wd, x1, y1, c, a); rect(x0, y0, x0 + wd, y1, c, a); rect(x1 - wd, y0, x1, y1, c, a);
+}
+void Canvas::line(float x0, float y0, float x1, float y1, float wd, vec3 c, float a) {
+    vec2 A{x0, y0}, d{x1 - x0, y1 - y0}; float L = std::max(dot(d, d), 1e-6f);
+    sdf(*this, std::min(x0, x1) - wd, std::min(y0, y1) - wd, std::max(x0, x1) + wd, std::max(y0, y1) + wd, c, a, [=](float px, float py) {
+        vec2 p{px - A.x, py - A.y}; float t = sat(dot(p, d) / L); return std::hypot(p.x - d.x * t, p.y - d.y * t) - wd / 2;
+    });
+}
+void Canvas::poly(const std::vector<vec2>& p, vec3 c, float a) {
+    vec2 lo{1e9f, 1e9f}, hi{-1e9f, -1e9f};
+    for (auto& q : p) { lo.x = std::min(lo.x, q.x); lo.y = std::min(lo.y, q.y); hi.x = std::max(hi.x, q.x); hi.y = std::max(hi.y, q.y); }
+    sdf(*this, lo.x, lo.y, hi.x, hi.y, c, a, [&](float x, float y) {
+        float d = 1e9f; bool in = false;
+        for (size_t i = 0, j = p.size() - 1; i < p.size(); j = i++) {
+            vec2 e = p[j] - p[i], w{x - p[i].x, y - p[i].y}; float t = sat(dot(w, e) / std::max(dot(e, e), 1e-9f));
+            d = std::min(d, std::hypot(w.x - e.x * t, w.y - e.y * t));
+            if ((p[i].y > y) != (p[j].y > y) && x < e.x * (y - p[i].y) / e.y + p[i].x) in = !in;
+        }
+        return in ? -d : d;
+    });
+}
+void Canvas::rays(float x, float y, int n, float r, vec3 c, float a, float phase) {
+    for (int i = 0; i < n; i++) {
+        float a0 = 2 * PI * (i + phase) / n, a1 = 2 * PI * (i + phase + 0.5f) / n;
+        poly({{x, y}, {x + r * std::cos(a0), y + r * std::sin(a0)}, {x + r * std::cos(a1), y + r * std::sin(a1)}}, c, a);
+    }
+}
+void Canvas::text(const Font& f, float x, float y, float size, const char* s, vec3 c, int align, float squeeze, float a) {
+    float k = size / f.px;
+    if (align) x -= textWidth(f, s, size) * squeeze * (align == 1 ? 0.5f : 1.f);
+    while (uint32_t u = utf8next(s)) {
+        int g = f.find(u), gx = (g % f.cols) * f.cw, gy = (g / f.cols) * f.ch;
+        float x0 = x - f.pad * k * squeeze;
+        for (int py = std::max(0, (int)y); py < std::min((float)h, y + f.ch * k); py++)
+            for (int px_ = std::max(0, (int)x0); px_ < std::min((float)w, x0 + f.cw * k * squeeze); px_++) {
+                float u0 = (px_ + 0.5f - x0) / (k * squeeze) - 0.5f, v0 = (py + 0.5f - y) / k - 0.5f;
+                int iu = (int)std::floor(u0), iv = (int)std::floor(v0); float fu = u0 - iu, fv = v0 - iv;
+                auto at = [&](int i, int j) { i = std::clamp(i, 0, f.cw - 1); j = std::clamp(j, 0, f.ch - 1); return (float)f.data[(gy + j) * f.w + gx + i]; };
+                float d = mixf(mixf(at(iu, iv), at(iu + 1, iv), fu), mixf(at(iu, iv + 1), at(iu + 1, iv + 1), fu), fv);
+                float cov = sat((d - 128) / 25.6f * k + 0.5f);
+                if (cov > 0) put(px_, py, c, cov * a);
+            }
+        x += f.adv[g] * k * squeeze;
+    }
+}
+void Canvas::grunge(uint32_t seed, float amount) {
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        float n = vnoise(x * 0.02f + seed * 7.1f, y * 0.02f) * 0.5f + vnoise(x * 0.09f, y * 0.09f + seed * 3.3f) * 0.3f + vnoise(x * 0.4f + seed, y * 0.4f) * 0.2f;
+        float k = 1 - amount * smooth(0.35f, 0.75f, n); unsigned char* p = &px[(y * w + x) * 4];
+        p[0] = (unsigned char)(p[0] * mixf(1, k, 0.75f)); p[1] = (unsigned char)(p[1] * mixf(1, k, 0.9f)); p[2] = (unsigned char)(p[2] * k);
+    }
+}

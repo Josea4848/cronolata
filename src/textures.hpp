@@ -1,0 +1,13 @@
+// Camadas de textura desenhadas por código (512x512 cada).
+#pragma once
+#include "font.hpp"
+enum Layer {
+    T_NONE, T_LEAF, T_GRASS, T_IPE, T_IVY, T_P_ATOMO, T_P_AMANHA, T_P_SEGURA, T_P_GUARANA, T_CODE, T_S_LAB, T_S_DIR, T_S_OFI, T_S_EST, T_S_NUC, T_S_AURORA,
+    T_EMBLEM, T_CLOCK, T_CLOCK2347, T_CALENDAR, T_PORTRAIT, T_SCRATCH, T_TROPHY, T_BLUEPRINT, T_BURN, T_GLOW, T_I_TERM, T_I_KEYPAD, T_I_PANEL, T_I_SAFE, T_I_CONSOLE, T_BOARD,
+    T_RAD, T_STRIPES, T_CAPSULE, T_PAPER, T_BOOKS, T_DIALS, T_PLATE, T_MAP, T_GRAF, T_BEDSIGN, T_RUG, T_I_DEAD, T_FERN, T_P_VALDIR, T_COUNT
+};
+std::vector<Canvas> makeTextures();
+// Posições corretas dos três anéis do Cronotron, em horas de relógio (alfa, beta, gama).
+constexpr int RING_SOL[3] = {2, 7, 10};
+constexpr int LAB_CODE = 4719;
+constexpr int SAFE_CODE[3] = {17, 42, 8};

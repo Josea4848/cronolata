@@ -1,0 +1,36 @@
+// Fontes SDF embutidas e uma tela 2D em CPU para pôsteres, placas e folhas.
+#pragma once
+#include <string>
+#include <vector>
+#include "math.hpp"
+
+struct Font {
+    int cw, ch, cols, n, w, h, pad, base, px;
+    const int* cp; const float* adv; const unsigned char* data;
+    int find(uint32_t c) const;
+};
+const Font& fontMono();
+const Font& fontDisp();
+uint32_t utf8next(const char*& s);              // 0 no fim
+int utf8len(const std::string& s);
+std::vector<std::string> wrapText(const std::string& s, int cols);
+float textWidth(const Font& f, const char* s, float size);
+
+struct Canvas {
+    int w, h;
+    std::vector<unsigned char> px;  // RGBA
+    Canvas(int W, int H) : w(W), h(H), px(W * H * 4, 0) {}
+    void put(int x, int y, vec3 c, float a, bool alphaOnly = false);
+    void fill(vec3 c, float a = 1);
+    void circle(float x, float y, float r, vec3 c, float a = 1);
+    void ring(float x, float y, float r, float wd, vec3 c, float a = 1);
+    void ellipse(float x, float y, float rx, float ry, float rot, float wd, vec3 c, float a = 1);
+    void rect(float x0, float y0, float x1, float y1, vec3 c, float a = 1, float round = 0);
+    void frame(float x0, float y0, float x1, float y1, float wd, vec3 c, float a = 1);
+    void line(float x0, float y0, float x1, float y1, float wd, vec3 c, float a = 1);
+    void poly(const std::vector<vec2>& p, vec3 c, float a = 1);
+    void rays(float x, float y, int n, float r, vec3 c, float a = 1, float phase = 0);
+    // align: 0 esquerda, 1 centro, 2 direita. y é o topo da linha.
+    void text(const Font& f, float x, float y, float size, const char* s, vec3 c, int align = 0, float squeeze = 1, float a = 1);
+    void grunge(uint32_t seed, float amount);
+};

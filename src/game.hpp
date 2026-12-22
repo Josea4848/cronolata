@@ -1,0 +1,60 @@
+// O jogo: estado de execução, regras, puzzles e telas.
+#pragma once
+#include <SDL3/SDL.h>
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <string>
+#include "audio.hpp"
+#include "render.hpp"
+#include "story.hpp"
+#include "world.hpp"
+
+enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_JUMP, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
+extern const char* const BIND_NAME[B_N];
+struct Config {
+    int full = 1, vsync = 1, fpsMax = 0, fpsMin = 0, scale = 100, fov = 75, sens = 100, invY = 0, bob = 1, shake = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90;
+    int bind[B_N];  // código de tecla do SDL, ou 1000 + botão do mouse
+    Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const;
+};
+std::string bindLabel(int code);
+
+enum Mode { G_LOADING, G_MENU, G_PLAY, G_PAUSE, G_SETTINGS, G_BINDS, G_STATION, G_PAPER, G_PAD, G_CREDITS };
+enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_N };
+
+struct Panel {  // quadro de força: girar peças até a corrente chegar às duas saídas
+    static constexpr int W = 5, H = 4; int rot[W * H]; int cx = 0, cy = 0; Panel(); int bits(int x, int y) const; std::vector<bool> flow(bool& a, bool& b) const; static int solution(int i);
+};
+struct PadPage { struct Stroke { std::vector<vec2> p; }; std::vector<Stroke> st; std::string text; };
+struct Line { std::string who, text; float dur; };
+
+struct Game {
+    Renderer R; Audio A; Config cfg; State s; Mode mode = G_LOADING, back = G_MENU; std::string pref; bool quit = false, headless = false; float time = 0, dt = 0; int W = 0, H = 0;
+    // Épocas
+    struct EraRt { EraWorld w; EraGpu g; std::string sig; int gen = 0; } er[ERA_N]; GpuMesh part[P_N]; float an[AN_N] = {};
+    int loadStage = 0; float loadPct = 0; std::string loadMsg;
+    // Jogador
+    vec3 vel; bool ground = true, held[B_N] = {}; float walk = 0, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; bool lamp = false; int target = -1; int prevRoom = -1;
+    // Crono-Lata
+    bool raised = false; float raise = 0, knob = 0, snowT = 0; int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0; int lastJump = 0;
+    // Telas fixas
+    int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
+    // Interface
+    int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float lineT = 0; std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0; float credT = 0; bool confirmNew = false;
+    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60, dynScale = 1, dynT = 0; bool applyWindow = false; std::vector<Particle> parts;
+
+    bool init(int w, int h); void shutdown(); void resize(int w, int h);
+    void update(float dt); void render();
+    void key(SDL_Scancode k, bool down, bool rep); void text(const char* t); void mouseMove(float dx, float dy, float x, float y); void mouseButton(int b, bool down); void wheel(float y); void action(int bind);
+    // Regras
+    void newGame(); void save(); bool load(); bool hasSave() const; void changed(); void rebuild(int e, bool sync); std::string signature(int e) const;
+    bool available(int e) const { return s.device && (e == E57 || e == E89 || (e == E77 && s.cart77 == 2) || (e == E40 && s.cart40 == 2)); }
+    bool blocked(int e, vec3 p, float h = 1.72f) const; bool tryJump(int e); void use(const Interact& a); void openStation(int id); void openNote(int id); void talkValdir(); void say(const std::string& who, const std::string& t, float d = 0); void notify(const std::string& t);
+    int room(vec3 p) const; std::vector<std::pair<std::string, bool>> tasks() const; std::string hint() const; vec3 pos() const { return {s.x, s.y, s.z}; } vec3 eye() const { return {s.x, s.y + eyeY, s.z}; } vec3 dir() const { return {std::sin(s.yaw) * std::cos(s.pitch), std::sin(s.pitch), -std::cos(s.yaw) * std::cos(s.pitch)}; }
+    Camera camera() const; Camera menuCam() const; int menuEra() const; void movePlayer(); void findTarget(); void updateLata(); void dynList(int e, std::vector<DynItem>& out); void viewModel(std::vector<DynItem>& out, const Camera& c); void animate(); void lights(int e); void particles(int e, vec3 cam); bool calibrating() const { return raised && (s.cart77 == 1 || s.cart40 == 1); } vec3 waveGoal() const;
+    // Telas
+    void drawLata(); void drawStation(); void stationKey(SDL_Scancode k, bool rep); void drawHud(); void drawMenu(); void drawSettings(); void drawBinds(); void drawPaper(); void drawPad(); void drawCredits(); void drawLoading(); void menuKey(SDL_Scancode k); void menuPick(int i); std::vector<std::string> menuItems() const; void adjust(int row, int dir); void setMode(Mode m); void startHack(); void savePad(); void loadPad(); int hoverRow(float x0, float x1, float y0, float step, int n) const;
+    // Trabalho em segundo plano (luz indireta)
+    struct Job { int era, gen; MeshData mesh; std::vector<Light> lights; Look look; }; struct Done { int era, gen; GIData gi; }; std::deque<Job> jobs; std::vector<Done> done; std::mutex mx; std::condition_variable cv; std::thread worker; std::atomic<bool> stopWorker{false}, cancelGI{false}; int curJob = -1; void workerMain(); void queueGI(int e); void collectGI(); int giLeft = 0; bool busyGI() { std::lock_guard<std::mutex> l(mx); return curJob >= 0 || !jobs.empty() || !done.empty(); }
+};
+Look mixLook(const Look& a, const Look& b, float t);
