@@ -68,7 +68,10 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Calibrar: fase, só em 2240 | Espaço e Shift | LB, RB |
 
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
-No bloco de notas o controle desenha, mas escrever precisa do teclado.
+
+O bloco de notas tem quatro folhas, guardadas sozinhas. Abre a qualquer momento andando pela
+Estação, na pausa ou direto de um bilhete aberto. Digite para escrever e arraste o mouse para
+desenhar; o botão direito apaga traços. No controle dá para desenhar, mas escrever precisa do teclado.
 
 Travou? O DIÁRIO da Lata lista objetivos e pistas, e o robô V.A.L.D.I.R. dá dicas.
 O passo a passo está em [SOLUCAO.md](SOLUCAO.md) (conta tudo).
@@ -132,6 +135,8 @@ Abre as configurações pelo Esc e confere opções e troca de teclas, com tecla
 ./cronolata --teste tests/controle.txt --saida saida --controle
 ```
 Confere menus, troca de botões, pausa e telas pelo controle.
+
+`tests/bloco.txt` confere o bloco de notas do mesmo jeito, sem `--controle`.
 
 ```bash
 ./cronolata --som som.wav

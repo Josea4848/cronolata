@@ -43,7 +43,7 @@ struct Game {
     // Telas fixas
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
     // Interface
-    int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float lineT = 0; std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0; float credT = 0; bool confirmNew = false;
+    int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float lineT = 0; std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0, padTip = 0;  /* aviso do bloco: segundos na tela, -1 depois que o jogador o abre */ float credT = 0; bool confirmNew = false;
     float endT = -1, rumbleT = 9, geigerT = 0, fps = 60, dynScale = 1, dynT = 0; bool applyWindow = false; std::vector<Particle> parts;
 
     bool init(int w, int h); void shutdown(); void resize(int w, int h);

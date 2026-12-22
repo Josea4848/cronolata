@@ -136,3 +136,13 @@ botao L3
 conferir correndo 1
 eixo 1 0 0.1
 conferir correndo 0
+# Bloco de notas direto de um bilhete aberto
+novo
+ir 2.1 25.1 0.3
+olhar 2.62 0.02 25.2
+botao X
+conferir modo 7
+botao VIEW
+conferir modo 8
+botao B
+conferir modo 2

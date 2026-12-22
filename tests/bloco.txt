@@ -1,0 +1,29 @@
+# Bloco de notas: aviso, abrir de um bilhete, escrever, desenhar, trocar de folha e reabrir.
+novo
+ir 2.1 25.1 0.3
+olhar 2.62 0.02 25.2
+usar Ler bilhete
+conferir modo 7
+foto bilhete
+tecla E
+conferir modo 2
+foto aviso
+usar Ler bilhete
+tecla N
+conferir modo 8
+esperar 0.5
+digitar Código do laboratório: 4719
+arrastar 700 500 760 420 840 400 900 460 880 560 800 600 720 560 700 500
+conferir tracos 1
+foto folha
+tecla PageDown
+conferir tracos 0
+tecla Escape
+conferir modo 2
+foto sem_aviso
+tecla Escape Down Return
+conferir modo 8
+tecla PageUp
+conferir tracos 1
+conferir letras 29
+foto reaberto
