@@ -207,12 +207,13 @@ void main(){ vec2 px=1./vec2(textureSize(uAO,0)); float z=uNear/max(texture(uD,u
 
 static const char* FS_FOG = R"(
 in vec2 uv; out vec4 o; uniform sampler2D uD; uniform mat4 uInvVP; uniform vec4 uFog; uniform vec3 uFogCol; uniform int uK; // densidade, decaimento, sol, luzes
-void main(){ float d=texture(uD,uv).r; vec4 h=uInvVP*vec4(uv*2-1,max(d,1e-5),1); vec3 P=h.xyz/h.w; vec3 rd=P-uCam; float len=length(rd); rd/=len; len=min(len,46.);
+void main(){ float d=texture(uD,uv).r; vec4 h=uInvVP*vec4(uv*2-1,max(d,1e-5),1); vec3 P=h.xyz/h.w; vec3 rd=P-uCam; float len=length(rd); rd/=len; float all=len; len=min(len,46.);
   int K=uK; float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float T=1.; vec3 S=vec3(0); float g=.55,cs=dot(rd,uSunDir); float ph=(1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*cs,1.5))+.03; float t0=0.; int n=int(cnt.x);
   for(int i=0;i<K;i++){ float u=(float(i)+rnd)/float(K); float t=len*u*u; float dt=len*(2.*u)/float(K); vec3 p=uCam+rd*t; float de=uFog.x*(exp(-max(p.y,0.)*uFog.y))*(.55+.9*texture(uNoise,p*.06+vec3(uTime*.006,0,uTime*.004)).r);
     vec3 a=giA(p)*.10*uFogCol; a+=uSunCol*ph*uFog.z*sunVis(p,vec3(0),fract(rnd+float(i)*.37),1);
     for(int k=0;k<n;k++){ vec3 l; float at=lightAtt(k,p,true,l); if(at>.001) a+=L[k].col.rgb*min(at,6.)*.055*uFog.w; }
     float e=exp(-de*dt); S+=T*a*(1.-e); T*=e; }
+  if(d>0.&&all>46.){ float e=exp(-(all-46.)*uFog.x*.42); S+=T*sky(normalize(vec3(rd.x,.03,rd.z)),false)*(1.-e); T*=e; }  // além do volume, a cor do horizonte
   o=vec4(S,T); })";
 static const char* FS_FOGAPPLY = R"(
 in vec2 uv; out vec4 o; uniform sampler2D uFogT,uD; uniform float uNear;

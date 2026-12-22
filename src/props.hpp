@@ -87,6 +87,21 @@ struct Props : MeshB {
     void papers(vec3 p, int n, float r);
     void boxes(vec3 p, float yaw, int n, uint32_t seed);
     void medCross(vec3 c, vec3 n);
+    // Jardim e paisagem (garden.cpp).
+    void leafCard(vec3 o, vec3 ex, vec3 ey, int layer, vec3 shadeN);  // folha desenhada, presa pelo canto
+    void blade(vec3 p, vec3 d, float len, float w, float droop, vec3 c0, vec3 c1, float fold = .25f);
+    void rosette(vec3 p, float s, int n, vec3 c0, vec3 c1, vec3 heart, float wide = 1);  // bromélia, agave
+    void heliconia(vec3 p, float h, int n, vec3 c, bool flower);
+    void bloom(vec3 p, vec3 n, float r, vec3 petal, vec3 core);
+    void palm(vec3 p, float h, float r, uint32_t seed, vec3 leaf, int state);  // 0 viva, 1 largada, 2 morta
+    void araucaria(vec3 p, float h, uint32_t seed, vec3 leaf, bool dead);
+    void farTree(vec3 p, float h, vec3 leaf, int n, Rng& q);
+    void snag(vec3 p, float h, Rng& q);  // tronco seco, barato
+    void hedge(vec3 a, vec3 b, float w, float h, vec3 leaf, float wild, bool dead);
+    void topiary(vec3 p, float r, int balls, vec3 leaf, bool dead);
+    void lilyPad(vec3 p, float r, vec3 c);
+    void sundial(vec3 p);
+    void powerPole(vec3 p, float yaw, float lean);
     // Superfície de pos(u, v), com normais por diferença. flip inverte o lado de fora.
     template <class F> void skin(int nu, int nv, F f, bool flip) {
         uint32_t b = (uint32_t)v.size(); const float e = .002f;

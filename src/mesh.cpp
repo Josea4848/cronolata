@@ -3,7 +3,7 @@
 
 static uint8_t u8(float x) { return (uint8_t)(sat(x) * 255 + 0.5f); }
 void MeshData::split(float cell) {
-    box = {}; for (auto& q : v) box.grow(q.p); chunks.clear(); size_t n = i.size() / 3; if (!n) return; auto at = [&](float a, float lo) { return (uint32_t)std::clamp((int)((a - lo) / cell), 0, 1023); };
+    box = {}; for (auto& q : v) box.grow(q.p); chunks.clear(); size_t n = i.size() / 3; if (!n) return; auto warp = [&](float a) { float q = std::fabs(a), k = q < 35 ? q : 35 + (q - 35) / 7; return a < 0 ? -k : k; }; auto at = [&](float a, float lo) { return (uint32_t)std::clamp((int)((warp(a) - warp(lo)) / cell), 0, 1023); };
     std::vector<uint32_t> key(n), cnt; uint32_t nx = at(box.hi.x, box.lo.x) + 1, nz = at(box.hi.z, box.lo.z) + 1; cnt.assign(nx * nz + 1, 0);
     for (size_t t = 0; t < n; t++) { vec3 c = (v[i[t * 3]].p + v[i[t * 3 + 1]].p + v[i[t * 3 + 2]].p) * (1 / 3.f); key[t] = at(c.z, box.lo.z) * nx + at(c.x, box.lo.x); cnt[key[t] + 1]++; }
     for (size_t k = 1; k < cnt.size(); k++) cnt[k] += cnt[k - 1]; std::vector<uint32_t> out(i.size()), pos(cnt.begin(), cnt.end() - 1); std::vector<AABB> bx(nx * nz);
