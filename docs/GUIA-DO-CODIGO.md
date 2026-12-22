@@ -74,6 +74,9 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
    coloque-a em uma aba de `SET_TAB`.
 3. Trate a mudança em `Game::adjust` e, se o valor não for Ligado/Desligado, em `Game::setValue`.
 
+Os volumes são barras arrastáveis: `isVolume` diz quais opções usam a barra, e `Game::dragVolume` muda o
+valor durante o arraste. O arquivo só é gravado ao soltar.
+
 ## Entrada
 
 Teclado e mouse chegam por `Game::key` e `Game::mouseButton`; o controle, por `Game::joyEvent`.
