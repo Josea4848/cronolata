@@ -44,6 +44,10 @@ struct EraWorld {
 Look eraLook(Era e);
 void buildEra(Era e, const State& s, EraWorld& out);
 
+// O que está sob o pé. cover: o que o tempo pôs por cima, 0 nada, 1 areia e cacos (2089), 2 musgo (2240).
+enum Floor { F_LINO, F_TILE, F_WOOD, F_CARPET, F_METAL, F_CONCRETE, F_STONE, F_DIRT, F_GRASS, F_N };
+Floor floorAt(int era, vec3 p, int& cover);
+
 // Peças móveis (malhas únicas, transformadas a cada quadro).
 enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_N };
 MeshB buildPart(Part p);

@@ -1,0 +1,20 @@
+# O som de cada piso: o que está sob o pé em cada ponto (ano x z piso).
+novo
+piso 1957 0 0 borracha
+piso 1957 0 4.75 tapete
+piso 1957 0 7.25 tapete
+piso 1957 -12 -10 ceramica
+piso 1957 0 -6 metal
+piso 1957 9 -6 madeira
+piso 1957 12 -9 tapete
+piso 1957 15 -5.5 tapete
+piso 1957 -12 11 cimento
+piso 1957 12 12 ceramica
+piso 1957 0 15 pedra
+piso 1957 2.5 21 pedra
+piso 1957 -3 16.9 grama
+piso 1957 -4 12.7 terra
+piso 2089 -3 23.5 terra
+piso 2240 -5 24 grama
+piso 2240 12 -9 tapete
+piso 2089 0 4.75 borracha

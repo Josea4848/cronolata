@@ -428,3 +428,15 @@ void buildEra(Era e, const State& s, EraWorld& out) {
     b.ground(); b.exterior(); b.garden(); b.hall(); b.lab(); b.core(); b.diretoria(); b.oficina(); b.estufa(); b.furnish();
     out.mesh.v = std::move(b.v); out.mesh.i = std::move(b.i); out.mesh.glass = std::move(b.glass);
 }
+
+Floor floorAt(int era, vec3 p, int& cover) {
+    const float x = p.x, z = p.z, y = p.y; auto in = [&](float x0, float x1, float z0, float z1) { return x > x0 && x < x1 && z > z0 && z < z1; }; const bool ruin = era == E89 || era == E40; cover = era == E89 ? 1 : era == E40 ? 2 : 0;
+    if (era != E89 && std::fabs(x) < 1.15f && y < .12f && (std::fabs(z - 7.25f) < .575f || std::fabs(z - 4.75f) < .575f)) return F_CARPET;  // capachos da entrada
+    if (in(-18, 18, -4, 6)) return y > .12f ? (in(9.3f, 12.2f, -4, -2.2f) ? F_DIRT : F_WOOD) : F_LINO;
+    if (in(-18, -6, -16, -4)) return y > .12f ? F_METAL : F_TILE; if (in(-6, 6, -18, -4)) return F_METAL;
+    if (in(6, 18, -14, -4)) { if (ruin) cover = era == E89 && y < .12f ? 1 : era == E40 && y < .12f ? 2 : 0; return y < .12f && (in(9.6f, 14.4f, -10.6f, -7.0f) || in(13.2f, 16.8f, -6.85f, -4.45f)) ? F_CARPET : F_WOOD; }
+    if (in(-18, -6, 6, 16)) return y > .12f ? F_METAL : F_CONCRETE; if (in(6, 18, 6, 18)) return y > .12f ? F_DIRT : F_TILE;
+    if (y > .3f) { cover = 0; return F_STONE; }
+    float dx = x - PLAZA.x, dz = z - PLAZA.z; if ((std::fabs(x) < 1.55f && z > 6) || dx * dx + dz * dz < 9.2f) return F_STONE;
+    if (era == E89) return F_DIRT; cover = 0; return era == E40 || lawn(x, z) ? F_GRASS : F_DIRT;
+}

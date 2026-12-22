@@ -108,14 +108,19 @@ void Game::say(const std::string& who, const std::string& t, float d) { lines.pu
 int Game::room(vec3 p) const { if (p.z > -4 && p.z < 6 && std::fabs(p.x) < 18) return 1; if (p.x < -6 && p.z < -4 && p.z > -16) return 2; if (std::fabs(p.x) < 6 && p.z < -4) return 3; if (p.x > 6 && p.z < -4 && p.z > -14) return 4; if (p.x < -6 && p.z > 6 && p.z < 16) return 5; if (p.x > 6 && p.z > 6 && p.z < 18) return 6; return 0; }
 bool Game::blocked(int e, vec3 p, float h) const { const float r = .27f; for (auto& b : er[e].w.col) if (p.x + r > b.lo.x && p.x - r < b.hi.x && p.z + r > b.lo.z && p.z - r < b.hi.z && p.y + h > b.lo.y && p.y + .02f < b.hi.y) return true; return false; }
 
+// Um passo: o som do piso exato sob o pé, mais a areia de 2089 ou o musgo de 2240 por cima.
+void Game::footfall(float vol) {
+    static const Sfx fs[F_N] = {S_STEP_LINO, S_STEP_TILE, S_STEP_WOOD, S_STEP_CARPET, S_STEP_METAL, S_STEP_CONCRETE, S_STEP_STONE, S_STEP_DIRT, S_STEP_GRASS};
+    int cov = 0; Sfx b = fs[floorAt(s.era, pos(), cov)]; A.step(b, vol * (cov == 2 ? .55f : cov ? .85f : 1), cov == 1 ? S_STEP_RUBBLE : cov ? S_STEP_GRASS : S_N, vol * (cov == 1 ? .6f : .8f));
+}
 void Game::movePlayer() {
     bool ok = mode == G_PLAY && !calibrating() && endT < 0; float f = 0, r = 0; if (ok) { vec2 j = joyStick(0); f = (float)held[B_FWD] - held[B_BACK] - j.y; r = (float)held[B_RIGHT] - held[B_LEFT] + j.x; } float l = std::sqrt(f * f + r * r); if (l > 1) { f /= l; r /= l; }
     float sp = ((on(B_RUN) || joyRun) && raise < .5f && s.cell != CELL_HAND ? 5.4f : 3.1f) * (raise > .5f ? .65f : 1) * (s.cell == CELL_HAND ? .82f : 1); vec3 fw{std::sin(s.yaw), 0, -std::cos(s.yaw)}, rt{std::cos(s.yaw), 0, std::sin(s.yaw)}; vec3 w = (fw * f + rt * r) * sp; float k = ground ? 12.f : 3.f; vel.x = damp(vel.x, w.x, k, dt); vel.z = damp(vel.z, w.z, k, dt); vel.y -= 13.5f * dt;
     if (ok && on(B_JUMP) && ground) { vel.y = 4.7f; ground = false; A.play(S_JUMP, .5f); }
     vec3 p = pos(); auto tryMove = [&](vec3 d) { vec3 q = p + d; if (!blocked(s.era, q)) { p = q; return true; } if (ground || vel.y < .5f) for (float st : {.16f, .3f, .46f}) { vec3 u = q; u.y += st; if (!blocked(s.era, u) && !blocked(s.era, p + vec3{0, st, 0})) { p = u; return true; } } return false; };
     if (!tryMove({vel.x * dt, 0, 0})) vel.x = 0; if (!tryMove({0, 0, vel.z * dt})) vel.z = 0; bool was = ground; float vy = vel.y; float dy = vel.y * dt; ground = false; p.y += dy; if (p.y <= 0) { p.y = 0; ground = true; vel.y = 0; } else if (blocked(s.era, p)) { float hi = p.y - dy, lo = p.y; for (int i = 0; i < 9; i++) { float m = (hi + lo) / 2; vec3 q = p; q.y = m; if (blocked(s.era, q)) lo = m; else hi = m; } p.y = hi; if (dy < 0) ground = true; vel.y = 0; }
-    if (!was && ground && vy < -3) { A.play(S_LAND, sat(-vy / 9)); landT = sat(-vy / 9); } eyeY = damp(eyeY, 1.62f, 14, dt); if (std::fabs(p.y - s.y) > .1f && was && ground) eyeY -= p.y - s.y; 
-    float d = length(vec2{p.x - s.x, p.z - s.z}); s.x = p.x; s.y = p.y; s.z = p.z; if (ground && d > 1e-5f) { float o = walk; walk += d; float stl = sp > 4 ? 1.05f : .78f; bobA = damp(bobA, sat(d / dt / 3), 8, dt); if ((int)(o / stl) != (int)(walk / stl)) { int rm = room(p); Sfx b = S_STEP_TILE; if (rm == 0) b = std::fabs(p.x) < 1.6f ? (s.era == E89 ? S_STEP_RUBBLE : S_STEP_TILE) : s.era == E89 ? S_STEP_DIRT : S_STEP_GRASS; else if (rm == 3) b = S_STEP_METAL; else if (rm == 4) b = S_STEP_WOOD; if (rm > 0) { if (s.era == E89 && rm != 4) b = S_STEP_RUBBLE; if (s.era == E40 && rm != 4) b = S_STEP_GRASS; } A.step(b, sp > 4 ? .75f : .5f); } } else bobA = damp(bobA, 0, 8, dt);
+    if (!was && ground && vy < -3) { float hit = sat(-vy / 9); A.play(S_LAND, hit * .7f); s.x = p.x; s.z = p.z; footfall(.55f + .5f * hit); landT = hit; } eyeY = damp(eyeY, 1.62f, 14, dt); if (std::fabs(p.y - s.y) > .1f && was && ground) eyeY -= p.y - s.y; 
+    float d = length(vec2{p.x - s.x, p.z - s.z}); s.x = p.x; s.y = p.y; s.z = p.z; if (ground && d > 1e-5f) { float o = walk; walk += d; float stl = sp > 4 ? 1.05f : .78f; bobA = damp(bobA, sat(d / dt / 3), 8, dt); if ((int)(o / stl) != (int)(walk / stl)) { footfall(sp > 4 ? .75f : .5f); } } else bobA = damp(bobA, 0, 8, dt);
     int rm = room(p); if (rm != prevRoom) prevRoom = rm;
 }
 void Game::findTarget() {

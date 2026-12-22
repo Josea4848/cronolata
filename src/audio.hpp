@@ -6,7 +6,7 @@
 #include <vector>
 
 enum Sfx {
-    S_STEP_TILE, S_STEP_WOOD, S_STEP_METAL, S_STEP_DIRT, S_STEP_GRASS, S_STEP_RUBBLE, S_LAND, S_JUMP, S_UI, S_OK, S_ERR, S_KEY, S_RAISE, S_LOWER, S_CHANNEL, S_WARP, S_DENY,
+    S_STEP_LINO, S_STEP_TILE, S_STEP_WOOD, S_STEP_CARPET, S_STEP_METAL, S_STEP_CONCRETE, S_STEP_STONE, S_STEP_DIRT, S_STEP_GRASS, S_STEP_RUBBLE, S_LAND, S_JUMP, S_UI, S_OK, S_ERR, S_KEY, S_RAISE, S_LOWER, S_CHANNEL, S_WARP, S_DENY,
     S_PICK, S_DOOR, S_HEAVY, S_LEVER, S_CHIME, S_BOOM, S_PAGE, S_PENCIL, S_VOICE, S_GEIGER, S_ROTATE, S_DIAL, S_WIN, S_SPARK, S_PLANT, S_STATIC, S_RING, S_THUNDER, S_N
 };
 enum Track { M_NONE_, M_MENU, M_57, M_77, M_89, M_40, M_END, M_COUNT };
@@ -16,7 +16,7 @@ struct Audio {
     bool init();        // falso se não houver saída de som (o jogo segue mudo)
     void quit();
     void play(Sfx id, float vol = 1, float pitch = 1, float pan = 0);
-    void step(Sfx base, float vol);                 // passo com variação
+    void step(Sfx base, float vol, Sfx over = S_N, float overVol = 0);  // passo com variação; over: o que cobre o piso (areia, musgo)
     void voice(int syllables, float pitch);         // fala do robô
     void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // chama a cada quadro
     bool report(const char* wav);                   // sem tocar nada: mede tudo e grava uma demonstração em WAV
