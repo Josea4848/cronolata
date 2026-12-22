@@ -51,6 +51,19 @@ conferir modo 5
 # Abas pelo mouse
 clicar 805 158
 conferir aba 1
+# Sensibilidades: arrastar, 100% no meio, extremos, setas do teclado
+arrastar 1100 245 1200 245 1220 245
+conferir sensmouse 100
+arrastar 1220 303 1400 303 1460 303
+conferir sens 400
+arrastar 1220 245 1000 245 900 245
+conferir sensmouse 10
+tecla Right
+conferir sensmouse 20
+foto sensibilidade
+clicar 600 600
+conferir sensmouse 100
+conferir sens 100
 clicar 1115 158
 conferir aba 2
 # Volumes: arrastar a barra, clicar nela, sair da linha sem mexer na de baixo, setas do teclado
@@ -83,3 +96,26 @@ tecla Escape
 conferir modo 2
 # O volume arrastado continua valendo depois de fechar o menu
 conferir volume 65
+# Voltar é geral: o mesmo lugar nas quatro abas, por clique e pelo teclado
+tecla Escape Down Down Return
+clicar 960 980
+conferir modo 3
+tecla Down Down Return
+clicar 805 158
+clicar 960 980
+conferir modo 3
+tecla Down Down Return
+clicar 1115 158
+foto voltar_som
+clicar 960 980
+conferir modo 3
+tecla Down Down Return
+clicar 1425 158
+foto voltar_controles
+clicar 960 980
+conferir modo 3
+tecla Down Down Return
+tecla Up Return
+conferir modo 3
+tecla Escape
+conferir modo 2
