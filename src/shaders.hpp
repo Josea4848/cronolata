@@ -18,6 +18,14 @@ void main(){ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(uv*2-1,
 static const char* GLSL_SKY = R"(
 uniform sampler3D uNoise;
 uniform vec3 uSunDir,uSunCol,uZen,uHor,uGnd; uniform vec4 uSkyP; uniform float uTime; // uSkyP: nuvens, estrelas, tipo, montanhas
+uniform vec3 uStorm; // raio de 1977: clarão, desenho, direção
+float jag(float y,float s){ float v=0.,a=.5,f=4.; for(int i=0;i<5;i++){ float q=floor(y*f),u=y*f-q; v+=a*(mix(h12(vec2(q,s+float(i)*7.3)),h12(vec2(q+1.,s+float(i)*7.3)),u)-.5); a*=.52; f*=2.15; } return v; }
+vec2 bolt(vec2 p,float s){  // traço e halo: tronco quebrado e quatro ramos que afinam
+  float dx=abs(p.x-jag(p.y,s)*.62); vec2 o=vec2(smoothstep(.0062,.0012,dx),exp(-dx*11.)+.6*exp(-dx*48.));
+  for(int k=0;k<4;k++){ float fk=float(k),yb=.20+.62*h12(vec2(fk+3.,s)),len=.12+.26*h12(vec2(fk+9.,s)),u=(yb-p.y)/len; if(u<0.||u>1.) continue;
+    float sg=h12(vec2(fk+17.,s))<.5?-1.:1.,bx=jag(yb,s)*.62+sg*u*len*(.55+.7*h12(vec2(fk+23.,s)))+(jag(p.y*1.9,s+fk*5.+2.)-jag(yb*1.9,s+fk*5.+2.))*.30; float d2=abs(p.x-bx),f=1.-u;
+    o+=vec2(.75*smoothstep(.0044*f+.0006,.0004,d2)*f,.35*exp(-d2*22.)*f); }
+  return o*smoothstep(.97,.70,p.y); }
 float ridge(float a,float s,float k){ return texture(uNoise,vec3(a*s,k,.37)).r; }
 vec3 sky(vec3 d,bool disk){
   float up=max(d.y,0.); vec3 c=mix(uHor,uZen,pow(up,.45));
@@ -34,9 +42,10 @@ vec3 sky(vec3 d,bool disk){
     c=mix(c,cc,cov*smoothstep(.01,.16,d.y)*.9);
   }
   if(uSkyP.z>.5&&uSkyP.z<1.5){ // 1977: rachadura no céu sobre a estação
-    vec2 p=vec2(atan(d.x,-d.z),d.y); float w=texture(uNoise,vec3(p.y*.9,uTime*.02,.1)).r-.5;
-    float x=p.x-w*.55; float core=.012/(abs(x)+.012); float veil=exp(-abs(x)*3.2)*(.4+.6*texture(uNoise,vec3(p.x*1.4,p.y*.25-uTime*.015,uTime*.01)).r);
-    c+=(vec3(.25,1.,.55)*core*1.6+vec3(.55,.12,.75)*veil*.55)*smoothstep(-.02,.25,d.y);
+    vec2 p=vec2(atan(d.x,-d.z),d.y); float w=texture(uNoise,vec3(p.y*.9,uTime*.05,.1)).r-.5,rise=smoothstep(-.02,.25,d.y);
+    float x=p.x-w*.55; float veil=exp(-abs(x)*3.2)*(.35+.65*texture(uNoise,vec3(p.x*1.4,p.y*.25-uTime*.03,uTime*.02)).r); c+=vec3(.55,.12,.75)*veil*.5*rise;
+    float tk=uTime*4.5,q=floor(tk),lf=h12(vec2(q,3.)),fx=abs(x-jag(p.y*1.4,q)*.16); c+=vec3(.42,.95,.72)*(.0018/(fx+.0026)*.55+.10*exp(-fx*16.))*step(.35,lf)*lf*(1.-fract(tk))*rise;  // faíscas na fenda
+    if(uStorm.x>.003){ vec2 b=bolt(vec2(p.x-uStorm.z,p.y),uStorm.y); float near=exp(-abs(p.x-uStorm.z)*1.3); c=c*(1.+uStorm.x*1.5*near)+(vec3(.88,.86,1.)*b.x*11.+vec3(.52,.36,.95)*b.y*.85+vec3(.10,.07,.17)*near)*uStorm.x*smoothstep(-.03,.03,d.y); }
   }
   float az=atan(d.x,-d.z);
   for(int k=0;k<3;k++){ float fk=float(k); float hgt=(.05+.075*(2.-fk)*.5)*uSkyP.w*(.35+1.3*ridge(az,.55+fk*.35,.13+fk*.31)*(.6+.8*ridge(az,2.7,.7+fk*.1)));
@@ -236,13 +245,13 @@ void main(){ float r=length(q); float a; int t=int(k.x+.5); if(t==0) a=smoothste
 
 // ---------------------------------------------------------------- Pós
 static const char* FS_TAA = R"(
-in vec2 uv; out vec4 o; uniform sampler2D uCur,uHist,uD; uniform mat4 uInvVP,uPrevVP; uniform vec2 uJit; uniform float uReset,uNear;
+in vec2 uv; out vec4 o; uniform sampler2D uCur,uHist,uD; uniform mat4 uInvVP,uPrevVP; uniform vec2 uJit; uniform float uReset,uNear,uFast;
 vec3 tm(vec3 c){return c/(1.+luma(c));} vec3 itm(vec3 c){return c/max(1.-luma(c),1e-4);}
 void main(){ vec2 px=1./vec2(textureSize(uCur,0)); vec3 c=tm(texture(uCur,uv).rgb),m=c,m2=c*c; float dm=texture(uD,uv).r; vec2 du=vec2(0);
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ if(x==0&&y==0) continue; vec2 u=uv+vec2(x,y)*px; vec3 s=tm(texture(uCur,u).rgb); m+=s; m2+=s*s; float d=texture(uD,u).r; if(d>dm){dm=d;du=vec2(x,y)*px;} }
   m/=9.; vec3 sg=sqrt(max(m2/9.-m*m,0.)); float d=max(dm,1e-5); vec2 hu; if(uNear/d<.34) hu=uv; else { vec4 h=uInvVP*vec4((uv+du)*2-1,d,1); vec4 p=uPrevVP*vec4(h.xyz/h.w,1); hu=p.xy/p.w*.5+.5-du; }
   if(uReset>.5||any(lessThan(hu,vec2(0)))||any(greaterThan(hu,vec2(1)))){ o=vec4(max(itm(c),0.),1); return; }
-  vec3 H=tm(texture(uHist,hu).rgb); H=clamp(H,m-sg*1.25,m+sg*1.25); float vel=length((hu-uv)/px); float k=mix(.07,.16,sat(vel*.04)); if(uNear/d<.34) k=.2; o=vec4(max(itm(mix(H,c,k)),0.),1); if(any(isnan(o))) o=vec4(0,0,0,1); })";
+  vec3 H=tm(texture(uHist,hu).rgb); H=clamp(H,m-sg*1.25,m+sg*1.25); float vel=length((hu-uv)/px); float k=mix(.07,.16,sat(vel*.04)); if(uNear/d<.34) k=.2; if(uFast>.5) k=max(k,dm<=0.?.6:.3); o=vec4(max(itm(mix(H,c,k)),0.),1); if(any(isnan(o))) o=vec4(0,0,0,1); })";
 
 static const char* FS_DOWN = R"(
 in vec2 uv; out vec4 o; uniform sampler2D uS; uniform float uFirst;

@@ -142,7 +142,7 @@ void Renderer::updateShadows(EraGpu& e, const std::vector<DynItem>& dyn) {
 }
 void Renderer::bindEra(EraGpu& e) { glBindTextureUnit(8, noise); glBindTextureUnit(9, e.sunTex); glBindTextureUnit(10, e.cubeTex); for (int k = 0; k < 3; k++) glBindTextureUnit(11 + k, e.gi[k]); glBindBufferBase(GL_UNIFORM_BUFFER, 0, ubo); }
 void Renderer::sceneUniforms(Shader& s, EraGpu& e, const Camera& cam) {
-    const Look& k = e.look; s.i("uNoise", 8); s.i("uSunSh", 9); s.i("uCubeSh", 10); s.i("uGIr", 11); s.i("uGIg", 12); s.i("uGIb", 13); s.v3("uGIo", e.giOrg); s.v3("uGIs", e.giSize); s.v3("uSunDir", k.sunDir); s.v3("uSunCol", k.sunCol); s.v3("uZen", k.zen); s.v3("uHor", k.hor); s.v3("uGnd", k.gnd); s.v4("uSkyP", k.sky); s.f("uTime", time);
+    const Look& k = e.look; s.i("uNoise", 8); s.i("uSunSh", 9); s.i("uCubeSh", 10); s.i("uGIr", 11); s.i("uGIg", 12); s.i("uGIb", 13); s.v3("uGIo", e.giOrg); s.v3("uGIs", e.giSize); s.v3("uSunDir", k.sunDir); s.v3("uSunCol", k.sunCol + vec3{1.0f, .95f, 1.35f} * (storm.x * 1.7f)); s.v3("uStorm", storm); s.v3("uZen", k.zen); s.v3("uHor", k.hor); s.v3("uGnd", k.gnd); s.v4("uSkyP", k.sky); s.f("uTime", time);
     s.m4("uSunVP", sunMatrix(k)); s.v3("uCam", cam.pos); s.f("uFrame", (float)(frame % 512)); s.f("uAmb", k.amb); s.f("uNear", nearZ); s.m4("uVP", VP); s.m4("uInvVP", invVP); s.m4("uPrevVP", prevVP);
 }
 void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, const std::vector<Particle>& parts, const Camera& cam, const std::vector<Light>& extra) {
@@ -177,7 +177,7 @@ void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, con
 }
 void Renderer::finish(const Look& k, const FrameFx& fx, float dt) {
     glDisable(GL_DEPTH_TEST); glDisable(GL_BLEND); glViewport(0, 0, W, H); GLuint cur = rt[0].hdr;
-    int nx = histI ^ 1; glBindFramebuffer(GL_FRAMEBUFFER, fHist[nx]); sTAA.use(); glBindTextureUnit(4, cur); glBindTextureUnit(5, hist[histI]); glBindTextureUnit(7, rt[0].d); sTAA.i("uCur", 4); sTAA.i("uHist", 5); sTAA.i("uD", 7); sTAA.m4("uInvVP", invVP); sTAA.m4("uPrevVP", prevVP); sTAA.f("uReset", resetTAA ? 1.f : 0.f); sTAA.f("uNear", nearZ); full(); histI = nx; prevVP = VP; resetTAA = false;
+    int nx = histI ^ 1; glBindFramebuffer(GL_FRAMEBUFFER, fHist[nx]); sTAA.use(); glBindTextureUnit(4, cur); glBindTextureUnit(5, hist[histI]); glBindTextureUnit(7, rt[0].d); sTAA.i("uCur", 4); sTAA.i("uHist", 5); sTAA.i("uD", 7); sTAA.m4("uInvVP", invVP); sTAA.m4("uPrevVP", prevVP); sTAA.f("uReset", resetTAA ? 1.f : 0.f); sTAA.f("uNear", nearZ); sTAA.f("uFast", storm.x > .02f ? 1.f : 0.f); full(); histI = nx; prevVP = VP; resetTAA = false;
     sDown.use(); sDown.i("uS", 4); GLuint src = hist[histI]; for (size_t i = 0; i < bloom.size(); i++) { glBindFramebuffer(GL_FRAMEBUFFER, fBloom[i]); glViewport(0, 0, bloomSz[i].first, bloomSz[i].second); glBindTextureUnit(4, src); sDown.f("uFirst", i == 0); full(); src = bloom[i]; }
     int en = frame & 1; glBindFramebuffer(GL_FRAMEBUFFER, fExpo[en]); glViewport(0, 0, 1, 1); sExpo.use(); glBindTextureUnit(4, bloom[4]); glBindTextureUnit(5, expo[en ^ 1]); sExpo.i("uS", 4); sExpo.i("uPrev", 5); sExpo.f("uK", 1 - std::exp(-dt * 2.2f)); sExpo.v3("uRange", {k.expoMin, k.expoMax, k.expoKey}); full();
     sUp.use(); sUp.i("uS", 4); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE); for (size_t i = bloom.size() - 1; i > 0; i--) { glBindFramebuffer(GL_FRAMEBUFFER, fBloom[i - 1]); glViewport(0, 0, bloomSz[i - 1].first, bloomSz[i - 1].second); glBindTextureUnit(4, bloom[i]); full(); } glDisable(GL_BLEND);

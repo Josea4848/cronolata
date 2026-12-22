@@ -34,7 +34,7 @@ struct PadPage { struct Stroke { std::vector<vec2> p; }; std::vector<Stroke> st;
 struct Line { std::string who, text; float dur; };
 
 struct Game {
-    Renderer R; Audio A; Config cfg; State s; Mode mode = G_LOADING, back = G_MENU; std::string pref; bool quit = false, headless = false; float time = 0, dt = 0; int W = 0, H = 0;
+    Renderer R; Audio A; Config cfg; State s; Mode mode = G_LOADING, back = G_MENU; std::string pref; bool quit = false, headless = false; float time = 0, dt = 0; float boltT = -1, thunderT = 0, thunderPan = 0; static vec3 storm(float t, float* start = nullptr); int W = 0, H = 0;
     // Épocas
     struct EraRt { EraWorld w; EraGpu g; std::string sig; int gen = 0; } er[ERA_N]; GpuMesh part[P_N]; float an[AN_N] = {};
     int loadStage = 0; float loadPct = 0; std::string loadMsg;
