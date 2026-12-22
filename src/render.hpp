@@ -19,6 +19,7 @@ struct Shader {
     void v2(const char* n, float x, float y) { glProgramUniform2f(id, at(n), x, y); }
     void v3(const char* n, vec3 v) { glProgramUniform3f(id, at(n), v.x, v.y, v.z); }
     void v4(const char* n, vec4 v) { glProgramUniform4f(id, at(n), v.x, v.y, v.z, v.w); }
+    void v4n(const char* n, const vec4* v, int k) { glProgramUniform4fv(id, at(n), k, &v->x); }
     void m4(const char* n, const mat4& m) { glProgramUniformMatrix4fv(id, at(n), 1, GL_FALSE, m.m); }
 };
 
@@ -45,7 +46,7 @@ struct Look {  // clima e tratamento de cor de uma época
 
 struct Particle { vec3 p; float size; vec3 c; float a; float type, rot, stretch, lit; };  // a < 0: aditiva
 
-struct DynItem { const GpuMesh* mesh; mat4 M; vec4 age; float emis = 1; bool shadow = true; };
+struct DynItem { const GpuMesh* mesh; mat4 M; vec4 age; float emis = 1; bool shadow = true; int own = 0; };  // own: 1 pernas de quem joga, 2 mãos e Lata (não recebem a própria sombra)
 
 struct GIData { int nx, ny, nz; vec3 org, size; std::vector<float> r, g, b; };
 GIData bakeGI(const MeshData& mesh, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel = nullptr, const std::atomic<bool>* gentle = nullptr);  // gentle: partida em andamento, poucas threads e prioridade baixa
@@ -77,6 +78,7 @@ struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // resolução interna e de saída
     std::vector<std::pair<const char*, float>> prof; uint64_t profT = 0; bool profOn = false; void mark(const char* n);  // tempo de cada etapa, para o comando "perfil"
     vec3 storm{0, 0, 0};  // raio de 1977: clarão, desenho, direção
+    vec4 bodyA[16], bodyB[16], bodyS; int bodyN = 0; float bodyK = 1;  // cápsulas do corpo (raio em w), esfera que o envolve, força da sombra
     float time = 0; int frame = 0; int activeScreen = -1; bool resetTAA = true; float quality = 1;
     GLuint scr0 = 0, scr1 = 0, peek = 0; static constexpr int S0W = 640, S0H = 480, S1W = 832, S1H = 624, PW = 480, PH = 360;
     bool init(int w, int h, int ow, int oh);

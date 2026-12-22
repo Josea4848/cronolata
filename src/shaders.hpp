@@ -68,7 +68,7 @@ static const char* FS_GEO = R"(
 in vec3 vW,vL,vN; in vec4 vC,vM; in vec2 vUV; flat in int vId;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;
 uniform sampler3D uNoise; uniform sampler2DArray uTex; uniform sampler2D uScr0,uScr1;
-uniform vec4 uAge; uniform vec3 uDust; uniform float uTime,uEmis; uniform int uActive; uniform mat4 uM; uniform float uLocal;
+uniform vec4 uAge; uniform vec3 uDust; uniform float uTime,uEmis; uniform int uActive; uniform mat4 uM; uniform float uLocal,uOwn;
 vec4 nz(vec3 p){return texture(uNoise,p);}
 vec2 planar(vec3 p,vec3 n){vec3 a=abs(n);return a.y>max(a.x,a.z)?p.xz:a.x>a.z?p.zy:p.xy;}
 vec3 bump(vec3 P,vec3 N,float h){vec3 dx=dFdx(P),dy=dFdy(P);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);return normalize(abs(det)*N-g+N*1e-12);}
@@ -143,7 +143,7 @@ void main(){
     float pd=uAge.w*up*smoothstep(.50,.60,nz(vec3(w.x*.09,.3,w.z*.09)).r)*step(w.y,.6); c*=1.-.45*uAge.w*up; c=mix(c,c*.5,pd); rough=mix(rough,.035,pd); h*=1.-pd;
   }
   if(h!=0.) N=bump(vW,N,h);
-  o0=vec4(sqrt(max(c,0.)),metal); o1=vec4(N,leaf?-rough:rough); o2=vec4(emis,1);
+  o0=vec4(sqrt(max(c,0.)),metal); o1=vec4(N,leaf?-rough:min(rough,1.)+2.*uOwn); o2=vec4(emis,1);
 })";
 
 static const char* FS_SHADOW = R"(
@@ -182,18 +182,26 @@ static const char* FS_LIGHT = R"(
 in vec2 uv; out vec4 o;
 uniform sampler2D uG0,uG1,uG2,uD,uAO,uHist; uniform mat4 uInvVP,uVP,uPrevVP; uniform float uNear; uniform int uSSR;
 vec3 pos(vec2 u,float d){vec4 h=uInvVP*vec4(u*2-1,d,1);return h.xyz/h.w;}
+// Corpo de quem joga: cápsulas entre o ponto e a luz, com penumbra que abre com a distância. i0 pula as pernas quando o ponto é delas.
+uniform vec4 uBodyA[16],uBodyB[16],uBodyS; uniform int uBodyN; uniform float uBodyK;
+float bodyVis(vec3 P,vec3 l,float far,float size,int i0){
+  vec3 oo=P-uBodyS.xyz; float el=1.-l.y*l.y,lh=dot(l,oo),tt=el>1e-4?clamp((oo.y*l.y-lh)/el,0.,far):0.; float sy=clamp(oo.y+l.y*tt,-.62,.62); tt=clamp(l.y*sy-lh,0.,far); vec3 q=oo+l*tt; q.y-=sy; float R=uBodyS.w+size*tt; if(dot(q,q)>R*R) return 1.; float v=1.;  // antes de tudo, uma cápsula só em volta do corpo
+  for(int i=i0;i<uBodyN;i++){ vec3 A=uBodyA[i].xyz,b=uBodyB[i].xyz-A,o=P-A; float r=uBodyA[i].w,bb=max(dot(b,b),1e-6),bl=dot(b,l),bo=dot(b,o),lo=dot(l,o),den=bb-bl*bl;
+    float s=den>1e-5?clamp((bo-bl*lo)/den,0.,1.):0.; float t=clamp(s*bl-lo,0.,far); s=clamp((bo+t*bl)/bb,0.,1.); t=clamp(s*bl-lo,0.,far); float k=.005+size*t; v*=smoothstep(-k,k,length(o+l*t-b*s)-r); if(v<.004) return 0.; }
+  return v; }
+float bodyAO(vec3 P,vec3 N){ vec3 c=uBodyS.xyz-P; if(dot(c.xz,c.xz)>1.4) return 1.; float v=1.; for(int i=0;i<min(uBodyN,7);i++){ vec3 A=uBodyA[i].xyz,b=uBodyB[i].xyz-A; vec3 q=A+b*clamp(dot(P-A,b)/max(dot(b,b),1e-6),0.,1.)-P; float d2=dot(q,q),r=uBodyA[i].w; v*=1.-.75*sat(dot(N,q)/sqrt(d2)+.15)*min(r*r/d2,1.); } return v; }
 void main(){
   float d=texelFetch(uD,ivec2(gl_FragCoord.xy),0).r; 
   if(d<=0.){ vec4 h=uInvVP*vec4(uv*2-1,.5,1); o=vec4(sky(normalize(h.xyz/h.w-uCam),true),1); return; }
   vec4 g0=texelFetch(uG0,ivec2(gl_FragCoord.xy),0),g1=texelFetch(uG1,ivec2(gl_FragCoord.xy),0); vec3 em=texelFetch(uG2,ivec2(gl_FragCoord.xy),0).rgb;
-  vec3 P=pos(uv,d),N=normalize(g1.xyz),V=normalize(uCam-P); bool leaf=g1.w<0.; float rough=max(abs(g1.w),.03); vec3 alb=g0.rgb*g0.rgb; float metal=g0.a;
+  vec3 P=pos(uv,d),N=normalize(g1.xyz),V=normalize(uCam-P); bool leaf=g1.w<0.; int own=g1.w>3.5?2:g1.w>1.5?1:0; float rough=max(abs(g1.w)-2.*float(own),.03); bool body=uBodyN>0&&own<2; int i0=own*6; vec3 alb=g0.rgb*g0.rgb; float metal=g0.a;
   vec3 F0=mix(vec3(.04),alb,metal); float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float ao=texture(uAO,uv).r; float bias=uNear/d<.35?.15:1.;
   vec3 c=em;
-  if(dot(uSunCol,vec3(1))>.001){ float nl=dot(N,uSunDir); if(nl>0.||leaf){ float s=sunVis(P,N*bias,rnd,8); if(s>0.){ if(leaf) c+=uSunCol*s*alb*(.32*sat(nl*.6+.4)+.55*pow(sat(dot(-V,uSunDir)),3.)+.1); else c+=uSunCol*s*brdf(N,V,uSunDir,alb,F0,rough,metal); } } }
+  if(dot(uSunCol,vec3(1))>.001){ float nl=dot(N,uSunDir); if(nl>0.||leaf){ float s=sunVis(P,N*bias,rnd,8); if(body&&s>0.) s*=mix(1.,bodyVis(P,uSunDir,60.,.018,i0),uBodyK); if(s>0.){ if(leaf) c+=uSunCol*s*alb*(.32*sat(nl*.6+.4)+.55*pow(sat(dot(-V,uSunDir)),3.)+.1); else c+=uSunCol*s*brdf(N,V,uSunDir,alb,F0,rough,metal); } } }
   int n=int(cnt.x);
-  for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue;
+  for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue; if(body&&L[i].col.a<.5&&a*nl*dot(L[i].col.rgb,vec3(.34))>.006){ float D=distance(P,L[i].pr.xyz); s*=mix(1.,bodyVis(P,l,D,.09/max(D,.5),i0),uBodyK); }
     c+=L[i].col.rgb*a*s*(leaf?alb*.25*sat(nl*.5+.5):brdf(N,V,l,alb,F0,rough,metal)); }
-  vec3 E=giE(P,N); float nv=sat(dot(N,V)); vec3 R=reflect(-V,N); vec2 ab=vec2(-1.04,1.04)*(min((1.-rough)*(1.-rough),exp2(-9.28*nv))*(1.-rough)+.0425-.0275*rough)+vec2(1.04,0.)*0.+vec2(-.572,.022)*rough+vec2(1.,-.04)*1.; 
+  vec3 E=giE(P,N); if(body&&own==0) ao*=mix(1.,bodyAO(P,N),uBodyK); float nv=sat(dot(N,V)); vec3 R=reflect(-V,N); vec2 ab=vec2(-1.04,1.04)*(min((1.-rough)*(1.-rough),exp2(-9.28*nv))*(1.-rough)+.0425-.0275*rough)+vec2(1.04,0.)*0.+vec2(-.572,.022)*rough+vec2(1.,-.04)*1.; 
   vec3 Fe=F0*sat(ab.x*.8+.1)+sat(.35*pow(1.-nv,5.)*(1.-rough)); vec3 spec=giS(P,N,R)/PI*1.4; float so=sat(pow(nv+ao,rough)-1.+ao);
   if(uSSR>0&&rough<.5&&!leaf){ // reflexo em espaço de tela
     vec3 rr=normalize(R+(vec3(h12(gl_FragCoord.xy+uFrame),h12(gl_FragCoord.yx+uFrame*1.7),h12(gl_FragCoord.xy*1.3+uFrame))-.5)*rough*rough*1.4); float t=.05+.12*rnd; float st=.10; 

@@ -43,6 +43,7 @@ static void valdirHead(Props& b) {  // origem no pescoço
 static void valdirArm(Props& b) {  // origem no ombro, braço para baixo
     b.mat({.35f, .37f, .36f}, M_METAL, .4f, 1); for (int i = 0; i < 9; i++) b.torus({0, -.06f - i * .034f, .02f * std::sin(i * .35f)}, {0, 1, 0}, .036f, .013f, 18, 7); b.mat({.24f, .52f, .52f}, M_PAINTMETAL, .3f); b.lathe({0, -.56f, .03f}, {{.055f, 0}, {.065f, .05f}, {.05f, .20f}, {.04f, .22f}}, 20); b.mat({.35f, .37f, .36f}, M_METAL, .35f, 1); for (int k = 0; k < 3; k++) { float a = k * 2.09f; vec3 d{std::cos(a), 0, std::sin(a)}; vec3 o{0, -.56f, .03f}; b.tube({o + d * .03f, o + d * .068f - vec3{0, .045f, 0}, o + d * .055f - vec3{0, .095f, 0}, o + d * .02f - vec3{0, .12f, 0}}, .011f, 8); }
 }
+void buildBody(Props& b, Part p);  // body.cpp
 MeshB buildPart(Part p) {
     Props b; b.g = Rng(900 + p);
     switch (p) {
@@ -69,6 +70,7 @@ MeshB buildPart(Part p) {
     case P_LATA: lataBody(b); break;
     case P_KNOB: b.mat({.11f, .11f, .11f}, M_PAINT, .35f, 0, 0, .3f); b.cyl({0, 0, 0}, {0, 0, .014f}, .0215f, .0190f, 30); for (int i = 0; i < 16; i++) { float a = i * PI / 8; b.cyl({std::cos(a) * .0208f, std::sin(a) * .0208f, .001f}, {std::cos(a) * .0190f, std::sin(a) * .0190f, .0135f}, .0020f, .0018f, 6); } b.mat({.95f, .90f, .72f}, M_PAINT, .3f, 0, 1.4f, 0); b.box({0, .012f, .0146f}, {.0028f, .013f, .0012f}, 0); break;
     case P_HAND: hand(b); break;
+    case P_BOOT: case P_SHIN: case P_THIGH: case P_TORSO: buildBody(b, p); break;
     case P_FLAG: default: b.box({0, 0, 0}, {.1f, .1f, .1f}); break;
     }
     return b;
