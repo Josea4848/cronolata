@@ -14,7 +14,7 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_JUMP, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int full = 1, vsync = 1, fpsMax = 0, fpsMin = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2;
+    int full = 1, vsync = 1, fpsMax = 0, fpsMin = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2;  // filter: 0 desligado, 1 leve, 2 médio, 3 forte
     int bind[B_N];  // código de tecla do SDL, ou 1000 + botão do mouse
     int joy[B_N];   // botão do controle, ou JOY_AXIS + eixo do gatilho; -1 = nenhum
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const;

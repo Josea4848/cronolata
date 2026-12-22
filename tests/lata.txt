@@ -1,0 +1,41 @@
+# Mouse na tela da Crono-Lata: ponteiro, abas, escolha de época, salto e calibragem arrastando.
+novo
+ir 2.1 25.1 0.3
+olhar 2.4 0.14 24.2
+usar LATA
+conferir lata 1
+esperar 1
+conferir pagina 0
+foto ponteiro
+# Abas
+lata 240 30 clique
+conferir pagina 1
+foto objetivos
+lata 400 30 clique
+conferir pagina 2
+foto notas
+lata 550 30 clique
+conferir pagina 3
+lata 60 30 clique
+conferir pagina 0
+# 1957 já vem escolhida: um clique nela salta
+conferir escolhido 1957
+lata 540 95 clique
+esperar 3
+conferir ano 1957
+# Cartucho por calibrar: as barras vão com o mouse
+estado cart77 1
+erguer
+conferir lata 1
+foto calibrar
+lata ondas
+conferir cart77 2
+foto calibrada
+# Com três épocas: o primeiro clique escolhe, clicar na imagem salta
+lata 540 219 clique
+conferir escolhido 2089
+conferir ano 1957
+foto escolhida
+lata 220 230 clique
+esperar 3
+conferir ano 2089

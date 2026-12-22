@@ -70,7 +70,7 @@ struct Draw2D {  // lote 2D: tela da Lata, painéis e interface
     float text(float x, float y, float size, const std::string& s, vec3 c, int align = 0, float a = 1, bool disp = false);
 };
 
-struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; };
+struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; int filter = 0; float fine = 0; };  // filter: opção do menu; fine = 1 desliga o que atrapalha a leitura
 
 struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // resolução interna e de saída

@@ -256,9 +256,11 @@ in vec2 uv; out vec4 o; uniform sampler2D uS,uPrev; uniform float uK; uniform ve
 void main(){ float l=0.; for(int y=0;y<6;y++)for(int x=0;x<8;x++){ vec2 u=(vec2(x,y)+.5)/vec2(8,6); l+=log(luma(texture(uS,u).rgb)+.0008); } l=exp(l/48.); float e=clamp(uRange.z/l,uRange.x,uRange.y); float p=texture(uPrev,vec2(.5)).r; if(p<=0.||isnan(p)) p=e; o=vec4(mix(p,e,uK)); })";
 
 static const char* FS_FINAL = R"(
-in vec2 uv; out vec4 o; uniform sampler2D uS,uBloom,uExpo; uniform float uTime,uWarp,uFade,uBloomK,uStatic,uRoll,uSync,uTape,uBlur,uExpoK,uVig; uniform vec3 uLift,uGain,uFadeCol; uniform float uSatu,uGamma,uAspect;
+in vec2 uv; out vec4 o; uniform sampler2D uS,uBloom,uExpo; uniform float uTime,uWarp,uFade,uBloomK,uStatic,uRoll,uSync,uTape,uBlur,uExpoK,uVig; uniform vec3 uLift,uGain,uFadeCol; uniform float uSatu,uGamma,uAspect; uniform vec4 uFilt; uniform float uFine;  // filtro: lado do bloco em pixels, força, período das linhas, tons; uFine = 1 deixa a leitura limpa
+vec2 soft=vec2(0); vec3 shot(vec2 p){ if(soft.x<=0.) return texture(uS,p).rgb; return (texture(uS,p+soft).rgb+texture(uS,p-soft).rgb+texture(uS,p+vec2(soft.x,-soft.y)).rgb+texture(uS,p+vec2(-soft.x,soft.y)).rgb)*.25; }
 vec3 aces(vec3 v){ v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v; vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081; v=a/b; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.); }
-void main(){ vec2 q=uv-.5; float r2=dot(q*vec2(uAspect/1.6,1),q*vec2(uAspect/1.6,1)); vec2 u=uv; float st=uStatic,tv=sat(max(max(st,uTape),uSync)),seam=0.,head=0.,tb=0.;
+void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floor(gl_FragCoord.xy/uFilt.x),V=mix(uv,(cell+.5)*uFilt.x/res,uFilt.x>1.?raw:0.); soft=uFilt.x>1.?raw*.25*uFilt.x/res:vec2(0);
+  vec2 q=V-.5; float r2=dot(q*vec2(uAspect/1.6,1),q*vec2(uAspect/1.6,1)); vec2 u=V; u+=q*(r2*.044-.026)*F*raw; float st=uStatic,tv=sat(max(max(st,uTape),uSync)),seam=0.,head=0.,tb=0.;
   u+=q*uWarp*(-.55*r2+.10*sin(uTime*31.+r2*40.));
   if(tv>0.){ // TV analógica trocando de canal: tubo curvo, sincronismo perdido, quadro rolando e fita de VHS
     u+=q*r2*.20*tv; vec2 e=abs(u-.5); seam=smoothstep(.497,.503,max(e.x,e.y)); float ln=floor(uv.y*270.),fr=floor(uTime*30.);
@@ -267,7 +269,7 @@ void main(){ vec2 q=uv-.5; float r2=dot(q*vec2(uAspect/1.6,1),q*vec2(uAspect/1.6
     tb=max(uTape,st)*smoothstep(.10,.0,abs(uv.y-fract(.12+uTime*.33))); head=uTape*smoothstep(.055,.035,uv.y);
     u.x+=hold+max(st,uSync)*(cut*cut*cut*.55+.014*jit)+uTape*(.003*jit+.09*exp(-(1.-uv.y)*12.)*sin(uTime*11.))+tb*.07*(jit+.2)+head*(.07+.10*jit);
     float wrap=smoothstep(.0,.12,uSync); if(uSync>.004){ u.x=fract(u.x); seam=max(seam,wrap*smoothstep(.468,.48,abs(u.x-.5))); } u=clamp(u,0.,1.); }
-  vec2 ca=q*r2*(.006+uWarp*.12)+vec2(tv*.006,0.); vec3 c=vec3(texture(uS,u+ca).r,texture(uS,u).g,texture(uS,u-ca).b);
+  vec2 ca=q*r2*(.006+uWarp*.12+.010*F*raw)+vec2(tv*.006,0.); vec3 c=vec3(shot(u+ca).r,shot(u).g,shot(u-ca).b);
   vec2 px=1./vec2(textureSize(uS,0)); vec3 bl=(texture(uS,u+vec2(px.x,0)).rgb+texture(uS,u-vec2(px.x,0)).rgb+texture(uS,u+vec2(0,px.y)).rgb+texture(uS,u-vec2(0,px.y)).rgb)*.25; c=max(c+(c-min(bl,c*3.))*.35,0.);
   if(uTape>0.){ // VHS: cor borrada e atrasada para a direita, imagem fantasma, e preto e branco até a cor travar
     vec2 k=vec2(.0085,0); vec3 cc=(texture(uS,u-k*.4).rgb+texture(uS,u-k).rgb+texture(uS,u-k*1.7).rgb+texture(uS,u-k*2.5).rgb)*.25; float l=luma(c); float lock=smoothstep(1.,.72,uTape); vec3 gh=texture(uS,max(u-vec2(.034,0),0.)).rgb; c=mix(c,mix(vec3(l),cc*min(l/max(luma(cc),1e-4),4.),lock),sat(uTape*1.6)); c+=mix(vec3(luma(gh)),gh,lock)*.20*uTape; }
@@ -276,6 +278,10 @@ void main(){ vec2 q=uv-.5; float r2=dot(q*vec2(uAspect/1.6,1),q*vec2(uAspect/1.6
   float ex=texture(uExpo,vec2(.5)).r*uExpoK; c*=ex; c*=1.-uVig*smoothstep(.12,.72,r2);
   c=aces(c); c=pow(c,vec3(1./2.2)); c=pow(max(c*uGain+uLift*(1.-c),0.),vec3(uGamma)); c=mix(vec3(luma(c)),c,uSatu);
   float g=h12(gl_FragCoord.xy+fract(uTime*7.13)*511.)-.5; c+=g*.028*(1.-.5*luma(c));
+  if(F>0.){ // filme granulado visto num monitor velho: contraste, grão, poucos tons com pontilhado, linhas e uma faixa que passa devagar
+    float k=F*mix(.35,1.,raw),l=luma(c); c=mix(c,c*c*(3.-2.*c),.34*k); c=mix(vec3(l),c,1.-.10*k); c*=1.-.30*k*smoothstep(.10,.62,r2); float t=floor(uTime*24.); vec2 s=cell+vec2(fract(t*.317)*733.,fract(t*.731)*419.); float n=h12(s)+h12(s+61.7)-1.; c+=n*(.125*k)*(1.-.55*l)+(vec3(h12(s+7.1),h12(s+19.3),h12(s+37.9))-.5)*.035*k;
+    ivec2 b=ivec2(cell)&3; int m=b.x^b.y; float by=(float(((m&1)<<3)|((b.y&1)<<2)|(m&2)|((b.y&2)>>1))+.5)/16.-.5; c=mix(c,floor(c*uFilt.w+.5+by)/uFilt.w,.7*k*raw);
+    float ln=.5+.5*cos(gl_FragCoord.y/uFilt.z*2.*PI); c*=1.-.20*k*ln+.07*k; c*=1.+.05*k*smoothstep(.10,.0,abs(uv.y-fract(-uTime*.055)*1.3+.15)); c=max(c,0.); }
   if(tv>0.){ vec2 sp=floor(uv*vec2(300.*uAspect*.75,300.)); float t=floor(uTime*60.); float n=h12(sp+vec2(fract(t*.317)*733.,fract(t*.731)*419.)); float n2=h12(vec2(floor(sp.x*.22),sp.y)+fract(t*.513)*391.); float snow=.06+1.15*mix(n,n*n2*1.7,.5); float band=.55+.45*sin(uv.y*7.-uTime*17.);
     float k=sat(st*st*1.15*band+smoothstep(.75,1.,st)); c=mix(vec3(luma(c)),c,1.-.6*st); c*=1.-seam*.94; c=mix(c,vec3(snow)*vec3(.92,1.,.96),k*.95); c+=step(1.-.06*st,n2)*st*.45;
     c=mix(c,vec3(n*n2*1.6),head*.75); c+=step(.90,n2)*tb*.55; c+=(n-.5)*.10*uTape; c*=1.-.16*tv*(.5+.5*cos(uv.y*300.*2.*PI)); vec2 d=max(abs(q)-vec2(.5)+vec2(.05/uAspect,.05),0.)*vec2(uAspect,1.); c*=1.-tv*smoothstep(.046,.052,length(d)); }

@@ -17,6 +17,8 @@ foto video
 # Qualidade: tudo no mínimo e de volta
 tecla Down Down Down Left Left Down Left Down Left Left
 conferir sombra 0
+tecla Down Left Left
+conferir filtro 0
 foto minimo
 tecla Escape Escape
 conferir modo 2
@@ -24,6 +26,7 @@ foto cena_minimo
 tecla Escape Down Down Return
 clicar 600 860
 conferir sombra 2
+conferir filtro 2
 conferir fpsmax 0
 tecla Escape Escape
 foto cena_padrao
