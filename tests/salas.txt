@@ -1,0 +1,21 @@
+# Interações soltas das salas: tudo o que dá para mexer tem de poder ser mirado e responder, em todas as épocas.
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1 coreOpen 1 jumps 9 panel 1
+mexer 1957
+mexer 1977
+mexer 2089
+mexer 2240
+mexer 1
+# O rótulo acompanha a máquina, e o chuveiro fecha sozinho
+camera 1957 -13.85 0 -6.1 0 -4
+olhar -13.85 1.5 -4.5
+rotulo Puxar chuveiro de emergência
+usar chuveiro
+esperar 1
+rotulo Soltar chuveiro
+esperar 15
+rotulo Puxar chuveiro de emergência
+# Passar encostado gira a catraca, sem prender quem passa
+camera 1957 -0.9 0 -1.6 0 0
+ir -0.75 -4.6 0.3
+ir 0.75 -1.2 0.3

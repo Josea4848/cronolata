@@ -8,6 +8,7 @@ inline Mat mk(vec3 c, MatId id, float rough = 0.6f, float metal = 0, float emis 
 namespace pal {
 const vec3 cream{.90f, .86f, .74f}, teal{.22f, .49f, .48f}, mint{.66f, .82f, .74f}, red{.72f, .20f, .14f}, mustard{.86f, .62f, .18f}, wood{.50f, .30f, .17f}, darkwood{.32f, .18f, .10f}, steel{.62f, .63f, .62f}, dark{.13f, .13f, .14f}, brass{.80f, .62f, .30f}, concrete{.56f, .54f, .50f}, bone{.82f, .76f, .62f};
 }
+mat4 onWall(vec3 p, vec3 n);  // base de uma peça presa à parede: frente para n
 struct Props : MeshB {
     Rng g{7};
     void mat(vec3 c, MatId id, float rough = 0.6f, float metal = 0, float emis = 0, float wear = 1) { m = mk(c, id, rough, metal, emis, wear); }
@@ -105,8 +106,21 @@ struct Props : MeshB {
     void globeBar(vec3 p, float yaw, bool open);
     void hifi(vec3 p, float yaw, float emis);
     void robotTrophy(vec3 c, vec3 n);
-    void flagStand(vec3 p, float yaw, int kind, bool bare);
+    void flagStand(vec3 p, float yaw, bool bare);
     void speech(vec3 p, float yaw);
+    // Interior da usina (interior.cpp): miudezas, acabamento, portaria e sala do Cronotron.
+    void art(vec3 c, float w, float h, int layer, float emis = 0, vec2 uv0 = {0, 0}, vec2 uv1 = {1, 1}, float wear = .5f); void knob(vec3 c, float r); void bulb(vec3 c, float r, vec3 k, float emis); void gauge(vec3 c, float r, float turn, float emis); void handset(vec3 p, float yaw); void mug(vec3 p, vec3 c, float yaw = 0);
+    void cobogo(vec3 p, float yaw, int nx, int ny, float cell, vec3 c, float gone = 0); void slats(vec3 a, vec3 b, vec3 n, float h, vec3 c, float lost = 0); void sconce(vec3 p, vec3 n, float emis); void grille(vec3 p, vec3 n, float w, float h);
+    void duct(vec3 a, vec3 b, float w, float h, vec3 c, float up = 0); void cableTray(vec3 a, vec3 b, float w, int n); void fluor(vec3 p, float len, bool alongX, float emis, float drop); void wiring(vec3 p, vec3 n, int kind, float top = 0); void horn(vec3 p, vec3 n); void catwalk(vec3 a, vec3 b, float w, float gap0 = 2, float gap1 = 2); void guardRail(vec3 a, vec3 b);
+    void turnstile(vec3 p, float yaw); void handFoot(vec3 p, float yaw, float emis); void badgeBoard(vec3 p, vec3 n, float w, bool torn); void dosimeters(vec3 p, vec3 n, int left); void switchboard(vec3 p, float yaw, float emis); void pigeonholes(vec3 p, vec3 n, float w, float h, bool messy); void pneumatic(vec3 p, float yaw, float top, bool open);
+    void punchClock(vec3 p, vec3 n, float hour, float minute); void cardRack(vec3 p, vec3 n); void phoneBooth(vec3 p, float yaw, bool dead, float emis); void tvSet(vec3 p, float yaw, bool broken); void seatRow(vec3 p, float yaw, int n, vec3 c); void showcase(vec3 p, float yaw, float w, int kind, bool broken, float emis); void helmet(vec3 p, float yaw, vec3 c, bool diver); void cutaway(vec3 p, float yaw, bool broken, float emis); void atomMobile(vec3 p, float drop, float r, float emis);
+    void ashStand(vec3 p); void magRack(vec3 p, float yaw); void ropeLine(const std::vector<vec3>& posts); void fanBody(vec3 p, float yaw); void clayFilter(vec3 p); void thermos(vec3 p, vec3 c); void letterTray(vec3 p, float yaw, int n); void stamps(vec3 p, float yaw);
+    void relayRack(vec3 p, float yaw, int n, float emis, bool gutted); void gaugeWall(vec3 p, vec3 n, float w, float h, float emis); void annunciator(vec3 p, vec3 n, float emis); void controlDesk(vec3 p, float yaw, float emis, bool wreck); void suitLocker(vec3 p, float yaw, bool suit, bool broken, float emis); void helmetRack(vec3 p, vec3 n, int k, int left); void scaffold(vec3 p, float yaw, float h);
+    // Laboratório, oficina, estufa e diretoria (benches.cpp).
+    void geiger(vec3 p, float yaw); void chartRecorder(vec3 p, float yaw, float emis); void centrifuge(vec3 p, float yaw); void balance(vec3 p, float yaw); void ringStand(vec3 p, float yaw, vec3 liquid); void distiller(vec3 p, float yaw); void testTubes(vec3 p, float yaw, int n); void gloveBox(vec3 p, float yaw, bool broken, float emis); void safetyShower(vec3 p, float yaw); void coats(vec3 p, vec3 n, int hooks, int left); void fridge(vec3 p, float yaw, vec3 c, bool open); void leadCastle(vec3 p, float yaw, float emis); void dewar(vec3 p); void tongs(vec3 p, float yaw, float len); void bottles(vec3 p, float yaw, int n, uint32_t seed); void clipboard(vec3 p, float yaw); void bookPile(vec3 p, int n, uint32_t seed);
+    void tool(vec3 c, int kind, float roll); void pegboard(vec3 p, vec3 n, float w, float h, float miss); void vise(vec3 p, float yaw); void grinder(vec3 p, float yaw); void metalLathe(vec3 p, float yaw); void partsBins(vec3 p, vec3 n, int nx, int ny, int open); void oilCan(vec3 p, float yaw); void paintCans(vec3 p, int n); void toolbox(vec3 p, float yaw, vec3 c, bool open); void lockers(vec3 p, float yaw, int n, int open, vec3 c); void welder(vec3 p, float yaw); void motor(vec3 p, float yaw, float s, vec3 c); void compressor(vec3 p, float yaw); void pallet(vec3 p, float yaw, int kind); void sawhorses(vec3 p, float yaw); void broom(vec3 p, vec3 n); void stain(vec3 p, float r, uint32_t seed); void craneRail(vec3 a, vec3 b, float carAt);
+    void pottingBench(vec3 p, float yaw, float w, bool dry); void seedCabinet(vec3 p, float yaw, float w, int open); void propagator(vec3 p, float yaw, float w, bool broken, bool alive); void cloche(vec3 p, float s, bool plant); void gardenTools(vec3 p, vec3 n); void thermometer(vec3 p, vec3 n); void sprinklers(vec3 a, vec3 b, float drop); void beeBox(vec3 p, float yaw); void labels(vec3 a, vec3 b, int n, uint32_t seed);
+    void cradle(vec3 p, float yaw); void intercom(vec3 p, float yaw, float emis); void chess(vec3 p, float yaw, bool fallen); void cigarBox(vec3 p, float yaw); void drinksCart(vec3 p, float yaw); void umbrellaStand(vec3 p);
     // Jardim e paisagem (garden.cpp).
     void leafCard(vec3 o, vec3 ex, vec3 ey, int layer, vec3 shadeN);  // folha desenhada, presa pelo canto
     void blade(vec3 p, vec3 d, float len, float w, float droop, vec3 c0, vec3 c1, float fold = .25f);

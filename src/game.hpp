@@ -10,6 +10,7 @@
 #include "audio.hpp"
 #include "render.hpp"
 #include "story.hpp"
+#include "toys.hpp"
 #include "world.hpp"
 
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_JUMP, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
@@ -48,6 +49,8 @@ struct Game {
     vec3 vel; bool ground = true, held[B_N] = {}; float walk = 0, stepPh = 0, gait = 0, spd = 0, airK = 0, airT = 0, hipYaw = 0, hipY = .925f, hipA = 0, legErr = 0, wish = 0, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; Foot foot[2]; vec3 goDir{0, 0, -1}, pel; Cloth cloth[7]; vec3 lampD{0, 0, -1}; float lampK = 0, lampHit = 4, torchA = 0, torchT = 0; bool lampOn = false, lamp = false, turning = false, showBody = false, bodyOk = false, wasAir = false, wasMv = false; int target = -1; int prevRoom = -1;
     // Crono-Lata
     bool raised = false; float raise = 0, knob = 0, snowT = 0; float cartT = -1; int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1, barDrag = -1; bool entNear = false;  /* ponteiro do mouse na tela da Lata, 640 x 480 */ int lastJump = 0;
+    // Interações soltas (src/toys.cpp)
+    ToyRt toy[ERA_N][TOY_N]; int gagN[GAG_N] = {}, toySaid[TOY_N] = {}; float tri[2] = {}, triTo[2] = {}, triZ[2] = {}; float cradleAmp(const ToyRt& r) const; void useToy(int t); void useGag(int id); void toyStep(); void toyItems(int e, std::vector<DynItem>& o); void toyLights(std::vector<Light>& o) const; void toyParticles(int e, vec3 cam);
     // Telas fixas
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
     // Interface

@@ -33,6 +33,9 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Textos dos painéis e leitores | `src/ui.cpp` |
 | Paredes, portas e peças dos puzzles | a função de cada sala, em `src/world.cpp` |
 | Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
+| Objetos de cada sala | `Build::dress`, em `src/rooms.cpp` (lugar e época); os modelos estão em `src/interior.cpp` e `src/benches.cpp` |
+| O que se lê ao examinar um objeto | tabela `GAGS`, em `src/toys.cpp` |
+| Máquinas que ligam | `TOYS`, em `src/toys.hpp`, e `Game::useToy`, `toyStep`, `toyItems`, `toyLights` e `toyParticles`, em `src/toys.cpp` |
 | Terreno, estrada e mata | `landY`, `roadZ` e `Build::ground`, em `src/world.cpp` |
 | Jardim | `BEDS` (canteiros) e `Build::garden`, em `src/world.cpp`; as plantas estão em `src/garden.cpp` |
 | Sala do diretor | `Build::diretoria` (paredes, teto, papel de parede) e `Build::furnish` (móveis), em `src/world.cpp`; os modelos estão em `src/office.cpp` |
@@ -78,11 +81,24 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 ## Acrescentar um objeto a uma sala
 
 1. Escreva o modelo como um método de `Props`: origem no chão, frente para +z.
-2. Coloque-o em `Build::furnish`. `keep(id)` decide se ele ainda existe nas ruínas e `tilt(id)` entorta
+2. Coloque-o na função da sala, em `src/rooms.cpp`. `keep(id)` decide se ele ainda existe nas ruínas e `tilt(id)` entorta
    quadros; o mesmo `id` dá o mesmo resultado em 2089 e 2240.
 3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`.
 4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
    próprio (`emis`), que entra na luz indireta.
+
+Nas ruínas, `stands()` diz se a parede ainda existe naquele ponto e `roofed()`, se ainda há teto. Consulte os dois
+antes de pendurar algo, senão o objeto flutua em 2089 e 2240.
+
+### Fazer o objeto responder
+
+- **Só examinar:** crie um `G_` em `src/toys.hpp`, uma linha em `GAGS` com as falas de cada época e chame `gag(...)`
+  onde o objeto é colocado. As falas se alternam a cada uso. Não ponha resposta de puzzle nelas.
+- **Ligar e desligar:** crie um `TOY_`, chame `toy(...)` e trate o liga e desliga em `Game::useToy`. A parte que gira ou
+  desce é uma peça `P_` de `src/parts.cpp`, posicionada em `Game::toyItems`.
+
+O estado das máquinas não vai para o save. Na mira, elas perdem para as interações dos puzzles.
+Depois, rode `tests/salas.txt`: ele falha se algum objeto não puder ser mirado ou não tiver fala.
 
 ## Acrescentar uma opção
 
@@ -238,6 +254,8 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `ir x z tolerância` | anda até o ponto |
 | `olhar x y z` | mira em um ponto |
 | `usar texto` | usa a interação cujo rótulo contém o texto |
+| `rotulo texto` | falha se o rótulo que aparece na mira não contiver o texto |
+| `mexer ano` | mira e usa cada objeto que se examina ou liga naquela época; falha se algum não responder |
 | `saltar ano`, `saltar_nao ano` | salta, ou confere que o salto é recusado |
 | `tecla A B ...` | aperta teclas |
 | `clicar x y` | clica em um ponto da tela, com 1080 de altura |

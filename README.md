@@ -21,6 +21,17 @@ A Estação fica isolada em um vale da serra. O jardim é o mesmo nas quatro ép
 | **Laboratório** | **Diretoria** |
 | ![Laboratório](imagens/laboratorio.jpg) | ![Diretoria](imagens/diretoria.jpg) |
 
+As salas são de uma usina que também é empresa: recepção com crachás e central telefônica, catracas e
+cabine de medição antes do Cronotron, espera, exposição, laboratório, oficina e estufa. Quase tudo pode ser
+examinado, e algumas coisas funcionam: televisão, ventilador, centrífuga, bico de Bunsen, chuveiro de
+emergência, esmeril, torno, talha, irrigação, pêndulo e catracas. Nada disso é preciso para terminar o jogo.
+
+| Saguão | Recepção |
+|---|---|
+| ![Saguão](imagens/saguao.jpg) | ![Recepção](imagens/recepcao.jpg) |
+| **Exposição** | **Oficina** |
+| ![Exposição](imagens/exposicao.jpg) | ![Oficina](imagens/oficina.jpg) |
+
 As quatro plantas da bancada da estufa são as mesmas em todas as épocas. A que você leva em 1957 falta nas outras.
 
 ![Bancada da estufa em 1977](imagens/bancada.jpg)
@@ -129,6 +140,9 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
+| `src/interior.cpp`, `src/benches.cpp` | objetos do saguão e do Cronotron; do laboratório, da oficina, da estufa e da diretoria |
+| `src/rooms.cpp` | onde fica cada um desses objetos, em cada época |
+| `src/toys.cpp`, `src/toys.hpp` | falas ao examinar e máquinas que ligam |
 | `src/body.cpp` | corpo de quem joga: roupa, braços, passada e a silhueta da sombra |
 | `src/hands.cpp` | mãos, com dedos que se fecham em volta do que seguram |
 | `src/office.cpp` | sala do diretor: lareira, lustre, busto, globo, telescópio, vitrola e afins |
@@ -165,6 +179,7 @@ Confere menus, troca de botões, pausa e telas pelo controle.
 Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tests/lata.txt` (mouse na tela da Lata),
 `tests/fita.txt` (cartucho entrando na Lata), `tests/piso.txt` (som de passo de cada piso) e `tests/muda.txt`
 (cada muda em cada época do canteiro, e saves antigos).
+`tests/salas.txt` mira e usa cada objeto que se examina ou liga, nas cinco versões do lugar, e confere que ele responde.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
 ```bash
