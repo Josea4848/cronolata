@@ -4,12 +4,14 @@
 enum Layer {
     T_NONE, T_LEAF, T_GRASS, T_IPE, T_IVY, T_P_ATOMO, T_P_AMANHA, T_P_SEGURA, T_P_GUARANA, T_CODE, T_S_LAB, T_S_DIR, T_S_OFI, T_S_EST, T_S_NUC, T_S_AURORA,
     T_EMBLEM, T_CLOCK, T_CLOCK2347, T_CALENDAR, T_PORTRAIT, T_SCRATCH, T_TROPHY, T_BLUEPRINT, T_BURN, T_GLOW, T_I_TERM, T_I_KEYPAD, T_I_PANEL, T_I_SAFE, T_I_CONSOLE, T_BOARD,
-    T_RAD, T_STRIPES, T_CAPSULE, T_PAPER, T_BOOKS, T_DIALS, T_PLATE, T_MAP, T_GRAF, T_BEDSIGN, T_RUG, T_I_DEAD, T_FERN, T_P_VALDIR,
-    T_PALM, T_WAVES, T_PERIODIC, T_NOTICE, T_DIPLOMA, T_COMPUTER, T_VEND, T_MAGS, T_CRATE, T_CHART, T_ROADSIGN, T_PLAZA, T_LAWN, T_HERBAL, T_WALLP, T_ORGANO, T_PHOTOS, T_RUG2,
-    T_DAYS, T_BADGES, T_CARDS, T_JACKS, T_GAUGES, T_ANNUN, T_STRIP, T_TV, T_SEEDS, T_WARN, T_CUT, T_ACESSO, T_COUNT
+    T_RAD, T_STRIPES, T_CAPSULE, T_PAPER, T_BOOKS, T_DIALS, T_PLATE, T_MAP, T_GRAF, T_I_DRAWERS, T_RUG, T_I_DEAD, T_FERN, T_FUSE,
+    T_PALM, T_WAVES, T_PERIODIC, T_NOTICE, T_DIPLOMA, T_COMPUTER, T_VEND, T_MAGS, T_CRATE, T_I_RELAY, T_ROADSIGN, T_PLAZA, T_JORNAL, T_HERBAL, T_WALLP, T_ORGANO, T_PHOTOS, T_RUG2,
+    T_DAYS, T_BADGES, T_CARDS, T_JACKS, T_GAUGES, T_ANNUN, T_STRIP, T_TV, T_SEEDS, T_WARN, T_CUT, T_ACESSO, T_P_HORA, T_P_AREIA, T_P_FESTA, T_COUNT
 };
 std::vector<Canvas> makeTextures();
 // Posições corretas dos três anéis do Cronotron, em horas de relógio (alfa, beta, gama).
-constexpr int RING_SOL[3] = {2, 7, 10};
+constexpr int RING_SOL[3] = {8, 11, 5};
+constexpr int RING_DRAW[3] = {4, 2, 5};    // o que cada marca mostra: a planta está vista por trás, a sombra parou três horas adiantada
+constexpr int ZERO_MIN = 52, LEVER_SOL = 2413;  // 23h52, hora oficial; campo, fase, vácuo, bombas
 constexpr int LAB_CODE = 4719;
 constexpr int SAFE_CODE[3] = {17, 42, 8};

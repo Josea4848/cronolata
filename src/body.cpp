@@ -125,7 +125,7 @@ struct Arm {
 
 // ---------------------------------------------------------------- Pose e desenho
 void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
-    R.bodyN = 0; if (mode == G_MENU || mode == G_CREDITS || endT >= 0 || (freeCam && !showBody) || !bodyOk) return; R.bodyK = 1 - sat(zoom * 2); if (R.bodyK <= 0) return;
+    R.bodyN = 0; if (mode == G_MENU || mode == G_CREDITS || mode == G_FILM || endT >= 0 || (freeCam && !showBody) || !bodyOk) return; R.bodyK = 1 - sat(zoom * 2); if (R.bodyK <= 0) return;
     Camera c = cam; if (freeCam) { freeCam = false; c = camera(); freeCam = true; }
     const float jog = sat((spd - 1.4f) / 1.7f), run = sat((spd - 3.1f) / 2.3f), st = std::cos(stepPh * PI), hy = hipA, cy = s.yaw - .10f * gait * st + clampf(wrapPi(hipYaw - s.yaw), -.8f, .8f) * .18f;
     const vec3 at = pos(), base{pel.x, at.y, pel.z}, chest = pel + UP * (.465f - .012f * run * gait) + fwd(cy) * (gait * mixf(.010f, .075f, .45f * jog + .55f * run) * std::max(-.2f, dot(goDir, fwd(cy)))) + UP * (.0025f * std::sin(time * 1.7f));

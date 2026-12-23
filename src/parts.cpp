@@ -92,6 +92,10 @@ MeshB buildPart(Part p) {
     case P_HOIST: b.mat(mustard, M_PAINTMETAL, .42f); b.rbox({0, -.10f, 0}, {.13f, .20f, .11f}, .03f, 3); b.mat({1, 1, 1}, M_DECAL, .6f); for (int k = -1; k <= 1; k += 2) b.decal({0, -.10f, k * .0565f}, {0, 0, (float)k}, {0, 1, 0}, .10f, .05f, T_STRIPES, {0, .4f}, {.6f, .7f}); b.steel(); b.cyl({0, -.20f, 0}, {0, -.25f, 0}, .018f, .016f, 10); { std::vector<vec3> h; for (int i = 0; i <= 14; i++) { const float a = PI / 2 - i * .30f; h.push_back({std::cos(a) * .055f, -.31f + std::sin(a) * .055f, 0}); } b.tube(h, .014f, 8); } break;
     case P_ROPE: b.mat({.20f, .19f, .18f}, M_METAL, .5f, .8f); for (int k = -1; k <= 1; k += 2) b.cyl({k * .028f, 0, 0}, {k * .028f, -1, 0}, .0055f, .0055f, 7, false); break;
     case P_BALL: b.chrome(); b.sphere({0, -.105f, 0}, {.0168f, .0168f, .0168f}, 18); b.mat({.85f, .85f, .82f}, M_PAINT, .5f); for (int k = -1; k <= 1; k += 2) b.cyl({0, 0, k * .05f}, {0, -.092f, k * .004f}, .0007f, .0007f, 4, false); break;
+    case P_NEEDLE: b.mat({.10f, .09f, .09f}, M_PAINT, .4f, 0, 0, 0); b.box({0, .066f, .002f}, {.009f, .19f, .003f}, 0); b.box({0, -.045f, .002f}, {.018f, .05f, .003f}, 0); b.chrome(); b.cyl({0, 0, 0}, {0, 0, .010f}, .016f, .012f, 16); break;
+    case P_HANDWHEEL: b.mat({.72f, .14f, .09f}, M_PAINTMETAL, .38f); b.torus({0, 0, .012f}, {0, 0, 1}, .125f, .013f, 36, 10); for (int k = 0; k < 5; k++) { const float a = k * 2 * PI / 5; b.cyl({0, 0, .006f}, {std::sin(a) * .122f, std::cos(a) * .122f, .012f}, .009f, .007f, 8); } b.chrome(); b.cyl({0, 0, -.01f}, {0, 0, .028f}, .024f, .018f, 14); break;
+    case P_REEL: {  // carretel deitado, raio 0,065
+        b.mat({.24f, .13f, .07f}, M_PAINT, .35f); b.cyl({0, .002f, 0}, {0, .009f, 0}, .050f, .050f, 28); b.mat({.86f, .86f, .82f}, M_METAL, .3f, 1); for (float y : {0.f, .010f}) { b.torus({0, y + .001f, 0}, {0, 1, 0}, .061f, .0032f, 32, 6); for (int k = 0; k < 3; k++) { const float a = k * 2 * PI / 3; b.push(rotY(a)); b.box({0, y + .001f, .034f}, {.022f, .0016f, .056f}, 0); b.pop(); } b.cyl({0, y, 0}, {0, y + .002f, 0}, .018f, .018f, 16); } break; }
     case P_FLAG: default: b.box({0, 0, 0}, {.1f, .1f, .1f}); break;
     }
     return b;

@@ -58,6 +58,20 @@ outra época entra rolando, em preto e branco, até a cor travar. Leva cerca de 
 
 ![Salto](imagens/salto.jpg)
 
+## Os puzzles e a história
+
+O jogo não tem lista de objetivos nem dá dicas. Na noite de 16 de maio de 1977 muita coisa falhou ao mesmo tempo, e cabe a
+você descobrir o quê, por quê e em que época dá para consertar. A maior parte pode ser feita em qualquer ordem.
+
+O que se sabe do acidente está espalhado em papéis, cartazes, oito fitas de rolo e três filmes. Nem todo mundo conta a mesma
+versão, e nem todo instrumento diz a verdade. Tudo que você lê, ouve ou assiste fica no ARQUIVO da Lata para consultar depois.
+
+| Cinejornal de 1957 | Arquivo da Lata |
+|---|---|
+| ![Cinejornal](imagens/cinejornal.jpg) | ![Arquivo](imagens/arquivo.jpg) |
+| **Mesa de comando do Cronotron** | **Memória do V.A.L.D.I.R.** |
+| ![Mesa de comando](imagens/console.jpg) | ![Memória](imagens/memoria.jpg) |
+
 ## Montar e jogar
 
 Precisa de um compilador C++20, CMake 3.20+, SDL3 e uma placa com OpenGL 4.5.
@@ -97,7 +111,8 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 |---|---|---|
 | Escolher a época | roda do mouse, ou clique no ano | direcional ↑ ↓ |
 | Saltar | clique na imagem, ou de novo no ano escolhido | A |
-| Mudar de página (salto, itens, diário, mapa) | clique na aba, ou botão direito | LB, RB |
+| Mudar de página (salto, itens, arquivo, mapa) | clique na aba, ou botão direito | LB, RB |
+| No arquivo: escolher, abrir | roda ou setas, clique ou Enter | direcional ↑ ↓, A |
 | Abaixar | Esc ou Tab | B ou Y |
 | Calibrar: frequência e amplitude | arraste as barras, ou teclas de andar | analógico esquerdo |
 | Calibrar: fase, só em 2240 | arraste a barra, ou Espaço e Shift | LB, RB |
@@ -109,7 +124,7 @@ O bloco de notas tem quatro folhas, guardadas sozinhas. Abre a qualquer momento 
 Estação, na pausa ou direto de um bilhete aberto. Digite para escrever e arraste o mouse para
 desenhar; o botão direito apaga traços. No controle dá para desenhar, mas escrever precisa do teclado.
 
-Travou? O DIÁRIO da Lata lista objetivos e pistas, e o robô V.A.L.D.I.R. dá dicas.
+Travou? Releia o ARQUIVO da Lata: quase sempre a resposta está em dois lugares diferentes, e às vezes eles discordam.
 O passo a passo está em [SOLUCAO.md](SOLUCAO.md) (conta tudo).
 
 ## Configurações
@@ -139,7 +154,10 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 |---|---|
 | `src/world.cpp` | constrói o lugar em cada época, a partir do estado do jogo |
 | `src/story.hpp` | todos os textos, papéis e falas |
-| `src/game.cpp` | regras, movimento, saltos, dicas |
+| `src/game.cpp` | regras, movimento, saltos |
+| `src/puzzle.cpp`, `src/panel.hpp` | aparelhos do Cronotron: gaveteiro, bornes, fusível, vácuo, mesa de comando e botão vermelho |
+| `src/films.cpp` | fitas de áudio, roteiro dos filmes e o arquivo da Lata |
+| `src/archive.cpp`, `src/archive.hpp` | onde ficam papéis, fitas e projetores; os modelos deles |
 | `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
 | `src/gamepad.cpp` | controle: botões, analógicos, vibração |
 | `src/icons.cpp` | botões do controle desenhados nas dicas |
@@ -187,6 +205,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/fita.txt` (cartucho entrando na Lata), `tests/piso.txt` (som de passo de cada piso) e `tests/muda.txt`
 (cada muda em cada época do canteiro, e saves antigos).
 `tests/salas.txt` mira e usa cada objeto que se examina ou liga, nas cinco versões do lugar, e confere que ele responde.
+`tests/arquivo.txt` abre papéis, fitas e filmes pelo arquivo da Lata, usa os painéis novos com o mouse e carrega um save antigo.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
 ```bash

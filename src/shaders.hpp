@@ -287,7 +287,7 @@ in vec2 uv; out vec4 o; uniform sampler2D uS,uPrev; uniform float uK; uniform ve
 void main(){ float l=0.; for(int y=0;y<6;y++)for(int x=0;x<8;x++){ vec2 u=(vec2(x,y)+.5)/vec2(8,6); l+=log(luma(texture(uS,u).rgb)+.0008); } l=exp(l/48.); float e=clamp(uRange.z/l,uRange.x,uRange.y); float p=texture(uPrev,vec2(.5)).r; if(p<=0.||isnan(p)) p=e; o=vec4(mix(p,e,uK)); })";
 
 static const char* FS_FINAL = R"(
-in vec2 uv; out vec4 o; uniform sampler2D uS,uBloom,uExpo; uniform float uTime,uWarp,uFade,uBloomK,uStatic,uRoll,uSync,uTape,uBlur,uExpoK,uVig; uniform vec3 uLift,uGain,uFadeCol; uniform float uSatu,uGamma,uAspect; uniform vec4 uFilt; uniform float uFine;  // filtro: lado do bloco em pixels, força, período das linhas, tons; uFine = 1 deixa a leitura limpa
+in vec2 uv; out vec4 o; uniform sampler2D uS,uBloom,uExpo; uniform float uTime,uWarp,uFade,uBloomK,uStatic,uRoll,uSync,uTape,uBlur,uExpoK,uVig; uniform vec3 uLift,uGain,uFadeCol; uniform float uSatu,uGamma,uAspect; uniform vec4 uFilt; uniform float uFine; uniform int uFilm;  // filtro: lado do bloco em pixels, força, período das linhas, tons; uFine = 1 deixa a leitura limpa
 vec2 soft=vec2(0); vec3 shot(vec2 p){ if(soft.x<=0.) return texture(uS,p).rgb; return (texture(uS,p+soft).rgb+texture(uS,p-soft).rgb+texture(uS,p+vec2(soft.x,-soft.y)).rgb+texture(uS,p+vec2(-soft.x,soft.y)).rgb)*.25; }
 vec3 aces(vec3 v){ v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v; vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081; v=a/b; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.); }
 void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floor(gl_FragCoord.xy/uFilt.x),V=mix(uv,(cell+.5)*uFilt.x/res,uFilt.x>1.?raw:0.); soft=uFilt.x>1.?raw*.25*uFilt.x/res:vec2(0);
@@ -317,6 +317,11 @@ void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floo
   if(tv>0.){ vec2 sp=floor(uv*vec2(300.*uAspect*.75,300.)); float t=floor(uTime*60.); float n=h12(sp+vec2(fract(t*.317)*733.,fract(t*.731)*419.)); float n2=h12(vec2(floor(sp.x*.22),sp.y)+fract(t*.513)*391.); float snow=.06+1.15*mix(n,n*n2*1.7,.5); float band=.55+.45*sin(uv.y*7.-uTime*17.);
     float k=sat(st*st*1.15*band+smoothstep(.75,1.,st)); c=mix(vec3(luma(c)),c,1.-.6*st); c*=1.-seam*.94; c=mix(c,vec3(snow)*vec3(.92,1.,.96),k*.95); c+=step(1.-.06*st,n2)*st*.45;
     c=mix(c,vec3(n*n2*1.6),head*.75); c+=step(.90,n2)*tb*.55; c+=(n-.5)*.10*uTape; c*=1.-.16*tv*(.5+.5*cos(uv.y*300.*2.*PI)); vec2 d=max(abs(q)-vec2(.5)+vec2(.05/uAspect,.05),0.)*vec2(uAspect,1.); c*=1.-tv*smoothstep(.046,.052,length(d)); }
+  if(uFilm==1){ // película de 16 mm: preto e branco quente, grão grosso, riscos verticais, poeira e luz que treme
+    float t=floor(uTime*18.),l=luma(c); l=l*l*(3.-2.*l)*.80+l*.22; vec2 s=floor(gl_FragCoord.xy/max(1.,floor(res.y/540.))); l+=(h12(s+vec2(fract(t*.317)*733.,fract(t*.731)*419.))-.5)*.17; l*=.90+.13*h12(vec2(t,3.)); l*=1.-.85*smoothstep(.10,.46,r2);
+    for(int i=0;i<3;i++){ float x=h12(vec2(floor(t/(7.+float(i)*5.)),float(i)+9.)); l+=.20*smoothstep(.0011,.0,abs(uv.x-x-.002*sin(uv.y*9.+t)))*step(.45,h12(vec2(t,float(i)))); } vec2 d=vec2(h12(vec2(t,5.)),h12(vec2(t,6.))); l-=.6*smoothstep(.010,.004,length((uv-d)*vec2(uAspect,1.)))*step(.62,h12(vec2(t,7.))); c=max(l,0.)*vec3(1.,.94,.80); }
+  if(uFilm==2){ // memória do robô: um olho só, verde-azulado, com linhas de varredura
+    float l=luma(c); c=mix(c,l*vec3(.62,1.12,1.02),.72); c*=.80+.20*cos(uv.y*res.y/3.*2.*PI); c+=(h12(gl_FragCoord.xy+fract(uTime)*311.)-.5)*.07; float e=length((uv-.5)*vec2(uAspect*.86,1.)); c*=1.-smoothstep(.46,.62,e); c+=vec3(.05,.10,.09)*smoothstep(.02,.0,abs(e-.60)); }
   c=mix(c,uFadeCol,uFade); o=vec4(c,1); })";
 
 // ---------------------------------------------------------------- 2D (tela da Lata, painéis e interface)

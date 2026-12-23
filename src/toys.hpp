@@ -12,7 +12,7 @@ inline const ToySpot TOYS[TOY_N] = {
 constexpr float TRI_X = .62f, TRI_Z = -1.6f;  // as duas catracas: os braços se encontram no meio da passagem
 enum GagId { G_FONE, G_PABX, G_TUBO, G_PONTO, G_CRACHA, G_DOSI, G_ESCAN, G_SINO, G_LIVRO, G_MAOS, G_CATRACA, G_DIAS, G_TV, G_VENT, G_REVISTA, G_VITRINE, G_CAPAC, G_CORTE, G_ATOMO, G_FILTRO, G_BEBED, G_MAQ, G_CARIMBO,
     G_LUVAS, G_GEIGER, G_BALANCA, G_FITA, G_DESTIL, G_GELAD, G_JALECO, G_CHUMBO, G_CENTRI, G_CHUV, G_BICO, G_NITRO, G_SCRAM, G_ANUN, G_MANO, G_RELES, G_TRAJE, G_CAPACORE, G_ANDAIME, G_ARMARIO, G_TORNO, G_ESMERIL, G_TALHA, G_GAVETA, G_SOLDA, G_COMPR, G_ESTRADO, G_MORSA,
-    G_SEMENTE, G_ABELHA, G_CHAPEU, G_ESTUFIM, G_TERMO, G_IRRIG, G_VASOS, G_XADREZ, G_CHARUTO, G_INTERCOM, G_BEBIDA, G_BENGALA, G_BERCO, G_LIVROS, GAG_N };
+    G_SEMENTE, G_ABELHA, G_CHAPEU, G_ESTUFIM, G_TERMO, G_IRRIG, G_VASOS, G_XADREZ, G_CHARUTO, G_INTERCOM, G_BEBIDA, G_BENGALA, G_BERCO, G_LIVROS, G_PROJ, GAG_N };
 enum EraBits { Y57 = 1, Y77 = 2, Y89 = 4, Y40 = 8, YFIM = 16, YNOVO = Y57 | YFIM, YRUINA = Y89 | Y40, YTODAS = 31 };
 struct Gag { GagId id; int eras; Sfx snd; const char* who; const char* text; };
 extern const Gag GAGS[]; extern const int GAG_ROWS; int gagLines(int id, int era);  // quantas falas um objeto tem naquela época

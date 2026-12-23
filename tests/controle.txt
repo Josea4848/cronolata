@@ -149,3 +149,34 @@ botao VIEW
 conferir modo 8
 botao B
 conferir modo 2
+# Arquivo da Lata, filme e mesa de comando
+estado device 1 cart77 2 notes 3 tapes 1 films 1 labOpen 1 ofiOpen 1
+camera 1957 0 1.62 2 0 0
+erguer 2
+botao BAIXO BAIXO
+conferir escolha 2
+botao CIMA
+conferir escolha 1
+botao A
+conferir modo 7
+botao B
+conferir modo 2
+erguer 2
+botao BAIXO BAIXO
+botao A
+conferir modo 10
+esperar .5
+botao B
+conferir modo 2
+camera 1977 0 1.62 -6.3 0 0
+olhar 0 1 -7.6
+botao X
+esperar 1
+conferir modo 6
+botao DIR BAIXO BAIXO BAIXO DIR BAIXO A
+conferir ring0 1
+conferir ring1 1
+conferir clockM 48
+conferir levers 1
+botao B
+conferir modo 2

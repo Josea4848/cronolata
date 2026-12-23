@@ -22,12 +22,28 @@ ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
 usar VALDIR
 falas
+# Cinejornal no saguão
+ir -13.4 2.6 0.3
+olhar -14.35 1.12 3.45
+usar Ligar projetor
+conferir modo 10
+esperar 5
+foto cinejornal
+tecla Escape
+conferir modo 2
+conferir films 1
 # Código do laboratório: visível em 2089
 ir -9.8 -2.9 0.3
 saltar 2089
 esperar 2
 olhar -9.4 1.6 -4
 foto codigo_2089
+ir -5.8 1.2 0.35
+olhar -5.3 1.1 0.4
+usar Ler jornal
+foto jornal
+tecla Escape
+ir -9.8 -2.9 0.3
 saltar 1957
 esperar 1
 olhar -10.35 1.42 -3.74
@@ -40,6 +56,19 @@ foto teclado
 tecla 1 9
 conferir labOpen 1
 esperar 2
+# Laboratório, 1957: caderno, fita e a caixa do circuito 7
+ir -9.8 -8.6 0.3
+olhar -9.98 0.98 -9.62
+usar Ler caderno
+tecla Escape
+olhar -9.5 1.0 -9.78
+usar Ouvir
+conferir tapes 1
+foto fita
+ir -13.35 -14.4 0.3
+olhar -13.35 1.52 -15.7
+usar Examinar caixa
+foto fusivel_1957
 # Dentro do laboratório, 2089: cartucho de 1977
 ir -11 -8.5 0.4
 foto lab_1957
@@ -68,14 +97,43 @@ esperar 0.5
 tecla Return
 foto registro
 tecla Escape Down Return
-conferir shield 1
+# O circuito 7 está queimado: a blindagem não responde
+conferir shield 0
 foto painel_lab
 tecla Escape
-esperar 2
-# Oficina: entrar em 1957, sair em 1977
+esperar 1
+ir -13.35 -14.4 0.3
+olhar -13.35 1.52 -15.7
+usar Caixa de fus
+conferir fuseIn 0
+ir -13.2 -7.6 0.3
+olhar -13.75 1.12 -6.75
+usar Ligar projetor
+conferir films 3
+plano 5 3
+foto treinamento
+tecla Escape
+esperar 1
+# Oficina: entrar em 1957, pegar fusível errado e fio, sair em 1977
 saltar 1957
 esperar 1.5
 ir -12 9 0.5
+ir -7.9 10.8 0.3
+olhar -6.75 0.95 10.86
+usar Ler tabela
+tecla Escape
+ir -7.7 14.6 0.3
+olhar -7.72 1.62 15.6
+usar Abrir gaveteiro
+esperar 1
+gaveta 8
+conferir wire 1
+gaveta 4
+tecla Right Right Return
+conferir fuse 3
+foto gaveteiro
+tecla Escape
+conferir modo 2
 saltar 1977
 esperar 1.5
 foto oficina_1977
@@ -83,9 +141,15 @@ ir -7.9 10.6 0.3
 olhar -6.75 0.95 11.4
 usar bilhete da Dra
 tecla Escape
-olhar -6.75 0.98 10.4
-usar cartucho
+ir -7.7 14.6 0.3
+olhar -7.72 1.62 15.6
+usar Abrir gaveteiro
+esperar 1
+gaveta 4
+conferir fuse 3
+gaveta 16
 conferir cart40 1
+conferir modo 2
 erguer
 foto calibrar_2240
 calibrar
@@ -95,7 +159,13 @@ olhar -10.45 1.35 6.2
 usar Abrir
 conferir ofiOpen 1
 esperar 2
-# Quadro de força, 1957
+# Trinta amperes na caixa de quinze: perde o fusível
+ir -13.35 -14.4 0.3
+olhar -13.35 1.52 -15.7
+usar Caixa de fus
+conferir fuse 0
+conferir fuseIn 0
+# Quadro de força, 1957, e o fusível certo
 saltar 1957
 esperar 1.5
 ir -16.6 9.6 0.3
@@ -108,6 +178,30 @@ conferir panel 1
 foto quadro_ligado
 tecla Escape
 esperar 1
+ir -7.7 14.6 0.3
+olhar -7.72 1.62 15.6
+usar Abrir gaveteiro
+esperar 1
+gaveta 4
+tecla Right Return
+conferir fuse 2
+tecla Escape
+ir -13.35 -14.4 0.3
+saltar 1977
+esperar 1.5
+olhar -13.35 1.52 -15.7
+usar Caixa de fus
+conferir fuseIn 1
+foto fusivel_1977
+ir -10.6 -14.3 0.3
+olhar -10.65 1.16 -15.2
+usar painel do lab
+esperar 1
+tecla Down Return
+conferir shield 1
+tecla Escape
+saltar 1957
+esperar 1.5
 # Livro de plantas e muda de ipê
 ir 11.8 15.6 0.4
 olhar 11.93 0.97 16.64
@@ -192,9 +286,34 @@ olhar -15.6 1.2 -12.4
 foto cristal_2240
 usar Tanque
 conferir crystal 1
-# Célula: 1957, cápsula de chumbo, 1977
+# V.A.L.D.I.R., 2240: a primeira conversa entrega o papel, a segunda a memória
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+conferir modo 7
+tecla Escape
+falas
+usar VALDIR
+esperar 9
+conferir modo 10
+conferir filme 2
+plano 4 4
+foto memoria
+tecla Escape
+conferir modo 2
+# O fio, em 1957: primeiro no borne errado
 saltar 1957
 esperar 1.5
+ir 3.95 -12.7 0.15
+olhar 4.8 1.36 -12.7
+usar Mexer nos bornes
+esperar 1
+borne 6
+conferir relay 6
+conferir wire 0
+foto bornes
+tecla Escape
+# Célula: 1957, cápsula de chumbo, 1977
 ir -14.6 13.9 0.3
 olhar -14.6 1.1 15.2
 foto baia
@@ -229,11 +348,13 @@ ir 1.6 -6.0 0.3
 saltar 1977
 esperar 1.6
 foto cronotron_1977
+conferir luzes 10
 ir 2.4 -5.4 0.3
 olhar 2.55 1.35 -4.28
 usar alavanca
 conferir coreOpen 1
 esperar 3
+conferir luzes 9
 ir 4.4 -0.9 0.4
 olhar 4.7 0.8 -2.3
 usar Cápsula
@@ -247,17 +368,72 @@ olhar 2.5 1.0 -7.9
 usar ristal
 conferir crystal 2
 foto soquetes
+conferir luzes 7
+# Vácuo: só o ponteiro do C está no vermelho
+ir -4.0 -14.0 0.3
+olhar -5.68 0.88 -14.0
+usar Girar volante A
+conferir valves 1
+usar Girar volante A
+ir -4.0 -15.8 0.3
+olhar -5.68 0.88 -15.8
+usar Girar volante C
+conferir valves 4
+esperar 2
+foto vacuo
+conferir luzes 6
+# Mesa de comando e botão vermelho no borne errado
+ir -3.9 -5.8 0.3
+olhar -3.65 0.95 -7.1
+usar Apertar bot
+conferir done 0
+conferir alarm 0
+falas
+saltar 1957
+esperar 1.5
+ir 3.95 -12.7 0.15
+olhar 4.8 1.36 -12.7
+usar Mexer nos bornes
+esperar 1
+borne 3
+conferir relay 3
+tecla Escape
+ir 1.6 -6.0 0.3
+saltar 1977
+esperar 1.6
+# Tudo ligado, tudo errado: três alarmes ao mesmo tempo
 ir 0 -6.4 0.3
 olhar 0 1 -7.6
 usar Console
 esperar 1
-aneis 3 7 10
-tecla Return
-conferir done 0
+aneis 4 11 5
+hora 47
+alavancas 3 1 4 2
+conferir levers 3142
 foto console_errado
-aneis 2 7 10
+tecla Escape
+ir -3.9 -5.8 0.3
+olhar -3.65 0.95 -7.1
+usar Apertar bot
+conferir done 0
+conferir alarm 7
+conferir levers 0
+conferir luzes 11
+foto alarmes
+falas
+# A manobra certa
+ir 0 -6.4 0.3
+olhar 0 1 -7.6
+usar Console
+esperar 1
+aneis 8 11 5
+hora 52
+alavancas 2 4 1 3
 foto console
-tecla Return
+tecla Escape
+ir -3.9 -5.8 0.3
+olhar -3.65 0.95 -7.1
+usar Apertar bot
 conferir done 1
 esperar 3
 foto estabilizando

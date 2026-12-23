@@ -1,0 +1,93 @@
+# Arquivo da Lata, fitas, filmes e os painéis novos com o mouse.
+novo
+estado device 1 cart77 2 notes 3 tapes 1 films 1 labOpen 1 ofiOpen 1
+camera 1957 0 1.62 2 0 0
+erguer 2
+conferir arquivo 4
+conferir escolha 0
+lata 200 117 clique
+conferir escolha 1
+conferir modo 2
+foto arquivo
+lata 200 117 clique
+conferir modo 7
+tecla Escape
+conferir modo 2
+# Setas escolhem, Enter abre: fita toca com a Lata abaixada, filme abre a tela
+erguer 2
+tecla Down
+conferir escolha 2
+tecla Return
+conferir lata 0
+esperar 3
+foto fita
+falas
+erguer 2
+tecla Down Down Down
+conferir escolha 3
+tecla Return
+conferir modo 10
+conferir filme 0
+esperar 4
+conferir plano 1
+tecla Escape
+conferir modo 2
+# O filme acaba sozinho e devolve o jogo
+filme 1
+plano 7 2.7
+esperar .5
+conferir modo 2
+# Gaveteiro com o mouse
+camera 1957 -7.72 1.62 14.9 180 0
+olhar -7.72 1.62 15.6
+usar Abrir gaveteiro
+esperar 1
+clicar 570 459
+conferir cursor 8
+conferir wire 1
+clicar 570 340
+foto fusiveis
+clicar 960 480
+conferir fuse 2
+tecla Escape
+conferir modo 2
+# Bornes com o mouse
+camera 1957 3.95 1.62 -12.7 90 0
+olhar 4.8 1.36 -12.7
+usar Mexer nos bornes
+esperar 1
+clicar 873 456
+conferir relay 3
+conferir wire 0
+clicar 873 456
+conferir relay 0
+conferir wire 1
+clicar 1225 456
+conferir relay 5
+tecla Escape
+conferir modo 2
+# Mesa de comando com o mouse
+camera 1977 0 1.62 -6.3 0 0
+olhar 0 1 -7.6
+usar Console
+esperar 1
+clicar 1040 807
+foto mesa
+conferir cursor 1
+conferir ring1 1
+conferir ring2 1
+clicar 1020 920
+conferir levers 2
+clicar 1020 920
+conferir levers 0
+tecla Escape
+conferir modo 2
+# Save de antes dos puzzles novos: anéis em posição que os botões acoplados não alcançam voltam ao meio-dia
+gravado era 1 device 1 cart77 2 cart40 2 coreOpen 1 ring0 4 ring1 2 ring2 5 rings 1 notes 2047 x 0 y 0 z 1
+continuar
+conferir ring0 0
+conferir ring1 0
+conferir ring2 0
+conferir rings 0
+conferir notes 1535
+conferir clockM 47

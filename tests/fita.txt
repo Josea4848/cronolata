@@ -28,11 +28,15 @@ conferir fita 0
 conferir calibrando 1
 calibrar
 conferir cart77 2
-# Segunda fita, pulando com a tecla de usar
-camera 1977 -7.9 1.62 10.6 0 0
-olhar -6.75 0.98 10.4
+# Segunda fita, de dentro do gaveteiro, pulando com a tecla de usar
+estado ofiOpen 1
+camera 1977 -7.72 1.62 14.7 180 0
+olhar -7.72 1.62 15.6
 esperar .3
-usar cartucho
+usar Abrir gaveteiro
+esperar 1
+gaveta 16
+conferir modo 2
 conferir cart40 1
 conferir fita 1
 esperar .8

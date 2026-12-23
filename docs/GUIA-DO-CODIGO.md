@@ -49,8 +49,15 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Filtro de imagem | tabela `LV` em `Renderer::finish` (`src/render.cpp`) e `uFilt` em `FS_FINAL` (`src/shaders.hpp`) |
 | Céu, sol, névoa e cor de uma época | `eraLook`, em `src/world.cpp` |
 | Cartazes e placas | `src/textures.cpp` |
-| Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp` |
-| Objetivos do diário e dicas do robô | `Game::tasks` e `Game::hint`, em `src/game.cpp` |
+| Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp`; os do Cronotron em `src/puzzle.cpp` |
+| A parada final | valores certos em `RING_SOL`, `ZERO_MIN` e `LEVER_SOL` (`src/textures.hpp`); a conta está em `Game::pressButton` (`src/puzzle.cpp`) |
+| O que as marcas dos anéis mostram | `RING_DRAW` (`src/textures.hpp`). Não é a resposta: a planta está espelhada e a sombra, adiantada |
+| Lâmpadas do painel de alarmes | `Game::annun` (quais acendem) e `Game::makeLamps`, em `src/puzzle.cpp`; nomes em `T_ANNUN` |
+| Gaveteiro, bornes e fusíveis | `DRAWERS`, `BORNE`, `SCRAM` e `FUSE_A`, em `src/story.hpp`; telas em `Game::drawNewStation` |
+| Fitas de áudio | falas em `TAPES` (`src/story.hpp`), lugar em `TAPE_AT` (`src/archive.hpp`), tom de voz por personagem em `Game::say` |
+| Filmes | planos em `FILMS` (`src/films.cpp`), lugar em `FILM_AT` (`src/archive.hpp`), película em `uFilm` (`src/shaders.hpp`) |
+| Arquivo da Lata | `Game::archive` e `Game::openEntry`, em `src/films.cpp` |
+| Conversa do V.A.L.D.I.R. | `VALDIR_SAY`, em `src/story.hpp`. São histórias, nunca conselhos |
 | Sons, ambientes e músicas | `src/audio.cpp` |
 | Teclas, botões e valores padrão | `Config`, em `src/game.hpp`, e `Config::defaults`, em `src/game.cpp` |
 | Controle | `src/gamepad.cpp` |
@@ -73,15 +80,34 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 4. Em `src/world.cpp`, desenhe o resultado e registre a interação com `act(...)`.
    Se for uma ação nova, acrescente-a ao enum `Act`.
 5. Trate a ação em `Game::use`.
-6. Acrescente o objetivo em `Game::tasks` e a dica em `Game::hint`.
-7. Acrescente os passos em `tests/partida.txt` e rode o teste.
+6. Espalhe as pistas: pelo menos duas, em épocas e formas diferentes (papel, fita, filme, objeto). Nenhuma diz o que fazer.
+7. Se o que falta deve aparecer no painel de alarmes, ligue uma lâmpada em `Game::annun`.
+8. Acrescente os passos em `tests/partida.txt`, inclusive a tentativa errada, e rode o teste.
+9. Atualize `SOLUCAO.md`.
+
+Os puzzles seguem quatro regras, tiradas de jogos parecidos:
+
+- **O jogo não avisa.** Não há lista de objetivos, e nenhum aparelho diz que falta algo. Quem joga vê o sintoma e deduz a causa.
+- **Erro custa pouco.** Fusível queimado se pega outro, fio se muda de borne, alavanca volta. Nada trava a partida.
+- **Resposta em conjunto.** A parada final só é julgada quando o botão é apertado, e o painel diz o tipo do erro (anel, hora ou ordem),
+  não o valor certo. Assim não vale tentar um controle por vez.
+- **Uma pista confere a outra.** A soma dos anéis, por exemplo, só fecha com as três leituras certas.
 
 ## Acrescentar um papel para ler
 
 1. Ponha o nome em `Note_` e o texto em `NOTES`, em `src/story.hpp`, sempre no fim: o save guarda a
-   posição. Cabem 16 papéis; dali em diante os bits de `s.notes` são das pistas.
-2. Coloque-o na sala com `note(...)` ou, se tiver modelo próprio, com `act(A_NOTE, id, ...)`.
-3. Papel dá pista, não resposta. A dica direta fica com o V.A.L.D.I.R., em `Game::hint`.
+   posição. Cabem 31 papéis em `s.notes`.
+2. Coloque-o na sala com `note(...)` ou, se tiver modelo próprio, com `act(A_NOTE, id, ...)`. Os da história ficam todos
+   em `Build::archive` (`src/archive.cpp`).
+3. Papel conta o que alguém viu ou pensou. Não dá instrução a quem joga.
+
+## Acrescentar uma fita ou um filme
+
+- **Fita:** nome em `Tape_` e falas em `TAPES` (`src/story.hpp`, até oito por fita), lugar em `TAPE_AT` (`src/archive.hpp`). O gravador,
+  os carretéis e a entrada no arquivo da Lata vêm sozinhos.
+- **Filme:** nome em `Film_` e uma lista de planos em `FILMS` (`src/films.cpp`). Cada plano diz de onde a câmera sai, aonde chega, para
+  onde olha, quanto dura e a legenda. Os planos são rodados no próprio cenário da época, no estado em que estiver a partida. Para
+  escolher enquadramento, use `filme`, `plano` e `foto` no jogador automático.
 
 ## Acrescentar um objeto a uma sala
 
@@ -272,6 +298,10 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `conectar`, `desconectar` | liga ou tira o controle virtual |
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
+| `hora m`, `alavancas a b c d` | na mesa de comando: acerta o minuto e baixa as alavancas nessa ordem (1 a 4, da esquerda para a direita) |
+| `gaveta n`, `borne n` | abre a gaveta n (de 0 a 19) ou liga o fio no borne n (de 1 a 6) |
+| `filme n`, `plano n segundos` | abre um filme e vai direto a um plano, para fotografar |
+| `mirar ano` | lista as interações daquela época que não têm lugar de onde usar |
 | `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240; `icone` é o botão desenhado em "Usar" (-1 no teclado); `vaso1` a `vaso4` dizem se a planta está na bancada da estufa |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `gravado campo valor ...` | escreve o save à mão, para testar com `continuar` um save de versão antiga |
