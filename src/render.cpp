@@ -115,6 +115,7 @@ void Renderer::setTexArray(const std::vector<Canvas>& L) {
     for (size_t k = 0; k < L.size(); k++) glTextureSubImage3D(texArr, 0, 0, 0, (int)k, w, h, 1, GL_RGBA, GL_UNSIGNED_BYTE, L[k].px.data());
     glGenerateTextureMipmap(texArr); glTextureParameteri(texArr, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTextureParameteri(texArr, GL_TEXTURE_MAG_FILTER, GL_LINEAR); glTextureParameteri(texArr, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTextureParameteri(texArr, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); glTextureParameterf(texArr, 0x84FE, 8.f);
 }
+void Renderer::setTexLayers(const std::vector<std::pair<int, Canvas>>& L) { for (auto& q : L) glTextureSubImage3D(texArr, 0, 0, 0, q.first, q.second.w, q.second.h, 1, GL_RGBA, GL_UNSIGNED_BYTE, q.second.px.data()); glGenerateTextureMipmap(texArr); }
 bool Renderer::setQuality(int sh, bool refl, int li) { static const int SU[3] = {1024, 2048, 4096}, CU[3] = {128, 256, 512}, AN[3] = {5, 8, 12}, FN[3] = {8, 14, 22}; ssr = refl; aoN = AN[li]; fogN = FN[li]; bool ch = sunRes != SU[sh]; sunRes = SU[sh]; cubeRes = CU[sh]; return ch; }
 void Renderer::dropShadows(EraGpu& e) { if (e.sunTex) glDeleteTextures(1, &e.sunTex); if (e.cubeTex) glDeleteTextures(1, &e.cubeTex); e.sunTex = e.cubeTex = 0; e.cubes = 0; }
 void Renderer::prepareEra(EraGpu& e) {

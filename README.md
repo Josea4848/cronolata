@@ -175,6 +175,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/icons.cpp` | botões do controle desenhados nas dicas |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
+| `src/portraits.cpp` | o retrato do diretor e as fotos da parede: figuras em volume, iluminadas e transformadas em pintura ou fotografia |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
 | `src/interior.cpp`, `src/benches.cpp` | objetos do saguão e do Cronotron; do laboratório, da oficina, da estufa e da diretoria |
 | `src/rooms.cpp` | onde fica cada um desses objetos, em cada época; divisória da recepção e persianas |
@@ -222,8 +223,8 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/guiche.txt` faz todos os pedidos possíveis no guichê da recepção, testa as juntas erradas e usa os dois painéis com o mouse.
 `tests/final.txt` joga só o fim, com e sem `--controle`: objetivo, conversa, câmera saindo da usina, créditos e volta ao menu.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
-
 `tests/carro.txt`, com `--controle`, corre e pula contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
+
 ```bash
 ./cronolata --som som.wav
 ```

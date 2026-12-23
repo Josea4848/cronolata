@@ -51,6 +51,9 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Filtro de imagem | tabela `LV` em `Renderer::finish` (`src/render.cpp`) e `uFilt` em `FS_FINAL` (`src/shaders.hpp`) |
 | Céu, sol, névoa e cor de uma época | `eraLook`, em `src/world.cpp` |
 | Cartazes e placas | `src/textures.cpp` |
+| Quadros com gente | `paintPortrait` (retrato do Dr. Ferraz) e `paintPhoto` (as quatro fotos), em `src/portraits.cpp`. A pessoa é um `Man`: lugar, para onde o corpo e a cabeça viram, onde fica cada punho e o sorriso. `man`, `valdir` e `rocket` são os modelos; `shoot` ilumina a cena; depois ela vira pincelada ou papel sépia. A moldura do retrato é `Props::giltFrame` |
+| Porta da diretoria | eixo, altura e cor das dobradiças em `HINGE*` (`src/world.hpp`); a metade fixa está em `src/world.cpp` e a que gira é a peça `P_HINGE` |
+| Cofre | os discos ficam em `State::disco` e são salvos ao sair. Quem gira o terceiro vê uma mancha de ferrugem, deixada pelo ponteiro, no número certo (`ST_SAFE`, em `Game::drawStation`): sem ela, perderia a pista |
 | Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp`; os do Cronotron em `src/puzzle.cpp` |
 | A parada final | valores certos em `RING_SOL`, `ZERO_MIN` e `LEVER_SOL` (`src/textures.hpp`); a conta está em `Game::pressButton` (`src/puzzle.cpp`) |
 | Lâmpadas do painel de alarmes | `Game::annun` (quais acendem) e `Game::makeLamps`, em `src/puzzle.cpp`; nomes em `T_ANNUN` |
@@ -130,7 +133,8 @@ conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo:
 2. Coloque-o na função da sala, em `src/rooms.cpp`. `keep(id)` decide se ele ainda existe nas ruínas e `tilt(id)` entorta
    quadros; o mesmo `id` dá o mesmo resultado em 2089 e 2240.
 3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`. As caixas de colisão
-   são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas.
+   são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas e preenche o miolo. Abaixo de 1,40 m, o jogador
+   consegue subir com um pulo.
    Uma caixa só deixaria uma barreira invisível em volta dele. Uma forma curva pede faixas estreitas, como as do balcão da
    recepção, em `src/world.cpp`.
 4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
@@ -310,6 +314,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `novo`, `continuar` | começa ou carrega a partida |
 | `ir x z tolerância` | anda até o ponto |
 | `barrado x z` | anda em linha reta por três segundos e falha se chegar ao ponto |
+| `longe x z r` | falha se o jogador estiver a menos de `r` metros do ponto |
 | `segurar botão segundos` | com `--controle`, mantém um botão apertado |
 | `olhar x y z` | mira em um ponto |
 | `usar texto` | usa a interação cujo rótulo contém o texto |

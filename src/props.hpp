@@ -62,6 +62,7 @@ struct Props : MeshB {
     void coatRack(vec3 p, bool clothes);
     void trashCan(vec3 p, vec3 c, bool lying);
     void extinguisher(vec3 p, vec3 n);
+    void giltFrame(vec3 c, float w, float h);  // moldura dourada em degraus, com um parafuso em cada canto (de frente para +z)
     void framed(vec3 c, vec3 n, float w, float h, int layer, vec3 frame, float tilt = 0, vec2 uv0 = {0, 0}, vec2 uv1 = {1, 1});
     void sputnik(vec3 p, float drop, float r, float emis);
     void sunClock(vec3 c, vec3 n, float r);

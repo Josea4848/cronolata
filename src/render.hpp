@@ -89,6 +89,7 @@ struct Renderer {
     bool init(int w, int h, int ow, int oh);
     void resize(int w, int h, int ow, int oh);
     void setTexArray(const std::vector<Canvas>& layers);
+    void setTexLayers(const std::vector<std::pair<int, Canvas>>& L);  // troca algumas camadas depois que o resto já subiu
     bool setQuality(int shadow, bool refl, int light);  // 0 a 2; devolve true se as sombras mudaram de tamanho
     void dropShadows(EraGpu& e);
     void prepareEra(EraGpu& e);                     // cria texturas
