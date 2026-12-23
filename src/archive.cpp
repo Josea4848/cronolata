@@ -58,13 +58,20 @@ void Props::formDesk(vec3 p, bool live, bool ruin) {
 }
 // Perfuradora de cartões do computador: console inclinado na frente do armário e a caixinha dos cartões usados. Origem no chão, na face do armário.
 void Props::keyPunch(vec3 p, float yaw, bool live, bool ruin) {
-    push(translate(p) * rotY(yaw)); mat(ruin ? vec3{.40f, .34f, .26f} : vec3{.70f, .72f, .67f}, M_PAINTMETAL, .4f); box({0, .80f, .13f}, {.66f, .10f, .26f}, .012f); for (int k = -1; k <= 1; k += 2) box({k * .318f, .95f, .12f}, {.022f, .30f, .24f}, .006f); push(translate({0, .99f, .135f}) * rotX(-.72f)); mat(ruin ? vec3{.30f, .27f, .21f} : vec3{.16f, .38f, .37f}, M_PAINTMETAL, .4f); box({0, 0, 0}, {.615f, .40f, .05f}, .008f); chrome(); for (int k = -1; k <= 1; k += 2) box({k * .252f, 0, .027f}, {.008f, .36f, .006f}, 0); screen({0, 0, .029f}, {0, 0, 1}, {0, 1, 0}, .48f, .36f, live ? ST_PUNCH : -1, live ? T_I_PUNCH : T_I_DEAD, live ? .34f : 0); chrome(); box({.330f, -.0548f, .010f}, {.004f, .128f, .018f}, .001f); mat({.015f, .015f, .015f}, M_PAINT, 1); box({.3322f, -.0548f, .010f}, {.002f, .112f, .006f}, 0); pop();  // a fenda por onde o cartão sai
+    push(translate(p) * rotY(yaw)); mat(ruin ? vec3{.40f, .34f, .26f} : vec3{.70f, .72f, .67f}, M_PAINTMETAL, .4f); box({0, .80f, .13f}, {.66f, .10f, .26f}, .012f); for (int k = -1; k <= 1; k += 2) box({k * .318f, .95f, .12f}, {.022f, .30f, .24f}, .006f); push(translate({0, .99f, .135f}) * rotX(-.72f)); mat(ruin ? vec3{.30f, .27f, .21f} : vec3{.16f, .38f, .37f}, M_PAINTMETAL, .4f); box({0, 0, 0}, {.615f, .40f, .05f}, .008f); chrome(); for (int k = -1; k <= 1; k += 2) box({k * .252f, 0, .027f}, {.008f, .36f, .006f}, 0); screen({0, 0, .029f}, {0, 0, 1}, {0, 1, 0}, .48f, .36f, live ? ST_PUNCH : -1, live ? T_I_PUNCH : T_I_DEAD, live ? .34f : 0); chrome(); box({.330f, 0, .010f}, {.004f, .128f, .018f}, .001f); mat({.015f, .015f, .015f}, M_PAINT, 1); box({.3322f, 0, .010f}, {.002f, .112f, .006f}, 0); pop();  // a fenda por onde o cartão sai
     if (!ruin) { mat({.42f, .26f, .15f}, M_WOOD, .4f); box({.44f, .855f, .13f}, {.20f, .012f, .20f}, .002f); for (int k = -1; k <= 1; k += 2) { box({.44f + k * .094f, .895f, .13f}, {.012f, .08f, .20f}, .002f); box({.44f, .895f, .13f + k * .094f}, {.20f, .08f, .012f}, .002f); } for (int i = 0; i < 13; i++) { mat(i % 5 == 2 ? vec3{.80f, .60f, .42f} : PAPER, M_PAINT, .85f); push(translate({.44f, .915f, .055f + i * .0125f}) * rotX(-.10f)); box({0, .008f * hash21(i, 5), 0}, {.165f, .10f, .0016f}, 0); pop(); } mat(HAMMER, M_PAINTMETAL, .4f); box({.44f, .84f, .10f}, {.05f, .02f, .20f}, 0); } pop();
 }
 // Encomenda do almoxarifado: caixote raso com palha e um anel de borracha.
 void Props::parcel(vec3 p, float yaw) {
     push(translate(p) * rotY(yaw)); mat({.62f, .47f, .30f}, M_WOOD, .7f); box({0, .008f, 0}, {.32f, .016f, .32f}, .002f); for (int k = -1; k <= 1; k += 2) { box({k * .152f, .055f, 0}, {.016f, .095f, .32f}, .002f); box({0, .055f, k * .152f}, {.32f, .095f, .016f}, .002f); } Rng q(77); for (int i = 0; i < 70; i++) { mat(vec3{.80f, .66f, .34f} * q.r(.7f, 1.1f), M_PAINT, .9f); push(translate({q.r(-.11f, .11f), .030f + .02f * q.f(), q.r(-.11f, .11f)}) * rotY(q.r(0, PI)) * rotZ(q.r(-.3f, .3f))); box({0, 0, 0}, {q.r(.05f, .10f), .002f, .003f}, 0); pop(); }
     mat({.028f, .028f, .032f}, M_PAINT, .4f); torus({.01f, .064f, 0}, normalize(vec3{.12f, 1, .06f}), .088f, .013f, 36, 10); mat(PAPER, M_PAINT, .9f); push(translate({-.05f, .062f, .163f})); box({0, 0, 0}, {.13f, .06f, .002f}, 0); pop(); pop();
+}
+
+// Manual do V.A.L.D.I.R. largado no chão, com a capa meio aberta e uns cartões em branco espalhados.
+void Props::robotManual(vec3 p, float yaw) {
+    const vec3 page{.88f, .84f, .70f}, card{.93f, .86f, .66f}; push(translate(p) * rotY(yaw)); mat({.10f, .30f, .29f}, M_FABRIC, .7f); box({0, .002f, 0}, {.216f, .004f, .288f}, .001f); mat(page, M_PAINT, .9f); box({.002f, .009f, 0}, {.206f, .011f, .278f}, .002f);
+    push(translate({-.108f, .0155f, 0}) * rotZ(.13f)); mat({.10f, .30f, .29f}, M_FABRIC, .7f); box({.108f, .0012f, 0}, {.216f, .0024f, .288f}, .0008f); mat({1, 1, 1}, M_DECAL, .7f); decal({.108f, .0030f, 0}, {0, 1, 0}, {0, 0, -1}, .216f, .288f, T_ROBO_CAPA, {0, 0}, {.75f, 1}); pop(); pop();
+    const struct { float x, z, a; } K[4] = {{.33f, .10f, .5f}, {.19f, .30f, -.9f}, {-.30f, .20f, 1.7f}, {.45f, -.12f, 2.6f}}; int i = 0; for (auto& k : K) { push(translate(p + vec3{k.x, .0012f + .0006f * i++, k.z}) * rotY(k.a)); mat(card, M_PAINT, .85f); box({0, 0, 0}, {.170f, .0012f, .052f}, 0); mat(card * .70f, M_PAINT, .85f); for (int q = 0; q < 8; q++) box({-.044f + q % 4 * .030f, .0008f, -.009f + q / 4 * .021f}, {.008f, .0003f, .014f}, 0); pop(); }
 }
 
 // ---- Colocação ----
@@ -79,6 +86,7 @@ void Build::archive() {
     // Papéis
     const auto flat = [&](int id, vec3 p, float yaw, const char* l) { note(id, p, {0, 1, 0}, {std::sin(yaw), 0, -std::cos(yaw)}, l); };
     if (n57) {
+        { const vec3 p{-12.72f, .006f, 13.16f}; robotManual(p, -.55f); act(A_NOTE, N_ROBO, p + vec3{0, .05f, 0}, {.40f, .14f, .40f}, "Folhear manual"); }  // atrás do gerador: da porta não se vê
         flat(N_BORNES, {-6.75f, .925f, 10.86f}, 1.45f, "Ler tabela"); flat(N_PEND, {-4.80f, .845f, -5.45f}, .15f, "Ler lista"); flat(N_MINIST, {11.56f, .802f, -11.33f}, PI + .12f, "Ler carta"); flat(N_CAPELA, {8.90f, .93f, 6.72f}, PI + .15f, "Ler recorte"); openBook({-9.98f, .932f, -9.62f}, .25f, .15f, {.16f, .22f, .34f}); act(A_NOTE, N_CADERNO, {-9.98f, .98f, -9.62f}, {.36f, .20f, .30f}, "Ler caderno");
     }
     if (n77) { const mat4 T = translate(vec3{-4.25f, 0, -6.95f}) * rotY(.30f); const vec3 q = xpoint(T, {-.30f, .768f, .20f}); flat(N_MANUAL, q, -.30f, "Ler manual"); }

@@ -262,14 +262,31 @@ foto mouse_requisicao
 clicar 957 838
 conferir pedido 404
 tecla Escape
-# Perfuradora com o mouse: passa um cartão, marca dois furos e retira
+# O manual do robô, jogado no chão atrás do gerador da oficina: duas folhas, que viram para os dois lados e param nas pontas
+camera 1957 -8.2 0 10.0 180 0
+ir -11.6 13.7 0.2
+olhar -12.7 0.05 13.16
+usar Folhear manual
+conferir modo 7
+conferir folha 1
+tecla Right
+esperar 1
+conferir folha 2
+tecla Right
+esperar 1
+conferir folha 2
+tecla Left
+esperar 1
+conferir folha 1
+tecla E
+conferir modo 2
+# Perfuradora com o mouse: marca dois furos e retira
 camera 1957 -8.2 0 -6.6 90 -20
 olhar -6.72 1.0 -6.6
 usar Usar perfuradora
 esperar 1.5
-clicar 1424 357
-clicar 883 630
-clicar 1021 729
+clicar 883 492
+clicar 1021 603
 foto mouse_cartao
 clicar 952 855
 # O cartão sai da máquina antes de ir para a mão; setas não atrapalham

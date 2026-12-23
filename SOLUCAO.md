@@ -23,7 +23,8 @@ A ordem é livre: cada passo só exige o que está em **precisa de**. O painel d
 11. **Cofre (1957).** "O dia em que o Brasil vai decorar o meu nome": inauguração, **17**. "O congresso que falta na minha estante": o troféu está lá em 1977, **42**. "O último eu nem tiro do lugar": o terceiro disco já fica parado em **08**. Dentro está a semente. Os onze riscos atrás do retrato, em 2089, são as tentativas do Tião, e não um número do cofre.
 12. **Cristal.** Semente no tanque em 1957, blindagem fechada em 1977, colheita em 2240 (28 mm a 1 mm por década são 280 anos). Só que o tanque evapora, e depois do acidente ninguém completa a água: em 2240 o cristal parou nos quatro milímetros, e o vidro guarda as marcas do nível descendo.
     Quem fica na estação os 280 anos é o V.A.L.D.I.R., e ele cumpre todo dia o último cartão perfurado que recebeu. O de 1957 manda regar o pátio, e por isso há flores no carro em 2240.
-    - **Perfuradora (1957).** Fica no computador do laboratório. A fileira de cima é a tarefa, a de baixo é a sala, com os furos valendo 8, 4, 2 e 1. Comparando os cartões antigos, REGAR é sempre o mesmo desenho (**segundo e terceiro furos**). O número das salas está na planta da casa, na parede do saguão: o laboratório é o **2** (**terceiro furo**).
+    - **Manual do robô (1957).** Está jogado no chão da oficina, atrás do gerador. Diz que a fileira de cima do cartão é a tarefa, a de baixo é a sala, e que cada uma é um número em binário, lido da esquerda para a direita (as casas valem 8, 4, 2 e 1).
+    - **Perfuradora (1957).** Fica no computador do laboratório. Regar é a tarefa **6** (0110: **segundo e terceiro furos**). O número das salas está na planta da casa, na parede do saguão: o laboratório é o **2** (0010: **terceiro furo**).
     - Entregue o cartão ao V.A.L.D.I.R. em 1957. A ordem entre semente, blindagem e cartão não importa.
 
 ## A parada

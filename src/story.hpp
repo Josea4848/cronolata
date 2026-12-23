@@ -103,7 +103,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "Uma junta de borracha entre dois flanges, com plaqueta. Ainda tem cheiro de pneu novo.",
     "Dois flanges soldados pela ferrugem. Da borracha, nem o cheiro.",
 };
-enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_PEND, N_LIVRO, N_BORNES, N_JORNAL, N_MANUAL, N_CADERNO, N_MINIST, N_COMISSAO, N_CAPELA, N_CARTA, N_RESPOSTA, N_NOTES };  // a ordem é gravada no jogo salvo: papel novo entra no fim
+enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_PEND, N_LIVRO, N_BORNES, N_JORNAL, N_MANUAL, N_CADERNO, N_MINIST, N_COMISSAO, N_CAPELA, N_CARTA, N_RESPOSTA, N_ROBO, N_NOTES };  // a ordem é gravada no jogo salvo: papel novo entra no fim
 struct NoteText { const char* title; const char* body; };
 static const NoteText NOTES[N_NOTES] = {
     {"Bilhete do Tião (2089)", "Se você achou esta lata: não é biscoito. É a máquina da doutora Íris. Ela salta no TEMPO, mas não no ESPAÇO: você sai no mesmo lugar, em outro ano.\nEu tentei consertar o Clarão e não deu. Tenta você. - Tião"},
@@ -128,6 +128,7 @@ static const NoteText NOTES[N_NOTES] = {
     {"Recorte de jornal, 1931", "IPÊ DERRUBA CAPELA. Caiu na terça-feira a parede do altar da capela de Santa Rita, de pedra, com meio metro de grossura.\nO engenheiro culpou a chuva. O padre mostrou o ipê que o primeiro vigário plantou ao lado, há mais de duzentos anos.\nNinguém se feriu. O ipê passa bem."},
     {"Carta do Tião para a Dra. Íris", "Doutora, a lata me trouxe longe demais. Voltei e tentei onze vezes. A célula morreu na minha mão no primeiro salto. O botão não estava ligado em nada, e fio que é bom, em 77, não havia. No fim a senhora sumiu, e eu também não estou grande coisa.\nVou deixar a lata ligada perto da portaria, apitando. Alguém há de ter ouvido bom.\nO seu biscoito acabou. Desculpe. - Tião"},
     {"Resposta do almoxarifado (1977)", ""},  // o texto depende do que foi pedido: Game::reply, em src/puzzle.cpp
+    {"Manual do V.A.L.D.I.R. (1957)", ""},  // o texto está em MANUAL_ROBO
 };
 
 // ---------------------------------------------------------------- Gravações
@@ -212,9 +213,14 @@ inline bool pedOk(int p) { return p && pedMat(p) < 4 && pedSet(p) == SET_OFICINA
 inline bool pedPego(int p) { return p && ((p - 1) & PED_PEGO); }
 
 // ---------------------------------------------------------------- Cartões do V.A.L.D.I.R.: uma fileira de furos para a tarefa, outra para a sala (8 4 2 1)
-struct OldCard { const char *task, *room; int code; };
-static const OldCard CARDS[5] = {{"VARRER", "SAGUÃO", 0x51}, {"REGAR", "ESTUFA", 0x65}, {"VIGIAR", "DIRETORIA", 0x94}, {"VARRER", "OFICINA", 0x53}, {"REGAR", "PÁTIO", 0x66}};
+static const char* const TASK[8][2] = {{"", ""}, {"Encerar", "Encerei"}, {"Arejar", "Arejei"}, {"Vigiar", "Vigiei"}, {"Espanar", "Espanei"}, {"Varrer", "Varri"}, {"Regar", "Reguei"}, {"Enfeitar", "Enfeitei"}};  // o número é o do manual; Regar tem de continuar 6 (State::wet e jogos salvos)
 static const char* const ROOMS[8] = {"", "o saguão", "o laboratório", "a oficina", "a diretoria", "a estufa", "o pátio", "a sala do Cronotron"};  // os números são os da planta na parede do saguão (T_PLANTA)
-inline const char* taskSay(int code) { const int t = code >> 4; return t == 5 ? "Varrer" : t == 6 ? "Regar" : t == 9 ? "Vigiar" : nullptr; }
-inline const char* taskDid(int code) { const int t = code >> 4; return t == 5 ? "Varri" : t == 6 ? "Reguei" : "Vigiei"; }
+inline const char* taskSay(int code) { const int t = code >> 4; return t >= 1 && t <= 7 ? TASK[t][0] : nullptr; }
+inline const char* taskDid(int code) { return TASK[code >> 4 & 7][1]; }
 inline bool cardOk(int code) { const int r = code & 15; return taskSay(code) && r >= 1 && r <= 7; }
+// Manual do V.A.L.D.I.R., uma página por texto. Começo da linha: '#' título, '!' figura (R robô, C cartão, T lista de TASK), '~' a lápis, "n|" item numerado.
+static const char* const MANUAL_ROBO[4] = {
+    "#1. Apresentação\nParabéns. A sua repartição acaba de receber um V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção. A jardinagem veio depois e não coube no nome.\nPesa 140 quilos e anda a passo de visita. Carrega ao sol, de preferência perto de uma janela. Com a bateria cheia, não precisa de mais nada. Nem de companhia, embora prefira.\nConversa com qualquer pessoa. Nos primeiros dias fala pouco. Aproveite.\nTem relógio próprio e não deixa ninguém acertar.\n~Quem deixou isto no chão da oficina de novo? - Neide",
+    "#2. Conheça o seu V.A.L.D.I.R.\n!R\n1|Antena. Não pendurar chapéu.\n2|Olhos. Enxergam no escuro e gravam o que veem.\n3|Braços. Levantam trinta quilos ou um regador cheio.\n4|Leitor de cartões. Manter longe de café.\n5|Rodas. Não sobe escada. Já foi avisado e tenta assim mesmo.",
+    "#3. O cartão de ordens\nO V.A.L.D.I.R. cumpre um cartão por vez, todo dia, até receber outro. Não pergunta por quê.\n!C\nCada fileira é um número em código binário. Casa furada vale um, casa inteira vale zero. Lê-se da esquerda para a direita.\nO cartão se fura na perfuradora do laboratório e se entrega a ele em mãos.",
+    "#4. Tarefas e salas\n!T\nPara a sala, use o número da planta da casa, que está na parede do saguão.\nCartão com número que não existe não estraga o aparelho. Ele guarda de lembrança.\n~A 7 ele faz sem cartão, todo fim de ano. Ninguém pediu. - Zeca"};

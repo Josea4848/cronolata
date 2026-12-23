@@ -103,6 +103,7 @@ bool Game::readSave(State& n) const { std::ifstream in(pref + "save.txt"); if (!
     ST_F(X)
 #undef X
     } if (!now) { n.notes &= 0x5FF; if (!n.done) n.ring0 = n.ring1 = n.ring2 = n.rings = 0; }  // save de antes dos puzzles novos: os outros bits queriam dizer outra coisa, e os anéis giravam soltos (soma ímpar não tem saída)
+    if (n.prog >> 4 == 9) n.prog = 3 << 4 | (n.prog & 15);  // Vigiar já foi a tarefa 9
     n.era = std::clamp(n.era, 0, (int)ERA_N - 1); return true; }
 bool Game::load() { State n; if (!readSave(n)) return false; s = n; cartT = punchT = -1; had = -1; if (s.cell == CELL_HAND) s.cell = s.era == E77 ? CELL_CAP77 : CELL_BAY; for (int i = 0; i < AN_N; i++) an[i] = 0; an[AN_LAB] = s.labOpen; an[AN_DIR] = s.dirOpen; an[AN_BLAST] = an[AN_LEVER] = s.coreOpen; an[AN_OFI] = s.ofiOpen; an[AN_SAFE] = s.safeOpen; an[AN_SHIELD] = s.shield; for (int e = 0; e < ERA_N; e++) ensure(e);
     // Um objeto pode ter mudado de lugar desde que o jogo foi salvo: quem ficou dentro dele sai para o ponto livre mais perto, na mesma sala
@@ -145,7 +146,7 @@ bool Game::tryJump(int e) {
     if (e == E77 && !(s.hints & 1)) { s.hints |= 1; say("ALTO-FALANTE", "Atenção. Perda de contenção no Cronotron. Isto não é um treinamento. O treinamento foi cancelado por falta de verba."); } if (e == E40 && !(s.hints & 2)) { s.hints |= 2; say("", "2240. Ninguém consertou nada. A mata resolveu do jeito dela.", 4.5f); } if (e == E57 && !(s.hints & 4)) { s.hints |= 4; say("", "1957. Véspera da inauguração. Todo mundo foi para o baile na cidade.", 4.5f); }
     target = -1; return true;
 }
-void Game::openNote(int id) { noteOpen = id; s.notes |= 1 << id; A.play(S_PAGE); setMode(G_PAPER); save(); }
+void Game::openNote(int id) { noteOpen = id; if (bookPages() && id != bookId) bookId = id, bookPage = 0; s.notes |= 1 << id; A.play(S_PAGE); setMode(G_PAPER); save(); }
 void Game::openStation(int id) { station = id; typed.clear(); cursor = id == ST_KEYPAD && !joyOn ? -1 : 0; tpage = 0; stMsg.clear(); stMsgT = 0; raised = false; A.play(S_OK, .5f); if (id == ST_SAFE) safeRest(), facesDirty = true; if (id == ST_LAB && !s.hacked) startHack(); setMode(G_STATION); }
 void Game::startHack() { static const char* W[] = {"CRISTAL", "MOMENTO", "PASSADO", "SEGUNDO", "RELOGIO", "MINUTOS", "FUTUROS", "CAPSULA", "ORBITAS", "SEMANAS", "DECADAS", "ETERNOS", "ATOMICO", "ENERGIA", "MISTURA", "FORMULA"}; Rng g(headless ? 5u : (uint32_t)SDL_GetTicks() | 1u); words.assign(W, W + 16); for (int i = 15; i > 0; i--) std::swap(words[i], words[g.i(0, i)]); words.resize(10); pass = g.i(0, 9); tries = 4; tried.clear(); cursor = 0; }
 

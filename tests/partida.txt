@@ -300,7 +300,6 @@ ir -8.2 -6.6 0.3
 olhar -6.72 1.0 -6.6
 usar Usar perfuradora
 esperar 1
-tecla Right Right Right
 cartao 9 9
 conferir card 154
 conferir modo 2

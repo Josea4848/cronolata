@@ -67,10 +67,10 @@ ir -8.2 -6.6 0.3
 olhar -6.72 1.0 -6.6
 usar Usar perfuradora
 esperar 1
-tecla Down Down Down Return
+tecla Down Down Return
 conferir card 0
 conferir modo 6
-tecla Up Up Up
+tecla Up Up
 cartao 5 4
 conferir card 85
 ir 2.4 0.4 0.3
