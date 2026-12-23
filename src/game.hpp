@@ -60,7 +60,7 @@ struct Game {
     // Controle (src/gamepad.cpp)
     SDL_Gamepad* gp = nullptr; bool joyOn = false, joyHeld[B_N] = {}, joyRun = false, dpad[4] = {}; float ax[6] = {}; int navDir = 0; float navT = 0, rumbleN = 0;
     void joyEvent(const SDL_Event& e); void joyButton(int code, bool down); void joyUpdate(float d); void joyClear(); void device(bool joy); vec2 joyStick(int axis) const; bool on(int b) const { return held[b] || joyHeld[b]; }
-    std::string keyName(int bind) const; std::string hintText(std::string t) const;
+    std::string keyName(int bind) const; std::string keyTag(int bind) const; std::string hintText(std::string t) const;
     // Configurações
     int tab = 0, bindCol = 0; bool hoverOn = false; void setTab(int t); int tabAt() const; void drawTabs(); std::string setValue(int id) const; void applyGfx();
     // Regras

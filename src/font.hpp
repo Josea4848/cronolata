@@ -19,6 +19,12 @@ std::vector<std::string> wrapText(const std::string& s, int cols);  // por colun
 std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width);
 float textWidth(const Font& f, const char* s, float size);
 
+// Botões do controle no meio do texto (icons.cpp). PADV e PADH: direcional vertical e horizontal; L e R: analógicos.
+enum Icon { IC_A, IC_B, IC_X, IC_Y, IC_LB, IC_RB, IC_LT, IC_RT, IC_VIEW, IC_MENU, IC_L3, IC_R3, IC_L, IC_R, IC_UP, IC_DOWN, IC_LEFT, IC_RIGHT, IC_PAD, IC_PADV, IC_PADH, IC_N };
+std::string icon(int k);
+int iconOf(uint32_t c);     // -1 se for letra comum
+float iconWidth(int k);     // em alturas de letra
+
 struct Canvas {
     int w, h;
     std::vector<unsigned char> px;  // RGBA

@@ -9,24 +9,27 @@ bool screenMode(Mode m) { return m == G_MENU || m == G_PAUSE || m == G_SETTINGS 
 void swap(std::string& t, const std::string& a, const std::string& b) { for (size_t p = 0; (p = t.find(a, p)) != std::string::npos; p += b.size()) t.replace(p, a.size(), b); }
 }
 
-std::string joyLabel(int c, SDL_Gamepad* gp) {
+std::string joyLabel(int c, SDL_Gamepad* gp) {  // controle do Xbox (ou sem marca conhecida): o botão desenhado. PlayStation e Switch: o nome, porque as letras e formas são outras
     SDL_GamepadType t = gp ? SDL_GetGamepadType(gp) : SDL_GAMEPAD_TYPE_XBOXONE; bool ps = t == SDL_GAMEPAD_TYPE_PS3 || t == SDL_GAMEPAD_TYPE_PS4 || t == SDL_GAMEPAD_TYPE_PS5, sw = t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO || t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR;
-    if (c == LT) return ps ? "L2" : sw ? "ZL" : "LT"; if (c == RT) return ps ? "R2" : sw ? "ZR" : "RT";
+    auto n = [&](const char* p, const char* s, int k) { return ps ? std::string(p) : sw ? std::string(s) : icon(k); }; if (c == LT) return n("L2", "ZL", IC_LT); if (c == RT) return n("R2", "ZR", IC_RT);
     switch (c) {
     case SDL_GAMEPAD_BUTTON_SOUTH: case SDL_GAMEPAD_BUTTON_EAST: case SDL_GAMEPAD_BUTTON_WEST: case SDL_GAMEPAD_BUTTON_NORTH:
         switch (gp ? SDL_GetGamepadButtonLabel(gp, (SDL_GamepadButton)c) : SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN) {
-        case SDL_GAMEPAD_BUTTON_LABEL_A: return "A"; case SDL_GAMEPAD_BUTTON_LABEL_B: return "B"; case SDL_GAMEPAD_BUTTON_LABEL_X: return "X"; case SDL_GAMEPAD_BUTTON_LABEL_Y: return "Y";
+        case SDL_GAMEPAD_BUTTON_LABEL_A: return n("A", "A", IC_A); case SDL_GAMEPAD_BUTTON_LABEL_B: return n("B", "B", IC_B); case SDL_GAMEPAD_BUTTON_LABEL_X: return n("X", "X", IC_X); case SDL_GAMEPAD_BUTTON_LABEL_Y: return n("Y", "Y", IC_Y);
         case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return "Xis"; case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return "Círculo"; case SDL_GAMEPAD_BUTTON_LABEL_SQUARE: return "Quadrado"; case SDL_GAMEPAD_BUTTON_LABEL_TRIANGLE: return "Triângulo"; default: break; }
-        return c == SDL_GAMEPAD_BUTTON_SOUTH ? "A" : c == SDL_GAMEPAD_BUTTON_EAST ? "B" : c == SDL_GAMEPAD_BUTTON_WEST ? "X" : "Y";
-    case SDL_GAMEPAD_BUTTON_BACK: return ps ? "SHARE" : sw ? "-" : "VIEW"; case SDL_GAMEPAD_BUTTON_START: return ps ? "OPTIONS" : sw ? "+" : "MENU"; case SDL_GAMEPAD_BUTTON_GUIDE: return "GUIA";
-    case SDL_GAMEPAD_BUTTON_LEFT_STICK: return "L3"; case SDL_GAMEPAD_BUTTON_RIGHT_STICK: return "R3"; case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return ps ? "L1" : sw ? "L" : "LB"; case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return ps ? "R1" : sw ? "R" : "RB";
-    case SDL_GAMEPAD_BUTTON_DPAD_UP: return "Direcional ↑"; case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return "Direcional ↓"; case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return "Direcional ←"; case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return "Direcional →";
+        return c == SDL_GAMEPAD_BUTTON_SOUTH ? n("A", "A", IC_A) : c == SDL_GAMEPAD_BUTTON_EAST ? n("B", "B", IC_B) : c == SDL_GAMEPAD_BUTTON_WEST ? n("X", "X", IC_X) : n("Y", "Y", IC_Y);
+    case SDL_GAMEPAD_BUTTON_BACK: return n("SHARE", "-", IC_VIEW); case SDL_GAMEPAD_BUTTON_START: return n("OPTIONS", "+", IC_MENU); case SDL_GAMEPAD_BUTTON_GUIDE: return "GUIA";
+    case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return n("L1", "L", IC_LB); case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return n("R1", "R", IC_RB);
+    case SDL_GAMEPAD_BUTTON_LEFT_STICK: return icon(IC_L3); case SDL_GAMEPAD_BUTTON_RIGHT_STICK: return icon(IC_R3);
+    case SDL_GAMEPAD_BUTTON_DPAD_UP: return icon(IC_UP); case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return icon(IC_DOWN); case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return icon(IC_LEFT); case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return icon(IC_RIGHT);
     default: return c < 0 ? "--" : "Botão " + std::to_string(c); }
 }
+static std::string tag(const std::string& t) { return (unsigned char)t[0] == 0xEE ? t : "[" + t + "]"; }  // botão desenhado dispensa colchetes
 std::string Game::keyName(int b) const { return joyOn ? joyLabel(cfg.joy[b], gp) : bindLabel(cfg.bind[b]); }
+std::string Game::keyTag(int b) const { return tag(keyName(b)); }
 std::string Game::hintText(std::string t) const {  // troca as teclas de uma dica pelos botões do controle
-    if (!joyOn) return t; auto l = [&](int c) { return "[" + joyLabel(c, gp) + "]"; };
-    swap(t, "Clique ou [0-9]", "[DIRECIONAL] escolher · " + l(SDL_GAMEPAD_BUTTON_SOUTH) + " digitar"); swap(t, "[SETAS] ou números", "[DIRECIONAL] girar"); swap(t, "[SETAS]", "[DIRECIONAL]"); swap(t, "[ENTER]", l(SDL_GAMEPAD_BUTTON_SOUTH)); swap(t, "[ESC]", l(SDL_GAMEPAD_BUTTON_EAST)); swap(t, "[BACKSPACE]", l(SDL_GAMEPAD_BUTTON_WEST)); return t;
+    if (!joyOn) return t; auto l = [&](int c) { return tag(joyLabel(c, gp)); };
+    swap(t, "Clique ou [0-9]", icon(IC_PAD) + " escolher · " + l(SDL_GAMEPAD_BUTTON_SOUTH) + " digitar"); swap(t, "[SETAS] ou números", icon(IC_PAD) + " girar"); swap(t, "[SETAS]", icon(IC_PAD)); swap(t, "[↑↓]", icon(IC_PADV)); swap(t, "[←→]", icon(IC_PADH)); swap(t, "[ENTER]", l(SDL_GAMEPAD_BUTTON_SOUTH)); swap(t, "[ESC]", l(SDL_GAMEPAD_BUTTON_EAST)); swap(t, "[BACKSPACE]", l(SDL_GAMEPAD_BUTTON_WEST)); return t;
 }
 void Game::device(bool joy) { if (joy != joyOn) { joyOn = joy; facesDirty = true; } }
 vec2 Game::joyStick(int a) const { vec2 v{ax[a], ax[a + 1]}; float l = length(v); return l < .18f ? vec2{} : v * (std::min(1.f, (l - .18f) / .77f) / l); }  // zona morta redonda

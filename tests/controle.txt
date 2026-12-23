@@ -1,8 +1,10 @@
 # Controle: menus, abas, troca de botões, pausa e telas, só com um controle virtual (use com --controle).
 modo menu
 conferir controle 0
+conferir icone -1
 botao BAIXO
 conferir controle 1
+conferir icone 2
 conferir linha 1
 foto menu
 botao CIMA
@@ -105,6 +107,7 @@ botao B
 desconectar
 conferir modo 3
 conferir controle 0
+conferir icone -1
 tecla Escape
 conferir modo 2
 conectar

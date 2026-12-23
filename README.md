@@ -56,6 +56,7 @@ Abre em tela cheia. Para abrir em janela: `./cronolata --janela`. F11 alterna.
 ## Controles
 
 Teclado, mouse ou controle. O jogo percebe qual você está usando e troca as dicas na tela.
+Com um controle do Xbox, as dicas mostram os botões desenhados.
 Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e olhar no controle.
 
 | Ação | Teclado e mouse | Controle (nomes do Xbox) |
@@ -120,6 +121,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/game.cpp` | regras, movimento, saltos, dicas |
 | `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
 | `src/gamepad.cpp` | controle: botões, analógicos, vibração |
+| `src/icons.cpp` | botões do controle desenhados nas dicas |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |

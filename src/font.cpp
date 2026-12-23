@@ -45,7 +45,7 @@ template <class F> static std::vector<std::string> wrapBy(const std::string& s, 
 std::vector<std::string> wrapText(const std::string& s, int cols) { return wrapBy(s, [&](const std::string& l, const std::string& w) { return utf8len(l) + 1 + utf8len(w) <= cols; }); }
 std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width) { return wrapBy(s, [&](const std::string& l, const std::string& w) { return textWidth(f, (l + ' ' + w).c_str(), size) <= width; }); }
 float textWidth(const Font& f, const char* s, float size) {
-    float w = 0; int g; while (uint32_t c = utf8next(s)) { const Font& q = pickFont(f, c, g); w += q.adv[g] / q.px; }
+    float w = 0; int g; while (uint32_t c = utf8next(s)) { if (int k = iconOf(c); k >= 0) { w += iconWidth(k); continue; } const Font& q = pickFont(f, c, g); w += q.adv[g] / q.px; }
     return w * size;
 }
 

@@ -103,7 +103,10 @@ Uma ação com tecla própria é um `Bind`: tem uma tecla em `Config::bind` e um
   Por isso uma tela nova que funciona com setas, Enter e Esc já funciona no controle.
 - `joyOn` diz qual foi o último usado. Dicas na tela usam `keyName(B_...)` para ações e
   `hintText("[SETAS] ... [ENTER] ...")` para telas, e os dois trocam o texto sozinhos.
-- Os nomes dos botões seguem a marca do controle, em `joyLabel`.
+- Os botões seguem a marca do controle, em `joyLabel`: desenho para Xbox e marcas desconhecidas, nome para
+  PlayStation e Switch. Direcional e analógicos são desenhados em todas.
+- Um botão desenhado é uma letra a mais no texto: `icon(IC_A) + " saltar"`. O desenho está em `Draw2D::button`
+  (`src/icons.cpp`). Na tela da Lata ele sai na cor do texto. `keyTag` põe colchetes só quando é nome.
 
 ## Acrescentar uma época
 
@@ -243,7 +246,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `conectar`, `desconectar` | liga ou tira o controle virtual |
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
-| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240 |
+| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240; `icone` é o botão desenhado em "Usar" (-1 no teclado) |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `gravado campo valor ...` | escreve o save à mão, para testar com `continuar` um save de versão antiga |
 | `foto nome` | grava uma imagem na pasta de saída |

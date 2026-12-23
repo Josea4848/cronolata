@@ -73,6 +73,7 @@ struct Draw2D {  // lote 2D: tela da Lata, painéis e interface
     void circle(float x, float y, float r, float w, vec3 c, float a = 1, int seg = 48);
     void dot(float x, float y, float r, vec3 c, float a = 1) { quad(x - r, y - r, x + r, y + r, {-1, -1}, {1, 1}, c, a, 4); }
     float text(float x, float y, float size, const std::string& s, vec3 c, int align = 0, float a = 1, bool disp = false);
+    void button(float x, float cy, float s, int icon, vec3 c, float a = 1);  // icons.cpp; quem chama é text()
 };
 
 struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; int filter = 0; float fine = 0; };  // filter: opção do menu; fine = 1 desliga o que atrapalha a leitura
