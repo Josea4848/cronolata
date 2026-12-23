@@ -14,7 +14,7 @@ botao BAIXO BAIXO DIR DIR
 conferir fpsmax 60
 botao ESQ
 conferir fpsmax 30
-botao BAIXO BAIXO BAIXO ESQ ESQ
+botao BAIXO BAIXO ESQ ESQ
 conferir sombra 0
 botao DIR DIR
 conferir sombra 2

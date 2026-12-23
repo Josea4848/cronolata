@@ -15,7 +15,7 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_JUMP, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int full = 1, vsync = 1, fpsMax = 0, fpsMin = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2;  // filter: 0 desligado, 1 leve, 2 médio, 3 forte
+    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2;  // filter: 0 desligado, 1 leve, 2 médio, 3 forte
     int bind[B_N];  // código de tecla do SDL, ou 1000 + botão do mouse
     int joy[B_N];   // botão do controle, ou JOY_AXIS + eixo do gatilho; -1 = nenhum
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const;
@@ -52,7 +52,7 @@ struct Game {
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
     // Interface
     int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float lineT = 0; std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0, padTip = 0;  /* aviso do bloco: segundos na tela, -1 depois que o jogador o abre */ float credT = 0; bool confirmNew = false;
-    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60, dynScale = 1, dynT = 0; bool applyWindow = false; std::vector<Particle> parts;
+    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60; bool applyWindow = false; std::vector<Particle> parts;
 
     bool init(int w, int h); void shutdown(); void resize(int w, int h);
     void update(float dt); void render();

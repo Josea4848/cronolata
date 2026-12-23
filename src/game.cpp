@@ -14,7 +14,7 @@ Config::Config() { defaults(); }
 void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_SPACE, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4}; 
     const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT};
     for (int i = 0; i < B_N; i++) bind[i] = d[i], joy[i] = j[i]; }
-#define CFG(X) X(full) X(vsync) X(fpsMax) X(fpsMin) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx)
+#define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx)
 #define ST_I(X) X(era) X(device) X(cart77) X(cart40) X(labOpen) X(dirOpen) X(ofiOpen) X(coreOpen) X(muda) X(bed) X(bedEra) X(safeOpen) X(seed) X(hacked) X(shield) X(crystal) X(panel) X(cell) X(ring0) X(ring1) X(ring2) X(rings) X(done) X(notes) X(jumps) X(talks) X(hints)
 #define ST_F(X) X(x) X(y) X(z) X(yaw) X(pitch) X(time)
 void Config::load(const std::string& f) { std::ifstream in(f); std::string k; while (in >> k) { int v; if (!(in >> v)) break;
@@ -60,7 +60,7 @@ bool Game::init(int w, int h) {
 }
 void Game::shutdown() { stopWorker = true; cancelGI = true; cv.notify_all(); if (worker.joinable()) worker.join(); A.quit(); cfg.save(pref + "config.txt"); }
 void Game::applyGfx() { cfg.shadow = std::clamp(cfg.shadow, 0, 2); cfg.light = std::clamp(cfg.light, 0, 2); if (R.setQuality(cfg.shadow, cfg.refl, cfg.light)) for (auto& e : er) if (e.g.sunTex) { R.dropShadows(e.g); R.prepareEra(e.g); } }
-void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f * dynScale; int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
+void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f; int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
 void Game::workerMain() {
     for (;;) { Job j; { std::unique_lock<std::mutex> l(mx); cv.wait(l, [&] { return stopWorker || !jobs.empty(); }); if (stopWorker) return; j = std::move(jobs.front()); jobs.pop_front(); curJob = j.era; cancelGI = false; } GIData g = bakeGI(*j.mesh, j.lights, j.look, &cancelGI, &gentle); std::lock_guard<std::mutex> l(mx); curJob = -1; if (!cancelGI) done.push_back({j.era, j.gen, std::move(g)}); }
 }
@@ -331,7 +331,7 @@ void Game::update(float d) {
     int era = mode == G_MENU ? menuEra() : s.era; vec3 p = pos(); int rm = room(p); if (world && s.era == E89) { float near = 1 / (1 + .12f * dot(p - vec3{0, 0, -12}, p - vec3{0, 0, -12})); geigerT -= d; if (geigerT < 0) { A.play(S_GEIGER, .5f + near); geigerT = -std::log(1 - .999f * hash21((int)(time * 1000), 3)) / (.7f + 22 * near); } } if (world && s.era == E77 && !s.done) { rumbleT -= d; if (rumbleT < 0) { rumbleT = 14 + 9 * hash21((int)time, 5); A.play(S_BOOM, .45f); shake = 1.1f; } if (hash21((int)(time * 8), 9) > .985f && (int)(time * 8) != (int)((time - d) * 8)) A.play(S_SPARK, .5f); }
     if (endT >= 0) { endT += d; shake = std::max(shake, sat(endT / 5) * 1.6f); if (endT > 7) { endT = -1; s.era = EFIM; bodyOk = false; s.x = 0; s.y = 0; s.z = -5.7f; s.yaw = PI; s.pitch = 0; raised = false; R.resetTAA = true; transOld = -1; lines.clear(); changed(); say("", "Silêncio.", 3); say("", "2089, de novo. Só que desta vez a estação continua de pé.", 5); say("", "Tem música no saguão. Alguém deixou a luz acesa para você.", 5); hintT = 4; } }
     hintT = std::max(0.f, hintT - d); int tr = mode == G_MENU ? M_MENU : mode == G_CREDITS || era == EFIM ? M_END : era == E57 ? M_57 : era == E77 ? M_77 : era == E89 ? M_89 : M_40; float rd = length(p - vec3{-4.2f, 0, -.1f}); A.scene(era, rm > 0 && mode != G_MENU ? 1.f : 0.f, tr, d, radioOn * sat(1.2f - rd / 13), era == E77 ? sat(1.2f - length(p - vec3{0, 0, -12}) / 14) : 0, mode == G_PAUSE || mode == G_SETTINGS || mode == G_BINDS ? .45f : 1.f);
-    fps = damp(fps, 1 / std::max(d, 1e-4f), 2, d); if (cfg.fpsMin > 0 && mode == G_PLAY) { dynT += d; if (dynT > 1.2f) { dynT = 0; float o = dynScale; if (fps < cfg.fpsMin * .96f) dynScale = std::max(.5f, dynScale - .1f); else if (fps > cfg.fpsMin * 1.35f) dynScale = std::min(1.f, dynScale + .05f); if (o != dynScale) resize(W, H); } }
+    fps = damp(fps, 1 / std::max(d, 1e-4f), 2, d);
 }
 // Raio de 1977: um a cada quatro ou cinco segundos, com duas ou três descargas (nunca mais de três clarões por segundo).
 vec3 Game::storm(float t, float* start) {

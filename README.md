@@ -96,15 +96,13 @@ Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam
 
 | Aba | Opções |
 |---|---|
-| Vídeo | tela cheia, VSync, FPS máximo, FPS mínimo, escala de resolução, sombras, reflexos, névoa e oclusão, filtro de imagem, campo de visão, mostrar FPS |
+| Vídeo | tela cheia, VSync, FPS máximo, escala de resolução, sombras, reflexos, névoa e oclusão, filtro de imagem, campo de visão, mostrar FPS |
 | Jogo | sensibilidade do mouse e do controle, em barras que se arrastam; inverter eixo vertical, balanço, tremor, vibração |
 | Som | volume geral, da música e dos efeitos, em barras que se arrastam com o mouse |
 | Controles | teclas e botões |
 
 O filtro de imagem põe um grão fino, linhas de monitor e um leve pontilhado sobre a cena: Desligado, Leve,
 Médio (padrão) ou Forte. Ele some quando você ergue a Lata ou usa um aparelho, para não atrapalhar a leitura.
-
-O FPS mínimo é uma meta: se o jogo cair abaixo dela, a resolução interna baixa sozinha, até a metade.
 
 ![Controles](imagens/controles.jpg)
 
