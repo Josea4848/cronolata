@@ -28,6 +28,17 @@ foto jogo
 botao RB
 conferir aba 2
 foto som
+# Volume de um em um; com o botão preso, continua andando
+botao DIR
+conferir volume 81
+botao ESQ ESQ
+conferir volume 79
+segurar DIR 1.5
+conferir volume 100
+segurar ESQ 5
+conferir volume 0
+botao BAIXO ESQ
+conferir musica 59
 botao RB
 conferir aba 3
 conferir modo 5
@@ -178,5 +189,23 @@ conferir ring0 1
 conferir ring1 1
 conferir clockM 48
 conferir levers 1
+botao B
+conferir modo 2
+# Livro de plantas: LB, RB e o direcional viram a página; B fecha
+novo
+estado device 1 cart77 2 cart40 2
+camera 1957 12 0 15.4 180 -25
+usar livro
+conferir folha 1
+botao RB
+esperar .4
+conferir folha 2
+botao DIR
+esperar .4
+conferir folha 3
+botao LB
+esperar .4
+conferir folha 2
+conferir modo 7
 botao B
 conferir modo 2

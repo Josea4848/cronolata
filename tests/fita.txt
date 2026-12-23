@@ -30,8 +30,8 @@ calibrar
 conferir cart77 2
 # Segunda fita, de dentro do gaveteiro, pulando com a tecla de usar
 estado ofiOpen 1
-camera 1977 -7.72 1.62 14.7 180 0
-olhar -7.72 1.62 15.6
+camera 1977 -7.26 1.62 14.7 180 0
+olhar -7.26 1.82 15.6
 esperar .3
 usar Abrir gaveteiro
 esperar 1

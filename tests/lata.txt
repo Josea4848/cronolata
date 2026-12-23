@@ -39,3 +39,25 @@ foto escolhida
 lata 220 230 clique
 esperar 3
 conferir ano 2089
+# Aba ITENS: a roda e as setas andam pela lista, que rola quando não cabe, e o clique escolhe
+novo
+estado device 1 cart77 2 cart40 2 muda 2 seed 1 wire 1 fuse 3
+erguer
+lata 240 30 clique
+conferir pagina 1
+conferir item 1
+foto itens_4
+tecla Down Down
+conferir item 3
+tecla Up
+conferir item 2
+lata 200 275 clique
+conferir item 4
+tecla Down
+conferir item 4
+estado cell 1
+tecla Down
+conferir item 5
+foto itens_5
+tecla Up Up Up Up Up
+conferir item 1

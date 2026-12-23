@@ -123,7 +123,7 @@ olhar -6.75 0.95 10.86
 usar Ler tabela
 tecla Escape
 ir -7.7 14.6 0.3
-olhar -7.72 1.62 15.6
+olhar -7.26 1.82 15.6
 usar Abrir gaveteiro
 esperar 1
 gaveta 8
@@ -142,7 +142,7 @@ olhar -6.75 0.95 11.4
 usar bilhete da Dra
 tecla Escape
 ir -7.7 14.6 0.3
-olhar -7.72 1.62 15.6
+olhar -7.26 1.82 15.6
 usar Abrir gaveteiro
 esperar 1
 gaveta 4
@@ -179,7 +179,7 @@ foto quadro_ligado
 tecla Escape
 esperar 1
 ir -7.7 14.6 0.3
-olhar -7.72 1.62 15.6
+olhar -7.26 1.82 15.6
 usar Abrir gaveteiro
 esperar 1
 gaveta 4
@@ -320,8 +320,8 @@ foto baia
 usar Célula
 conferir cell 1
 saltar_nao 1977
-ir 4.4 -0.9 0.4
-olhar 4.7 0.8 -2.3
+ir 5.2 0.6 0.4
+olhar 5.22 0.8 -0.82
 usar Cápsula
 conferir cell 2
 foto capsula_1957
@@ -355,8 +355,8 @@ usar alavanca
 conferir coreOpen 1
 esperar 3
 conferir luzes 9
-ir 4.4 -0.9 0.4
-olhar 4.7 0.8 -2.3
+ir 5.2 0.6 0.4
+olhar 5.22 0.8 -0.82
 usar Cápsula
 conferir cell 1
 ir -2.5 -6.7 0.35

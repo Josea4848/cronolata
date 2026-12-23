@@ -1,6 +1,12 @@
 // Peças móveis: portas, anéis, o robô V.A.L.D.I.R., itens e a Crono-Lata.
 #include "hands.hpp"
 #include "props.hpp"
+
+// Um anel do Cronotron, deitado no plano xy e sem a marca da hora: é o que se vê em 1957. Com a marca acesa, é a peça P_RING.
+void Props::ringBody(int k) {
+    const vec3 c[3] = {{.86f, .62f, .26f}, {.80f, .42f, .24f}, {.66f, .68f, .68f}}; const float R = 1.35f + k * .50f; mat(c[k], M_BRASS, .22f, 1, 0, .3f); torus({0, 0, 0}, {0, 0, 1}, R, .10f, 72, 14); mat({.20f, .20f, .20f}, M_METAL, .35f, 1);
+    for (int i = 0; i < 12; i++) { push(rotZ(-i * PI / 6) * translate({0, R, 0})); rbox({0, 0, 0}, {.11f, .26f, .24f}, .03f, 2); pop(); }
+}
 using namespace pal;
 
 static void lataBody(Props& b) {  // Unidades em metros; tela voltada para +z, centro na origem.
@@ -49,6 +55,14 @@ static void valdirArm(Props& b) {  // origem no ombro, braço para baixo
     b.mat({.35f, .37f, .36f}, M_METAL, .4f, 1); for (int i = 0; i < 9; i++) b.torus({0, -.06f - i * .034f, .02f * std::sin(i * .35f)}, {0, 1, 0}, .036f, .013f, 18, 7); b.mat({.24f, .52f, .52f}, M_PAINTMETAL, .3f); b.lathe({0, -.56f, .03f}, {{.055f, 0}, {.065f, .05f}, {.05f, .20f}, {.04f, .22f}}, 20); b.mat({.35f, .37f, .36f}, M_METAL, .35f, 1); for (int k = 0; k < 3; k++) { float a = k * 2.09f; vec3 d{std::cos(a), 0, std::sin(a)}; vec3 o{0, -.56f, .03f}; b.tube({o + d * .03f, o + d * .068f - vec3{0, .045f, 0}, o + d * .055f - vec3{0, .095f, 0}, o + d * .02f - vec3{0, .12f, 0}}, .011f, 8); }
 }
 void buildBoot(Props& b);  // body.cpp
+// Comando da porta blindada: caixa de ferro na parede, dois discos com o rasgo por onde o braço corre (P_LEVER) e duas lâmpadas.
+void Props::doorLever(vec3 p, vec3 n, bool open) {
+    push(onWall(p, n)); steel(); box({0, 0, .007f}, {.36f, .70f, .014f}, .004f); for (int x = -1; x <= 1; x += 2) for (int y = -1; y <= 1; y += 2) { cyl({x * .155f, y * .325f, .012f}, {x * .155f, y * .325f, .024f}, .013f, .012f, 6); }
+    mat({.56f, .15f, .10f}, M_PAINTMETAL, .42f); rbox({0, 0, .055f}, {.28f, .60f, .09f}, .022f, 3); mat({.10f, .10f, .10f}, M_PAINT, .8f); box({0, 0, .1005f}, {.044f, .40f, .003f}, 0); steel(); for (int x = -1; x <= 1; x += 2) box({x * .027f, 0, .103f}, {.010f, .42f, .008f}, .002f); for (int y = -1; y <= 1; y += 2) box({0, y * .205f, .103f}, {.064f, .010f, .008f}, .002f);
+    for (int x = -1; x <= 1; x += 2) { mat({.24f, .25f, .26f}, M_PAINTMETAL, .45f, .3f); cyl({x * .024f, 0, .085f}, {x * .036f, 0, .085f}, .135f, .135f, 44); chrome(); torus({x * .030f, 0, .085f}, {1, 0, 0}, .135f, .0062f, 44, 8); cyl({x * .036f, 0, .085f}, {x * .048f, 0, .085f}, .022f, .020f, 6); steel(); for (int k = 0; k < 5; k++) { const float a = (.10f + k * .20f) * PI; sphere({x * .037f, std::cos(a) * .105f, .085f + std::sin(a) * .105f}, {.005f, .008f, .008f}, 8); } }
+    for (int k = 0; k < 2; k++) { const float x = k ? .075f : -.075f; const bool on = open == (k == 1); chrome(); cyl({x, .245f, .098f}, {x, .245f, .110f}, .027f, .025f, 20); mat(k ? vec3{.20f, .85f, .35f} : vec3{.95f, .14f, .08f}, M_PAINT, .2f, 0, on ? 3.2f : .03f, 0); sphere({x, .245f, .110f}, {.020f, .020f, .014f}, 16); }
+    steel(); cyl({0, .295f, .055f}, {0, .345f, .055f}, .030f, .026f, 12); pop();
+}
 MeshB buildPart(Part p) {
     Props b; b.g = Rng(900 + p);
     switch (p) {
@@ -58,7 +72,7 @@ MeshB buildPart(Part p) {
         b.mat({.70f, .86f, .82f}, M_GLASS, .22f, 0, 0, .3f); b.box({0, 1.90f, 0}, {.98f, 1.72f, .012f}, 0); b.box({0, .55f, 0}, {.98f, .90f, .012f}, 0); for (int s = -1; s <= 1; s += 2) { b.mat({1, 1, 1}, M_DECAL, .35f, 0, 0, .3f); b.decal({0, 1.62f, s * .010f}, {0, 0, (float)s}, {0, 1, 0}, .46f, .46f, T_EMBLEM); b.mat({.80f, .22f, .14f}, M_PAINTMETAL, .3f); b.tube({{-.40f, .92f, s * .025f}, {-.40f, .92f, s * .075f}, {-.40f, 1.42f, s * .075f}, {-.40f, 1.42f, s * .025f}}, .015f, 8); } break; }
     case P_SHUTTER: for (int i = 0; i < 13; i++) { b.mat(i % 2 ? vec3{.40f, .42f, .40f} : vec3{.45f, .47f, .45f}, M_PAINTMETAL, .45f); b.rbox({0, .1f + i * .2f, 0}, {2.0f, .205f, .09f}, .03f, 2); } b.mat({1, 1, 1}, M_DECAL, .6f, 0, 0, .5f); for (int s = -1; s <= 1; s += 2) { b.decal({-.5f, .3f, s * .047f}, {0, 0, (float)s}, {0, 1, 0}, 1, .34f, T_STRIPES, {0, .3f}, {1, .64f}); b.decal({.5f, .3f, s * .047f}, {0, 0, (float)s}, {0, 1, 0}, 1, .34f, T_STRIPES, {0, .3f}, {1, .64f}); } break;
     case P_BLAST: b.mat({.44f, .46f, .45f}, M_PAINTMETAL, .42f); b.box({0, 1.6f, 0}, {3.4f, 3.2f, .34f}, .03f); for (int s = -1; s <= 1; s += 2) { b.mat({.50f, .52f, .50f}, M_PAINTMETAL, .4f); b.rbox({0, 1.6f, s * .17f}, {2.9f, 2.6f, .14f}, .05f, 3); b.mat(mustard, M_PAINTMETAL, .45f); for (int i = -1; i <= 1; i += 2) b.box({i * 1.2f, 1.6f, s * .25f}, {.16f, 2.5f, .06f}, .015f); b.chrome(); b.torus({0, 1.6f, s * .30f}, {0, 0, 1}, .42f, .035f, 40, 10); for (int k = 0; k < 5; k++) { float a = k * 2 * PI / 5 + .3f; b.cyl({0, 1.6f, s * .28f}, {std::cos(a) * .42f, 1.6f + std::sin(a) * .42f, s * .30f}, .02f, .02f, 8); } b.sphere({0, 1.6f, s * .28f}, {.10f, .10f, .07f}, 18); b.steel(); for (int x = -1; x <= 1; x += 2) for (int y = 0; y < 4; y++) b.sphere({x * 1.55f, .4f + y * .8f, s * .17f}, {.045f, .045f, .03f}, 10); b.mat({1, 1, 1}, M_DECAL, .5f, 0, 0, .5f); b.decal({0, 2.55f, s * .246f}, {0, 0, (float)s}, {0, 1, 0}, .55f, .55f, T_RAD); b.decal({0, .55f, s * .246f}, {0, 0, (float)s}, {0, 1, 0}, 2.1f, .30f, T_STRIPES, {0, .4f}, {1, .54f}); } break;
-    case P_RING0: case P_RING1: case P_RING2: { int k = p - P_RING0; float R = 1.35f + k * .50f; vec3 c[3] = {{.86f, .62f, .26f}, {.80f, .42f, .24f}, {.66f, .68f, .68f}}, e[3] = {{1, .70f, .25f}, {.35f, 1, .85f}, {1, .35f, .55f}}; b.mat(c[k], M_BRASS, .22f, 1, 0, .3f); b.torus({0, 0, 0}, {0, 0, 1}, R, .10f, 72, 14); b.mat({.20f, .20f, .20f}, M_METAL, .35f, 1); for (int i = 0; i < 12; i++) { float a = i * PI / 6; b.push(rotZ(-a) * translate({0, R, 0})); b.rbox({0, 0, 0}, {.11f, .26f, .24f}, .03f, 2); b.pop(); } b.mat(e[k], M_PAINT, .3f, 0, 9.f, 0); b.push(translate({0, R, 0})); std::vector<vec3> t{{-.15f, -.12f, .13f}, {.15f, -.12f, .13f}, {0, .26f, .13f}}; b.quad(t[0], t[1], t[2], t[2]); b.rbox({0, .02f, .10f}, {.16f, .16f, .08f}, .03f, 2); b.pop(); break; }
+    case P_RING0: case P_RING1: case P_RING2: { int k = p - P_RING0; float R = 1.35f + k * .50f; vec3 e[3] = {{1, .70f, .25f}, {.35f, 1, .85f}, {1, .35f, .55f}}; b.ringBody(k); b.mat(e[k], M_PAINT, .3f, 0, 9.f, 0); b.push(translate({0, R, 0})); std::vector<vec3> t{{-.15f, -.12f, .13f}, {.15f, -.12f, .13f}, {0, .26f, .13f}}; b.quad(t[0], t[1], t[2], t[2]); b.rbox({0, .02f, .10f}, {.16f, .16f, .08f}, .03f, 2); b.pop(); break; }
     case P_ORB: b.mat({1, 1, 1}, M_CRYSTAL, .3f, 0, 16.f, 0); b.sphere({0, 0, 0}, {.62f, .62f, .62f}, 40); break;
     case P_VBODY: valdirBody(b); break;
     case P_VHEAD: valdirHead(b); break;
@@ -94,6 +108,10 @@ MeshB buildPart(Part p) {
     case P_BALL: b.chrome(); b.sphere({0, -.105f, 0}, {.0168f, .0168f, .0168f}, 18); b.mat({.85f, .85f, .82f}, M_PAINT, .5f); for (int k = -1; k <= 1; k += 2) b.cyl({0, 0, k * .05f}, {0, -.092f, k * .004f}, .0007f, .0007f, 4, false); break;
     case P_NEEDLE: b.mat({.10f, .09f, .09f}, M_PAINT, .4f, 0, 0, 0); b.box({0, .066f, .002f}, {.009f, .19f, .003f}, 0); b.box({0, -.045f, .002f}, {.018f, .05f, .003f}, 0); b.chrome(); b.cyl({0, 0, 0}, {0, 0, .010f}, .016f, .012f, 16); break;
     case P_HANDWHEEL: b.mat({.72f, .14f, .09f}, M_PAINTMETAL, .38f); b.torus({0, 0, .012f}, {0, 0, 1}, .125f, .013f, 36, 10); for (int k = 0; k < 5; k++) { const float a = k * 2 * PI / 5; b.cyl({0, 0, .006f}, {std::sin(a) * .122f, std::cos(a) * .122f, .012f}, .009f, .007f, 8); } b.chrome(); b.cyl({0, 0, -.01f}, {0, 0, .028f}, .024f, .018f, 14); break;
+    case P_LEVER: {  // braço da alavanca da porta blindada, para cima a partir do pino; gira em torno de x
+        b.mat({.16f, .16f, .17f}, M_PAINTMETAL, .42f, .4f); b.cyl({-.019f, 0, 0}, {.019f, 0, 0}, .040f, .040f, 24); b.box({0, .11f, 0}, {.020f, .20f, .034f}, .004f); b.box({0, .235f, 0}, {.016f, .07f, .026f}, .003f);
+        b.mat({.86f, .56f, .10f}, M_PAINT, .32f); b.lathe({0, .245f, 0}, {{0, 0}, {.017f, 0}, {.021f, .008f}, {.018f, .022f}, {.021f, .038f}, {.018f, .054f}, {.021f, .070f}, {.018f, .086f}, {.021f, .102f}, {.022f, .120f}, {.016f, .134f}, {0, .138f}}, 20);
+        b.chrome(); b.cyl({0, .238f, 0}, {0, .246f, 0}, .023f, .023f, 20); b.tube({{0, .13f, .024f}, {0, .20f, .030f}, {0, .245f, .042f}, {0, .34f, .044f}, {0, .352f, .038f}}, .0045f, 6); b.box({0, .128f, .022f}, {.018f, .026f, .020f}, .003f); b.cyl({0, .06f, .021f}, {0, .125f, .021f}, .005f, .005f, 8); break; }
     case P_REEL: {  // carretel deitado, raio 0,065
         b.mat({.24f, .13f, .07f}, M_PAINT, .35f); b.cyl({0, .002f, 0}, {0, .009f, 0}, .050f, .050f, 28); b.mat({.86f, .86f, .82f}, M_METAL, .3f, 1); for (float y : {0.f, .010f}) { b.torus({0, y + .001f, 0}, {0, 1, 0}, .061f, .0032f, 32, 6); for (int k = 0; k < 3; k++) { const float a = k * 2 * PI / 3; b.push(rotY(a)); b.box({0, y + .001f, .034f}, {.022f, .0016f, .056f}, 0); b.pop(); } b.cyl({0, y, 0}, {0, y + .002f, 0}, .018f, .018f, 16); } break; }
     case P_FLAG: default: b.box({0, 0, 0}, {.1f, .1f, .1f}); break;

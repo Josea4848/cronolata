@@ -38,8 +38,8 @@ plano 7 2.7
 esperar .5
 conferir modo 2
 # Gaveteiro com o mouse
-camera 1957 -7.72 1.62 14.9 180 0
-olhar -7.72 1.62 15.6
+camera 1957 -7.26 1.62 14.9 180 0
+olhar -7.26 1.82 15.6
 usar Abrir gaveteiro
 esperar 1
 clicar 570 459

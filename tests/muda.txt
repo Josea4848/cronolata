@@ -149,3 +149,37 @@ continuar
 conferir bed 0
 conferir muda 1
 conferir parede 1
+# Livro de plantas: quatro folhas, viradas por seta, letra, roda ou clique; clicar fora fecha
+novo
+estado device 1 cart77 2 cart40 2
+camera 1957 12 0 15.4 180 -25
+usar livro
+conferir folha 1
+tecla Left
+conferir folha 1
+tecla Right
+esperar .4
+conferir folha 2
+foto livro_2
+tecla D
+esperar .4
+conferir folha 3
+foto livro_3
+clicar 1300 500
+esperar .4
+conferir folha 4
+foto livro_4
+tecla Right
+esperar .4
+conferir folha 4
+clicar 500 500
+esperar .4
+conferir folha 3
+conferir modo 7
+clicar 40 500
+conferir modo 2
+# Quem abre de novo encontra a folha em que parou
+usar livro
+conferir folha 3
+tecla E
+conferir modo 2

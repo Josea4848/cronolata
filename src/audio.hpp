@@ -20,6 +20,7 @@ struct Audio {
     void step(Sfx base, float vol, Sfx over = S_N, float overVol = 0);  // passo com variação; over: o que cobre o piso (areia, musgo)
     void voice(int syllables, float pitch);         // fala do robô
     void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // chama a cada quadro
+    bool tileSamples(const char* dir);              // as opções de passo na cerâmica, uma por arquivo WAV
     bool report(const char* wav);                   // sem tocar nada: mede tudo e grava uma demonstração em WAV
     bool ready() const { return tracksReady; }
 

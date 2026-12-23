@@ -27,7 +27,7 @@ std::string bindLabel(int code);
 std::string joyLabel(int code, SDL_Gamepad* gp);  // nome do botão conforme a marca do controle
 
 enum Mode { G_LOADING, G_MENU, G_PLAY, G_PAUSE, G_SETTINGS, G_BINDS, G_STATION, G_PAPER, G_PAD, G_CREDITS, G_FILM };
-enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_ENT, AN_N };
+enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_ENT, AN_LEVER, AN_N };
 
 struct Panel {  // quadro de força: girar peças até a corrente chegar às duas saídas
     static constexpr int W = 5, H = 4; int rot[W * H]; int cx = 0, cy = 0; Panel(); int bits(int x, int y) const; std::vector<bool> flow(bool& a, bool& b) const; static int solution(int i);
@@ -52,7 +52,7 @@ struct Game {
     // Interações soltas (src/toys.cpp)
     ToyRt toy[ERA_N][TOY_N]; int gagN[GAG_N] = {}, toySaid[TOY_N] = {}; float tri[2] = {}, triTo[2] = {}, triZ[2] = {}; float cradleAmp(const ToyRt& r) const; void useToy(int t); void useGag(int id); void toyStep(); void toyItems(int e, std::vector<DynItem>& o); void toyLights(std::vector<Light>& o) const; void toyParticles(int e, vec3 cam);
     // Telas fixas
-    int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
+    int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1, bookPage = 0; float bookT = 0; int bookDir = 1;
     // Interface
     int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float lineT = 0; std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0, padTip = 0;  /* aviso do bloco: segundos na tela, -1 depois que o jogador o abre */ float credT = 0; bool confirmNew = false;
     float endT = -1, rumbleT = 9, geigerT = 0, fps = 60; bool applyWindow = false; std::vector<Particle> parts;
@@ -78,7 +78,7 @@ struct Game {
     // Fitas, filmes e o arquivo da Lata (src/films.cpp)
     int tapeOn = -1, film = -1, filmNext = -1, shot = 0, arq = 0, chat[ERA_N] = {}; float shotT = 0, filmHum = 0; struct Entry { int kind, id; std::string title; }; std::vector<Entry> archive() const; void openEntry(int i); void playTape(int id); void startFilm(int id); void filmStep(float d); Camera filmCam() const; int filmEra() const; void drawFilm(); void filmFx(FrameFx& fx) const; void endFilm();
     // Telas
-    void drawLata(); void drawStation(int st, bool live); void drawFaces(); bool facesDirty = true; void stationKey(SDL_Scancode k, bool rep); void drawHud(); void drawMenu(); void drawSettings(); void drawBinds(); void drawPaper(); void drawBook(); void drawPad(); void drawCredits(); void drawLoading(); void menuKey(SDL_Scancode k); void menuPick(int i); std::vector<std::string> menuItems() const; void adjust(int id, int dir); void setMode(Mode m); void startHack(); void savePad(); void loadPad(); int hoverRow(float x0, float x1, float y0, float step, int n) const;
+    void drawLata(); void drawStation(int st, bool live); void drawFaces(); bool facesDirty = true; void stationKey(SDL_Scancode k, bool rep); void drawHud(); void drawMenu(); void drawSettings(); void drawBinds(); void drawPaper(); void drawBook(); void turnPage(int dir); std::vector<std::pair<std::string, std::string>> pockets() const; int itm = 0; bool onBar() const; void drawPad(); void drawCredits(); void drawLoading(); void menuKey(SDL_Scancode k); void menuPick(int i); std::vector<std::string> menuItems() const; void adjust(int id, int dir); void setMode(Mode m); void startHack(); void savePad(); void loadPad(); int hoverRow(float x0, float x1, float y0, float step, int n) const;
     // Trabalho em segundo plano (luz indireta)
     struct Build { int era = 0; std::string sig; EraWorld w; }; std::future<std::shared_ptr<Build>> building; std::shared_ptr<Build> ready; GpuMesh stage; size_t sent = 0; bool syncBuild = false;  // época remontada fora do laço principal
     static std::shared_ptr<Build> make(int e, State st, std::string sig); bool stale(int e) const { return er[e].sig != signature(e); } void pumpBuild(bool wait = false); void install(); void ensure(int e);

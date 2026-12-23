@@ -58,6 +58,7 @@ void Game::joyButton(int c, bool down) {
         else if (c == SDL_GAMEPAD_BUTTON_START) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_WEST && mode == G_STATION) hit(SDL_SCANCODE_BACKSPACE); else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) { if (mode == G_SETTINGS || mode == G_BINDS) setTab(tab + (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1)); }
         return; }
     if (mode == G_PAPER && c == cfg.joy[B_PAD]) { A.play(S_PAGE, .6f); setMode(G_PAD); return; }
+    if (mode == G_PAPER && noteOpen == N_LIVRO) { const int q = c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_RIGHT ? 1 : c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_LEFT ? -1 : 0; if (q) { turnPage(q); return; } }
     if (mode == G_PAPER || mode == G_CREDITS || mode == G_FILM) { hit(SDL_SCANCODE_ESCAPE); return; }
     if (endT >= 0) return; if (c == SDL_GAMEPAD_BUTTON_START) { setMode(G_PAUSE); return; }
     if (cartT >= 0) { if (!isDp) skipCart(); return; }
@@ -73,7 +74,7 @@ void Game::joyButton(int c, bool down) {
 void Game::joyUpdate(float d) {
     if (!gp) return; vec2 l = joyStick(0), r = joyStick(2);
     int dir = 0; for (int i = 0; i < 4; i++) if (dpad[i]) dir = SDL_GAMEPAD_BUTTON_DPAD_UP + i; bool stick = !dir && length(l) > .6f; if (stick) dir = std::fabs(l.y) > std::fabs(l.x) ? (l.y < 0 ? SDL_GAMEPAD_BUTTON_DPAD_UP : SDL_GAMEPAD_BUTTON_DPAD_DOWN) : (l.x < 0 ? SDL_GAMEPAD_BUTTON_DPAD_LEFT : SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
-    if (!screenMode(mode) || waitBind >= 0) { navDir = dir; navT = .38f; } else if (dir != navDir) { navDir = dir; navT = .38f; if (stick) key(arrow(dir), true, false); } else if (dir && (navT -= d) <= 0) { navT = .085f; key(arrow(dir), true, true); }
+    if (!screenMode(mode) || waitBind >= 0) { navDir = dir; navT = .38f; } else if (dir != navDir) { navDir = dir; navT = .38f; if (stick) key(arrow(dir), true, false); } else if (dir && (navT -= d) <= 0) { navT = onBar() && (dir == SDL_GAMEPAD_BUTTON_DPAD_LEFT || dir == SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ? .033f : .085f; key(arrow(dir), true, true); }
     if (mode == G_PLAY && !calibrating() && endT < 0) { auto curve = [](float v) { return v * (.35f + .65f * std::fabs(v)); }; float k = cfg.sensJoy / 100.f * 3.0f * d * (raise > .5f ? .6f : 1); s.yaw = wrapPi(s.yaw + curve(r.x) * k); s.pitch = clampf(s.pitch - curve(r.y) * k * .75f * (cfg.invY ? -1 : 1), -1.52f, 1.52f); }
     if (length(l) < .3f) joyRun = false;  // a corrida dura até soltar o analógico
     if (mode == G_PAD && length(l) > 0) { float x = clampf(mouse.x + l.x * 620 * d, 0, R.viewW()), y = clampf(mouse.y + l.y * 620 * d, 0, 1080); mouseMove(0, 0, x / R.viewW() * W, y / 1080 * H); }

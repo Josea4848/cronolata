@@ -85,6 +85,7 @@ void main(){
   vec3 p=mix(vW,vL,uLocal); vec3 pn=uLocal>.5?normalize(transpose(mat3(uM))*N):N;
   vec3 emis=c*em; float h=0.; bool leaf=false; float ground=1.;
   if(vId==20||vId==21) p=vec3(vUV,.37); vec4 a1=nz(p*.11),a2=nz(p*.47+.3),a3=nz(p*1.9+.6); float n1=a1.r,n2=a2.r,n3=a3.r; vec2 q=vId==20||vId==21?vUV:planar(p,pn);
+  if(vId==5){ float a=vUV.x,cs=cos(a),sn=sin(a); mat3 M=mat3(cs,0.,sn,0.,1.,0.,-sn,0.,cs); q=planar(M*p,M*pn); }  // o veio gira junto com o móvel
   if(vId==0||vId==1){
     float m=n1*.5+n2*.33+n3*.17, th=mix(1.05,.50,wear); float chip=smoothstep(th-.012,th+.02,m);
     vec3 plaster=mix(vec3(.30,.27,.23),vec3(.42,.39,.34),n3)*(.75+.5*n2);
@@ -114,8 +115,8 @@ void main(){
     float miss=step(1.-wear*.42,r*.6+n1*.55)*step(.2,wear); vec3 cem=vec3(.24,.22,.19)*(.7+.6*n2);
     float dirt=wear*smoothstep(.35,.65,n2*.6+n1*.4); t=mix(t,t*vec3(.42,.36,.28),dirt*.8); t*=mix(.55,1.,gr);
     c=mix(t,cem,miss); rough=mix(mix(rough,.85,sat(dirt+wear*.5)),.95,miss); h=.0015*gr*(1.-miss)-.008*miss+.001*a3.g*wear;
-  } else if(vId==5){
-    bool fl=pn.y>.7; vec2 g=fl?q.yx:q; float pw=.15; float pl=floor(g.x/pw); float hsh=h11(pl+17.); float gn=nz(vec3(g.x*4.+hsh*9.,g.y*.35+hsh*5.,hsh)).g; float gn2=nz(vec3(g.x*1.3,g.y*.12+hsh,.5)).r;
+  } else if(vId==5||vId==24){
+    bool up=pn.y>.7,fl=up&&vId==24; vec2 g=up?q.yx:q; float pw=.15; float pl=up&&!fl?3.:floor(g.x/pw); float hsh=h11(pl+17.); float gn=nz(vec3(g.x*4.+hsh*9.,g.y*.35+hsh*5.,hsh)).g; float gn2=nz(vec3(g.x*1.3,g.y*.12+hsh,.5)).r;
     c*=(.72+.45*gn)*(.85+.3*gn2)*(fl?.82+.3*hsh:1.); float f=fract(g.x/pw); float gap=fl?smoothstep(.0,.03,f)*smoothstep(1.,.97,f):1.; c*=mix(.3,1.,gap);
     c=mix(c,vec3(luma(c))*vec3(.80,.74,.66),wear*.62); rough=mix(rough,.9,wear); h=.0012*gn*(1.+wear*2.)-.003*(1.-gap);
   } else if(vId==6){

@@ -79,8 +79,16 @@ conferir musica 100
 clicar 600 245
 conferir volume 75
 foto volumes
+# Pelas setas, o volume anda de um em um nos três
 tecla Right Right
-conferir volume 85
+conferir volume 77
+tecla Left
+conferir volume 76
+tecla Down Left
+conferir musica 99
+tecla Down Right Right
+conferir efeitos 2
+tecla Up Up
 clicar 600 420
 conferir volume 80
 conferir musica 60

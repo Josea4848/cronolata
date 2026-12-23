@@ -10,7 +10,7 @@ inline const ToySpot TOYS[TOY_N] = {
     {{-14.75f, 0, -4.32f}, PI, "Puxar chuveiro de emergência", "Soltar chuveiro", true}, {{-6.68f, .92f, 9.62f}, -PI / 2, "Ligar esmeril", "Desligar esmeril", true}, {{-9.8f, 0, 9.45f}, PI, "Ligar torno", "Desligar torno", false}, {{-10.72f, 3.88f, 12}, PI / 2, "Descer talha", "Subir talha", true}, {{10.55f, 1.15f, 6.15f}, 0, "Abrir irrigação", "Fechar irrigação", true}, {{11.36f, .80f, -10.52f}, 0, "Soltar a esfera", "Parar as esferas", true}};
 
 constexpr float TRI_X = .62f, TRI_Z = -1.6f;  // as duas catracas: os braços se encontram no meio da passagem
-enum GagId { G_FONE, G_PABX, G_TUBO, G_PONTO, G_CRACHA, G_DOSI, G_ESCAN, G_SINO, G_LIVRO, G_MAOS, G_CATRACA, G_DIAS, G_TV, G_VENT, G_REVISTA, G_VITRINE, G_CAPAC, G_CORTE, G_ATOMO, G_FILTRO, G_BEBED, G_MAQ, G_CARIMBO,
+enum GagId { G_FONE, G_PABX, G_TUBO, G_PONTO, G_CRACHA, G_DOSI, G_ESCAN, G_SINO, G_LIVRO, G_MAOS, G_CATRACA, G_DIAS, G_TV, G_VENT, G_REVISTA, G_VITRINE, G_CAPAC, G_ATOMO, G_FILTRO, G_BEBED, G_MAQ, G_CARIMBO,
     G_LUVAS, G_GEIGER, G_BALANCA, G_FITA, G_DESTIL, G_GELAD, G_JALECO, G_CHUMBO, G_CENTRI, G_CHUV, G_BICO, G_NITRO, G_SCRAM, G_ANUN, G_MANO, G_RELES, G_TRAJE, G_CAPACORE, G_ANDAIME, G_ARMARIO, G_TORNO, G_ESMERIL, G_TALHA, G_GAVETA, G_SOLDA, G_COMPR, G_ESTRADO, G_MORSA,
     G_SEMENTE, G_ABELHA, G_CHAPEU, G_ESTUFIM, G_TERMO, G_IRRIG, G_VASOS, G_XADREZ, G_CHARUTO, G_INTERCOM, G_BEBIDA, G_BENGALA, G_BERCO, G_LIVROS, G_PROJ, GAG_N };
 enum EraBits { Y57 = 1, Y77 = 2, Y89 = 4, Y40 = 8, YFIM = 16, YNOVO = Y57 | YFIM, YRUINA = Y89 | Y40, YTODAS = 31 };

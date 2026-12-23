@@ -29,7 +29,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Quero mudar | Lugar |
 |---|---|
 | Textos, bilhetes, falas | `src/story.hpp` |
-| Livro de plantas | texto em `N_LIVRO` (`src/story.hpp`), página em `Game::drawBook` (`src/ui.cpp`), desenhos em `T_HERBAL` (`src/textures.cpp`) |
+| Livro de plantas | texto em `N_LIVRO` (`src/story.hpp`), uma linha por espécie: `nome\|texto\|bilhete à mão`. Página em `Game::drawBook` e virada em `Game::turnPage` (`src/ui.cpp`). Desenhos em `herb` (`src/textures.cpp`), na mesma ordem, quatro por textura (`T_HERBAL`, `T_HERB2` a `T_HERB4`). Quem acrescentar uma folha muda `BOOK_PAGES` |
 | Textos dos painéis e leitores | `src/ui.cpp` |
 | Paredes, portas e peças dos puzzles | a função de cada sala, em `src/world.cpp` |
 | Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
@@ -38,6 +38,8 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Divisória entre a recepção e as áreas da usina | `Build::controlled`, com `screenWall` (trecho) e `screenGate` (passagem), em `src/rooms.cpp`. Dois trechos vão até a parede e cercam a entrada do Cronotron: sem eles, dá para chegar lá sem passar pela catraca |
 | Persianas do saguão | `Build::blinds`, em `src/rooms.cpp` |
 | Catracas do Cronotron | lugar em `TRI_X` e `TRI_Z` (`src/toys.hpp`), que valem para o modelo, a colisão e o giro |
+| Madeira | `M_WOOD` nos móveis: só o veio, que acompanha o giro da peça (o ângulo vai em `Vtx::uv`). `M_PLANK` no piso: tábuas com fresta, pela posição no mundo. Desenhados em `src/shaders.hpp` |
+| Anéis do Cronotron | `Props::ringBody` (`src/parts.cpp`) faz o corpo de cada anel. Em 1957 ficam parados, travados e sem a marca das horas (`Build::core`): a marca só existe em `P_RING0` a `P_RING2`, para 1957 não entregar a posição certa |
 | Concreto aparente | material `M_BOARD` (`src/mesh.hpp`), desenhado em `src/shaders.hpp`: tábuas da forma, manchas e, nas ruínas, ferragem à mostra |
 | O que se lê ao examinar um objeto | tabela `GAGS`, em `src/toys.cpp` |
 | Máquinas que ligam | `TOYS`, em `src/toys.hpp`, e `Game::useToy`, `toyStep`, `toyItems`, `toyLights` e `toyParticles`, em `src/toys.cpp` |
@@ -63,6 +65,8 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Controle | `src/gamepad.cpp` |
 | Corpo, passada e sombra de quem joga | `src/body.cpp` |
 | Mãos e o jeito de segurar cada objeto | `src/hands.cpp` |
+| Alavanca da porta blindada | caixa em `Props::doorLever`, braço em `P_LEVER`; `Game::animate` desce o braço (`AN_LEVER`) e só então solta a porta (`AN_BLAST`) |
+| Aba ITENS da Lata | `Game::pockets` monta a lista, `Game::itm` é a linha escolhida e `Game::wheel` anda por ela |
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
 | Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
@@ -141,7 +145,8 @@ Depois, rode `tests/salas.txt`: ele falha se algum objeto não puder ser mirado 
 3. Trate a mudança em `Game::adjust` e, se o valor não for Ligado/Desligado, em `Game::setValue`.
 
 Os volumes e as sensibilidades são barras arrastáveis: `isBar` diz quais opções usam a barra, e `Game::dragBar`
-muda o valor durante o arraste. O arquivo só é gravado ao soltar. O "Voltar" não faz parte da lista da aba:
+muda o valor durante o arraste. O arquivo só é gravado ao soltar. Pelas setas, o volume anda de um em um; com o direcional
+preso sobre uma barra (`Game::onBar`), a repetição é mais rápida. O "Voltar" não faz parte da lista da aba:
 `Game::drawBack` o desenha no mesmo lugar nas quatro.
 
 ## Entrada
@@ -170,6 +175,8 @@ O jogo tem quatro épocas para visitar e uma quinta, `EFIM`, que é o futuro con
    fica disponível e, se ela precisar de cartucho, a calibragem em `waveGoal`.
 5. `src/audio.hpp` e `src/audio.cpp`: uma faixa no enum `Track` e um ambiente. Os vetores
    `amb` e `la` têm cinco posições fixas.
+
+Ao carregar, `Game::load` confere se quem joga não ficou dentro de um objeto que mudou de lugar desde o save e, se ficou, usa o ponto livre mais perto na mesma sala.
 
 O save guarda a época como número. Pôr a nova no meio do enum muda o significado dos saves antigos.
 
@@ -272,6 +279,10 @@ madeira, tapete, metal, concreto, pedra, terra ou grama, e diz se há entulho ou
 `Game::footfall` toca o som. `Game::stepPh` conta os passos e comanda o som, o balanço da câmera e os pés,
 então os três andam juntos. Quem mudar um piso em `buildEra` precisa mudar `floorAt` também.
 
+O passo na cerâmica tem gerador próprio, `tileStep`: ruído filtrado, sem nota afinada, com calcanhar, sola rolando, ponta
+e o eco curto da sala. `TILE_SHOES` guarda quatro opções e `TILE_PICK` diz qual o jogo usa; `./cronolata --passos PASTA`
+grava as quatro para comparar.
+
 Depois de mexer em sons, rode `./cronolata --som som.wav`. O comando avisa se algo ficou mudo
 ou estourado e grava uma amostra para ouvir.
 
@@ -285,6 +296,8 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 |---|---|
 | `novo`, `continuar` | começa ou carrega a partida |
 | `ir x z tolerância` | anda até o ponto |
+| `barrado x z` | anda em linha reta por três segundos e falha se chegar ao ponto |
+| `segurar botão segundos` | com `--controle`, mantém um botão apertado |
 | `olhar x y z` | mira em um ponto |
 | `usar texto` | usa a interação cujo rótulo contém o texto |
 | `rotulo texto` | falha se o rótulo que aparece na mira não contiver o texto |

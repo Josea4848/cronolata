@@ -42,6 +42,11 @@ As quatro plantas da bancada da estufa são as mesmas em todas as épocas. A que
 
 ![Bancada da estufa em 1977](imagens/bancada.jpg)
 
+O livro da bancada, "Plantas da Serra", tem dezesseis espécies em ordem alfabética. As páginas viram com as setas, a roda
+ou um clique; no controle, com LB e RB.
+
+![Livro de plantas](imagens/livro.jpg)
+
 O visual de terminal verde é só da máquina do tempo. O resto da Estação é de madeira,
 esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
 
@@ -112,6 +117,7 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Escolher a época | roda do mouse, ou clique no ano | direcional ↑ ↓ |
 | Saltar | clique na imagem, ou de novo no ano escolhido | A |
 | Mudar de página (salto, itens, arquivo, mapa) | clique na aba, ou botão direito | LB, RB |
+| Nos itens: percorrer a lista | roda, setas ou clique | direcional ↑ ↓ |
 | No arquivo: escolher, abrir | roda ou setas, clique ou Enter | direcional ↑ ↓, A |
 | Abaixar | Esc ou Tab | B ou Y |
 | Calibrar: frequência e amplitude | arraste as barras, ou teclas de andar | analógico esquerdo |
@@ -135,7 +141,7 @@ Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam
 |---|---|
 | Vídeo | tela cheia, VSync, FPS máximo, escala de resolução, sombras, reflexos, névoa e oclusão, filtro de imagem, campo de visão, mostrar FPS |
 | Jogo | sensibilidade do mouse e do controle, em barras que se arrastam; inverter eixo vertical, balanço, tremor, vibração |
-| Som | volume geral, da música e dos efeitos, em barras que se arrastam com o mouse |
+| Som | volume geral, da música e dos efeitos, em barras que se arrastam com o mouse; pelas setas, muda de um em um, e segurar continua |
 | Controles | teclas e botões |
 
 O filtro de imagem põe um grão fino, linhas de monitor e um leve pontilhado sobre a cena: Desligado, Leve,
@@ -203,8 +209,8 @@ Confere menus, troca de botões, pausa e telas pelo controle.
 
 Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tests/lata.txt` (mouse na tela da Lata),
 `tests/fita.txt` (cartucho entrando na Lata), `tests/piso.txt` (som de passo de cada piso) e `tests/muda.txt`
-(cada muda em cada época do canteiro, e saves antigos).
-`tests/salas.txt` mira e usa cada objeto que se examina ou liga, nas cinco versões do lugar, e confere que ele responde.
+(cada muda em cada época do canteiro, as páginas do livro de plantas e saves antigos).
+`tests/salas.txt` mira e usa cada objeto que se examina ou liga, nas cinco versões do lugar, e confere que ele responde e que o cano da oficina barra a passagem.
 `tests/arquivo.txt` abre papéis, fitas e filmes pelo arquivo da Lata, usa os painéis novos com o mouse e carrega um save antigo.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
@@ -212,3 +218,8 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 ./cronolata --som som.wav
 ```
 Mede todos os efeitos, ambientes e músicas e grava uma demonstração.
+
+```bash
+./cronolata --passos saida
+```
+Grava as quatro opções de passo no azulejo, uma por arquivo, para comparar de ouvido.

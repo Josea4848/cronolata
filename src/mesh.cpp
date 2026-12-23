@@ -15,7 +15,8 @@ uint32_t MeshB::vert(vec3 p, vec3 n, vec2 uv) {
     Vtx q; q.p = xpoint(T, p); q.n = normalize(xdir(T, n));
     q.c[0] = u8(m.c.x); q.c[1] = u8(m.c.y); q.c[2] = u8(m.c.z); q.c[3] = u8(std::sqrt(m.emis / 32.0f));
     q.m[0] = m.id; q.m[1] = u8(m.rough); q.m[2] = u8(m.metal); q.m[3] = u8(m.wear);
-    q.uv = uv; v.push_back(q); return (uint32_t)v.size() - 1;
+    q.uv = m.id == M_WOOD ? vec2{std::atan2(-T.at(2, 0), T.at(0, 0)), 0} : uv; v.push_back(q);  // madeira: o giro da peça, para o veio acompanhar
+    return (uint32_t)v.size() - 1;
 }
 void MeshB::tri(uint32_t a, uint32_t b, uint32_t c) { auto& d = m.id == M_GLASS ? glass : i; d.push_back(a); d.push_back(b); d.push_back(c); }
 void MeshB::quad(vec3 a, vec3 b, vec3 c, vec3 d, vec2 u0, vec2 u1) {

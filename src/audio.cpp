@@ -37,6 +37,23 @@ const N THEME[] = {{76, 0, 1.5f}, {79, 1.5f, .5f}, {81, 2, 1.5f}, {79, 3.5f, .5f
 struct Ch { int root; int n[4]; }; // C6 A7 Dm7 G7 | Em7 A7b9 Dm7/G7 C6
 const Ch JAZZ[8] = {{48, {64, 67, 69, 72}}, {45, {61, 64, 67, 71}}, {50, {60, 65, 69, 72}}, {43, {59, 65, 69, 71}}, {52, {62, 67, 71, 74}}, {45, {61, 64, 67, 70}}, {43, {60, 65, 69, 71}}, {48, {64, 67, 69, 74}}};
 const Ch DARK[8] = {{45, {57, 60, 64, 69}}, {41, {57, 60, 65, 69}}, {38, {57, 62, 65, 69}}, {40, {56, 59, 64, 68}}, {45, {57, 60, 64, 71}}, {41, {57, 60, 65, 67}}, {38, {57, 62, 65, 72}}, {40, {56, 59, 62, 68}}};
+// Passo na cerâmica: quase só ruído filtrado, sem nota afinada. O calcanhar bate, a sola rola e a ponta assenta em três toques miúdos; no fim, o eco curto da sala.
+struct Shoe { float thump, thz, td, mid, mhz, md, click, chz, cd, toe, gap, scuff, shz, room; };
+const Shoe TILE_SHOES[4] = {
+    {.52f, 118, .017f, 1.30f, 720, .010f, 1.00f, 2300, .0035f, .42f, .105f, .05f, 1900, .12f},   // 1: couro, seco
+    {.62f, 104, .020f, 1.25f, 430, .014f, .28f, 1500, .0040f, .50f, .095f, .07f, 1200, .10f},   // 2: borracha, macio
+    {.52f, 118, .017f, 1.30f, 720, .010f, .90f, 2100, .0035f, .42f, .105f, .05f, 1900, .42f},   // 3: couro, com o eco da sala
+    {.50f, 150, .014f, 1.10f, 980, .007f, .55f, 2900, .0030f, .30f, .085f, .09f, 2600, .16f}};  // 4: sola fina, leve
+const int TILE_PICK = 0;
+std::vector<short> tileStep(const Shoe& p, uint32_t seed, int k) {
+    uint32_t s = seed * 7919 + 13; auto j = [&](float a) { return 1 + a * nrnd(s); }; for (int i = 0; i < 8; i++) nrnd(s); const float gap = p.gap * j(.14f), toe = p.toe * j(.20f), v = j(.07f), ck = p.click * j(.25f); float at[4] = {0, gap, gap + .009f * j(.4f), gap + .021f * j(.4f)}, w[4] = {1, toe, toe * .55f * j(.3f), toe * .35f * j(.3f)}; if (k & 1) std::swap(w[1], w[2]);
+    std::vector<float> o((size_t)(.55f * SRf)); BP bm, bc, bs; LP cut;
+    for (size_t i = 0; i < o.size(); i++) { const float t = i / SRf, r = nrnd(s); float th = 0, md = 0, cl = 0; for (int q = 0; q < 4; q++) { const float u = t - at[q], soft = q ? 1.35f : 1; if (u < 0) continue; th += w[q] * std::sin(2 * PI * (p.thz * v * u + .35f * (1 - std::exp(-u * 90)))) * env(u, .0022f * soft, p.td); md += w[q] * env(u, .0011f * soft, p.md * soft); cl += w[q] * (q ? .55f : 1) * env(u, .0005f * soft, p.cd * soft); }
+        const float roll = t < gap ? std::sin(PI * t / gap) : 0; o[i] = cut(p.thump * th + p.mid * 1.6f * bm(r, p.mhz * v, 1.0f) * md + ck * 1.6f * bc(r, p.chz * v, 1.1f) * cl + p.scuff * bs(r, p.shz, 1.0f) * roll, 6200) * sat((.55f - t) * 60); }
+    const float dl[6] = {.0091f, .0143f, .0217f, .0301f, .0413f, .0587f}, g[6] = {.62f, -.50f, .44f, -.36f, .27f, -.18f}; std::vector<float> x = o; LP dark; for (float& y : x) y = dark(y, 2600); for (int i = 0; i < 6; i++) { const size_t d = (size_t)(dl[i] * SRf); for (size_t q = d; q < o.size(); q++) o[q] += p.room * g[i] * x[q - d]; }
+    for (int c = 0; c < 2; c++) { const size_t d = (size_t)((c ? .0373f : .0291f) * SRf); std::vector<float> z(o.size()); LP l; for (size_t q = d; q < z.size(); q++) z[q] = l(x[q - d] + .58f * z[q - d], 2200); for (size_t q = 0; q < z.size(); q++) o[q] += p.room * .42f * z[q]; }
+    return toS(o, .50f);
+}
 }  // namespace
 
 void Audio::makeFx() {
@@ -48,7 +65,7 @@ void Audio::makeFx() {
         o += hit.a * h(r, hit.hz * v, hit.q) * (env(t, .0006f, hit.d) + tk * env(u, .0008f, hit.d * 1.2f)) + rub.a * b(r, rub.hz * v, .9f) * (env(t, rub.in, rub.out) + tk * env(u, rub.in * 1.4f, rub.out * 1.3f));
         float e = env(t, .004f, gr.d) + .9f * env(u, .006f, gr.d * 1.2f); return o + gr.a * g(std::fabs(nrnd(s)) > 1 - gr.n * e ? nrnd(s) * 14 : 0, gr.hz * v, .8f); }; }); };
     step(S_STEP_LINO, .46f, .55f, {{118, .55f, .022f}, {245, .3f, .012f}}, {980, .9f, 1.1f, .010f}, {1500, .10f, .012f, .030f}, {0, 1000, 0, .01f});                                    // borracha: batida fofa e seca
-    step(S_STEP_TILE, .56f, .70f, {{185, .5f, .016f}, {1240, .16f, .014f}, {2630, .20f, .018f}}, {3300, .5f, 1.7f, .0045f}, {4200, .05f, .010f, .030f}, {0, 1000, 0, .01f});         // cerâmica: estalo claro com um fio de brilho
+    for (int k = 0; k < VAR; k++) fx[S_STEP_TILE][k].d = tileStep(TILE_SHOES[TILE_PICK], S_STEP_TILE * 17 + k * 101 + 3, k);
     step(S_STEP_WOOD, .62f, .60f, {{96, 1.2f, .055f}, {188, .8f, .040f}, {342, .45f, .026f}, {615, .2f, .014f}}, {760, .8f, .7f, .008f}, {900, .06f, .01f, .03f}, {0, 1000, 0, .01f}); // tábua: oca, grave, ressoa
     step(S_STEP_CARPET, .26f, .50f, {{68, 1.f, .030f}}, {260, 1.2f, .35f, .018f}, {720, .28f, .022f, .055f}, {0, 1000, 0, .01f});                                                     // tapete: abafado, só o peso e a lã
     step(S_STEP_METAL, .52f, .75f, {{208, .7f, .070f}, {467, .5f, .110f}, {1093, .34f, .130f}, {1811, .22f, .095f}, {2907, .13f, .060f}}, {2500, .5f, .8f, .005f}, {3000, .03f, .01f, .03f}, {.0012f, 3400, .5f, .08f});  // grade: tine e vibra
@@ -159,11 +176,17 @@ void Audio::scene(int era, float inside, int track, float dt, float radio, float
     if (!on) return; insideNow = damp(insideNow, inside, 4, dt); if (st) SDL_LockAudioStream(st); for (int i = 0; i < 5; i++) { la[i].target = i == era ? (era == 1 ? .42f : .55f) * mixf(1, .55f, insideNow) * duck : 0; la[i].lp = mixf(1, .32f, insideNow); }
     for (int i = 1; i < M_COUNT; i++) { lm[i].target = i == track ? (i == M_57 ? mixf(.10f, .62f, radio) : i == M_77 ? .34f : .42f) * mixf(.35f, 1, duck) : 0; lm[i].lp = i == M_57 ? mixf(.28f, .55f, radio) : 1; } lh.target = core * .5f; lh.lp = 1; if (st) SDL_UnlockAudioStream(st);
 }
+static bool saveWav(const char* path, const std::vector<short>& out) { SDL_IOStream* f = SDL_IOFromFile(path, "wb"); if (!f) return false; uint32_t n = (uint32_t)(out.size() * 2), u; uint16_t h; auto w = [&](const void* p, size_t k) { SDL_WriteIO(f, p, k); }; w("RIFF", 4); u = 36 + n; w(&u, 4); w("WAVEfmt ", 8); u = 16; w(&u, 4); h = 1; w(&h, 2); h = 2; w(&h, 2); u = (uint32_t)SRf; w(&u, 4); u = (uint32_t)SRf * 4; w(&u, 4); h = 4; w(&h, 2); h = 16; w(&h, 2); w("data", 4); w(&n, 4); w(out.data(), n); SDL_CloseIO(f); return true; }
+// As opções de passo na cerâmica, cada uma em um arquivo: passo-1.wav a passo-4.wav.
+bool Audio::tileSamples(const char* dir) {
+    on = true; for (int p = 0; p < 4; p++) { for (int k = 0; k < VAR; k++) fx[S_STEP_TILE][k].d = tileStep(TILE_SHOES[p], S_STEP_TILE * 17 + k * 101 + 3, k); for (auto& x : v) x.b = nullptr; std::vector<short> out; std::vector<float> b(512); for (int i = 0; i < SR * 6 / 256; i++) { const float dt = 256.f / SR, t = i * dt; if (t < 5.2f && std::fmod(t, .52f) < dt) step(S_STEP_TILE, 1); std::fill(b.begin(), b.end(), 0.f); mix(b.data(), 256); for (float x : b) out.push_back((short)(clampf(x * 1.5f, -1, 1) * 32000)); } if (!saveWav((std::string(dir) + "/passo-" + std::to_string(p + 1) + ".wav").c_str(), out)) return false; }
+    return true;
+}
 bool Audio::report(const char* path) {
     makeFx(); makeAmb(); for (int i = 0; i < 5; i++) la[i].b = &amb[i]; for (int i = 1; i < M_COUNT; i++) lm[i].b = &tr[i]; lh.b = &hum; makeTracks(); on = true;
     bool ok = true; auto line = [&](const char* kind, int id, const Buf& q) { double e = 0; int pk = 0; size_t clip = 0; for (short x : q.d) { int a = std::abs((int)x); pk = std::max(pk, a); e += (double)x * x; clip += a >= 32760; } double rms = std::sqrt(e / std::max<size_t>(1, q.d.size())) / 32768; double ce = 0, pw = 0; if (kind[0] == 'e') { size_t n = std::min<size_t>(q.d.size(), SR * 2 / 5); for (double hz = 60; hz < 9000; hz *= 1.09) { double re = 0, im = 0, c = 2 * PI * hz / SR; for (size_t i = 0; i < n; i++) { re += q.d[i] * std::cos(c * i); im += q.d[i] * std::sin(c * i); } double p = (re * re + im * im) * hz; ce += p * std::log2(hz); pw += p; } ce = std::exp2(ce / std::max(1., pw)); } bool bad = q.d.empty() || pk < 300 || clip > q.d.size() / 1000; ok &= !bad; printf("%-9s %2d  %6.2f s  pico %.2f  media %.3f  centro %4.0f Hz%s\n", kind, id, (double)q.d.size() / q.ch / SR, pk / 32768., rms, ce, bad ? "  <-- conferir" : ""); };
     for (int i = 0; i < S_N; i++) line("efeito", i, fx[i][0]); for (int i = 0; i < 5; i++) line("ambiente", i, amb[i]); for (int i = 1; i < M_COUNT; i++) line("musica", i, tr[i]);
     std::vector<short> out; std::vector<float> b(1024); const int tk[5] = {M_57, M_77, M_89, M_40, M_END}; const Sfx gr[5] = {S_STEP_TILE, S_STEP_METAL, S_STEP_RUBBLE, S_STEP_GRASS, S_STEP_STONE}; const int ord[5] = {2, 0, 1, 3, 4}; float worst = 0;
     for (int q = 0; q < 5; q++) { int e = ord[q]; float pk = 0; double en = 0; size_t n0 = out.size(); play(S_CHANNEL); play(S_WARP); for (int i = 0; i < SR * 9 / 512; i++) { float t = i * 512.f / SR, dt = 512.f / SR; scene(e, .5f, tk[e], dt, .6f, e == 1 ? .6f : 0, 1); if (t > 2 && std::fmod(t, .5f) < dt) step(gr[e], .5f); if (t > 5 && t - dt <= 5) voice(7, 1); std::fill(b.begin(), b.end(), 0.f); mix(b.data(), 512); for (float x : b) { pk = std::max(pk, std::fabs(x)); en += x * x; out.push_back((short)(x * 32767)); } } worst = std::max(worst, pk); printf("mistura   %2d  pico %.2f  media %.3f\n", e, pk, std::sqrt(en / (out.size() - n0))); }
-    ok &= worst < .995f; SDL_IOStream* f = SDL_IOFromFile(path, "wb"); if (!f) return false; uint32_t n = (uint32_t)(out.size() * 2), u; uint16_t h; auto w = [&](const void* p, size_t k) { SDL_WriteIO(f, p, k); }; w("RIFF", 4); u = 36 + n; w(&u, 4); w("WAVEfmt ", 8); u = 16; w(&u, 4); h = 1; w(&h, 2); h = 2; w(&h, 2); u = SR; w(&u, 4); u = SR * 4; w(&u, 4); h = 4; w(&h, 2); h = 16; w(&h, 2); w("data", 4); w(&n, 4); w(out.data(), n); SDL_CloseIO(f); printf(ok ? "som ok\n" : "som com problema\n"); return ok;
+    ok &= worst < .995f; if (!saveWav(path, out)) return false; printf(ok ? "som ok\n" : "som com problema\n"); return ok;
 }

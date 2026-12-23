@@ -39,3 +39,35 @@ rotulo Olhar pela grade
 camera 2240 12.9 0 24.2 90 0
 olhar 14 1.3 24.2
 rotulo Olhar pela grade
+# O cano vermelho da oficina barra a passagem; o nicho da célula continua alcançável dando a volta pelo gerador
+camera 1957 -14.6 0 10.6 180 0
+barrado -14.6 13.6
+ir -14.6 13.9 0.3
+camera 1977 -14.6 0 10.6 180 0
+barrado -14.6 13.6
+ir -14.6 13.9 0.3
+camera 2089 -14.6 0 10.6 180 0
+barrado -14.6 13.6
+ir -14.6 13.9 0.3
+camera 2240 -14.6 0 10.6 180 0
+barrado -14.6 13.6
+ir -14.6 13.9 0.3
+# Os canos baixos da sala do Cronotron também barram
+camera 1977 4.6 0 -9 90 0
+barrado 5.6 -9
+camera 1957 -4.6 0 -9 -90 0
+barrado -5.6 -9
+# Jogo salvo no lugar onde hoje há um objeto: quem carrega não fica preso
+gravado era 0 device 1 cart77 2 cart40 2 x 5.22 y 0 z -0.82
+continuar
+ir 0 3 0.4
+gravado era 1 device 1 cart77 2 cart40 2 ofiOpen 1 x -14.6 y 0 z 12
+continuar
+ir -14.6 10 0.4
+# A folha do tanque, pendurada na parede ao lado dele
+estado device 1 cart77 2 cart40 2 labOpen 1
+camera 1957 -12.5 0 -6 0 0
+ir -16.6 -14.7 0.3
+olhar -16.98 1.46 -15.8
+usar instruções do tanque
+conferir modo 7
