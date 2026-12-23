@@ -177,6 +177,8 @@ botao BAIXO BAIXO
 botao A
 conferir modo 10
 esperar .5
+botao A X
+conferir modo 10
 botao B
 conferir modo 2
 camera 1977 0 1.62 -6.3 0 0

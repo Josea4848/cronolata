@@ -65,11 +65,13 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Corpo, passada e sombra de quem joga | `src/body.cpp` |
 | Mãos e o jeito de segurar cada objeto | `src/hands.cpp` |
 | Alavanca da porta blindada | caixa em `Props::doorLever`, braço em `P_LEVER`; `Game::animate` desce o braço (`AN_LEVER`) e só então solta a porta (`AN_BLAST`) |
+| Portas | posição de cada uma em `Game::dynList` (`src/game.cpp`). Nenhuma entra na parede: a blindada e as de correr andam na frente dela (trilhos em `Build::core` e `Build::slideTrack`), as de enrolar somem na caixa (`Build::rollBox`, uma régua por peça, `P_SLAT`) e a da diretoria gira na face de dentro. Folha nova: some meia parede (0,15 m), o batente (0,035 m) e o puxador antes de escolher o plano |
 | Requisição de material | listas `MATERIAL`, `SETOR` e `CARIMBO` e o formato de `State::pedido` em `src/story.hpp`; tela em `Game::drawForm`, respostas em `Game::reply`, junta em `Game::usePump` (`src/puzzle.cpp`); guichê em `Props::formDesk` (`src/archive.cpp`) |
-| Cartões do V.A.L.D.I.R. | `CARDS`, `ROOMS` e `cardOk` em `src/story.hpp`; tela em `Game::drawPunch`; entrega em `Game::talkValdir`. O efeito de cada cartão é lido de `State::prog` (tanque: `State::wet`; carro: `Build::carShow`) |
+| Cartões do V.A.L.D.I.R. | `CARDS`, `ROOMS` e `cardOk` em `src/story.hpp`; tela em `Game::drawPunch`; a saída do cartão é `Game::punchStep` (tempos e sons) mais a peça `P_CARD` em `Game::puzzleItems`; entrega em `Game::talkValdir`. O efeito de cada cartão é lido de `State::prog` (tanque: `State::wet`; carro: `Build::carShow`) |
 | Relógios que andam e rádio de 1957 | `CLOCK_AT` em `src/archive.hpp`, `Game::clockMin` e `Game::turnDial` em `src/puzzle.cpp`. O atraso de cinco minutos vale em todo lugar: relógios, rádio e filme |
 | Emenda e repouso dos anéis | `RING_SPLICE` e `RING_SOL` em `src/textures.hpp`. A planta e a máquina de 1957 se desenham sozinhas a partir deles. A soma de `RING_SOL` tem de ser par, senão os botões não chegam lá |
-| Aba ITENS da Lata | `Game::pockets` monta a lista, `Game::itm` é a linha escolhida e `Game::wheel` anda por ela |
+| Itens nos bolsos | `Game::pockets` (`src/ui.cpp`) monta a lista, para a aba ITENS da Lata (`Game::itm` é a linha escolhida, `Game::wheel` anda por ela) e para a barra embaixo da tela (`Game::itemBar`). Item novo: um nome em `Item` (`src/game.hpp`) e um desenho em `itemIcon` |
+| Legendas e vozes | `Audio::voice` devolve quanto a fala dura e `captionLines` (`src/panel.hpp`) solta as letras nesse tempo. Para calar alguém, use `Game::quiet`, que corta a legenda e a voz juntas. Limpar só `lines` deixa a voz sozinha |
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
 | Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
@@ -117,7 +119,7 @@ conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo:
 - **Fita:** nome em `Tape_` e falas em `TAPES` (`src/story.hpp`, até oito por fita), lugar em `TAPE_AT` (`src/archive.hpp`). O gravador,
   os carretéis e a entrada no arquivo da Lata vêm sozinhos.
 - **Filme:** nome em `Film_` e uma lista de planos em `FILMS` (`src/films.cpp`). Cada plano diz de onde a câmera sai, aonde chega, para
-  onde olha, quanto dura e a legenda. Os planos são rodados no próprio cenário da época, no estado em que estiver a partida. Para
+  onde olha, quanto dura e a legenda. O plano tem de durar mais que a fala (até 3,3 s). Só Esc, B ou o botão direito fecham o filme. Os planos são rodados no próprio cenário da época, no estado em que estiver a partida. Para
   escolher enquadramento, use `filme`, `plano` e `foto` no jogador automático.
 
 ## Acrescentar um objeto a uma sala
@@ -319,11 +321,11 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
 | `hora m`, `alavancas a b c d` | na mesa de comando: acerta o minuto e baixa as alavancas nessa ordem (1 a 4, da esquerda para a direita) |
-| `requisicao m s c`, `cartao t s` | preenche e manda a requisição (material, setor e carimbo, pela posição nas listas, a partir de 0); perfura e retira o cartão (tarefa e sala, em número) |
+| `requisicao m s c`, `cartao t s` | preenche e manda a requisição (material, setor e carimbo, pela posição nas listas, a partir de 0); perfura e retira o cartão (tarefa e sala, em número); com mais uma palavra no fim, não espera a animação |
 | `gaveta n`, `borne n` | abre a gaveta n (de 0 a 19) ou liga o fio no borne n (de 1 a 6) |
 | `filme n`, `plano n segundos` | abre um filme e vai direto a um plano, para fotografar |
 | `mirar ano` | lista as interações daquela época que não têm lugar de onde usar |
-| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240; `icone` é o botão desenhado em "Usar" (-1 no teclado); `vaso1` a `vaso4` dizem se a planta está na bancada da estufa |
+| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240; `icone` é o botão desenhado em "Usar" (-1 no teclado); `bolsos` é quantos itens a barra mostra; `perfurando` diz se o cartão ainda está saindo; `vaso1` a `vaso4` dizem se a planta está na bancada da estufa |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `gravado campo valor ...` | escreve o save à mão, para testar com `continuar` um save de versão antiga |
 | `foto nome` | grava uma imagem na pasta de saída |

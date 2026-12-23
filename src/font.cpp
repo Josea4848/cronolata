@@ -25,6 +25,7 @@ uint32_t utf8next(const char*& s) {
     return v;
 }
 int utf8len(const std::string& s) { int n = 0; for (unsigned char c : s) n += (c & 0xC0) != 0x80; return n; }
+std::string utf8head(const std::string& s, int n) { size_t i = 0; while (i < s.size() && n-- > 0) { i++; while (i < s.size() && ((unsigned char)s[i] & 0xC0) == 0x80) i++; } return s.substr(0, i); }
 
 template <class F> static std::vector<std::string> wrapBy(const std::string& s, F fits) {
     std::vector<std::string> out; std::string line, word;

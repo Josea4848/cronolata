@@ -30,6 +30,7 @@ struct Build : Props {
     Style sCore() { return {mk({.40f, .44f, .44f}, M_CONCRETE, .7f), mk({.58f, .59f, .56f}, M_CONCRETE, .8f), mk(mustard, M_PAINTMETAL, .5f), 1.4f}; }
     Style sExt() { return {mk({.30f, .52f, .50f}, M_CONCRETE, .7f), mk({.88f, .84f, .72f}, M_CONCRETE, .75f), mk({.70f, .24f, .16f}, M_CONCRETE, .7f), .9f}; }
 
+    void slideTrack(vec3 p, float yaw); void rollBox(vec3 p, float yaw, float w);
     void wall(int ax, float c, float a0, float a1, float h, std::vector<Open> op, const Style& neg, const Style& pos, float amt = 1, bool collide = true) {
         std::set<float> cuts{a0, a1}; for (auto& q : op) { cuts.insert(q.a0); cuts.insert(q.a1); }
         std::vector<float> base(cuts.begin(), cuts.end()); float D = dmg * amt; if (D > 0) for (float a = a0 + .3f; a < a1; a += .3f) cuts.insert(a); std::vector<float> k(cuts.begin(), cuts.end());

@@ -2,6 +2,7 @@
 #pragma once
 #include <SDL3/SDL.h>
 #include <atomic>
+#include <initializer_list>
 #include <thread>
 #include <vector>
 
@@ -18,7 +19,8 @@ struct Audio {
     void quit();
     void play(Sfx id, float vol = 1, float pitch = 1, float pan = 0);
     void step(Sfx base, float vol, Sfx over = S_N, float overVol = 0);  // passo com variação; over: o que cobre o piso (areia, musgo)
-    void voice(int syllables, float pitch);         // fala do robô
+    float voice(int syllables, float pitch);        // fala em sílabas; devolve quantos segundos ela dura
+    void hush(std::initializer_list<Sfx> what = {S_VOICE});  // cala em poucos milésimos o que ainda estiver soando ou na fila
     void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // chama a cada quadro
     bool tileSamples(const char* dir);              // as opções de passo na cerâmica, uma por arquivo WAV
     bool report(const char* wav);                   // sem tocar nada: mede tudo e grava uma demonstração em WAV
@@ -26,7 +28,7 @@ struct Audio {
 
   private:
     struct Buf { std::vector<short> d; int ch = 1; };
-    struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; };
+    struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; float g = 1, out = 0; };  // out: quanto g cai por amostra ao ser calado
     struct Loop { const Buf* b = nullptr; double pos = 0; float vol = 0, target = 0, lp = 1, zl = 0, zr = 0; };
     static constexpr int SR = 32000, VAR = 4;
     Buf fx[S_N][VAR], amb[5], tr[M_COUNT], hum; Voice v[40]; Loop la[5], lm[M_COUNT], lh; float insideNow = 0; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, stop{false};

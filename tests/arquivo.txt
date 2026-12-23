@@ -28,6 +28,10 @@ conferir escolha 3
 tecla Return
 conferir modo 10
 conferir filme 0
+# Um clique a mais ou outra tecla não derruba o filme
+clicar 400 300
+tecla W Return Space
+conferir modo 10
 esperar 4
 conferir plano 1
 tecla Escape

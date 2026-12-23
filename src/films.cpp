@@ -6,7 +6,7 @@ using namespace panel;
 
 // ---- Fitas ----
 void Game::playTape(int id) {
-    s.tapes |= 1 << id; save(); lines.clear(); lineT = 0; A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", std::string("Fita: ") + TAPES[id].title, 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id;
+    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", std::string("Fita: ") + TAPES[id].title, 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id;
 }
 
 // ---- Filmes ----
@@ -46,13 +46,15 @@ static const Film FILMS[FM_N] = {
 // Que horas os relógios da parede marcam no plano que está passando. O do robô é o certo; os da casa atrasam cinco minutos.
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
+void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = q.kind != SH_CARTAZ && *q.text ? A.voice(std::min(20, utf8len(q.text) / 4 + 2), f.look == 2 ? .84f : .94f) : 0; }
 void Game::startFilm(int id) {
-    s.films |= 1 << id; save(); film = id; shot = 0; shotT = 0; lines.clear(); raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); const Shot& q = FILMS[id].s[0]; if (q.kind != SH_CARTAZ && *q.text) A.voice(std::min(20, utf8len(q.text) / 4 + 2), FILMS[id].look == 2 ? .84f : .94f);
+    s.films |= 1 << id; save(); quiet(); film = id; shot = 0; shotT = 0; filmTip = 3; raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); filmVoice();
 }
-void Game::endFilm() { film = -1; R.resetTAA = true; A.play(S_CLICK, .6f, .8f); setMode(G_PLAY); }
+void Game::endFilm() { film = -1; R.resetTAA = true; A.hush({S_VOICE, S_BOOM, S_STATIC, S_LEVER, S_CHANNEL}); A.play(S_CLICK, .6f, .8f); setMode(G_PLAY); }  // o som acaba com a imagem
+bool Game::filmLeave(SDL_Scancode k) const { return k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_BACKSPACE; }  // só estas fecham: um clique a mais ao abrir o filme não o derruba
 void Game::filmStep(float d) {
-    if (film < 0) { setMode(G_PLAY); return; } const Film& f = FILMS[film]; const float was = shotT; shotT += d; if ((filmHum -= d) < 0 && f.look == 1) { filmHum = .11f; A.play(S_KEY, .05f, .55f); } const Shot& q = f.s[shot]; if (q.kind == SH_ALAVANCA && was < 1.6f && shotT >= 1.6f) A.play(S_LEVER, .7f); if (q.kind == SH_CLARAO && was < .35f && shotT >= .35f) { A.play(S_BOOM); A.play(S_STATIC, .8f); }
-    if (shotT < q.dur) return; if (++shot >= (int)f.s.size()) { endFilm(); return; } shotT = 0; R.resetTAA = true; const Shot& n = f.s[shot]; if (n.kind != SH_CARTAZ && *n.text) A.voice(std::min(20, utf8len(n.text) / 4 + 2), f.look == 2 ? .84f : .94f);
+    if (film < 0) { setMode(G_PLAY); return; } const Film& f = FILMS[film]; const float was = shotT; shotT += d; filmTip = std::max(0.f, filmTip - d); if ((filmHum -= d) < 0 && f.look == 1) { filmHum = .11f; A.play(S_KEY, .05f, .55f); } const Shot& q = f.s[shot]; if (q.kind == SH_ALAVANCA && was < 1.6f && shotT >= 1.6f) A.play(S_LEVER, .7f); if (q.kind == SH_CLARAO && was < .35f && shotT >= .35f) { A.play(S_BOOM); A.play(S_STATIC, .8f); }
+    if (shotT < q.dur) return; if (++shot >= (int)f.s.size()) { endFilm(); return; } shotT = 0; R.resetTAA = true; filmVoice();
 }
 Camera Game::filmCam() const {
     Camera c; if (film < 0) return c; const Shot& q = FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)]; const float t = sat(shotT / q.dur), k = t * t * (3 - 2 * t); if (q.kind == SH_CENA || q.kind == SH_CLARAO) { c.pos = mix(q.a, q.b, k); c.dir = normalize(mix(q.la, q.lb, k) - c.pos); c.fov = q.fov; } else { c.pos = {0, 40, 60}; c.dir = {0, 1, .001f}; }
@@ -80,8 +82,8 @@ void Game::drawFilm() {
         const int sec = q.n + (int)shotT; char b[64]; snprintf(b, 64, "%02d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60); if (!q.n) snprintf(b, 64, "--:--:--"); const vec3 g{.62f, 1, .90f}; const bool boom = q.kind == SH_CLARAO; const vec3 c = boom ? vec3{.03f, .10f, .08f} : g; d.term = true; d.text(110, 84, 40, "OLHO 1", c, 0, 1); d.text(vw - 110, 84, 40, "16/05/1977", c, 2, 1); d.text(vw - 110, 132, 56, b, c, 2, 1); if (std::fmod(time, 1.f) < .6f) d.dot(92, 108, 9, boom ? c : vec3{1, .3f, .2f}); d.term = false;
         if (q.kind == SH_NADA) for (int i = 0; i < 160; i++) { const float u = hash21(i, (int)(time * 30)), v2 = hash21(i + 500, (int)(time * 30) + 7); d.rect(u * vw, v2 * 1080, u * vw + 30 * hash21(i, 3) + 4, v2 * 1080 + 3, g, .10f + .16f * hash21(i, 11)); } d.line(cx - 26, 540, cx - 8, 540, 2, c); d.line(cx + 8, 540, cx + 26, 540, 2, c); d.line(cx, 514, cx, 532, 2, c); d.line(cx, 548, cx, 566, 2, c);
     }
-    if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); for (auto& l : w) { d.text(cx, y, 34, l, W0, 1, on); y += 46; } }
-    if (shotT < 3 && shot == 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + " sair" : "[ESC] sair", W0, 2, .55f);
+    if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, filmV > 0 ? shotT / filmV : 1); }
+    if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + " sair" : "[ESC] sair", W0, 2, .55f * sat(filmTip * 2));
 }
 
 // ---- Arquivo da Lata: papéis, fitas e filmes já encontrados ----

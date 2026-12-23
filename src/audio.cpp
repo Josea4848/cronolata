@@ -160,7 +160,7 @@ void Audio::makeTracks() {
 void SDLCALL Audio::cb(void* u, SDL_AudioStream* s, int need, int) { Audio* a = (Audio*)u; static thread_local std::vector<float> b; int n = need / 8; if (n <= 0) return; b.assign(n * 2, 0.f); a->mix(b.data(), n); SDL_PutAudioStreamData(s, b.data(), n * 8); }
 void Audio::mix(float* o, int n) {
     auto at = [](const Buf& b, double p, int c) { size_t i = (size_t)p, len = b.d.size() / b.ch; float f = (float)(p - i); size_t j = i + 1 < len ? i + 1 : 0; int k = std::min(c, b.ch - 1); return mixf(b.d[i * b.ch + k], b.d[j * b.ch + k], f) / 32768.f; };
-    for (auto& x : v) { if (!x.b) continue; size_t len = x.b->d.size() / x.b->ch; for (int i = 0; i < n; i++) { if (x.delay > 0) { x.delay -= 1; continue; } if (x.pos + 1 >= len) { x.b = nullptr; break; } float s = at(*x.b, x.pos, 0) * sfx * master; o[i * 2] += s * x.l; o[i * 2 + 1] += s * x.r; x.pos += x.rate; } }
+    for (auto& x : v) { if (!x.b) continue; size_t len = x.b->d.size() / x.b->ch; for (int i = 0; i < n; i++) { if (x.delay > 0) { x.delay -= 1; continue; } if (x.pos + 1 >= len || (x.g -= x.out) <= 0) { x.b = nullptr; break; } float s = at(*x.b, x.pos, 0) * sfx * master * x.g; o[i * 2] += s * x.l; o[i * 2 + 1] += s * x.r; x.pos += x.rate; } }
     auto loop = [&](Loop& l, float g) { if (!l.b || l.b->d.empty() || (l.vol < 1e-4f && l.target < 1e-4f)) return; size_t len = l.b->d.size() / l.b->ch; float a = 1 - std::exp(-2 * PI * mixf(500, 14000, l.lp * l.lp) / SR); for (int i = 0; i < n; i++) { l.vol += (l.target - l.vol) * .00006f; l.zl += a * (at(*l.b, l.pos, 0) - l.zl); l.zr += a * (at(*l.b, l.pos, 1) - l.zr); o[i * 2] += l.zl * l.vol * g; o[i * 2 + 1] += l.zr * l.vol * g; l.pos += 1; if (l.pos >= len) l.pos -= len; } };
     for (auto& l : la) loop(l, sfx * master); loop(lh, sfx * master); if (tracksReady) for (auto& l : lm) loop(l, music * master); for (int i = 0; i < n * 2; i++) o[i] = std::tanh(o[i]);
 }
@@ -171,7 +171,14 @@ bool Audio::init() {
 void Audio::quit() { if (th.joinable()) th.join(); if (st) SDL_DestroyAudioStream(st); st = nullptr; }
 void Audio::play(Sfx id, float vol, float pitch, float pan) { if (!on) return; static uint32_t k = 1; k = k * 1103515245 + 12345; if (id == S_ERR) vol *= .5f; if (st) SDL_LockAudioStream(st); for (auto& x : v) if (!x.b) { x = {&fx[id][(k >> 16) % VAR], 0, pitch, vol * std::sqrt(.5f * (1 - pan)) * 1.3f, vol * std::sqrt(.5f * (1 + pan)) * 1.3f, 0}; break; } if (st) SDL_UnlockAudioStream(st); }
 void Audio::step(Sfx b, float vol, Sfx over, float ov) { static uint32_t k = 7; k = k * 1103515245 + 12345; float r = ((k >> 16) & 255) / 255.f; static int side = 0; side ^= 1; float pan = side ? .12f : -.12f; if (vol > 0) play(b, vol * (.8f + .3f * r), .93f + .14f * r, pan); if (over != S_N) play(over, ov * (1.1f - .3f * r), 1.07f - .14f * r, pan); }
-void Audio::voice(int n, float pitch) { if (!on) return; static uint32_t k = 3; if (st) SDL_LockAudioStream(st); float d = 0; for (int i = 0; i < n; i++) { k = k * 1103515245 + 12345; for (auto& x : v) if (!x.b) { float r = ((k >> 16) & 255) / 255.f; x = {&fx[S_VOICE][(k >> 24) % VAR], 0, pitch * (.88f + .26f * r) * (i == n - 1 ? .86f : 1), .8f, .8f, d}; d += SR * (.115f + .05f * r + ((k >> 9) % 5 == 0 ? .10f : 0)); break; } } if (st) SDL_UnlockAudioStream(st); }
+float Audio::voice(int n, float pitch) {
+    static uint32_t k = 3; if (st) SDL_LockAudioStream(st); float d = 0, last = 0;
+    for (int i = 0; i < n; i++) { k = k * 1103515245 + 12345; const float r = ((k >> 16) & 255) / 255.f; if (on) for (auto& x : v) if (!x.b) { x = {&fx[S_VOICE][(k >> 24) % VAR], 0, pitch * (.88f + .26f * r) * (i == n - 1 ? .86f : 1), .8f, .8f, d}; break; } last = d; d += SR * (.115f + .05f * r + ((k >> 9) % 5 == 0 ? .10f : 0)); }
+    if (st) SDL_UnlockAudioStream(st); return last / SR + .14f;
+}
+void Audio::hush(std::initializer_list<Sfx> what) {
+    if (st) SDL_LockAudioStream(st); for (auto& x : v) if (x.b) for (Sfx f : what) if (x.b >= fx[f] && x.b < fx[f] + VAR) { if (x.delay > 0) x.b = nullptr; else x.out = 1.f / (SR * .02f); break; } if (st) SDL_UnlockAudioStream(st);
+}
 void Audio::scene(int era, float inside, int track, float dt, float radio, float core, float duck) {
     if (!on) return; insideNow = damp(insideNow, inside, 4, dt); if (st) SDL_LockAudioStream(st); for (int i = 0; i < 5; i++) { la[i].target = i == era ? (era == 1 ? .42f : .55f) * mixf(1, .55f, insideNow) * duck : 0; la[i].lp = mixf(1, .32f, insideNow); }
     for (int i = 1; i < M_COUNT; i++) { lm[i].target = i == track ? (i == M_57 ? mixf(.10f, .62f, radio) : i == M_77 ? .34f : .42f) * mixf(.35f, 1, duck) : 0; lm[i].lp = i == M_57 ? mixf(.28f, .55f, radio) : 1; } lh.target = core * .5f; lh.lp = 1; if (st) SDL_UnlockAudioStream(st);

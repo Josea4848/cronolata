@@ -59,7 +59,7 @@ void Game::joyButton(int c, bool down) {
         return; }
     if (mode == G_PAPER && c == cfg.joy[B_PAD]) { A.play(S_PAGE, .6f); setMode(G_PAD); return; }
     if (mode == G_PAPER && noteOpen == N_LIVRO) { const int q = c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_RIGHT ? 1 : c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_LEFT ? -1 : 0; if (q) { turnPage(q); return; } }
-    if (mode == G_PAPER || mode == G_CREDITS || mode == G_FILM) { hit(SDL_SCANCODE_ESCAPE); return; }
+    if (mode == G_FILM && c != SDL_GAMEPAD_BUTTON_EAST && c != SDL_GAMEPAD_BUTTON_START) { filmTip = 3; return; } if (mode == G_PAPER || mode == G_CREDITS || mode == G_FILM) { hit(SDL_SCANCODE_ESCAPE); return; }
     if (endT >= 0) return; if (c == SDL_GAMEPAD_BUTTON_START) { setMode(G_PAUSE); return; }
     if (cartT >= 0) { if (!isDp) skipCart(); return; }
     if (raised) {  // com a Lata erguida, direcional e ombros mexem nela

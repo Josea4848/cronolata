@@ -54,7 +54,7 @@ static std::string spoken(int m) {  // "nove horas e vinte minutos"
 }
 // O rádio da recepção em 1957: a estação da casa, a Rádio Relógio, um jogo e o silêncio.
 void Game::turnDial() {
-    dial = (dial + 1) % 4; radioOn = dial == 1; lines.clear(); A.play(S_DIAL); A.play(S_STATIC, .6f);
+    dial = (dial + 1) % 4; radioOn = dial == 1; quiet(); A.play(S_DIAL); A.play(S_STATIC, .6f);
     if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café entrou no Brasil escondido em um buquê de flores."); say("RÁDIO RELÓGIO", "Hora certa do Observatório Nacional: " + spoken((int)clockMin(E57) + 5) + "."); A.play(S_OK, .3f, 1.4f); }
     else if (dial == 3) say("LOCUTOR ESPORTIVO", "Zero a zero, minha gente, e o goleiro já está lendo o jornal!"); else say("", "Rádio desligado.");
 }
@@ -70,8 +70,20 @@ void Game::puzzleItems(int e, std::vector<DynItem>& o) {
     }
     if (lines.empty()) tapeOn = -1; for (int i = 0; i < TP_N; i++) if (TAPE_AT[i].era == e) for (int k = -1; k <= 1; k += 2) o.push_back({&part[P_REEL], translate(TAPE_AT[i].p) * rotY(TAPE_AT[i].yaw) * translate({k * .078f, .117f, -.035f}) * rotY(tapeOn == i ? -time * 2.6f : k * .7f + i), ag, 1, false});
     for (const FilmSpot& f : FILM_AT) if (f.era == e) for (int k = -1; k <= 1; k += 2) o.push_back({&part[P_REEL], translate(f.p) * rotY(f.yaw) * translate({-.117f, 1.37f, k * .20f}) * rotZ(PI / 2) * scale({2.05f, 1.2f, 2.05f}), ag, 1, true});
+    if (punchT >= 0 && e == s.era) for (auto& t : er[e].w.stations) if (t.id == ST_PUNCH) {  // o cartão corre por dentro da máquina, sai pela fenda da direita, vem para perto e desce para a mão
+        const float c = punchT - punchCut(), x = punchSlide(c); if (c < 0) break; const float in = smooth(.77f, 1.15f, c), out = smooth(1.72f, 2.05f, c), arc = std::sin(in * PI); const vec3 r = cross(t.up, t.n), q = mix(mix(vec3{x, -.0548f, -.022f}, vec3{0, .004f, .205f}, in) + vec3{.03f, 0, .05f} * arc, vec3{.07f, -.32f, .27f}, out);
+        const mat4 M = basis(r, t.up, t.n, t.c + r * q.x + t.up * q.y + t.n * q.z) * rotY(-.55f * arc - .10f * in) * rotX(-.10f * in - .5f * out) * rotZ(-.045f * in);
+        o.push_back({&part[P_CARD], M, {}, 1, false}); for (int k = 0; k < 8; k++) if (punch >> (7 - k) & 1) o.push_back({&part[P_HOLE], M * translate({(266 + k % 4 * 100 - 416) * .48f / 832, (407 - (376 + k / 4 * 72)) * .48f / 832, 0}), {}, 1, false});
+    }
     if (e == E77 && !s.done) { const int on = annun(); for (int k = 0; k < 28; k++) if (on >> k & 1) o.push_back({&lampOf[k], mat4(), {.2f, 0, 0, 0}, .82f + .18f * std::sin(time * (3.1f + k % 5) + k), false}); }
 }
+// Perfurar: os furos batem um a um, o cartão corre para a fenda e sai.
+float Game::punchCut() const { return .40f + .14f * __builtin_popcount(punch); }
+float Game::punchSlide(float t) { return t <= 0 ? 0 : t < .45f ? .245f * t / .45f : .245f + .275f * smooth(.57f, .77f, t); }
+void Game::punchStep(float d) {
+    const float o = punchT, c = punchCut(); punchT += d; auto at = [&](float t) { return o < t && punchT >= t; }; for (int j = 0; j < __builtin_popcount(punch); j++) if (at(.25f + j * .14f)) { A.play(S_STAMP, .55f, 1.45f); A.play(S_CLICK, .5f); } if (at(c)) A.play(S_RATCHET, .6f, 1.4f); if (at(c + .57f)) A.play(S_PAGE, .8f); if (punchT > c + 2.05f) punchDone();
+}
+void Game::punchDone() { s.card = 1 + punch; punch = 0; punchT = -1; facesDirty = true; A.play(S_PICK, .8f); notify("Cartão perfurado"); setMode(G_PLAY); changed(); }
 // Uma plaquinha acesa por alarme, na frente do painel apagado (Props::annunciator).
 void Game::makeLamps() {
     const mat4 M = onWall({5.85f, 3.08f, -12.7f}, {-1, 0, 0}); for (int k = 0; k < 28; k++) { Props b; const float u0 = (2 + k % 7 * 72) / 512.f, v0 = (4 + k / 7 * 126) / 512.f, u1 = u0 + 72 / 512.f, v1 = v0 + 124 / 512.f; b.push(M); b.mat({1, .92f, .78f}, M_DECAL, .4f, 0, .62f, 0); b.decal({-.70f + .70f * (u0 + u1), .37f - .35f * (v0 + v1), .1222f}, {0, 0, 1}, {0, 1, 0}, 1.40f * (u1 - u0), .70f * (v1 - v0), T_ANNUN, {u0, v0}, {u1, v1}); b.pop(); lampOf[k].upload(b); }
@@ -144,10 +156,14 @@ void Game::drawForm(bool live) {
 }
 // Perfuradora: em cima, os cartões antigos, com a ordem datilografada; embaixo, o cartão em branco. As duas fileiras de furos ficam alinhadas.
 void Game::drawPunch(bool live) {
-    Draw2D& d = d1; const int cur = live ? cursor : -1; board(d, {.13f, .27f, .27f}); d.text(416, 18, 26, "CARTÕES DO V.A.L.D.I.R.", PAP, 1, 1, true); const vec3 CD{.93f, .86f, .66f};
-    auto card = [&](float y0, float y1, float yh, int code, bool keys) { d.rect(150, y0, 712, y1, CD); d.rect(120, y0 + 30, 150, y1, CD); for (int i = 0; i < 15; i++) d.line(120 + i * 2.f, y0 + 30 - i * 2.f, 152, y0 + 30 - i * 2.f, 2.4f, CD); for (int k = 0; k < 8; k++) { const float x = 266 + k % 4 * 100.f, y = yh + k / 4 * 72.f; const bool h = code >> (7 - k) & 1; if (keys && cur == 1 + k) d.dot(x, y, 35, SEL); if (h) { d.rect(x - 13, y - 24, x + 13, y + 24, {.03f, .05f, .05f}); d.rect(x - 13, y - 24, x + 13, y - 20, {0, 0, 0}); } else d.frame(x - 13, y - 24, x + 13, y + 24, 2, CD * .72f); } };
+    const bool run = live && punchT >= 0; Draw2D& d = d1; const int cur = live && !run ? cursor : -1; board(d, {.13f, .27f, .27f}); d.text(416, 18, 26, "CARTÕES DO V.A.L.D.I.R.", PAP, 1, 1, true); const vec3 CD{.93f, .86f, .66f};
+    int cut = 0xff; if (run) { cut = 0; int j = 0; for (int k = 0; k < 8; k++) if (punch >> (7 - k) & 1 && punchT >= .25f + .14f * j++) cut |= 1 << (7 - k); } const float sx = run ? punchSlide(punchT - punchCut()) * 832 / .48f : 0;  // cut: furos que já bateram
+    auto card = [&](float y0, float y1, float yh, int code, bool keys) { const float ox = keys ? sx : 0; d.rect(ox + 150, y0, ox + 712, y1, CD); d.rect(ox + 120, y0 + 30, ox + 150, y1, CD); for (int i = 0; i < 15; i++) d.line(ox + 120 + i * 2.f, y0 + 30 - i * 2.f, ox + 152, y0 + 30 - i * 2.f, 2.4f, CD); for (int k = 0; k < 8; k++) { const float x = ox + 266 + k % 4 * 100.f, y = yh + k / 4 * 72.f; const bool h = code >> (7 - k) & 1; if (keys && cur == 1 + k) d.dot(x, y, 35, SEL); if (h && !(keys && !(cut >> (7 - k) & 1))) { d.rect(x - 13, y - 24, x + 13, y + 24, {.03f, .05f, .05f}); d.rect(x - 13, y - 24, x + 13, y - 20, {0, 0, 0}); } else { if (h) d.rect(x - 13, y - 24, x + 13, y + 24, CD * .84f); d.frame(x - 13, y - 24, x + 13, y + 24, 2, CD * .72f); } } };
     if (cur == 0) d.rect(112, 58, 720, 298, SEL); card(66, 290, 168, CARDS[deck].code, false); d.text(190, 82, 32, CARDS[deck].task, IK, 0, .9f); d.text(690, 82, 32, CARDS[deck].room, IK, 2, .9f); d.text(690, 252, 20, num(deck + 1) + " de 5", IK2, 2); d.text(74, 152, 44, "◄", cur == 0 ? SEL : PAP, 1); d.text(758, 152, 44, "►", cur == 0 ? SEL : PAP, 1);
-    card(318, 496, 376, punch, true); d.rect(226, 512, 606, 566, cur == 9 ? SEL : BR2); d.rect(231, 517, 601, 561, cur == 9 ? SEL : BR); d.text(416, 520, 28, "Perfurar e retirar", IK, 1); if (live && stMsgT > 0) { d.rect(180, 506, 652, 570, EN_RED); d.text(416, 520, 27, stMsg, PAP, 1); } if (live) d.text(416, 578, 21, hintText("[SETAS] mover · [ENTER] marcar furo · [ESC] sair"), PAP, 1);
+    if (run) d.rect(112, 312, 832, 502, {.05f, .10f, .10f}); card(318, 496, 376, punch, true);
+    if (run) {  // o punção desce em cada furo marcado
+        int j = 0; for (int k = 0; k < 8; k++) if (punch >> (7 - k) & 1) { const float t = punchT - (.25f + .14f * j++); if (t < -.10f || t > .08f) continue; const float x = 266 + k % 4 * 100.f, y = 376 + k / 4 * 72.f, p = t < 0 ? (1 + t / .10f) : 1 - t / .08f; d.rect(x - 24, 306, x + 24, 312 + (y - 336) * p, {.55f, .57f, .56f}); d.rect(x - 24, 306, x - 16, 312 + (y - 336) * p, {.80f, .82f, .80f}); d.rect(x - 13, 312 + (y - 336) * p, x + 13, 312 + (y - 336) * p + 24, {.30f, .31f, .31f}); } d.rect(112, 300, 832, 314, {.40f, .42f, .41f}); d.rect(112, 300, 832, 304, {.66f, .68f, .66f}); return; }
+    d.rect(226, 512, 606, 566, cur == 9 ? SEL : BR2); d.rect(231, 517, 601, 561, cur == 9 ? SEL : BR); d.text(416, 520, 28, "Perfurar e retirar", IK, 1); if (live && stMsgT > 0) { d.rect(180, 506, 652, 570, EN_RED); d.text(416, 520, 27, stMsg, PAP, 1); } if (live) d.text(416, 578, 21, hintText("[SETAS] mover · [ENTER] marcar furo · [ESC] sair"), PAP, 1);
 }
 
 // ---- Teclas dos painéis novos ----
@@ -169,7 +185,7 @@ bool Game::newStationKey(SDL_Scancode k) {
     if (station == ST_PUNCH) {
         int row = cursor == 0 ? 0 : cursor == 9 ? 3 : cursor <= 4 ? 1 : 2, col_ = row == 1 || row == 2 ? (cursor - 1) % 4 : 0; const int o = cursor; if (up || dn) { row = (row + (dn ? 1 : 3)) % 4; cursor = row == 0 ? 0 : row == 3 ? 9 : (row - 1) * 4 + 1 + col_; } if (o != cursor) A.play(S_KEY, .7f);
         if (lf || rt) { if (row == 0) { deck = (deck + (rt ? 1 : 4)) % 5; A.play(S_PAGE, .7f); facesDirty = true; } else if (row < 3) { cursor = (row - 1) * 4 + 1 + (col_ + (rt ? 1 : 3)) % 4; A.play(S_KEY, .7f); } } if (!ok) return true;
-        if (cursor == 0) { deck = (deck + 1) % 5; A.play(S_PAGE, .7f); facesDirty = true; } else if (cursor < 9) { punch ^= 1 << (8 - cursor); A.play(S_CLICK); facesDirty = true; } else if (!punch) { A.play(S_ERR, .6f); msg("Sem furo nenhum. A máquina devolveu."); } else { s.card = 1 + punch; A.play(S_STAMP); A.play(S_RATCHET, .6f, 1.4f); notify("Cartão perfurado"); setMode(G_PLAY); changed(); } return true;
+        if (cursor == 0) { deck = (deck + 1) % 5; A.play(S_PAGE, .7f); facesDirty = true; } else if (cursor < 9) { punch ^= 1 << (8 - cursor); A.play(S_CLICK); facesDirty = true; } else if (!punch) { A.play(S_ERR, .6f); msg("Sem furo nenhum. A máquina devolveu."); } else { punchT = 0; stMsgT = 0; A.play(S_LEVER, .4f, 1.5f); } return true;
     }
     if (station != ST_DRAWERS) return false;
     if (tpage == 1) { const int o = cursor; if (lf || up) cursor = (cursor + 2) % 3; if (rt || dn) cursor = (cursor + 1) % 3; if (o != cursor) A.play(S_KEY, .7f); if (ok) { s.fuse = cursor + 1; A.play(S_PICK); msg("Fusível de " + std::to_string(FUSE_A[cursor]) + " amperes"); notify("Fusível de " + std::to_string(FUSE_A[cursor]) + " A"); tpage = 0; cursor = DW_FUSE; changed(); } return true; }

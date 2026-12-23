@@ -15,6 +15,7 @@ const Font& fontUi();                           // menus, legendas e placas; a m
 const Font& pickFont(const Font& f, uint32_t c, int& g);  // letra que falta em f vem da mono
 uint32_t utf8next(const char*& s);              // 0 no fim
 int utf8len(const std::string& s);
+std::string utf8head(const std::string& s, int n);  // as n primeiras letras
 std::vector<std::string> wrapText(const std::string& s, int cols);  // por colunas, para a mono
 std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width);
 float textWidth(const Font& f, const char* s, float size);

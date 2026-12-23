@@ -272,5 +272,34 @@ clicar 883 630
 clicar 1021 729
 foto mouse_cartao
 clicar 952 855
+# O cartão sai da máquina antes de ir para a mão; setas não atrapalham
+conferir perfurando 1
+conferir card 0
+tecla Right
+esperar .5
+conferir modo 6
+conferir perfurando 1
+esperar 3
+conferir perfurando 0
 conferir card 67
+conferir modo 2
+# Dois itens na barra: as requisições assinadas e o cartão
+conferir bolsos 2
+# De novo, pulando com Esc: o cartão vem do mesmo jeito
+usar Usar perfuradora
+esperar 1
+cartao 6 2 ver
+esperar .5
+conferir perfurando 1
+tecla Escape
+conferir perfurando 0
+conferir card 99
+conferir modo 2
+# E com um clique
+usar Usar perfuradora
+esperar 1
+cartao 5 4 ver
+esperar .5
+clicar 400 300
+conferir card 85
 conferir modo 2

@@ -125,6 +125,12 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Pular a animação do cartucho | E, Tab, Esc ou clique | qualquer botão, menos o direcional |
 
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
+A saída do cartão perfurado pode ser pulada com E, Enter, Esc, um clique, A ou B. Um filme só fecha com Esc, o botão
+direito do mouse, B ou MENU.
+
+O que você carrega aparece em uma barra embaixo da tela, sem precisar erguer a Lata.
+
+![Barra de itens](imagens/itens.jpg)
 
 O bloco de notas tem quatro folhas, guardadas sozinhas. Abre a qualquer momento andando pela
 Estação, na pausa ou direto de um bilhete aberto. Digite para escrever e arraste o mouse para
