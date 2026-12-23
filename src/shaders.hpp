@@ -172,7 +172,7 @@ float sunVis(vec3 P,vec3 N,float rnd,int n){ vec3 q=(uSunVP*vec4(P+N*.035,1)).xy
 float cubeVis(int idx,vec3 lp,float r,vec3 P,vec3 N,float rnd){ vec3 v=P+N*.045-lp; vec3 a=abs(v); float z=max(a.x,max(a.y,a.z)); float n=.04; float dref=r/(r-n)-(r*n)/(r-n)/z;
   float s=0.; vec3 t=normalize(cross(v,vec3(.3,.9,.2))),b=normalize(cross(v,t)); float ang=rnd*6.283; for(int i=0;i<4;i++){ vec2 o=PD[i*2]; o=vec2(o.x*cos(ang)-o.y*sin(ang),o.x*sin(ang)+o.y*cos(ang))*.035; s+=texture(uCubeSh,vec4(v+(t*o.x+b*o.y)*min(z,2.5),float(idx)),dref-.0006); } return s*.25; }
 float lightAtt(int i,vec3 P,bool bx,out vec3 l){ vec3 d=L[i].pr.xyz-P; float r=L[i].pr.w,dd=dot(d,d); l=vec3(0,1,0); if(dd>r*r) return 0.; if((bx||L[i].lo.w<0.)&&(any(lessThan(P,L[i].lo.xyz))||any(greaterThan(P,L[i].hi.xyz)))) return 0.;
-  float ds=sqrt(dd); l=d/ds; float w=1.-dd*dd/(r*r*r*r); float a=w*w/(dd+.06); if(L[i].dir.w>-1.) a*=smoothstep(L[i].dir.w,L[i].hi.w,dot(-l,L[i].dir.xyz)); return a; }
+  float ds=sqrt(dd); l=d/ds; float w=1.-dd*dd/(r*r*r*r); float a=w*w/(dd+.06); if(L[i].dir.w<-1.2) a=w*w/(dd+.45)*(.30+.70*smoothstep(-.45,.95,dot(-l,L[i].dir.xyz))); else if(L[i].dir.w>-1.) a*=smoothstep(L[i].dir.w,L[i].hi.w,dot(-l,L[i].dir.xyz)); return a; }
 float D_(float nh,float a){float a2=a*a;float d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d);}
 vec3 brdf(vec3 N,vec3 V,vec3 l,vec3 alb,vec3 F0,float rough,float metal){ vec3 H=normalize(V+l); float nl=sat(dot(N,l)),nv=max(dot(N,V),.05),nh=sat(dot(N,H)),vh=sat(dot(V,H)); float a=max(rough*rough,.003);
   float k=(rough+1.);k=k*k/8.; float G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); return (alb*(1.-metal)*(1.-F)/PI+F*D_(nh,a)*G*.25)*nl; }

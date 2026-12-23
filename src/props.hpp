@@ -80,7 +80,7 @@ struct Props : MeshB {
     void sacks(vec3 p, float yaw, int n);
     void hangingPot(vec3 p, float len, vec3 leaf, bool dead, float chain = 0);
     void wheelbarrow(vec3 p, float yaw, vec3 c);
-    void beacon(vec3 p, bool broken);  // cúpula de sirene apagada, de pé sobre p
+    void beaconGuard(vec3 p); void beacon(vec3 p, bool broken, bool lit = false);  // cúpula de sirene apagada, de pé sobre p
     void potStack(vec3 p, int n);
     void mopBucket(vec3 p, float yaw);
     void maquette(vec3 p, float yaw, bool broken);

@@ -49,7 +49,7 @@ enum Floor { F_LINO, F_TILE, F_WOOD, F_CARPET, F_METAL, F_CONCRETE, F_STONE, F_D
 Floor floorAt(int era, vec3 p, int& cover);
 
 // Peças móveis (malhas únicas, transformadas a cada quadro).
-enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_SHIN, P_THIGH, P_TORSO, P_HANDR, P_N };
+enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_GUARD, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_SHIN, P_THIGH, P_TORSO, P_HANDR, P_N };
 MeshB buildPart(Part p);
 
 // Lugares usados tanto pela construção quanto pela lógica.

@@ -32,7 +32,7 @@ struct GpuMesh {
 
 struct Light {
     vec3 pos; float radius = 6; vec3 color{1, 1, 1};
-    vec3 dir{0, -1, 0}; float cosO = -1, cosI = -1;     // cosO > -1: holofote
+    vec3 dir{0, -1, 0}; float cosO = -1, cosI = -1;     // cosO > -1: holofote; abaixo de -1.2: sirene (clareia em volta e gira)
     vec3 lo{-1e4f, -1e4f, -1e4f}, hi{1e4f, 1e4f, 1e4f}; // caixa que contém a luz (sala)
     bool shadow = true; int anim = 0;                    // 0 fixa, 1 pisca com defeito, 2 giroflex, 3 fogo, 4 pulsa
     float gain = 1;                                      // modulação do quadro
