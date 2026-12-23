@@ -1,0 +1,72 @@
+# Encaixe do cartucho: a animação trava a Lata, abre a calibragem, dá para pular e sobrevive a um jogo carregado no meio
+novo
+estado device 1 labOpen 1 ofiOpen 1 jumps 3
+camera 2089 -8.4 1.62 -7.2 0 0
+olhar -7.55 0.1 -7.95
+esperar .3
+usar cartucho
+conferir cart77 1
+conferir fita 1
+conferir lata 1
+conferir calibrando 0
+# Teclas de salto e de página não fazem nada enquanto a fita entra
+tecla 1 Right
+conferir ano 2089
+conferir pagina 0
+conferir fita 1
+esperar .6
+foto fita_mao
+esperar 2.2
+conferir fita 0
+conferir calibrando 1
+foto fita_calibrar
+# Baixar sem calibrar e erguer de novo: a animação não se repete
+baixar
+conferir lata 0
+erguer
+conferir fita 0
+conferir calibrando 1
+calibrar
+conferir cart77 2
+# Segunda fita, pulando com a tecla de usar
+camera 1977 -7.9 1.62 10.6 0 0
+olhar -6.75 0.98 10.4
+esperar .3
+usar cartucho
+conferir cart40 1
+conferir fita 1
+esperar .8
+foto fita_segunda
+tecla E
+conferir fita 0
+conferir lata 1
+conferir calibrando 1
+calibrar
+conferir cart40 2
+baixar
+foto fita_duas
+# Jogo carregado no meio da animação: o cartucho já está no lugar, falta calibrar
+novo
+estado device 1 labOpen 1 jumps 3
+camera 2089 -8.4 1.62 -7.2 0 0
+olhar -7.55 0.1 -7.95
+esperar .3
+usar cartucho
+esperar .5
+continuar
+conferir fita 0
+conferir cart77 1
+calibrar
+conferir cart77 2
+# Escape pula, e só o segundo Escape abaixa
+estado cart77 0
+olhar -7.55 0.1 -7.95
+baixar
+esperar .3
+usar cartucho
+esperar .3
+tecla Escape
+conferir fita 0
+conferir lata 1
+tecla Escape
+conferir lata 0

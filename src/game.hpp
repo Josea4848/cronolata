@@ -33,6 +33,8 @@ struct Panel {  // quadro de força: girar peças até a corrente chegar às dua
 struct PadPage { struct Stroke { std::vector<vec2> p; }; std::vector<Stroke> st; std::string text; };
 struct Line { std::string who, text; float dur; };
 
+// Encaixe do cartucho, em segundos: a mão chega, começa a empurrar, o clique, o fim (e a calibragem abre).
+const float CART_PUSH = .86f, CART_IN = 1.32f, CART_END = 2.35f;
 struct Game {
     Renderer R; Audio A; Config cfg; State s; Mode mode = G_LOADING, back = G_MENU; std::string pref; bool quit = false, headless = false; float time = 0, dt = 0; float boltT = -1, thunderT = 0, thunderPan = 0; static vec3 storm(float t, float* start = nullptr); int W = 0, H = 0;
     // Épocas
@@ -41,7 +43,7 @@ struct Game {
     // Jogador
     vec3 vel; bool ground = true, held[B_N] = {}; float walk = 0, stepPh = 0, gait = 0, runK = 0, airK = 0, turnK = 0, hipYaw = 0, goX = 0, goZ = 1, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; bool lamp = false, turning = false, showBody = false; int target = -1; int prevRoom = -1;
     // Crono-Lata
-    bool raised = false; float raise = 0, knob = 0, snowT = 0; int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1, barDrag = -1; bool entNear = false;  /* ponteiro do mouse na tela da Lata, 640 x 480 */ int lastJump = 0;
+    bool raised = false; float raise = 0, knob = 0, snowT = 0; float cartT = -1; int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1, barDrag = -1; bool entNear = false;  /* ponteiro do mouse na tela da Lata, 640 x 480 */ int lastJump = 0;
     // Telas fixas
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {0, 0, 0}; std::string stMsg; float stMsgT = 0; int noteOpen = -1;
     // Interface
@@ -63,7 +65,7 @@ struct Game {
     bool blocked(int e, vec3 p, float h = 1.72f) const; bool tryJump(int e); void use(const Interact& a); void openStation(int id); void openNote(int id); void talkValdir(); void say(const std::string& who, const std::string& t, float d = 0); void notify(const std::string& t);
     int room(vec3 p) const; std::vector<std::pair<std::string, bool>> tasks() const; std::string hint() const; vec3 pos() const { return {s.x, s.y, s.z}; } vec3 eye() const { return {s.x, s.y + eyeY, s.z}; } vec3 dir() const { return {std::sin(s.yaw) * std::cos(s.pitch), std::sin(s.pitch), -std::cos(s.yaw) * std::cos(s.pitch)}; }
     bool freeCam = false; Camera freeC;  // retrato de modelo, sem mão nem textos (jogador automático)
-    Camera camera() const; Camera menuCam() const; int menuEra() const; void movePlayer(); void footfall(float vol); void findTarget(); void updateLata(); void lataPress(); void applySound(); void dragBar(); bool backAt() const; void drawBack(int row); void setPage(int p); void reread(); bool pointing() const { return mode == G_PLAY && raised && raise > .9f && endT < 0; } void dynList(int e, std::vector<DynItem>& out); void viewModel(std::vector<DynItem>& out, const Camera& c); void poseBody(std::vector<DynItem>& out, const Camera& c); void animate(); void lights(int e); void particles(int e, vec3 cam); bool calibrating() const { return raised && (s.cart77 == 1 || s.cart40 == 1); } vec3 waveGoal() const;
+    Camera camera() const; Camera menuCam() const; int menuEra() const; void movePlayer(); void footfall(float vol); void findTarget(); void updateLata(); void lataPress(); void applySound(); void dragBar(); bool backAt() const; void drawBack(int row); void setPage(int p); void reread(); bool pointing() const { return mode == G_PLAY && raised && raise > .9f && endT < 0; } void dynList(int e, std::vector<DynItem>& out); void viewModel(std::vector<DynItem>& out, const Camera& c); void poseBody(std::vector<DynItem>& out, const Camera& c); void animate(); void lights(int e); void particles(int e, vec3 cam); bool calibrating() const { return raised && (s.cart77 == 1 || s.cart40 == 1); } void insertCart(); void skipCart(); void cartClick(); vec3 waveGoal() const;
     // Telas
     void drawLata(); void drawStation(int st, bool live); void drawFaces(); bool facesDirty = true; void stationKey(SDL_Scancode k, bool rep); void drawHud(); void drawMenu(); void drawSettings(); void drawBinds(); void drawPaper(); void drawBook(); void drawPad(); void drawCredits(); void drawLoading(); void menuKey(SDL_Scancode k); void menuPick(int i); std::vector<std::string> menuItems() const; void adjust(int id, int dir); void setMode(Mode m); void startHack(); void savePad(); void loadPad(); int hoverRow(float x0, float x1, float y0, float step, int n) const;
     // Trabalho em segundo plano (luz indireta)

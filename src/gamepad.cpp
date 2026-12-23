@@ -57,6 +57,7 @@ void Game::joyButton(int c, bool down) {
     if (mode == G_PAPER && c == cfg.joy[B_PAD]) { A.play(S_PAGE, .6f); setMode(G_PAD); return; }
     if (mode == G_PAPER || mode == G_CREDITS) { hit(SDL_SCANCODE_ESCAPE); return; }
     if (endT >= 0) return; if (c == SDL_GAMEPAD_BUTTON_START) { setMode(G_PAUSE); return; }
+    if (cartT >= 0) { if (!isDp) skipCart(); return; }
     if (raised) {  // com a Lata erguida, direcional e ombros mexem nela
         if (c == SDL_GAMEPAD_BUTTON_EAST) { raised = false; A.play(S_LOWER); return; }
         if (!calibrating()) switch (c) {

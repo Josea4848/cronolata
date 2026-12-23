@@ -26,6 +26,11 @@ void Game::drawLata() {
     if (raise < .45f) {  // de lado, só o essencial em letras grandes
         d.text(320, 40, 64, "CRONO-LATA", G, 1, .9f); d.frame(24, 24, 616, 456, 5, GD); d.text(320, 130, 210, num(ERA_YEAR[s.era]), G, 1); d.text(320, 370, 50, s.cell == CELL_HAND ? "MASSA INSTÁVEL" : s.cart77 == 1 || s.cart40 == 1 ? "CARTUCHO NOVO" : "FASE ESTÁVEL", s.cell == CELL_HAND || s.cart77 == 1 || s.cart40 == 1 ? AM : GD, 1); if (snowT > 0 || transOld >= 0) snow(sat(snowT * 4 + (transOld >= 0 ? .9f : 0))); return;
     }
+    if (cartT >= 0) {  // durante o encaixe
+        const bool in = cartT >= CART_IN; const int y = s.cart40 == 1 ? 2240 : 1977; if (!in) { d.text(320, 30, 40, "CARTUCHO À VISTA", G, 1); d.rect(20, 92, 620, 95, GD); for (int i = 0; i < 4; i++) { float f = time * 1.6f - i * .25f; f -= std::floor(f); float x = 470 - i * 92.f; vec3 c = G * (.25f + .75f * f); d.line(x, 160, x - 52, 212, 12, c); d.line(x - 52, 212, x, 264, 12, c); } d.text(320, 316, 32, "ENCAIXE DO LADO DIREITO", G, 1); d.text(320, 384, 26, "Não assopre os contatos.", GD, 1); }
+        else { float f = sat((cartT - CART_IN - .22f) / (CART_END - CART_IN - .32f)); d.text(320, 30, 40, "LENDO CARTUCHO", G, 1); d.rect(20, 92, 620, 95, GD); d.text(320, 128, 150, f < .72f ? num(1000 + (int)(hash21((int)(time * 24), 5) * 1999)) : num(y), f < .72f ? GD : G, 1); d.frame(60, 330, 580, 376, 4, GD); d.rect(68, 338, 68 + 504 * f, 368, G); d.text(320, 400, 26, f < .72f ? "Procurando o ano..." : "Fora de fase. Calibrar.", f < .72f ? GD : AM, 1); }
+        if (snowT > 0) snow(sat(snowT * 4)); return;
+    }
     if (calibrating()) {
         bool ph = s.cart40 == 1; vec3 g = waveGoal(); d.text(320, 16, 30, "CALIBRAR " + std::string(ph ? "2240" : "1977"), G, 1); d.rect(20, 56, 620, 59, GD); d.frame(20, 72, 620, 292, 2, GD); for (int i = 1; i < 8; i++) d.rect(20 + i * 75.f, 72, 21 + i * 75.f, 292, GX); d.rect(20, 181, 620, 182, GX);
         auto wv = [&](float f, float a, float p, vec3 c, float w) { vec2 o; for (int i = 0; i <= 150; i++) { float x = i / 150.f, y = std::sin(x * (6 + f * 34) + p * 6.28f + time * 1.5f) * (.15f + .8f * a); vec2 q{20 + x * 600, 182 - y * 104}; if (i) d.line(o.x, o.y, q.x, q.y, w, c); o = q; } }; wv(g.x, g.y, ph ? g.z : 0, GD, 9); wv(wave[0], wave[1], ph ? wave[2] : 0, waveOk > 0 ? vec3{.8f, 1, .85f} : G, 4);
@@ -50,7 +55,7 @@ void Game::drawLata() {
 }
 void Game::setPage(int p) { p = (p + 4) % 4; if (p == page) return; page = p; snowT = .16f; A.play(S_STATIC); }
 void Game::lataPress() {  // clique com o ponteiro na tela da Lata
-    if (calibrating()) { for (int i = 0; i < (s.cart40 == 1 ? 3 : 2); i++) if (std::fabs(lm.y - (326 + i * 40)) < 19 && lm.x > 178 && lm.x < 446) { waveDrag = i; A.play(S_DIAL, .5f); } return; }
+    if (cartT >= 0) { skipCart(); return; } if (calibrating()) { for (int i = 0; i < (s.cart40 == 1 ? 3 : 2); i++) if (std::fabs(lm.y - (326 + i * 40)) < 19 && lm.x > 178 && lm.x < 446) { waveDrag = i; A.play(S_DIAL, .5f); } return; }
     if (lm.y < 58) { setPage((int)clampf((lm.x - 16) / 153, 0, 3)); return; }
     if (page == 0) { int i = (int)((lm.y - 69) / 62); if (lm.x > 440 && lm.y >= 69 && i < 4) { if (ORD[i] == sel) tryJump(sel); else { sel = ORD[i]; snowT = .32f; A.play(S_DIAL); A.play(S_STATIC, .7f); } } else if (lm.x < 440 && lm.y < 390) tryJump(sel); return; }
     if (page == 2 && lm.y > 400) reread();
@@ -281,11 +286,11 @@ void Game::key(SDL_Scancode k, bool down, bool rep) {
     case G_PAD: { auto& P = pad[padPage]; bool ctrl = SDL_GetModState() & SDL_KMOD_CTRL; if (k == SDL_SCANCODE_ESCAPE) { A.play(S_PAGE, .6f); setMode(G_PLAY); } else if (k == SDL_SCANCODE_BACKSPACE && !P.text.empty()) { while (!P.text.empty() && ((unsigned char)P.text.back() & 0xC0) == 0x80) P.text.pop_back(); if (!P.text.empty()) P.text.pop_back(); A.play(S_KEY, .4f); } else if (k == SDL_SCANCODE_RETURN) P.text += '\n'; else if (ctrl && k == SDL_SCANCODE_Z) { if (!P.st.empty()) P.st.pop_back(); } else if (k == SDL_SCANCODE_PAGEDOWN || k == SDL_SCANCODE_PAGEUP) wheel(k == SDL_SCANCODE_PAGEUP ? 1.f : -1.f); return; }
     default: break;
     }
-    if (rep || endT >= 0) return; if (k == SDL_SCANCODE_ESCAPE) { if (raised) { raised = false; A.play(S_LOWER); } else setMode(G_PAUSE); return; } if (raised && !calibrating()) { int p = page; if (k == SDL_SCANCODE_RIGHT) page = (page + 1) % 4; if (k == SDL_SCANCODE_LEFT) page = (page + 3) % 4; if (p != page) { snowT = .16f; A.play(S_STATIC); } if (k == SDL_SCANCODE_DOWN) wheel(-1); if (k == SDL_SCANCODE_UP) wheel(1); if (k == SDL_SCANCODE_RETURN) { if (page == 0) tryJump(sel); else if (page == 2) reread(); return; } }
+    if (rep || endT >= 0) return; if (cartT >= 0) { if (k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_SPACE || cfg.bind[B_USE] == (int)k || cfg.bind[B_LATA] == (int)k) skipCart(); return; } if (k == SDL_SCANCODE_ESCAPE) { if (raised) { raised = false; A.play(S_LOWER); } else setMode(G_PAUSE); return; } if (raised && !calibrating()) { int p = page; if (k == SDL_SCANCODE_RIGHT) page = (page + 1) % 4; if (k == SDL_SCANCODE_LEFT) page = (page + 3) % 4; if (p != page) { snowT = .16f; A.play(S_STATIC); } if (k == SDL_SCANCODE_DOWN) wheel(-1); if (k == SDL_SCANCODE_UP) wheel(1); if (k == SDL_SCANCODE_RETURN) { if (page == 0) tryJump(sel); else if (page == 2) reread(); return; } }
     for (int i = 0; i < B_N; i++) if (cfg.bind[i] == (int)k) action(i);
 }
 void Game::action(int b) {
-    if (mode != G_PLAY || endT >= 0) return; switch (b) {
+    if (mode != G_PLAY || endT >= 0) return; if (cartT >= 0) { if (b == B_USE || b == B_LATA) skipCart(); return; } switch (b) {
     case B_USE: if (target >= 0) { if (raised) raised = false; use(er[s.era].w.acts[target]); } else if (target == -2) talkValdir(); else if (target == -3) { s.device = 1; sel = E57; raised = true; page = 0; A.play(S_PICK); A.play(S_RAISE); A.play(S_CHANNEL, .4f); notify("Crono-Lata"); say("", "Uma lata de biscoito com tela, antena e válvula. Está morna. Está apitando para VOCÊ."); changed(); } break;
     case B_LATA: if (s.device) { raised = !raised; A.play(raised ? S_RAISE : S_LOWER); snowT = .2f; waveDrag = -1; if (raised) { page = 0; lm = {224, 226}; if (sel == s.era || !available(sel)) for (int i = 0; i < 4; i++) if (ORD[i] != s.era && available(ORD[i])) { sel = ORD[i]; break; } } } break;
     case B_LIGHT: lamp = !lamp; A.play(S_KEY); break; case B_PAD: A.play(S_PAGE); padMute = .15f; setMode(G_PAD); break; case B_E1: case B_E2: case B_E3: case B_E4: if (s.device && !calibrating()) { sel = ORD[b - B_E1]; tryJump(sel); } break; default: break; }
