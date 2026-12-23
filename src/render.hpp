@@ -121,5 +121,5 @@ struct Renderer {
     GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
     GLuint hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
     std::vector<GLuint> bloom, fBloom; std::vector<std::pair<int, int>> bloomSz;
-    mat4 VP, prevVP, invVP; float nearZ = 0.02f;
+    mat4 VP, prevVP, invVP; float nearZ = 0.006f;  // profundidade invertida em 32 bits: perto assim não custa precisão, e a mão não é cortada com campo de visão largo
 };

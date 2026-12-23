@@ -149,11 +149,13 @@ Fica em `src/body.cpp` e tem duas partes:
   para baixo.
 
 O braço é uma curva só (`Arm`), do ombro ao punho. Ela termina no eixo da mão, então a manga nunca se separa da luva.
-Olhando para a frente, o cotovelo acompanha a câmera. Olhando para baixo, ele volta para o corpo (`carry`).
+Olhando para a frente, o cotovelo acompanha a câmera. Olhando para baixo, ele volta para o corpo (`carry`),
+menos com a Lata erguida ou no encaixe do cartucho. Em qualquer caso, o pulso dobra no máximo uns 40 graus.
+O campo de visão achata a mão (`viewBasis`), e a manga recebe o mesmo achatamento (`Sew::squash`).
 
 As mãos ficam em `src/hands.cpp`. Cada pose (`HandPose`) é um campo de distância transformado em malha ao abrir o jogo.
 Os dedos fecham até encostar no objeto. Para uma pose nova, descreva em `grasp` o objeto (`solid`), a posição do punho
-(`at`) e onde o polegar encosta (`thumb`). Quem desenha a mão multiplica a matriz do objeto por `handAt(pose)`.
+(`at`) e onde o polegar encosta (`thumb`). As falanges do polegar são ovais (`oval`), com a unha para longe do objeto. Quem desenha a mão multiplica a matriz do objeto por `handAt(pose)`.
 
 O corpo fica atrás dos olhos (`bodyBack`), um pouco mais quando o campo de visão é maior. A cabeça só existe para as
 fotos por fora do comando `vista`.

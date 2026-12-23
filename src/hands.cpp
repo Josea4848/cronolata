@@ -9,7 +9,7 @@ using namespace pal;
 
 namespace {
 struct Bone { vec3 a, b; float ra, rb; };
-struct Hand { Bone ray[4], seg[4][3], th[3], pad[4]; std::vector<std::pair<vec3, vec3>> crease; };
+struct Hand { Bone ray[4], seg[4][3], th[3], pad[4]; vec3 nail; std::vector<std::pair<vec3, vec3>> crease; };
 using Field = std::function<float(vec3)>;
 const vec3 KN[4] = {{.0315f, .0915f, -.001f}, {.0105f, .0960f, .0025f}, {-.0105f, .0905f, .001f}, {-.0305f, .0800f, -.004f}};
 const float LEN[4][3] = {{.045f, .027f, .020f}, {.050f, .031f, .021f}, {.046f, .029f, .021f}, {.036f, .022f, .018f}};
@@ -18,6 +18,8 @@ const float TR[4] = {.0165f, .0132f, .0123f, .0106f};
 const vec3 T0{.0190f, .0140f, -.0080f};
 
 float bone(vec3 p, const Bone& b) { vec3 d = b.b - b.a, q = p - b.a; float t = sat(dot(q, d) / dot(d, d)); return length(q - d * t) - mixf(b.ra, b.rb, t); }
+// Falange do polegar: oval, mais larga que grossa (n aponta para a unha), com raio próprio no meio
+float oval(vec3 p, const Bone& b, float mid, vec3 n, float fa, float fb) { vec3 d = b.b - b.a, q = p - b.a; float t = sat(dot(q, d) / dot(d, d)); n = normalize(n - d * (dot(n, d) / dot(d, d))); q = q - d * t; float f = mixf(fa, fb, t); q = q + n * (dot(q, n) * (1 / f - 1)); return (length(q) - (mixf(b.ra, b.rb, t) + 4 * t * (1 - t) * (mid - (b.ra + b.rb) * .5f))) * .9f; }
 float smin(float a, float b, float k) { float h = std::max(k - std::fabs(a - b), 0.f) / k; return std::min(a, b) - h * h * k * .25f; }
 
 float field(const Hand& h, vec3 p) {
@@ -25,7 +27,10 @@ float field(const Hand& h, vec3 p) {
     for (float x : {-.0100f, .0100f}) palm = smin(palm, bone(p, {{x, .016f, 0}, {x * .80f, -.031f, 0}, .0205f, .0160f}), .012f);  // punho
     if (p.z > -.004f && p.y > .026f && p.y < .086f) for (int i = 0; i < 3; i++) { float t = (p.y - .006f) / .087f, x = mixf(mixf(.012f, -.012f, i * .5f), (KN[i].x + KN[i + 1].x) * .5f, t), d = (p.x - x) / .0016f; palm -= .0011f * std::exp(-d * d) * smooth(.026f, .036f, p.y) * smooth(.086f, .074f, p.y); }  // as três costuras das costas
     float fg = 9; for (auto& f : h.seg) { float d = smin(smin(bone(p, f[0]), bone(p, f[1]), .004f), bone(p, f[2]), .004f); fg = smin(fg, d, .0022f); }
-    float d = smin(palm, fg, .010f), t = smin(bone(p, h.th[1]), bone(p, h.th[2]), .004f); d = smin(d, bone(p, h.th[0]), .022f); d = smin(d, t, length(p - h.th[0].b) < .024f ? .008f : .0022f);
+    float d = smin(palm, fg, .010f), t = smin(oval(p, h.th[1], .0119f, h.nail, .95f, .88f), oval(p, h.th[2], .0120f, h.nail, .88f, .76f), .008f); d = smin(d, bone(p, h.th[0]), .022f); d = smin(d, t, mixf(.010f, .0022f, smooth(.018f, .034f, length(p - h.th[0].b))));
+    if (std::fabs(t) < .005f) {  // costura da luva: corre do lado de dentro do polegar e some antes da ponta
+        const Bone &B1 = h.th[1], &B2 = h.th[2]; const vec3 ax = normalize(B2.b - B1.a), sd = normalize(cross(ax, h.nail)), up = cross(sd, ax), q = p - B1.a; const float x = dot(q, ax) / length(B2.b - B1.a), z = dot(q, up) - mixf(0, dot(B1.b - B1.a, up), sat(x * 1.8f)), s1 = (std::atan2(dot(q, sd), z) - .95f) * 6.5f;
+        d -= .0007f * std::exp(-s1 * s1) * smooth(.02f, .22f, x) * smooth(1.0f, .86f, x) * smooth(.005f, .003f, std::fabs(t)); }
     if (d < .004f) for (auto& c : h.crease) { vec3 q = p - c.first; float r = length(q) / .0185f; if (r > 1.4f) continue; float x = dot(q, c.second); d += std::exp(-r * r * r * r) * (.0007f * std::exp(-x * x / 6e-6f) - .0002f * std::exp(-(std::fabs(x) - .0056f) * (std::fabs(x) - .0056f) / 9e-6f)); }  // dobras do couro nas juntas
     return d;
 }
@@ -44,13 +49,13 @@ const Grasp& grasp(HandPose p) {
         // alça da célula: barra ao longo de x, passando pela origem
         { const vec3 y = normalize(vec3{0, .26f, -.966f}), z = normalize(vec3{0, .966f, .26f}); g[HAND_GRIP] = {frame(y * -.0800f + z * .0238f, y, z), true, {1.45f, 1.75f, 1.1f}, {1, 1.15f, .8f}, {-.02f, 0, .01f, .03f}, {.0100f, .0800f, -.0700f}, {1, -.3f, -.5f}, [](vec3 q) { return bone(q, {{-.053f, 0, 0}, {.053f, 0, 0}, .0075f, .0075f}); }}; }
         // lado esquerdo da Lata: palma na lateral, dedos por trás, polegar na moldura da tela
-        g[HAND_LATA] = {frame({-.1610f, -.0640f, .0040f}, {.05f, .50f, -.87f}, {-1, 0, 0}), false, {1.55f, 1.0f, .7f}, {1, .75f, .5f}, {.06f, .02f, -.03f, -.08f}, {}, {.18f, -.95f, -.25f}, [](vec3 q) { return std::min(slab(q, {0, 0, -.045f}, {.270f, .205f, .085f}, .026f), std::min(slab(q, {0, 0, -.007f}, {.278f, .213f, .013f}, .006f), slab(q, {-.030f, .014f, .006f}, {.184f, .144f, .022f}, .010f))); }};
-        // cartucho pela ponta: ele fica em -x, dedos por trás e polegar na frente
-        g[HAND_PINCH] = {frame({.1060f, -.0380f, -.0260f}, {-.94f, .33f, .02f}, {0, 0, -1}), true, {1.1f, .9f, .5f}, {1, .8f, .5f}, {-.03f, 0, .02f, .05f}, {}, {1, -.2f, -.6f}, [](vec3 q) { return slab(q, {-.0297f, 0, 0}, {.0594f, .0918f, .0189f}, .005f); }};
+        g[HAND_LATA] = {frame({-.1640f, -.0740f, .0060f}, {.05f, .50f, -.87f}, {-1, 0, 0}), false, {1.55f, 1.0f, .7f}, {1, .75f, .5f}, {.06f, .02f, -.03f, -.08f}, {}, {.14f, -.87f, .50f}, [](vec3 q) { return std::min(slab(q, {0, 0, -.045f}, {.270f, .205f, .085f}, .026f), std::min(slab(q, {0, 0, -.007f}, {.278f, .213f, .013f}, .006f), slab(q, {-.030f, .014f, .006f}, {.184f, .144f, .022f}, .010f))); }};
+        // cartucho como chave: ele sai em -x, preso entre o polegar (na frente) e a lateral do indicador; dedos fechados
+        g[HAND_PINCH] = {frame({.0953f, -.0091f, -.0545f}, {-.94f, .34f, 0}, {.34f, .94f, 0}), true, {1.10f, 1.70f, 1.0f}, {1, 1.55f, .9f}, {-.02f, 0, .02f, .04f}, {}, {1, -.25f, .35f}, [](vec3 q) { return slab(q, {-.0297f, 0, 0}, {.0594f, .0918f, .0189f}, .005f); }};
         // lanterna: cabo em pé (y), lente para -z; numa mão o polegar aperta o botão, na outra está levantado
         for (HandPose q : {HAND_TORCH, HAND_TORCH_UP}) { const vec3 y = normalize(vec3{0, .34f, -.94f}), z{1, 0, 0}; g[q] = {frame(y * -.0780f + z * .0305f, y, z), true, {1.5f, 1.5f, 1.0f}, {1, 1.0f, .7f}, {.05f, .02f, 0, -.02f}, {}, {.8f, -.2f, -.6f}, [](vec3 k) { return bone(k, {{0, -.075f, 0}, {0, .060f, 0}, .0165f, .0165f}); }}; }
         auto inv = [](const mat4& m, vec3 w, bool r) { vec3 q = w - xpoint(m, {0, 0, 0}); vec3 l{dot(q, xdir(m, {1, 0, 0})), dot(q, xdir(m, {0, 1, 0})), dot(q, xdir(m, {0, 0, 1}))}; if (r) l.x = -l.x; return l; };
-        g[HAND_LATA].thumb = inv(g[HAND_LATA].at, {-.1125f, .0310f, .0274f}, false); g[HAND_PINCH].thumb = inv(g[HAND_PINCH].at, {-.0180f, .0060f, .0196f}, true); g[HAND_TORCH].thumb = inv(g[HAND_TORCH].at, {-.0290f, .0330f, .0000f}, true); g[HAND_TORCH_UP].thumb = inv(g[HAND_TORCH_UP].at, {-.0370f, .0420f, .0040f}, true); return g; }();
+        g[HAND_LATA].thumb = inv(g[HAND_LATA].at, {-.1110f, .0290f, .0258f}, false); g[HAND_PINCH].thumb = inv(g[HAND_PINCH].at, {-.0120f, .0010f, .0184f}, true); g[HAND_TORCH].thumb = inv(g[HAND_TORCH].at, {-.0290f, .0330f, .0000f}, true); g[HAND_TORCH_UP].thumb = inv(g[HAND_TORCH_UP].at, {-.0370f, .0420f, .0040f}, true); return g; }();
     return G[p];
 }
 Hand pose(HandPose which) {
@@ -63,8 +68,11 @@ Hand pose(HandPose which) {
             for (int n = 0; n < 200; n++) for (int j = 0; j < 3; j++) { if (stop[j]) continue; float o = a[j]; a[j] = std::min(g.most[j], a[j] + st * g.ratio[j]); finger(h, i, a, g.side[i]); if (int w = hits(j); w >= 0) { a[j] = o; for (int q = 0; q <= std::min(w, j); q++) stop[q] = true; } else if (a[j] >= g.most[j]) stop[j] = true; } }
         finger(h, i, a, g.side[i]); for (int j = 0; j < 3; j++) { vec3 u = normalize(h.seg[i][j].b - h.seg[i][j].a), o = j ? normalize(h.seg[i][j - 1].b - h.seg[i][j - 1].a) : vec3{0, 1, 0}; if (j) h.crease.push_back({h.seg[i][j].a, normalize(u + o)}); }
     }
-    const float l1 = .046f, l2 = .058f; vec3 k = elbow(T0, g.thumb, l1, l2, g.pole), e = k + normalize(g.thumb - k) * l2, m = mix(k, e, .56f) + normalize(cross(cross(e - k, k - T0), e - k)) * -.0035f;
-    h.th[0] = {T0, k, TR[0], TR[1]}; h.th[1] = {k, m, TR[1], TR[2]}; h.th[2] = {m, e, TR[2], TR[3]}; h.crease.push_back({m, normalize(e - k)}); h.pad[2] = {mix(T0, k, .70f), KN[0] - vec3{.003f, .026f, .005f}, .0095f, .0095f}; h.pad[3] = {{.0110f, -.0040f, -.0030f}, mix(T0, k, .80f), .0165f, .0138f}; return h;  // a pele entre o polegar e o indicador, e a carne do punho até a junta
+    const float l1 = .046f, l2 = .058f; vec3 k = elbow(T0, g.thumb, l1, l2, g.pole), e = k + normalize(g.thumb - k) * l2, m = mix(k, e, .56f) + normalize(cross(cross(e - k, k - T0), e - k)) * -.0035f; h.nail = normalize(vec3{.80f, 0, .60f});
+    if (g.solid) {  // a unha olha para longe do objeto, e a última falange deita sobre ele
+        const float o = .002f; auto f = [&](vec3 q) { return g.solid(world(q)); }; h.nail = normalize(vec3{f(e + vec3{o, 0, 0}) - f(e - vec3{o, 0, 0}), f(e + vec3{0, o, 0}) - f(e - vec3{0, o, 0}), f(e + vec3{0, 0, o}) - f(e - vec3{0, 0, o})});
+        vec3 a = normalize(e - k), s = normalize(a - h.nail * dot(a, h.nail)); m = e - normalize(mix(a, s, .75f)) * .026f; }
+    h.th[0] = {T0, k, .0165f, .0118f}; h.th[1] = {k, m, .0142f, .0119f}; h.th[2] = {m, e, .0119f, .0104f}; h.crease.push_back({m, normalize(e - k)}); h.pad[2] = {mix(T0, k, .70f), KN[0] - vec3{.003f, .026f, .005f}, .0095f, .0095f}; h.pad[3] = {{.0120f, .0030f, -.0030f}, mix(T0, k, .72f), .0165f, .0128f}; return h;  // a pele entre o polegar e o indicador, e a carne do punho até a junta
 }
 }  // namespace
 
@@ -85,6 +93,6 @@ void buildHand(Props& b, HandPose which) {  // malha pelo método das redes de s
         vi[id(x, y, z)] = (uint32_t)b.v.size(); b.m = mk(c * (.45f + .55f * ao), M_GLOVE, .62f, 0, 0, .3f); if (right) p.x = -p.x, g.x = -g.x; b.vert(p, g); }
     for (int z = 1; z + 1 < nz; z++) for (int y = 1; y + 1 < ny; y++) for (int x = 1; x + 1 < nx; x++) { const float a = d[id(x, y, z)]; for (int e = 0; e < 3; e++) { const float w = d[id(x + (e == 0), y + (e == 1), z + (e == 2))]; if ((a < 0) == (w < 0)) continue; int s = (e + 1) % 3, t = (e + 2) % 3; auto at = [&](int ds, int dt) { int o[3] = {x, y, z}; o[s] -= ds; o[t] -= dt; return vi[id(o[0], o[1], o[2])]; }; uint32_t A = at(1, 1), B2 = at(0, 1), C = at(0, 0), D = at(1, 0); if ((a < 0) != right) b.quadv(A, B2, C, D); else b.quadv(A, D, C, B2); } }
     // correia do punho, com o botão de latão nas costas da mão
-    const float sx = right ? -1.f : 1.f; b.mat(c * .42f, M_GLOVE, .55f, 0, 0, .3f); b.skin(8, 44, [&](float u, float w) { float a = 2 * PI * w, q = PI * u, o = .0006f + .0024f * std::sin(q); return vec3{std::sin(a) * (.0312f + o), -.0165f - .0075f * std::cos(q), std::cos(a) * (.0212f + o)}; }, false);
+    const float sx = right ? -1.f : 1.f; b.mat(c * .42f, M_GLOVE, .85f, 0, 0, .3f); b.skin(8, 44, [&](float u, float w) { float a = -2 * PI * w, q = PI * u, o = .0006f + .0024f * std::sin(q); return vec3{std::sin(a) * (.0312f + o), -.0165f - .0075f * std::cos(q), std::cos(a) * (.0212f + o)}; }, false);
     b.mat(brass, M_BRASS, .3f, 1, 0, .3f); b.sphere({sx * .006f, -.0165f, .0242f}, {.0050f, .0050f, .0022f}, 12); b.m = old;
 }
