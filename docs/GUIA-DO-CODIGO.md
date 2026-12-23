@@ -46,6 +46,11 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Sons, ambientes e músicas | `src/audio.cpp` |
 | Teclas, botões e valores padrão | `Config`, em `src/game.hpp`, e `Config::defaults`, em `src/game.cpp` |
 | Controle | `src/gamepad.cpp` |
+| Pernas, passada e sombra de quem joga | `src/body.cpp` |
+| Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
+| Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
+| Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
+| Rabiscos à mão nas paredes | `hand`, em `src/textures.cpp` |
 
 ## Acrescentar um puzzle
 
@@ -83,8 +88,9 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
    coloque-a em uma aba de `SET_TAB`.
 3. Trate a mudança em `Game::adjust` e, se o valor não for Ligado/Desligado, em `Game::setValue`.
 
-Os volumes são barras arrastáveis: `isVolume` diz quais opções usam a barra, e `Game::dragVolume` muda o
-valor durante o arraste. O arquivo só é gravado ao soltar.
+Os volumes e as sensibilidades são barras arrastáveis: `isBar` diz quais opções usam a barra, e `Game::dragBar`
+muda o valor durante o arraste. O arquivo só é gravado ao soltar. O "Voltar" não faz parte da lista da aba:
+`Game::drawBack` o desenha no mesmo lugar nas quatro.
 
 ## Entrada
 
@@ -129,6 +135,11 @@ pelo chiado; por isso o chiado precisa estar no máximo nesse instante. O som é
 
 As opções de sombras, reflexos, névoa e oclusão entram por `Renderer::setQuality`.
 
+A sombra de quem joga não usa mapa. `Game::poseBody` monta o corpo com até 16 cápsulas e `bodyVis`, em `FS_LIGHT`,
+testa cada ponto contra elas na direção da luz. Vale para o sol e para as cinco lâmpadas que mais iluminam o corpo.
+`DynItem::own` marca o que é de quem joga: 1 para as pernas, que só recebem sombra do tronco para cima, e 2 para as
+mãos e a Lata, que não recebem nenhuma.
+
 O filtro de imagem fica em `FS_FINAL`, depois da correção de cor. Blocos e linhas têm sempre um número
 inteiro de pixels, para não formar ondas na tela. `FrameFx::fine` vai a 1 quando há algo para ler e tira
 os blocos e o pontilhado.
@@ -161,13 +172,18 @@ conforme a época. Não busca fotorrealismo.
 - Um aparelho novo precisa de um `ST_`, de uma textura `T_I_` e de uma linha em `drawFaces`.
 - Superfícies curvas, como a lataria do carro, usam `Props::skin`: uma função que devolve o ponto
   para cada (u, v). Se a peça sair preta, o lado está invertido: troque `flip`.
+- Tronco, galho e raiz usam `MeshB::limb`, um tubo contínuo que afina. Cilindros empilhados deixam fresta nas emendas.
 - Depois de mexer em um modelo, fotografe de perto com o comando `retrato` do jogador automático.
 
 ## Som
 
 Não há arquivos de áudio. `makeFx`, `makeAmb` e `makeTracks` geram tudo ao abrir. Cada efeito
-tem quatro variações, para passos seguidos não soarem iguais. O passo é escolhido em
-`src/game.cpp` conforme a sala e a época: azulejo, madeira, metal, terra, mato ou entulho.
+tem quatro variações, para passos seguidos não soarem iguais.
+
+O passo segue o piso exato debaixo do pé: `floorAt`, no fim de `src/world.cpp`, devolve linóleo, cerâmica,
+madeira, tapete, metal, concreto, pedra, terra ou grama, e diz se há entulho ou folhas por cima.
+`Game::footfall` toca o som. `Game::stepPh` conta os passos e comanda o som, o balanço da câmera e os pés,
+então os três andam juntos. Quem mudar um piso em `buildEra` precisa mudar `floorAt` também.
 
 Depois de mexer em sons, rode `./cronolata --som som.wav`. O comando avisa se algo ficou mudo
 ou estourado e grava uma amostra para ouvir.
@@ -191,11 +207,14 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `botao A B ...` | aperta botões do controle: `A B X Y LB RB LT RT L3 R3 VIEW MENU CIMA BAIXO ESQ DIR` |
 | `eixo número valor segundos` | segura um analógico (0 e 1 esquerdo, 2 e 3 direito); com segundos negativos, não solta |
 | `conectar`, `desconectar` | liga ou tira o controle virtual |
-| `erguer`, `calibrar`, `baixar` | mexe na Lata |
+| `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
 | `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `foto nome` | grava uma imagem na pasta de saída |
+| `piso ano x z nome` | confere qual piso o jogo reconhece naquele ponto |
+| `raio` | adianta o relógio até o próximo raio forte de 1977 |
+| `corpo ano x z giro fase anda corre pulo distância giro inclinação nome` | fotografa o corpo de quem joga por fora, na pose pedida |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |
 | `lata x y [clique]` | leva o ponteiro do mouse a um ponto da tela da Lata (640 x 480); `arrastar x y` no lugar de `clique` segura e leva |
 | `lata ondas` | calibra arrastando as barras com o mouse |

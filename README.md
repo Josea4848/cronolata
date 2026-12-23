@@ -27,6 +27,8 @@ esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
 | Crono-Lata | Quadro de força |
 |---|---|
 | ![Crono-Lata](imagens/crono-lata.jpg) | ![Quadro de força](imagens/quadro.jpg) |
+| **Cartucho entrando na Lata** | **Pés e sombra de quem joga** |
+| ![Cartucho](imagens/cartucho.jpg) | ![Sombra](imagens/sombra.jpg) |
 
 Saltar no tempo é trocar de canal em uma TV velha: a imagem perde o sincronismo, chia e a
 outra época entra rolando, em preto e branco, até a cor travar. Leva cerca de um segundo.
@@ -75,6 +77,7 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Abaixar | Esc ou Tab | B ou Y |
 | Calibrar: frequência e amplitude | arraste as barras, ou teclas de andar | analógico esquerdo |
 | Calibrar: fase, só em 2240 | arraste a barra, ou Espaço e Shift | LB, RB |
+| Pular a animação do cartucho | E, Tab, Esc ou clique | qualquer botão, menos o direcional |
 
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
 
@@ -92,7 +95,7 @@ Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam
 | Aba | Opções |
 |---|---|
 | Vídeo | tela cheia, VSync, FPS máximo, FPS mínimo, escala de resolução, sombras, reflexos, névoa e oclusão, filtro de imagem, campo de visão, mostrar FPS |
-| Jogo | sensibilidade do mouse e do controle, inverter eixo vertical, balanço, tremor, vibração |
+| Jogo | sensibilidade do mouse e do controle, em barras que se arrastam; inverter eixo vertical, balanço, tremor, vibração |
 | Som | volume geral, da música e dos efeitos, em barras que se arrastam com o mouse |
 | Controles | teclas e botões |
 
@@ -120,6 +123,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
+| `src/body.cpp` | corpo de quem joga: pernas, passada e a silhueta da sombra |
 | `src/office.cpp` | sala do diretor: lareira, lustre, busto, globo, telescópio, vitrola e afins |
 | `src/aurora.cpp` | o letreiro da Estação, com fonte própria |
 | `src/audio.cpp` | sons e música, tudo sintetizado |
@@ -151,7 +155,8 @@ Abre as configurações pelo Esc e confere opções e troca de teclas, com tecla
 ```
 Confere menus, troca de botões, pausa e telas pelo controle.
 
-`tests/bloco.txt` (bloco de notas) e `tests/lata.txt` (mouse na tela da Lata) rodam do mesmo jeito, sem `--controle`.
+Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tests/lata.txt` (mouse na tela da Lata),
+`tests/fita.txt` (cartucho entrando na Lata) e `tests/piso.txt` (som de passo de cada piso).
 
 ```bash
 ./cronolata --som som.wav
