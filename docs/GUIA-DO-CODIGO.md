@@ -46,7 +46,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Sons, ambientes e músicas | `src/audio.cpp` |
 | Teclas, botões e valores padrão | `Config`, em `src/game.hpp`, e `Config::defaults`, em `src/game.cpp` |
 | Controle | `src/gamepad.cpp` |
-| Pernas, passada e sombra de quem joga | `src/body.cpp` |
+| Corpo, passada e sombra de quem joga | `src/body.cpp` |
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
 | Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
@@ -135,10 +135,32 @@ pelo chiado; por isso o chiado precisa estar no máximo nesse instante. O som é
 
 As opções de sombras, reflexos, névoa e oclusão entram por `Renderer::setQuality`.
 
+### Corpo de quem joga
+
+Fica em `src/body.cpp` e tem duas partes:
+
+- `Game::stepBody` cuida da passada. O pé de apoio fica preso ao chão do mundo (`Foot`) e o outro vai até o próximo
+  apoio. `stride` dá o tamanho do passo para cada velocidade. Quem muda o personagem de lugar de uma vez põe
+  `bodyOk = false`, para os pés irem junto.
+- `Game::poseBody` veste o corpo. Botas e mãos são peças prontas (`buildBody`). Casaco, calça e mangas são panos
+  refeitos a cada quadro por `Sew` e enviados por `GpuMesh::stream`. Só são refeitos quando se olha para baixo.
+
+O corpo fica atrás dos olhos (`bodyBack`), um pouco mais quando o campo de visão é maior. A cabeça só existe para as
+fotos por fora do comando `vista`.
+
 A sombra de quem joga não usa mapa. `Game::poseBody` monta o corpo com até 16 cápsulas e `bodyVis`, em `FS_LIGHT`,
 testa cada ponto contra elas na direção da luz. Vale para o sol e para as cinco lâmpadas que mais iluminam o corpo.
 `DynItem::own` marca o que é de quem joga: 1 para as pernas, que só recebem sombra do tronco para cima, e 2 para as
 mãos e a Lata, que não recebem nenhuma.
+
+### Luzes especiais
+
+- **Sirenes** (`Build::siren`): `cosO` abaixo de -1,2 diz a `lightAtt` que a luz clareia em volta e é mais forte
+  para onde o refletor aponta. A cúpula que gira é `P_BEACON`. A grade é `P_GUARD`, sem sombra, para não riscar as paredes.
+- **Lanterna** (`Light::lamp`): `lampBeam` desenha o facho, com miolo forte e borda suave. `Renderer::lampShadow` refaz o
+  mapa de sombra dela a cada quadro, só enquanto está acesa. `Game::lampStep` atrasa o facho em relação ao olhar e mede
+  a distância do alvo, para enfraquecer de perto. `Game::lampLights` põe também uma luz fraca no ponto atingido, que faz
+  o papel da luz rebatida.
 
 O filtro de imagem fica em `FS_FINAL`, depois da correção de cor. Blocos e linhas têm sempre um número
 inteiro de pixels, para não formar ondas na tela. `FrameFx::fine` vai a 1 quando há algo para ler e tira
@@ -214,7 +236,10 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `foto nome` | grava uma imagem na pasta de saída |
 | `piso ano x z nome` | confere qual piso o jogo reconhece naquele ponto |
 | `raio` | adianta o relógio até o próximo raio forte de 1977 |
-| `corpo ano x z giro fase anda corre pulo distância giro inclinação nome` | fotografa o corpo de quem joga por fora, na pose pedida |
+| `corpo ano x z giro distância giro inclinação nome` | fotografa por fora o corpo de quem joga, parado |
+| `vista distância giro inclinação nome` | fotografa por fora o corpo como está naquele instante, andando ou pulando |
+| `campo n` | muda o campo de visão |
+| `pes mm` | falha se, desde o último `pes`, o pé de apoio escorregou ou a perna ficou curta mais que isso |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |
 | `lata x y [clique]` | leva o ponteiro do mouse a um ponto da tela da Lata (640 x 480); `arrastar x y` no lugar de `clique` segura e leva |
 | `lata ondas` | calibra arrastando as barras com o mouse |

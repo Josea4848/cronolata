@@ -27,8 +27,10 @@ esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
 | Crono-Lata | Quadro de força |
 |---|---|
 | ![Crono-Lata](imagens/crono-lata.jpg) | ![Quadro de força](imagens/quadro.jpg) |
-| **Cartucho entrando na Lata** | **Pés e sombra de quem joga** |
+| **Cartucho entrando na Lata** | **Corpo e sombra de quem joga** |
 | ![Cartucho](imagens/cartucho.jpg) | ![Sombra](imagens/sombra.jpg) |
+| **Lanterna na sala do diretor** | **Alarme de 1977** |
+| ![Lanterna](imagens/lanterna.jpg) | ![Sirene](imagens/sirene.jpg) |
 
 Saltar no tempo é trocar de canal em uma TV velha: a imagem perde o sincronismo, chia e a
 outra época entra rolando, em preto e branco, até a cor travar. Leva cerca de um segundo.
@@ -123,7 +125,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
-| `src/body.cpp` | corpo de quem joga: pernas, passada e a silhueta da sombra |
+| `src/body.cpp` | corpo de quem joga: roupa, braços, passada e a silhueta da sombra |
 | `src/office.cpp` | sala do diretor: lareira, lustre, busto, globo, telescópio, vitrola e afins |
 | `src/aurora.cpp` | o letreiro da Estação, com fonte própria |
 | `src/audio.cpp` | sons e música, tudo sintetizado |
@@ -157,6 +159,7 @@ Confere menus, troca de botões, pausa e telas pelo controle.
 
 Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tests/lata.txt` (mouse na tela da Lata),
 `tests/fita.txt` (cartucho entrando na Lata) e `tests/piso.txt` (som de passo de cada piso).
+`tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
 ```bash
 ./cronolata --som som.wav
