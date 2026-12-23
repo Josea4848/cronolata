@@ -19,13 +19,15 @@ void Props::mug(vec3 p, vec3 c, float yaw) { mat(c, M_PAINT, .25f, 0, 0, .2f); l
 
 // ---- Acabamento das salas ----
 // Painel de cobogó: blocos vazados de cimento, para dividir sem fechar. gone tira os blocos soltos das ruínas.
-void Props::cobogo(vec3 p, float yaw, int nx, int ny, float s, vec3 c, float gone) {
+// Devolve quantas fileiras sobraram em cada coluna: a quebra come de cima para baixo, então nenhum bloco fica sem apoio.
+std::vector<int> Props::cobogo(vec3 p, float yaw, int nx, int ny, float s, vec3 c, float gone) {
+    std::vector<int> rows(nx, ny); if (gone > 0) for (int i = 0; i < nx; i++) for (int j = 2; j < ny; j++) if (vnoise(i * .55f + p.x, j * .5f + 4) * .7f + j * .055f > 1 - gone) { rows[i] = j; break; }
     push(translate(p) * rotY(yaw)); const float W = nx * s, d = .11f; mat(c * .86f, M_CONCRETE, .75f); box({0, .06f, 0}, {W + .10f, .12f, d + .08f}, .012f);
-    for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) {
-        if (gone > 0 && j > 1 && vnoise(i * .55f + p.x, j * .5f + 4) * .7f + j * .055f > 1 - gone) continue; const vec3 q{-W / 2 + (i + .5f) * s, .12f + (j + .5f) * s, 0}; mat(c * (.90f + .14f * hash21(i, j + 7)), M_CONCRETE, .72f);
+    for (int i = 0; i < nx; i++) for (int j = 0; j < rows[i]; j++) {
+        const vec3 q{-W / 2 + (i + .5f) * s, .12f + (j + .5f) * s, 0}; mat(c * (.90f + .14f * hash21(i, j + 7)), M_CONCRETE, .72f);
         for (int k = -1; k <= 1; k += 2) { box(q + vec3{k * (s / 2 - .013f), 0, 0}, {.026f, s, d}, 0); box(q + vec3{0, k * (s / 2 - .013f), 0}, {s - .052f, .026f, d}, 0); }
         push(translate(q) * rotX(PI / 2)); const float r1 = s / 2 - .020f, r0 = r1 - .030f; lathe({0, -d * .42f, 0}, {{r0, 0}, {r1, 0}, {r1, d * .84f}, {r0, d * .84f}, {r0, 0}}, 14, false); pop(); }
-    if (gone <= 0) { mat(c * .86f, M_CONCRETE, .75f); box({0, .15f + ny * s, 0}, {W + .10f, .06f, d + .06f}, .010f); } pop();
+    if (gone <= 0) { mat(c * .86f, M_CONCRETE, .75f); box({0, .15f + ny * s, 0}, {W + .10f, .06f, d + .06f}, .010f); } pop(); return rows;
 }
 // Ripado de madeira entre a e b, altura h; lost tira ripas.
 void Props::slats(vec3 a, vec3 b, vec3 n, float h, vec3 c, float lost) {
