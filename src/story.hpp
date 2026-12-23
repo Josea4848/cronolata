@@ -1,6 +1,7 @@
 // Todo o texto do jogo.
 #pragma once
 #include <string>
+#include "world.hpp"
 enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_VALDIR, K_P_GUARANA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LAREIRA, K_LAREIRA89, K_LAREIRA40, K_BUSTO, K_CABECA, K_ORGANO, K_GLOBO, K_TELESC, K_VITROLA, K_PENDULO, K_PENDULO77, K_CADEIRA, K_DISCURSO, K_FOTOS, K_LUSTRE, K_LOOKN };
 static const char* const LOOKS[K_LOOKN] = {
     "Ford Átomo 57, bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.",
@@ -96,3 +97,18 @@ static const NoteText NOTES[N_NOTES] = {
     // Livro: nome e texto de cada planta, em linhas alternadas; a última linha é o rabisco a lápis na margem
     {"Plantas da Serra", "Samambaia\nGosta de sombra e de umidade. Raiz rasa: passa a vida inteira em um vaso e não reclama.\nManacá-da-serra\nA flor abre branca, fica rosa e termina roxa. Porte médio e raiz comportada: pode morar perto de casa.\nComigo-ninguém-pode\nFolha linda, seiva tóxica. Longe de crianças, cachorros e diretores curiosos. Raiz curta.\nIpê-amarelo\nCresce devagar e vive séculos. A raiz engrossa sem pressa e empurra o que houver no caminho: calçada, muro, alicerce. Plante em campo aberto.\nParede também? - Í."},
 };
+
+// ---------------------------------------------------------------- Canteiro e mudas (índices: Muda e época)
+static const char* const MUDA_NAME[MU_N] = {"", "ipê", "samambaia", "manacá", "comigo-ninguém-pode"};
+static const int BENCH[4] = {MU_DUMB, MU_FERN, MU_IPE, MU_MANACA};  // ordem dos vasos na bancada da estufa
+static const char* const MUDA_TAKE[MU_N] = {"", "Uma etiqueta de barbante: \"ipê-amarelo\". Por enquanto cabe no bolso.", "Uma etiqueta de barbante: \"samambaia\". Leve, macia e sem ambição nenhuma.", "Uma etiqueta de barbante: \"manacá-da-serra\". Já tem flor de três cores.", "Uma etiqueta de barbante: \"comigo-ninguém-pode\". Melhor lavar as mãos depois."};
+static const char* const BED_EMPTY[4] = {"Canteiro vazio, terra adubada, encostado na parede da diretoria. Ainda não escolheram o que plantar.", "Vinte anos depois e ninguém plantou nada. Terra seca com a placa ainda de pé.", "O canteiro do saguão, só poeira. Ninguém nunca plantou nada aqui.", "O canteiro do saguão. O mato entrou pelo teto, mas aqui ninguém plantou nada."};
+static const char* const BED_PUT[4] = {"Plantado. Ficou bonito. Agora é ver o que o tempo faz.", "Plantado, com o alarme tocando e vinte anos de atraso.", "Terra seca e nenhuma chuva à vista. Plantado mesmo assim.", "Plantado. Agora é só esperar uns trezentos anos."};
+// Plantado em 1957, visto em 1977, 2089 e 2240
+static const char* const BED_GROWN[MU_N][3] = {{"", "", ""}, {"", "", ""},
+    {"Samambaias enormes e felizes. A raiz não passa de um palmo: a parede nem sabe que elas existem.", "O Clarão secou as samambaias. A parede ao lado continua de pé.", "As samambaias voltaram e tomaram o canteiro. A parede da diretoria segue inteira, sem uma rachadura."},
+    {"Um manacá florido: branco, rosa e roxo no mesmo galho. Raiz comportada, como dizia o livro.", "Um manacá seco. Nem morto ele incomodou a parede.", "O manacá rebrotou e floresce todo ano. A parede da diretoria segue inteira atrás dele."},
+    {"As comigo-ninguém-pode dobraram de tamanho. Com a parede, elas não mexeram.", "As comigo-ninguém-pode passaram pelo Clarão como quem passa por uma garoa. A parede também.", "Folhas do tamanho de um guarda-chuva. Com elas ninguém pôde. Com a parede, nem elas."}};
+static const char* const BED_LATE77 = "Um graveto queimado. A muda foi plantada no dia do acidente e não passou da primeira noite.";
+static const char* const BED_TOUGH77 = "A comigo-ninguém-pode sobreviveu ao acidente. A parede da diretoria também.";
+static const char* const BED_LATE89 = "Um graveto seco. A terra de 2089 não segura muda nenhuma.";

@@ -1,0 +1,103 @@
+# Mudas: qualquer uma pode ser plantada, em qualquer época. Só o ipê em 1957 quebra a parede de 2240
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1
+camera 1957 11.9 1.62 15.6 180 -10
+conferir parede 1
+# Trocar de muda na bancada devolve a outra
+olhar 11.62 1.15 16.9
+usar muda de samambaia
+conferir muda 2
+olhar 12.86 1.15 16.9
+usar muda de manac
+conferir muda 3
+olhar 11.62 1.15 16.9
+usar muda de samambaia
+conferir muda 2
+# Espécie errada, época certa
+ir 10.7 -1.7 0.3
+olhar 10.7 0.5 -3.1
+usar Canteiro
+conferir bed 2
+conferir bedEra 0
+conferir muda 0
+conferir parede 1
+saltar 2240
+esperar 1.6
+usar Canteiro
+conferir bed 2
+conferir parede 1
+# Arrancar em 1957 e buscar o ipê
+saltar 1957
+esperar 1
+usar Canteiro
+conferir muda 2
+conferir bed 0
+ir 11.9 15.6 0.4
+olhar 12.24 1.15 16.9
+usar muda de ip
+conferir muda 1
+# Espécie certa, época errada: 1977
+ir 10.7 -1.7 0.3
+olhar 10.7 0.5 -3.1
+saltar 1977
+esperar 1
+usar Canteiro
+conferir bed 1
+conferir bedEra 1
+conferir parede 1
+saltar 2240
+esperar 1.6
+usar Canteiro
+conferir bed 1
+conferir parede 1
+# De mãos vazias, o canteiro de 1957 não mexe no que foi plantado depois
+saltar 1957
+esperar 1
+usar Canteiro
+conferir bed 1
+conferir bedEra 1
+# Buscar o ipê em 1977 e tentar tarde demais em 2089 e em 2240
+saltar 1977
+esperar 1
+usar Canteiro
+conferir muda 1
+conferir bed 0
+saltar 2089
+esperar 1
+usar Canteiro
+conferir bedEra 2
+conferir parede 1
+usar Canteiro
+conferir muda 1
+saltar 2240
+esperar 1.6
+usar Canteiro
+conferir bedEra 3
+conferir parede 1
+usar Canteiro
+conferir muda 1
+# Trocar direto no canteiro: a comigo-ninguém-pode sai e o ipê entra
+saltar 1957
+esperar 1
+estado bed 4 bedEra 0
+usar Canteiro
+conferir bed 1
+conferir bedEra 0
+conferir muda 4
+# Espécie e época certas: a parede cai e dá para entrar na diretoria
+conferir parede 0
+saltar 2240
+esperar 1.6
+ir 13.4 -7 0.5
+# Saves de quando só existia o ipê: "sapling 1" era a muda na mão e "sapling 2" a muda plantada
+gravado era 0 device 1 cart77 2 cart40 2 sapling 2 x 0 y 0 z 3
+continuar
+conferir bed 1
+conferir bedEra 0
+conferir muda 0
+conferir parede 0
+gravado era 0 device 1 cart77 2 cart40 2 sapling 1 x 0 y 0 z 3
+continuar
+conferir bed 0
+conferir muda 1
+conferir parede 1

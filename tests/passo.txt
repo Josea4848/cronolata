@@ -1,6 +1,6 @@
 # Passada: o pé de apoio não escorrega e a perna sempre alcança o chão (tolerância de 1 mm). Rode com --controle.
 novo
-estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1 sapling 2
+estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1 bed 1
 camera 1957 0 1.62 30 90 0
 esperar .5
 pes 1

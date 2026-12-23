@@ -7,6 +7,8 @@
 enum Era { E57, E77, E89, E40, EFIM, ERA_N };
 inline const int ERA_YEAR[ERA_N] = {1957, 1977, 2089, 2240, 2089};
 
+enum Muda { MU_NONE, MU_IPE, MU_FERN, MU_MANACA, MU_DUMB, MU_N };  // ipê, samambaia, manacá, comigo-ninguém-pode
+enum PlantAge { PL_NONE, PL_SPROUT, PL_GROWN, PL_DEAD, PL_OLD };
 enum CellLoc { CELL_BAY, CELL_HAND, CELL_CAP57, CELL_CAP77, CELL_CORE };
 
 struct State {  // tudo que é salvo
@@ -14,13 +16,17 @@ struct State {  // tudo que é salvo
     float x = 0, y = 0, z = 27.2f, yaw = 0, pitch = 0;
     int device = 0, cart77 = 0, cart40 = 0;          // cartucho: 0 não, 1 na mão, 2 calibrado
     int labOpen = 0, dirOpen = 0, ofiOpen = 0, coreOpen = 0;
-    int sapling = 0;                                 // 1 na mão, 2 plantada
+    int muda = 0, bed = 0, bedEra = E57;             // muda na mão; muda no canteiro e a época em que foi plantada
     int safeOpen = 0, seed = 0;                      // 1 na mão, 2 no tanque
     int hacked = 0, shield = 0, crystal = 0;         // cristal: 1 na mão, 2 no Cronotron
     int panel = 0, cell = CELL_BAY;
     int ring0 = 0, ring1 = 0, ring2 = 0, rings = 0, done = 0;
     int notes = 0, jumps = 0, talks = 0, hints = 0;
     float time = 0;
+    bool ipe() const { return bed == MU_IPE && bedEra == E57; }  // só este quebra a parede da diretoria
+    int plant(int e) const {  // como o canteiro está na época e
+        if (!bed || (e == EFIM ? bedEra != E57 : e < bedEra)) return PL_NONE; if (e == bedEra) return PL_SPROUT; const bool tough = bed == MU_DUMB;
+        if (bedEra == E57) return e == E40 ? PL_OLD : e == E89 && !tough ? PL_DEAD : PL_GROWN; return bedEra == E77 && tough ? (e == E40 ? PL_OLD : PL_GROWN) : PL_DEAD; }
     int& ring(int i) { return i == 0 ? ring0 : i == 1 ? ring1 : ring2; }
     int ring(int i) const { return i == 0 ? ring0 : i == 1 ? ring1 : ring2; }
 };
@@ -49,7 +55,7 @@ enum Floor { F_LINO, F_TILE, F_WOOD, F_CARPET, F_METAL, F_CONCRETE, F_STONE, F_D
 Floor floorAt(int era, vec3 p, int& cover);
 
 // Peças móveis (malhas únicas, transformadas a cada quadro).
-enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_SAPLING, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_N };  // P_TORCH0 e 1: a mão da lanterna com o polegar levantado e apertando
+enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_N };  // P_TORCH0 e 1: a mão da lanterna com o polegar levantado e apertando
 MeshB buildPart(Part p);
 
 // Lugares usados tanto pela construção quanto pela lógica.

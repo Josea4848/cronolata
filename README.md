@@ -159,7 +159,8 @@ Abre as configurações pelo Esc e confere opções e troca de teclas, com tecla
 Confere menus, troca de botões, pausa e telas pelo controle.
 
 Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tests/lata.txt` (mouse na tela da Lata),
-`tests/fita.txt` (cartucho entrando na Lata) e `tests/piso.txt` (som de passo de cada piso).
+`tests/fita.txt` (cartucho entrando na Lata), `tests/piso.txt` (som de passo de cada piso) e `tests/muda.txt`
+(cada muda em cada época do canteiro, e saves antigos).
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
 ```bash

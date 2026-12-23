@@ -118,12 +118,13 @@ foto livro
 tecla Escape
 conferir modo 2
 olhar 12.24 1.15 16.9
-usar muda
-conferir sapling 1
+usar muda de ip
+conferir muda 1
 ir 10.7 -1.7 0.3
 olhar 10.7 0.5 -3.1
 usar Canteiro
-conferir sapling 2
+conferir bed 1
+conferir bedEra 0
 foto canteiro
 saltar 2240
 esperar 1.6

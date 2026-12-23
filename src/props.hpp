@@ -45,6 +45,10 @@ struct Props : MeshB {
     void pipeRun(const std::vector<vec3>& p, float r, vec3 c);
     void easel(vec3 p, float yaw, int layer);
     void plantPot(vec3 p, float s, int leaf, vec3 c, bool dead);
+    void fern(vec3 p, float len, int n, vec3 c, bool dead = false);
+    void manaca(vec3 p, float h, int leaves, int flowers, bool dead = false);
+    void dumbcane(vec3 p, float h, int n, float leaf);
+    void seedling(int kind);  // muda recém-plantada, com a terra em y = 0
     void rocketStatue(vec3 p);
     // Mobília e tralha das salas (decor.cpp). Frente = +z antes do giro; origem no chão, salvo indicação.
     void filing(vec3 p, float yaw, int drawers, vec3 c, int open = -1);

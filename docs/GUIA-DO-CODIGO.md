@@ -12,7 +12,7 @@ buildEra(época, State) -> malha, colisão, luzes, interações, telas, partícu
 
 O `State` (em `src/world.hpp`) é tudo o que o jogador já mudou, e é só isso que vai para o save.
 Por isso uma ação em 1957 aparece em 2240 sem código especial: o construtor de 2240 olha
-`s.sapling` e decide se existe um ipê.
+`s.bed` e `s.bedEra` (qual muda está no canteiro e desde quando) e decide se existe um ipê.
 
 O caminho de uma ação:
 
@@ -51,6 +51,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
 | Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
+| Canteiro e mudas | `State::plant` em `src/world.hpp` (o que cada muda vira em cada época), `Game::useBed` em `src/game.cpp` (plantar, trocar, arrancar), `Build::bedPlant` em `src/world.cpp` (as plantas crescidas) e textos `BED_*` em `src/story.hpp` |
 | Rabiscos à mão nas paredes | `hand`, em `src/textures.cpp` |
 
 ## Acrescentar um puzzle
@@ -240,8 +241,9 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `conectar`, `desconectar` | liga ou tira o controle virtual |
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
-| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor |
+| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240 |
 | `estado campo valor ...` | força um estado, para testar um trecho |
+| `gravado campo valor ...` | escreve o save à mão, para testar com `continuar` um save de versão antiga |
 | `foto nome` | grava uma imagem na pasta de saída |
 | `piso ano x z nome` | confere qual piso o jogo reconhece naquele ponto |
 | `raio` | adianta o relógio até o próximo raio forte de 1977 |
