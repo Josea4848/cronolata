@@ -58,7 +58,7 @@ void Game::turnDial() {
     if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café entrou no Brasil escondido em um buquê de flores."); say("RÁDIO RELÓGIO", "Hora certa do Observatório Nacional: " + spoken((int)clockMin(E57) + 5) + "."); A.play(S_OK, .3f, 1.4f); }
     else if (dial == 3) say("LOCUTOR ESPORTIVO", "Zero a zero, minha gente, e o goleiro já está lendo o jornal!"); else say("", "Rádio desligado.");
 }
-void Game::safeRest() { safe[0] = 31; safe[1] = 65; safe[2] = SAFE_CODE[2]; }  // como o Dr. Ferraz deixa os discos: o terceiro ele nunca tira do lugar
+void Game::safeDials() { safe[0] = s.disco % 100; safe[1] = s.disco / 100 % 100; safe[2] = s.disco / 10000 % 100; facesDirty = true; }
 
 void Game::puzzleItems(int e, std::vector<DynItem>& o) {
     const vec4 ag = er[e].w.look.age;

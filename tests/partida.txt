@@ -265,8 +265,17 @@ usar Abrir cofre
 esperar 1
 tecla Return
 conferir safeOpen 0
+conferir disco 86531
 tecla 1 7 4 2
 foto cofre
+# Sair e voltar: os discos ficam onde foram deixados
+tecla Escape
+esperar 1
+conferir disco 84217
+usar Abrir cofre
+esperar 1
+conferir disco 84217
+conferir safeOpen 0
 tecla Return
 conferir safeOpen 1
 esperar 2

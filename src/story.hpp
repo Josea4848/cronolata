@@ -30,7 +30,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "O cartaz caiu. Alguém usava esta parede de caderno.",
     "Maio de 1957. Alguém circulou um dia com tanta força que marcou junho.",
     "Dr. Anselmo Ferraz, por Dr. Anselmo Ferraz. Aparafusado na parede, nos quatro cantos.",
-    "O retrato despencou e quebrou o nariz. No reboco que ele tapava, alguém fez onze riscos com um prego.",
+    "O retrato despencou e quebrou o nariz. No reboco que ele tapava, alguém fez onze riscos com um prego e assinou: T.",
     "Congresso de Cronofísica. A Dra. Íris fez o trabalho, o Dr. Ferraz fez o discurso, e o troféu ficou com o discurso.",
     "Aberto e vazio. Pela poeira, faz muito tempo.",
     "Um bloco de ferrugem em forma de cofre.",

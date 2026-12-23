@@ -2,6 +2,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "textures.hpp"
 #include "render.hpp"
 
 enum Era { E57, E77, E89, E40, EFIM, ERA_N };
@@ -18,6 +19,7 @@ struct State {  // tudo que é salvo
     int labOpen = 0, dirOpen = 0, ofiOpen = 0, coreOpen = 0;
     int muda = 0, bed = 0, bedEra = E57;             // muda na mão; muda no canteiro e a época em que foi plantada
     int safeOpen = 0, seed = 0;                      // 1 na mão, 2 no tanque
+    int disco = 31 + 65 * 100 + SAFE_CODE[2] * 10000;  // os três discos do cofre, como o Dr. Ferraz deixou: o terceiro ele nunca tira do lugar
     int hacked = 0, shield = 0, crystal = 0;         // cristal: 1 na mão, 2 no Cronotron
     int panel = 0, cell = CELL_BAY;
     int ring0 = 0, ring1 = 0, ring2 = 0, rings = 0, done = 0;
