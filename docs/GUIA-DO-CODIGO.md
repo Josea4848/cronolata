@@ -129,7 +129,8 @@ conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo:
    quadros; o mesmo `id` dá o mesmo resultado em 2089 e 2240.
 3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`. As caixas de colisão
    são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas.
-   Uma caixa só deixaria uma barreira invisível em volta dele.
+   Uma caixa só deixaria uma barreira invisível em volta dele. Uma forma curva pede faixas estreitas, como as do balcão da
+   recepção, em `src/world.cpp`.
 4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
    próprio (`emis`), que entra na luz indireta.
 

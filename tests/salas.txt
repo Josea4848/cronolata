@@ -19,6 +19,26 @@ rotulo Puxar chuveiro de emergência
 camera 1957 0 0 0.4 0 0
 ir 0 -3.2 0.3
 ir 0 0.6 0.3
+# O balcão da recepção é curvo: dá para encostar nas duas pontas, pela frente, e no terminal, por trás
+camera 1957 -2.6 0 1.8 0 0
+ir -3.7 0.42 0.12
+ir -6.55 0.62 0.12
+camera 1977 -2.6 0 1.8 0 0
+ir -3.7 0.42 0.12
+ir -6.55 0.62 0.12
+camera 2089 -2.6 0 1.8 0 0
+ir -3.7 0.42 0.12
+ir -6.55 0.62 0.12
+camera 2240 -2.6 0 1.8 0 0
+ir -3.7 0.42 0.12
+ir -6.55 0.62 0.12
+camera 1957 -5.2 0 -2.0 0 0
+ir -5.2 -0.8 0.12
+olhar -4.95 1.04 -0.15
+usar Usar leitor da recepção
+esperar 1
+tecla Escape
+conferir modo 2
 # A divisória da recepção deixa passar para o laboratório e para a diretoria
 camera 1957 -12 0 1 0 0
 ir -12 -3 0.3
