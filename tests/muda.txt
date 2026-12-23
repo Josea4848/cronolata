@@ -3,6 +3,32 @@ novo
 estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1
 camera 1957 11.9 1.62 15.6 180 -10
 conferir parede 1
+# Sem levar nada, as quatro plantas estão na bancada em todas as épocas (vaso1 é o ipê)
+conferir vaso1 1
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 1977
+esperar 1.6
+conferir vaso1 1
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 2089
+esperar 1.6
+conferir vaso1 1
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 2240
+esperar 1.6
+conferir vaso1 1
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 1957
+esperar 1.6
+ir 11.9 15.6 0.4
 # Trocar de muda na bancada devolve a outra
 olhar 11.62 1.15 16.9
 usar muda de samambaia
@@ -36,6 +62,28 @@ ir 11.9 15.6 0.4
 olhar 12.24 1.15 16.9
 usar muda de ip
 conferir muda 1
+# A muda levada, e só ela, falta na bancada das outras épocas
+conferir vaso1 0
+saltar 1977
+esperar 1.6
+conferir vaso1 0
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 2089
+esperar 1.6
+conferir vaso1 0
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 2240
+esperar 1.6
+conferir vaso1 0
+conferir vaso2 1
+conferir vaso3 1
+conferir vaso4 1
+saltar 1957
+esperar 1.6
 # Espécie certa, época errada: 1977
 ir 10.7 -1.7 0.3
 olhar 10.7 0.5 -3.1

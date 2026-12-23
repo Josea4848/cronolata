@@ -77,7 +77,25 @@ void Props::dumbcane(vec3 p, float h, int n, float leaf) {  // comigo-ninguém-p
     for (int k = 0; k < n; k++) { const float t = (k + .5f) / n, a = k * 2.39996f; const vec3 o{std::cos(a), 0, std::sin(a)}, b = mix(p, top, mixf(.35f, 1, t)); vec3 d = normalize(o * mixf(1, .35f, t) + vec3{0, mixf(.45f, 1.1f, t), 0}), e = b + d * (leaf * .42f); mat(stem * 1.1f, M_PAINT, .6f, 0, 0, .3f); cyl(b, e, .005f + .006f * h, .004f + .003f * h, 6, false); const float L = leaf * g.r(.85f, 1.1f), q = g.r(.85f, 1.12f); d = normalize(d - vec3{0, .15f, 0}); const vec3 s = normalize(cross(d, vec3{0, 1, 0})), up = normalize(cross(s, d));
         blade(e, d, L, L * .235f, .20f, edge * q, edge * (q * 1.25f), .22f); blade(e + up * (L * .010f) + d * (L * .05f), d, L * .86f, L * .115f, .20f, core * q, core * q, .22f); }
 }
+void Props::ipe(vec3 p, float h, int flowers, bool dead) {  // ipê-amarelo: na florada ele perde as folhas e fica só o amarelo
+    const Mat bark = dead ? mk({.22f, .17f, .13f}, M_BARK, .95f) : mk({.40f, .32f, .25f}, M_BARK, .9f); std::vector<vec3> tips; m = bark; const vec3 fork = p + vec3{.02f, .42f, .01f} * h; tube({p - vec3{0, .02f, 0}, p + vec3{-.02f, .20f, .01f} * h, fork}, .020f * h + .005f, 8);
+    for (int k = 0; k < 7; k++) { const float a = k * 2.39996f; const vec3 o{std::cos(a), 0, std::sin(a)}, e = fork + (o * g.r(.14f, .30f) + vec3{0, g.r(.22f, .52f), 0}) * h; m = bark; tube({fork, mix(fork, e, .5f) + vec3{0, .04f * h, 0}, e}, .009f * h + .002f, 6); tips.push_back(e); tips.push_back(mix(fork, e, .66f) + g.dir() * (.05f * h)); }
+    if (dead) { for (auto& e : tips) { m = bark; cyl(e, e + g.dir() * (.10f * h), .005f * h + .001f, .001f, 4, false); } return; }
+    for (int i = 0; i < flowers; i++) { mat(vec3{1, 1, 1} * g.r(.85f, 1.1f), M_LEAF, .7f, 0, 0, 0); const vec3 d = g.dir(); leafQuad(tips[i % tips.size()] + d * (h * g.r(.02f, .12f)), normalize(d + vec3{0, .3f, 0}), h * .12f + .05f, g.r(0, 6), T_IPE, normalize(d + vec3{0, .6f, 0})); }
+}
+void Props::potted(int kind, int stage) {
+    const vec3 o{0, 0, 0}; const bool dead = stage == 1, old = stage == 2;
+    if (kind == MU_FERN) { if (dead) fern(o, .42f, 14, {.34f, .24f, .12f}, true); else fern(o, old ? .85f : .50f, old ? 24 : 20, {.40f, .72f, .28f}); return; }
+    if (kind == MU_MANACA) { manaca(o, old ? 1.25f : .80f, old ? 420 : 190, old ? 80 : 40, dead); return; }
+    if (kind == MU_DUMB) { dumbcane(o, old ? 1.10f : dead ? .55f : .70f, old ? 14 : dead ? 6 : 10, old ? .46f : dead ? .26f : .34f); return; }  // a única que não liga para o Clarão
+    ipe(o, old ? 1.55f : .85f, old ? 150 : 70, dead); if (!old) return;
+    // 2240: a raiz arrebentou o vaso e desceu pela bancada (aqui o vaso faz parte da peça; a terra fica em y = 0 e a bancada em -.185)
+    for (int k = 0; k < 7; k++) { const float a = k * .9f + .2f, L = g.r(.20f, .42f); const vec3 d{std::cos(a), 0, std::sin(a)}, s{-d.z, 0, d.x}; mat({.38f, .30f, .23f}, M_BARK, .9f); tube({{0, .03f, 0}, d * .07f + vec3{0, -.05f, 0}, d * .13f + vec3{0, -.165f, 0}, d * (L * .7f) + s * g.r(-.06f, .06f) + vec3{0, -.172f, 0}, d * L + s * g.r(-.1f, .1f) + vec3{0, -.180f, 0}}, .015f, 6); }
+    mat({.24f, .15f, .09f}, M_SOIL, .95f); sphere({0, -.13f, 0}, {.105f, .125f, .105f}, 16);
+    for (int k = 0; k < 6; k++) { const float a = k * 1.05f + .6f, r = g.r(.15f, .27f); mat(vec3{.62f, .30f, .18f} * g.r(.85f, 1.05f), M_ROCK, .8f, 0, 0, .5f); push(translate({std::cos(a) * r, -.176f, std::sin(a) * r}) * rotY(g.r(0, 6)) * rotX(g.r(-.2f, .2f))); box(o, {g.r(.05f, .10f), .014f, g.r(.04f, .08f)}, .003f); pop(); }  // cacos
+}
 void Props::seedling(int kind) {
     if (kind == MU_FERN) { fern({0, 0, 0}, .34f, 13, {.34f, .62f, .24f}); return; } if (kind == MU_MANACA) { manaca({0, 0, 0}, .52f, 60, 9); return; } if (kind == MU_DUMB) { dumbcane({0, 0, 0}, .42f, 7, .25f); return; }
     mat({.36f, .26f, .18f}, M_BARK, .9f); tube({{0, -.02f, 0}, {.02f, .20f, .01f}, {-.01f, .44f, 0}}, .010f, 6); for (int i = 0; i < 14; i++) { mat(vec3{.36f, .66f, .24f} * g.r(.8f, 1.1f), M_LEAF, .7f, 0, 0, 0); vec3 d = g.dir(); leafQuad(vec3{0, .36f, 0} + d * vec3{.12f, .15f, .12f}, d, .20f, g.r(0, 6), T_LEAF, normalize(d + vec3{0, .6f, 0})); }
+    for (vec3 q : {vec3{0, .52f, .02f}, vec3{.07f, .45f, .06f}, vec3{-.08f, .44f, .05f}}) { mat({1, 1, 1}, M_LEAF, .7f, 0, 0, 0); for (int k = 0; k < 2; k++) leafQuad(q, normalize(q - vec3{0, .36f, 0}), .10f, g.r(0, 6), T_IPE, {0, 1, 0}); }  // a primeira florada, para saber que é o amarelo
 }

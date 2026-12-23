@@ -21,6 +21,10 @@ A Estação fica isolada em um vale da serra. O jardim é o mesmo nas quatro ép
 | **Laboratório** | **Diretoria** |
 | ![Laboratório](imagens/laboratorio.jpg) | ![Diretoria](imagens/diretoria.jpg) |
 
+As quatro plantas da bancada da estufa são as mesmas em todas as épocas. A que você leva em 1957 falta nas outras.
+
+![Bancada da estufa em 1977](imagens/bancada.jpg)
+
 O visual de terminal verde é só da máquina do tempo. O resto da Estação é de madeira,
 esmalte e latão, no estilo dos anos 50, e os menus seguem as cores das placas.
 

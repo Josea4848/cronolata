@@ -52,6 +52,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
 | Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
 | Canteiro e mudas | `State::plant` em `src/world.hpp` (o que cada muda vira em cada época), `Game::useBed` em `src/game.cpp` (plantar, trocar, arrancar), `Build::bedPlant` em `src/world.cpp` (as plantas crescidas) e textos `BED_*` em `src/story.hpp` |
+| Bancada da estufa | as mudas de 1957 são `Props::seedling`, as das outras épocas são `Props::potted`, em `src/garden.cpp`; `Game::dynList` põe os vasos e tira a planta que foi levada |
 | Rabiscos à mão nas paredes | `hand`, em `src/textures.cpp` |
 
 ## Acrescentar um puzzle
@@ -246,7 +247,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `conectar`, `desconectar` | liga ou tira o controle virtual |
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
-| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240; `icone` é o botão desenhado em "Usar" (-1 no teclado) |
+| `conferir campo valor` | falha se o campo (do `State` ou da interface) não tiver esse valor; `parede` diz se a da diretoria está inteira em 2240; `icone` é o botão desenhado em "Usar" (-1 no teclado); `vaso1` a `vaso4` dizem se a planta está na bancada da estufa |
 | `estado campo valor ...` | força um estado, para testar um trecho |
 | `gravado campo valor ...` | escreve o save à mão, para testar com `continuar` um save de versão antiga |
 | `foto nome` | grava uma imagem na pasta de saída |

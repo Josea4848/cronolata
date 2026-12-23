@@ -48,7 +48,9 @@ struct Props : MeshB {
     void fern(vec3 p, float len, int n, vec3 c, bool dead = false);
     void manaca(vec3 p, float h, int leaves, int flowers, bool dead = false);
     void dumbcane(vec3 p, float h, int n, float leaf);
+    void ipe(vec3 p, float h, int flowers, bool dead = false);
     void seedling(int kind);  // muda recém-plantada, com a terra em y = 0
+    void potted(int kind, int stage);  // a mesma planta esquecida no vaso: 0 em 1977, 1 em 2089 (seca), 2 em 2240
     void rocketStatue(vec3 p);
     // Mobília e tralha das salas (decor.cpp). Frente = +z antes do giro; origem no chão, salvo indicação.
     void filing(vec3 p, float yaw, int drawers, vec3 c, int open = -1);

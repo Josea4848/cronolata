@@ -41,7 +41,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "O ipê da Aurora. Está em todos os cartões-postais.",
     "Mudas do seu Jurandir: samambaia, manacá, comigo-ninguém-pode e ipê. Quem quiser saber a diferença, que leia o livro.",
     "O sistema de irrigação disparou com o alarme. As plantas são as únicas calmas aqui.",
-    "Terra seca e ferros retorcidos. Nada cresce em 2089.",
+    "Terra seca e ferros retorcidos. Nada cresce em 2089. Quase nada.",
     "A estufa venceu. Ela agora é do tamanho do vale.",
     "\"cristal: 1 mm por década (!!)\". Para um cristal adulto, alguém teria de esperar uns 280 anos.",
     "Café de 1957. Ainda quente. É a melhor coisa que você já cheirou na vida.",
