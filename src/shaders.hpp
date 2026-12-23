@@ -136,7 +136,7 @@ void main(){
   } else if(vId==19){ c*=.7+.5*n3+.2*n2; h=.0008*n3;
   } else if(vId==20){ float f=nz(vec3(q*9.,.2)).r,g=nz(vec3(q*31.,.7)).g; float px=max(length(dFdx(q)),length(dFdy(q)))*400.; float tw=sin((q.x+q.y)*1900.)*(1.-sat(px*1.1)); c*=(.74+.30*f+.22*g)*(1.+.13*tw); rough=.97; h=(.0005*f+.0003*g)*min(1.,length(dFdx(vW))/max(length(dFdx(q)),1e-6)); // sarja; o relevo acompanha a escala da peça
   } else if(vId==21){ float f=nz(vec3(q*8.,.5)).r,g=nz(vec3(q*40.,.1)).g; c*=.62+.42*f+.30*g; rough=sat(rough+.30*(f-.45)); h=.0005*g;
-  } else if(vId==22){ float f=nz(p*8.+.5).r,g=nz(p*61.).g,k=nz(p*143.).b; c*=.68+.38*f+.18*g+.08*k; rough=sat(rough+.30*(f-.5)); h=(.00016*g+.00011*k)*min(1.,length(dFdx(vW))/max(length(dFdx(vL)),1e-6)); }
+  } else if(vId==22){ float f=nz(p*8.+.5).r,g=nz(p*61.).g,k=nz(p*143.).b; c*=.68+.38*f+.18*g+.08*k; rough=sat(rough+.30*(f-.5)); h=(.00010*g+.00006*k)*min(1.,length(dFdx(vW))/max(length(dFdx(vL)),1e-6)); }
   if(ground>.5&&vId!=9){
     float up=smoothstep(.45,.92,N.y); vec3 w=vW;
     float du=up*uAge.y*smoothstep(.22,.52,nz(w*.17).r*.6+nz(w*.9).r*.4)*(vId==6||vId==15?.55:1.);
