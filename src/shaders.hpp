@@ -156,7 +156,7 @@ void main(){ if(vId==7||vId==8){ float L=floor(vUV.x*.5); if(texture(uTex,vec3(v
 static const char* GLSL_LIGHT = R"(
 struct Li{vec4 pr,col,dir,lo,hi;};
 layout(std140,binding=0) uniform Lights{ Li L[24]; vec4 cnt; };
-uniform sampler2DShadow uSunSh; uniform samplerCubeArrayShadow uCubeSh; uniform mat4 uSunVP;
+uniform sampler2DShadow uSunSh,uLampSh; uniform mat4 uLampVP; uniform samplerCubeArrayShadow uCubeSh; uniform mat4 uSunVP;
 uniform sampler3D uGIr,uGIg,uGIb; uniform vec3 uGIo,uGIs; uniform vec3 uCam; uniform float uFrame; uniform float uAmb;
 vec4 giTex(sampler3D s,vec3 u){return texture(s,u);}
 // Dentro de uma sala só valem as sondas daquela sala: sem isso a luz de fora vaza pelos cantos.
@@ -173,8 +173,11 @@ float sunVis(vec3 P,vec3 N,float rnd,int n){ vec3 q=(uSunVP*vec4(P+N*.035,1)).xy
   for(int i=0;i<n;i++) s+=texture(uSunSh,vec3(q.xy+R*PD[i]*w,q.z-.0004)); return s/float(n); }
 float cubeVis(int idx,vec3 lp,float r,vec3 P,vec3 N,float rnd){ vec3 v=P+N*.045-lp; vec3 a=abs(v); float z=max(a.x,max(a.y,a.z)); float n=.04; float dref=r/(r-n)-(r*n)/(r-n)/z;
   float s=0.; vec3 t=normalize(cross(v,vec3(.3,.9,.2))),b=normalize(cross(v,t)); float ang=rnd*6.283; for(int i=0;i<4;i++){ vec2 o=PD[i*2]; o=vec2(o.x*cos(ang)-o.y*sin(ang),o.x*sin(ang)+o.y*cos(ang))*.035; s+=texture(uCubeSh,vec4(v+(t*o.x+b*o.y)*min(z,2.5),float(idx)),dref-.0006); } return s*.25; }
+// Lanterna (cor.a = 2): miolo forte, claridade larga em volta e o anel fraco que o refletor desenha na borda.
+float lampBeam(float c){ if(c<=.05) return 0.; float t=sqrt(max(1.-c*c,0.))/c; return exp(-t*t*30.)+.26*(1.-smoothstep(.20,.66,t))+.05*exp(-(t-.33)*(t-.33)*900.); }
+float lampVis(vec3 P,vec3 N,float rnd,int n){ vec4 h=uLampVP*vec4(P+N*.03,1); if(h.w<=0.) return 1.; vec3 q=h.xyz/h.w; if(any(greaterThan(abs(q.xy),vec2(1)))) return 1.; q.xy=q.xy*.5+.5; float s=0.,a=rnd*6.283,w=.0016+.0022*sat(1.-h.w*.12); mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); for(int i=0;i<n;i++) s+=texture(uLampSh,vec3(q.xy+R*PD[i]*w,q.z-.00012)); return s/float(n); }
 float lightAtt(int i,vec3 P,bool bx,out vec3 l){ vec3 d=L[i].pr.xyz-P; float r=L[i].pr.w,dd=dot(d,d); l=vec3(0,1,0); if(dd>r*r) return 0.; if((bx||L[i].lo.w<0.)&&(any(lessThan(P,L[i].lo.xyz))||any(greaterThan(P,L[i].hi.xyz)))) return 0.;
-  float ds=sqrt(dd); l=d/ds; float w=1.-dd*dd/(r*r*r*r); float a=w*w/(dd+.06); if(L[i].dir.w<-1.2) a=w*w/(dd+.45)*(.30+.70*smoothstep(-.45,.95,dot(-l,L[i].dir.xyz))); else if(L[i].dir.w>-1.) a*=smoothstep(L[i].dir.w,L[i].hi.w,dot(-l,L[i].dir.xyz)); return a; }
+  float ds=sqrt(dd); l=d/ds; float w=1.-dd*dd/(r*r*r*r); float a=w*w/(dd+.06); if(L[i].col.a>1.5){ a=w*w/(dd*.45+2.)*lampBeam(dot(-l,L[i].dir.xyz)); if(bx) a*=.10*smoothstep(.8,4.,ds); } else if(L[i].dir.w<-1.2) a=w*w/(dd+.45)*(.30+.70*smoothstep(-.45,.95,dot(-l,L[i].dir.xyz))); else if(L[i].dir.w>-1.) a*=smoothstep(L[i].dir.w,L[i].hi.w,dot(-l,L[i].dir.xyz)); return a; }
 float D_(float nh,float a){float a2=a*a;float d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d);}
 vec3 brdf(vec3 N,vec3 V,vec3 l,vec3 alb,vec3 F0,float rough,float metal){ vec3 H=normalize(V+l); float nl=sat(dot(N,l)),nv=max(dot(N,V),.05),nh=sat(dot(N,H)),vh=sat(dot(V,H)); float a=max(rough*rough,.003);
   float k=(rough+1.);k=k*k/8.; float G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)); vec3 F=F0+(1.-F0)*pow(1.-vh,5.); return (alb*(1.-metal)*(1.-F)/PI+F*D_(nh,a)*G*.25)*nl; }
@@ -201,7 +204,7 @@ void main(){
   vec3 c=em;
   if(dot(uSunCol,vec3(1))>.001){ float nl=dot(N,uSunDir); if(nl>0.||leaf){ float s=sunVis(P,N*bias,rnd,8); if(body&&s>0.) s*=mix(1.,bodyVis(P,uSunDir,60.,.018,i0),uBodyK); if(s>0.){ if(leaf) c+=uSunCol*s*alb*(.32*sat(nl*.6+.4)+.55*pow(sat(dot(-V,uSunDir)),3.)+.1); else c+=uSunCol*s*brdf(N,V,uSunDir,alb,F0,rough,metal); } } }
   int n=int(cnt.x);
-  for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue; if(body&&L[i].col.a<.5&&a*nl*dot(L[i].col.rgb,vec3(.34))>.006){ float D=distance(P,L[i].pr.xyz); s*=mix(1.,bodyVis(P,l,D,.09/max(D,.5),i0),uBodyK); }
+  for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(L[i].col.a>1.5){ s=lampVis(P,N,rnd,8); if(own==2) s*=.05; } else if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue; if(body&&L[i].col.a<.5&&a*nl*dot(L[i].col.rgb,vec3(.34))>.006){ float D=distance(P,L[i].pr.xyz); s*=mix(1.,bodyVis(P,l,D,.09/max(D,.5),i0),uBodyK); }
     c+=L[i].col.rgb*a*s*(leaf?alb*.25*sat(nl*.5+.5):brdf(N,V,l,alb,F0,rough,metal)); }
   vec3 E=giE(P,N); if(body&&own==0) ao*=mix(1.,bodyAO(P,N),uBodyK); float nv=sat(dot(N,V)); vec3 R=reflect(-V,N); vec2 ab=vec2(-1.04,1.04)*(min((1.-rough)*(1.-rough),exp2(-9.28*nv))*(1.-rough)+.0425-.0275*rough)+vec2(1.04,0.)*0.+vec2(-.572,.022)*rough+vec2(1.,-.04)*1.; 
   vec3 Fe=F0*sat(ab.x*.8+.1)+sat(.35*pow(1.-nv,5.)*(1.-rough)); vec3 spec=giS(P,N,R)/PI*1.4; float so=sat(pow(nv+ao,rough)-1.+ao);
@@ -230,7 +233,7 @@ void main(){ float d=texture(uD,uv).r; vec4 h=uInvVP*vec4(uv*2-1,max(d,1e-5),1);
   int K=uK; float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float T=1.; vec3 S=vec3(0); float g=.55,cs=dot(rd,uSunDir); float ph=(1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*cs,1.5))+.03; float t0=0.; int n=int(cnt.x);
   for(int i=0;i<K;i++){ float u=(float(i)+rnd)/float(K); float t=len*u*u; float dt=len*(2.*u)/float(K); vec3 p=uCam+rd*t; float de=uFog.x*(exp(-max(p.y,0.)*uFog.y))*(.55+.9*texture(uNoise,p*.06+vec3(uTime*.006,0,uTime*.004)).r);
     vec3 a=giA(p)*.10*uFogCol; a+=uSunCol*ph*uFog.z*sunVis(p,vec3(0),fract(rnd+float(i)*.37),1);
-    for(int k=0;k<n;k++){ vec3 l; float at=lightAtt(k,p,true,l); if(at>.001) a+=L[k].col.rgb*min(at,6.)*.055*uFog.w; }
+    for(int k=0;k<n;k++){ vec3 l; float at=lightAtt(k,p,true,l); if(at>.0005&&L[k].col.a>1.5) at*=lampVis(p,vec3(0),fract(rnd+float(i)*.37),1); if(at>.0005) a+=L[k].col.rgb*min(at,6.)*.055*uFog.w; }
     float e=exp(-de*dt); S+=T*a*(1.-e); T*=e; }
   if(d>0.&&all>46.){ float e=exp(-(all-46.)*uFog.x*.42); S+=T*sky(normalize(vec3(rd.x,.03,rd.z)),false)*(1.-e); T*=e; }  // além do volume, a cor do horizonte
   o=vec4(S,T); })";

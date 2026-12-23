@@ -33,6 +33,7 @@ struct GpuMesh {
 };
 
 struct Light {
+    bool lamp = false;  // a lanterna: facho próprio e mapa de sombra próprio (Renderer::lampShadow)
     vec3 pos; float radius = 6; vec3 color{1, 1, 1};
     vec3 dir{0, -1, 0}; float cosO = -1, cosI = -1;     // cosO > -1: holofote; abaixo de -1.2: sirene (clareia em volta e gira)
     vec3 lo{-1e4f, -1e4f, -1e4f}, hi{1e4f, 1e4f, 1e4f}; // caixa que contém a luz (sala)
@@ -80,6 +81,7 @@ struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // resolução interna e de saída
     std::vector<std::pair<const char*, float>> prof; uint64_t profT = 0; bool profOn = false; void mark(const char* n);  // tempo de cada etapa, para o comando "perfil"
     vec3 storm{0, 0, 0};  // raio de 1977: clarão, desenho, direção
+    GLuint lampTex = 0; mat4 lampVP;
     vec4 bodyA[16], bodyB[16], bodyS; int bodyN = 0; float bodyK = 1;  // cápsulas do corpo (raio em w), esfera que o envolve, força da sombra
     float time = 0; int frame = 0; int activeScreen = -1; bool resetTAA = true; float quality = 1;
     GLuint scr0 = 0, scr1 = 0, peek = 0; static constexpr int S0W = 640, S0H = 480, S1W = 832, S1H = 624, PW = 480, PH = 360;
@@ -91,6 +93,8 @@ struct Renderer {
     void prepareEra(EraGpu& e);                     // cria texturas
     void uploadGI(EraGpu& e, const GIData& d);
     void updateShadows(EraGpu& e, const std::vector<DynItem>& dyn);
+    void lampShadow(EraGpu& e, const std::vector<DynItem>& dyn, const Light& l);  // a lanterna anda com o jogador: refeito a cada quadro em que está acesa
+    void depthOnly(EraGpu& e, const std::vector<DynItem>& dyn, const mat4& vp, vec3 lp, float r);
     void pace();  // no fim do quadro: no máximo um quadro na fila da placa
     // Desenha a cena da época em um alvo (0 principal, 1 espiada).
     void scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, const std::vector<Particle>& parts, const Camera& cam, const std::vector<Light>& extra);
