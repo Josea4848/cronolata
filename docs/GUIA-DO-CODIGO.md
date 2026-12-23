@@ -34,6 +34,11 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Paredes, portas e peças dos puzzles | a função de cada sala, em `src/world.cpp` |
 | Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
 | Objetos de cada sala | `Build::dress`, em `src/rooms.cpp` (lugar e época); os modelos estão em `src/interior.cpp` e `src/benches.cpp` |
+| Portaria, garagem e carro da praça | `Build::gatehouse`, `Build::garage` e `Build::carShow`, em `src/gate.cpp`; textos `K_GUARITA`, `K_GARAGEM*` e `K_CARRO*`, em `src/story.hpp` |
+| Divisória entre a recepção e as áreas da usina | `Build::controlled`, com `screenWall` (trecho) e `screenGate` (passagem), em `src/rooms.cpp`. Dois trechos vão até a parede e cercam a entrada do Cronotron: sem eles, dá para chegar lá sem passar pela catraca |
+| Persianas do saguão | `Build::blinds`, em `src/rooms.cpp` |
+| Catracas do Cronotron | lugar em `TRI_X` e `TRI_Z` (`src/toys.hpp`), que valem para o modelo, a colisão e o giro |
+| Concreto aparente | material `M_BOARD` (`src/mesh.hpp`), desenhado em `src/shaders.hpp`: tábuas da forma, manchas e, nas ruínas, ferragem à mostra |
 | O que se lê ao examinar um objeto | tabela `GAGS`, em `src/toys.cpp` |
 | Máquinas que ligam | `TOYS`, em `src/toys.hpp`, e `Game::useToy`, `toyStep`, `toyItems`, `toyLights` e `toyParticles`, em `src/toys.cpp` |
 | Terreno, estrada e mata | `landY`, `roadZ` e `Build::ground`, em `src/world.cpp` |
@@ -83,7 +88,9 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 1. Escreva o modelo como um método de `Props`: origem no chão, frente para +z.
 2. Coloque-o na função da sala, em `src/rooms.cpp`. `keep(id)` decide se ele ainda existe nas ruínas e `tilt(id)` entorta
    quadros; o mesmo `id` dá o mesmo resultado em 2089 e 2240.
-3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`.
+3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`. As caixas de colisão
+   são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas.
+   Uma caixa só deixaria uma barreira invisível em volta dele.
 4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
    próprio (`emis`), que entra na luz indireta.
 

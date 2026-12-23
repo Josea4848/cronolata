@@ -21,8 +21,14 @@ A Estação fica isolada em um vale da serra. O jardim é o mesmo nas quatro ép
 | **Laboratório** | **Diretoria** |
 | ![Laboratório](imagens/laboratorio.jpg) | ![Diretoria](imagens/diretoria.jpg) |
 
-As salas são de uma usina que também é empresa: recepção com crachás e central telefônica, catracas e
-cabine de medição antes do Cronotron, espera, exposição, laboratório, oficina e estufa. Quase tudo pode ser
+Do lado de fora ficam a portaria de concreto aparente, só para pedestres, um carro em exposição na praça e, atrás da
+cerca, a garagem, que se vê pela grade mas não se visita.
+
+![Portaria](imagens/portaria.jpg)
+
+As salas são de uma usina que também é empresa: recepção com crachás e central telefônica, separada do laboratório e
+da diretoria por uma divisória de madeira e vidro, catracas e cabine de medição antes do Cronotron, espera,
+exposição, laboratório, oficina e estufa. Quase tudo pode ser
 examinado, e algumas coisas funcionam: televisão, ventilador, centrífuga, bico de Bunsen, chuveiro de
 emergência, esmeril, torno, talha, irrigação, pêndulo e catracas. Nada disso é preciso para terminar o jogo.
 
@@ -141,7 +147,8 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | texturas, peças e objetos |
 | `src/decor.cpp`, `src/garden.cpp` | mobília das salas; plantas, árvores e postes |
 | `src/interior.cpp`, `src/benches.cpp` | objetos do saguão e do Cronotron; do laboratório, da oficina, da estufa e da diretoria |
-| `src/rooms.cpp` | onde fica cada um desses objetos, em cada época |
+| `src/rooms.cpp` | onde fica cada um desses objetos, em cada época; divisória da recepção e persianas |
+| `src/gate.cpp` | portaria, garagem e carro em exposição |
 | `src/toys.cpp`, `src/toys.hpp` | falas ao examinar e máquinas que ligam |
 | `src/body.cpp` | corpo de quem joga: roupa, braços, passada e a silhueta da sombra |
 | `src/hands.cpp` | mãos, com dedos que se fecham em volta do que seguram |

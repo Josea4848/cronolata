@@ -93,6 +93,14 @@ void main(){
     float st=nz(vec3(p.x*.9,p.y*.07,p.z*.9)).r; vec3 paint=c*(.93+.14*a3.g)*mix(1.,.55+.75*smoothstep(.3,.62,st),wear*.75);
     paint=mix(paint,paint*vec3(.75,.62,.42),wear*.5*smoothstep(.45,.7,n2));
     c=mix(paint,mix(plaster,brick,deep),chip); rough=mix(rough,.95,chip); h=-.006*chip-.012*deep*mix(1.,.4,mort)+.0012*a3.g;
+  } else if(vId==23){
+    float pw=.155, bi=floor(q.y/pw), bf=fract(q.y/pw), bl=2.3, sh=h11(bi+5.)*bl, ji=floor((q.x+sh)/bl), jf=fract((q.x+sh)/bl)*bl; float hb=h12(vec2(bi,ji)+3.1);
+    float fin=1.-smoothstep(.0,.05,min(bf,1.-bf)), butt=1.-smoothstep(.0,.006,min(jf,bl-jf)); float gn=nz(vec3(q.x*.55,q.y*7.,hb*4.)).g, pit=smoothstep(.62,.72,nz(vec3(q*5.3,hb*7.)).g);
+    c*=(.84+.20*hb)*(.88+.24*gn)*(.86+.28*n1); c*=1.-.30*fin-.35*butt-.16*pit; float side=step(abs(pn.y),.6);
+    vec2 tg=fract(vec2(q.x/1.24,(q.y+.31)/.93))-.5; float tie=1.-smoothstep(.014,.020,length(tg*vec2(1.24,.93))); c*=1.-.55*tie*side;
+    float run=smoothstep(.44,.70,nz(vec3(p.x*1.3,p.y*.06,p.z*1.3)).r+.10*n3); c*=mix(1.,.52,run*side*(.20+.65*wear)); c=mix(c,c*vec3(.72,.66,.50),wear*.5*smoothstep(.42,.68,n2));
+    float m=n1*.5+n2*.33+n3*.17, sp=smoothstep(mix(1.05,.60,wear),mix(1.07,.625,wear),m); vec3 agg=mix(vec3(.16,.14,.12),vec3(.36,.33,.28),nz(p*6.).g); float bar=step(abs(fract(q.y/.22)-.5),.05)*step(.35,wear); agg=mix(agg,vec3(.20,.075,.03),bar); c=mix(c,agg,sp);
+    rough=mix(rough,.96,sp); h=.0016*fin+.0012*gn-.003*tie*side-.0008*pit-.010*sp+.006*sp*bar;
   } else if(vId==2||vId==3){
     float m=n1*.42+n2*.36+n3*.22, th=mix(1.05,vId==2?.505:.53,wear); float r=smoothstep(th-.015,th+.03,m), sc=smoothstep(th-.035,th-.02,m)*(1.-r);
     vec3 rust=mix(vec3(.13,.045,.018),vec3(.42,.17,.055),sat(a3.g*1.2+n2*.5-.35)); float brush=nz(p*vec3(1.2,14.,1.2)).g;

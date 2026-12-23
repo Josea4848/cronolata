@@ -2,12 +2,17 @@
 #pragma once
 #include <string>
 #include "world.hpp"
-enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_VALDIR, K_P_GUARANA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LAREIRA, K_LAREIRA89, K_LAREIRA40, K_BUSTO, K_CABECA, K_ORGANO, K_GLOBO, K_TELESC, K_VITROLA, K_PENDULO, K_PENDULO77, K_CADEIRA, K_DISCURSO, K_FOTOS, K_LUSTRE, K_LOOKN };
+enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_GARAGEM57, K_GARAGEM77, K_GARAGEM89, K_GARAGEM40, K_GARAGEMF, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_ANEL89, K_ANEL40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_VALDIR, K_P_GUARANA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LAREIRA, K_LAREIRA89, K_LAREIRA40, K_BUSTO, K_CABECA, K_ORGANO, K_GLOBO, K_TELESC, K_VITROLA, K_PENDULO, K_PENDULO77, K_CADEIRA, K_DISCURSO, K_FOTOS, K_LUSTRE, K_LOOKN };
 static const char* const LOOKS[K_LOOKN] = {
-    "Ford Átomo 57, bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.",
-    "O carro do diretor. Motor ligado, porta aberta, ninguém dentro. Ele nem chegou a sair da vaga.",
+    "Ford Átomo 57, em exposição: bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.",
+    "Vinte anos parado na base, de tanque cheio. Esta noite o mostrador do reator está subindo sozinho.",
     "Só lataria. O contador Geiger faz um barulho que lembra pipoca.",
     "Virou jardineira. Alguém rega.",
+    "GARAGEM DA DIRETORIA. Cinco vagas: a do diretor, a do vice e três para visitas. Nenhuma para quem trabalha.",
+    "O carro do diretor, atrás da grade. Motor ligado, porta aberta, ninguém dentro. Ele nem chegou a sair da vaga.",
+    "A grade empenou e não abre mais. Lá dentro, dois carros esperam os donos há cento e doze anos.",
+    "As raízes soldaram a grade. Um dos carros tem ninho no volante.",
+    "Grade nova, trancada. Tem uma vaga com o seu nome, escrito a lápis.",
     "\"AO INFINITO, MAS COM NOTA FISCAL\" — placa de inauguração do foguete.",
     "Livro de visitas da guarita. Última linha: \"23h40, Dra. Valadão entrou correndo com uma lata de biscoito\".",
     "Morreu abraçado a uma lata de biscoito que apita. No crachá: TIÃO, OFICINA. Ele tentou levar a máquina para longe.",

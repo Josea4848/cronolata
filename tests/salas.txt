@@ -7,8 +7,8 @@ mexer 2089
 mexer 2240
 mexer 1
 # O rótulo acompanha a máquina, e o chuveiro fecha sozinho
-camera 1957 -13.85 0 -6.1 0 -4
-olhar -13.85 1.5 -4.5
+camera 1957 -14.75 0 -6.1 0 -4
+olhar -14.75 1.5 -4.5
 rotulo Puxar chuveiro de emergência
 usar chuveiro
 esperar 1
@@ -16,6 +16,26 @@ rotulo Soltar chuveiro
 esperar 15
 rotulo Puxar chuveiro de emergência
 # Passar encostado gira a catraca, sem prender quem passa
-camera 1957 -0.9 0 -1.6 0 0
-ir -0.75 -4.6 0.3
-ir 0.75 -1.2 0.3
+camera 1957 0 0 0.4 0 0
+ir 0 -3.2 0.3
+ir 0 0.6 0.3
+# A divisória da recepção deixa passar para o laboratório e para a diretoria
+camera 1957 -12 0 1 0 0
+ir -12 -3 0.3
+ir 8 -3 0.3
+ir 8 1 0.3
+# Rente aos dois lados do carro em exposição, onde havia uma barreira invisível
+camera 1957 5.2 0 21 0 0
+ir 10.4 20.9 0.3
+ir 12.2 22.6 0.3
+ir 8 25.6 0.3
+ir 5.2 21 0.3
+camera 2089 5.2 0 21 0 0
+ir 10.4 20.9 0.3
+# A garagem se vê pela grade, mas não se entra
+camera 1957 12.9 0 24.2 90 0
+olhar 14 1.3 24.2
+rotulo Olhar pela grade
+camera 2240 12.9 0 24.2 90 0
+olhar 14 1.3 24.2
+rotulo Olhar pela grade
