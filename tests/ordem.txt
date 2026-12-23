@@ -1,0 +1,109 @@
+# Outra ordem de jogo: 2240 antes de 1977, e os erros de cada puzzle do meio
+novo
+ir 2.1 25.1 0.3
+olhar 2.4 0.14 24.2
+usar LATA
+baixar
+ir 0 11 0.5
+saltar 1957
+ir -9.8 -2.9 0.3
+olhar -10.35 1.42 -3.74
+usar Digitar
+esperar 1
+tecla 4 7 1 9
+conferir labOpen 1
+esperar 2
+# O gaveteiro resiste até 2089, com o bilhete na bancada
+ir -12 9 0.5
+ir -7.9 10.8 0.3
+saltar 2089
+esperar 1.5
+olhar -6.75 0.95 10.3
+usar bilhete da Dra
+tecla Escape
+ir -7.7 14.6 0.3
+foto gaveteiro_2089
+# Os dois cartuchos de uma vez: o de 1977 fica sem calibrar, o de 2240 entra por cima
+saltar 1957
+esperar 1.5
+ir -8.4 -7.2 0.3
+saltar 2089
+esperar 1.5
+olhar -7.55 0.1 -7.95
+usar cartucho
+conferir cart77 1
+esperar 3
+baixar
+saltar 1957
+esperar 1
+ir -7.7 14.6 0.3
+saltar 2089
+esperar 1.5
+olhar -7.26 1.82 15.6
+usar Abrir gaveteiro
+esperar 1
+gaveta 16
+conferir cart40 1
+esperar 1
+foto cartucho_2240
+calibrar
+conferir cart77 2
+conferir cart40 2
+saltar 1957
+esperar 1
+# Rádio da recepção: quatro posições, só a primeira é a estação da casa
+ir -3.5 1.0 0.3
+olhar -4.12 1.25 -0.09
+usar Rádio
+falas
+usar Rádio
+falas
+usar Rádio
+falas
+usar Rádio
+falas
+# Cartões do V.A.L.D.I.R.: varrer a diretoria não rega nada
+ir -8.2 -6.6 0.3
+olhar -6.72 1.0 -6.6
+usar Usar perfuradora
+esperar 1
+tecla Down Down Down Return
+conferir card 0
+conferir modo 6
+tecla Up Up Up
+cartao 5 4
+conferir card 85
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+conferir prog 84
+falas
+saltar 2240
+esperar 1.5
+olhar 3.4 1.1 1.6
+usar VALDIR
+conferir modo 7
+foto diario_diretoria
+tecla Escape
+ir 5.6 20.2 0.4
+olhar 7.6 0.9 21.4
+foto carro_sem_flores
+# Regar o tanque antes de a semente existir também vale: a ordem não importa
+estado prog 98 bed 1 bedEra 0 muda 0
+saltar 1957
+esperar 1
+estado seed 2 shield 1
+saltar 2240
+esperar 1.5
+ir -14.2 -11.4 0.4
+olhar -15.6 1.2 -12.4
+usar Tanque
+conferir crystal 1
+# Vácuo sem a junta, e jogo salvo no meio: tudo volta como estava
+estado junta 2 card 99 visto 1 pedido 338
+continuar
+conferir junta 2
+conferir card 99
+conferir prog 98
+conferir visto 1
+conferir pedido 338

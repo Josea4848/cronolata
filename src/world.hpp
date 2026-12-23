@@ -23,10 +23,14 @@ struct State {  // tudo que é salvo
     int ring0 = 0, ring1 = 0, ring2 = 0, rings = 0, done = 0;
     int wire = 0, relay = 0, fuse = 0, fuseIn = 0;   // fio na mão; borne em que ele está (1 a 6, ver BORNE); fusível na mão (1 a 3, ver FUSE_A); 1 = circuito 7 consertado
     int valves = 0, clockM = 47, levers = 0, alarm = 0;  // volantes do vácuo já girados (bits); minuto da hora zero; alavancas na ordem em que baixaram (um algarismo cada); alarmes que ficaram acesos
+    int pedido = 0, visto = 0, junta = 0;            // requisição mandada pelo tubo (ver PED_ em story.hpp); 1 = folhas assinadas pelo diretor; junta na mão (1 a 4, ver MATERIAL) ou JUNTA_OK instalada
+    int card = 0, prog = 0x66;                       // cartão perfurado na mão (1 + código); código do cartão que o V.A.L.D.I.R. cumpre: tarefa * 16 + sala
     int notes = 0, tapes = 0, films = 0, jumps = 0, talks = 0, hints = 0;
     float time = 0;
     bool ipe() const { return bed == MU_IPE && bedEra == E57; }  // só este quebra a parede da diretoria
-    bool vacuum() const { return valves == 4; }                  // só a bomba C estava fechada
+    static constexpr int JUNTA_C = 3, JUNTA_OK = 5;  // a J-14, a única que serve na bomba C
+    bool vacuum() const { return valves == 4 && junta == JUNTA_OK; }  // só a bomba C estava fechada, e a junta dela acabou
+    bool wet() const { return prog == 0x62; }                    // alguém completa a água do tanque depois do acidente
     bool ready() const { return cell == CELL_CORE && crystal == 2 && vacuum(); }  // tudo que é físico está no lugar
     int plant(int e) const {  // como o canteiro está na época e
         if (!bed || (e == EFIM ? bedEra != E57 : e < bedEra)) return PL_NONE; if (e == bedEra) return PL_SPROUT; const bool tough = bed == MU_DUMB;
@@ -37,11 +41,11 @@ struct State {  // tudo que é salvo
 
 enum Act {
     A_NONE, A_DEVICE, A_NOTE, A_LOOK, A_VALDIR, A_KEYPAD, A_LABDOOR, A_TLAB, A_TRECEP, A_TDIR, A_PANEL, A_SAFE, A_CONSOLE, A_CART77, A_CART40, A_SAPLING, A_BED,
-    A_VAT, A_BAY, A_CAPSULE, A_SOCKCELL, A_SOCKCRYS, A_LEVER, A_OFIBTN, A_DIRDOOR, A_RADIO, A_SHUT, A_TOY, A_GAG, A_STATION, A_TAPE, A_FILM, A_FUSEBOX, A_VALVE, A_SCRAM, A_END
+    A_VAT, A_BAY, A_CAPSULE, A_SOCKCELL, A_SOCKCRYS, A_LEVER, A_OFIBTN, A_DIRDOOR, A_RADIO, A_SHUT, A_TOY, A_GAG, A_STATION, A_TAPE, A_FILM, A_FUSEBOX, A_VALVE, A_SCRAM, A_PUMP, A_PARCEL, A_VISTO, A_END
 };
 struct Interact { Act a; int arg; AABB box; std::string label; vec3 side{}; };  // side: só vale para quem olha desse lado
 
-enum StationId { ST_KEYPAD, ST_LAB, ST_RECEP, ST_DIR, ST_PANEL, ST_SAFE, ST_CONSOLE, ST_DRAWERS, ST_RELAY, ST_N };
+enum StationId { ST_KEYPAD, ST_LAB, ST_RECEP, ST_DIR, ST_PANEL, ST_SAFE, ST_CONSOLE, ST_DRAWERS, ST_RELAY, ST_FORM, ST_PUNCH, ST_N };
 struct Station { int id; vec3 c, n, up; float w, h, dist; };
 
 enum EmitType { EM_DUST, EM_SMOKE, EM_FIRE, EM_SPARK, EM_FIREFLY, EM_PETAL, EM_STEAM, EM_CORE, EM_ASH, EM_POLLEN };
@@ -59,7 +63,7 @@ enum Floor { F_LINO, F_TILE, F_WOOD, F_CARPET, F_METAL, F_CONCRETE, F_STONE, F_D
 Floor floorAt(int era, vec3 p, int& cover);
 
 // Peças móveis (malhas únicas, transformadas a cada quadro).
-enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_N };  // P_TORCH0 e 1: a mão da lanterna com o polegar levantado e apertando
+enum Part { P_DOOR, P_SHUTTER, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_N };  // P_TORCH0 e 1: a mão da lanterna com o polegar levantado e apertando
 MeshB buildPart(Part p);
 
 // Lugares usados tanto pela construção quanto pela lógica.

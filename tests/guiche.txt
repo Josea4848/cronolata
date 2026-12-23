@@ -1,0 +1,276 @@
+# Guichê de requisições: todas as respostas do almoxarifado, as juntas erradas, e os dois painéis novos com o mouse
+novo
+estado device 1 jumps 6 cart77 2 cart40 2 labOpen 1 ofiOpen 1 coreOpen 1
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 2
+falas
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 4 0 0
+conferir pedido 5
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto cafe
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 5 4 2
+conferir pedido 166
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto clipes
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 1 2 0
+conferir pedido 18
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto sem_carimbo
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 2 2
+conferir pedido 147
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto urgente
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 2 3
+conferir pedido 211
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto volte_amanha
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 2 1
+conferir pedido 83
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto sem_visto
+tecla Escape
+estado visto 1
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 0 1
+conferir pedido 323
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto recepcao
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 1 1
+conferir pedido 331
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto laboratorio
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 3 1
+conferir pedido 347
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto diretoria
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 4 1
+conferir pedido 355
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto estufa
+tecla Escape
+# Sem junta, o volante C só assobia
+camera 1977 -4.0 0 -15.8 270 -14
+olhar -5.68 0.88 -15.8
+usar Girar volante C
+conferir valves 4
+falas
+camera 1977 -4.2 0 -15.8 270 -20
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 0
+falas
+olhar -5.73 0.62 -14.0
+usar Junta da bomba A
+falas
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 0 2 1
+conferir pedido 337
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto j10
+tecla Escape
+camera 1977 -7.9 0 10.3 90 -30
+olhar -6.72 0.98 10.3
+usar Abrir encomenda
+conferir junta 1
+conferir pedido 849
+camera 1977 -4.2 0 -15.8 270 -20
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 1
+falas
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 1 2 1
+conferir pedido 338
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto j12
+tecla Escape
+camera 1977 -7.9 0 10.3 90 -30
+olhar -6.72 0.98 10.3
+usar Abrir encomenda
+conferir junta 2
+conferir pedido 850
+camera 1977 -4.2 0 -15.8 270 -20
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 2
+falas
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 3 2 1
+conferir pedido 340
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto j16
+tecla Escape
+camera 1977 -7.9 0 10.3 90 -30
+olhar -6.72 0.98 10.3
+usar Abrir encomenda
+conferir junta 4
+conferir pedido 852
+camera 1977 -4.2 0 -15.8 270 -20
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 4
+falas
+foto itens_mundo
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar .6
+requisicao 2 2 1
+conferir pedido 339
+tecla Escape
+camera 1977 -4.42 0 -2.7 0 0
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+conferir modo 7
+foto j14
+tecla Escape
+camera 1977 -7.9 0 10.3 90 -30
+olhar -6.72 0.98 10.3
+usar Abrir encomenda
+conferir junta 3
+conferir pedido 851
+camera 1977 -4.2 0 -15.8 270 -20
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 5
+falas
+esperar 3
+foto vacuo
+camera 1977 -4.2 0 -15.8 270 -20
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 5
+falas
+# Requisição com o mouse: material para a direita, carimbo para a direita, mandar
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar 1.5
+clicar 1448 420
+clicar 1448 634
+foto mouse_requisicao
+clicar 957 838
+conferir pedido 404
+tecla Escape
+# Perfuradora com o mouse: passa um cartão, marca dois furos e retira
+camera 1957 -8.2 0 -6.6 90 -20
+olhar -6.72 1.0 -6.6
+usar Usar perfuradora
+esperar 1.5
+clicar 1424 357
+clicar 883 630
+clicar 1021 729
+foto mouse_cartao
+clicar 952 855
+conferir card 67
+conferir modo 2

@@ -53,7 +53,6 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Cartazes e placas | `src/textures.cpp` |
 | Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp`; os do Cronotron em `src/puzzle.cpp` |
 | A parada final | valores certos em `RING_SOL`, `ZERO_MIN` e `LEVER_SOL` (`src/textures.hpp`); a conta está em `Game::pressButton` (`src/puzzle.cpp`) |
-| O que as marcas dos anéis mostram | `RING_DRAW` (`src/textures.hpp`). Não é a resposta: a planta está espelhada e a sombra, adiantada |
 | Lâmpadas do painel de alarmes | `Game::annun` (quais acendem) e `Game::makeLamps`, em `src/puzzle.cpp`; nomes em `T_ANNUN` |
 | Gaveteiro, bornes e fusíveis | `DRAWERS`, `BORNE`, `SCRAM` e `FUSE_A`, em `src/story.hpp`; telas em `Game::drawNewStation` |
 | Fitas de áudio | falas em `TAPES` (`src/story.hpp`), lugar em `TAPE_AT` (`src/archive.hpp`), tom de voz por personagem em `Game::say` |
@@ -66,6 +65,10 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Corpo, passada e sombra de quem joga | `src/body.cpp` |
 | Mãos e o jeito de segurar cada objeto | `src/hands.cpp` |
 | Alavanca da porta blindada | caixa em `Props::doorLever`, braço em `P_LEVER`; `Game::animate` desce o braço (`AN_LEVER`) e só então solta a porta (`AN_BLAST`) |
+| Requisição de material | listas `MATERIAL`, `SETOR` e `CARIMBO` e o formato de `State::pedido` em `src/story.hpp`; tela em `Game::drawForm`, respostas em `Game::reply`, junta em `Game::usePump` (`src/puzzle.cpp`); guichê em `Props::formDesk` (`src/archive.cpp`) |
+| Cartões do V.A.L.D.I.R. | `CARDS`, `ROOMS` e `cardOk` em `src/story.hpp`; tela em `Game::drawPunch`; entrega em `Game::talkValdir`. O efeito de cada cartão é lido de `State::prog` (tanque: `State::wet`; carro: `Build::carShow`) |
+| Relógios que andam e rádio de 1957 | `CLOCK_AT` em `src/archive.hpp`, `Game::clockMin` e `Game::turnDial` em `src/puzzle.cpp`. O atraso de cinco minutos vale em todo lugar: relógios, rádio e filme |
+| Emenda e repouso dos anéis | `RING_SPLICE` e `RING_SOL` em `src/textures.hpp`. A planta e a máquina de 1957 se desenham sozinhas a partir deles. A soma de `RING_SOL` tem de ser par, senão os botões não chegam lá |
 | Aba ITENS da Lata | `Game::pockets` monta a lista, `Game::itm` é a linha escolhida e `Game::wheel` anda por ela |
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
@@ -95,7 +98,11 @@ Os puzzles seguem quatro regras, tiradas de jogos parecidos:
 - **Erro custa pouco.** Fusível queimado se pega outro, fio se muda de borne, alavanca volta. Nada trava a partida.
 - **Resposta em conjunto.** A parada final só é julgada quando o botão é apertado, e o painel diz o tipo do erro (anel, hora ou ordem),
   não o valor certo. Assim não vale tentar um controle por vez.
-- **Uma pista confere a outra.** A soma dos anéis, por exemplo, só fecha com as três leituras certas.
+- **A pista tem motivo para existir.** Ela está ali porque alguém trabalhou naquele lugar, e não para ajudar quem joga. Ninguém escreve a resposta na parede.
+  A posição dos anéis se aprende olhando a máquina montada; o atraso dos relógios, comparando o da parede com a hora do rádio. Antes de pôr uma pista, pergunte por que aquela pessoa a deixaria ali.
+
+Prefira puzzles em que quem joga **muda o passado e vê o resultado**, como a requisição e o cartão do V.A.L.D.I.R. A resposta errada também muda o mundo, e o mundo
+conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo: o mapa do que depende do quê está em `SOLUCAO.md`.
 
 ## Acrescentar um papel para ler
 
@@ -312,6 +319,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
 | `hora m`, `alavancas a b c d` | na mesa de comando: acerta o minuto e baixa as alavancas nessa ordem (1 a 4, da esquerda para a direita) |
+| `requisicao m s c`, `cartao t s` | preenche e manda a requisição (material, setor e carimbo, pela posição nas listas, a partir de 0); perfura e retira o cartão (tarefa e sala, em número) |
 | `gaveta n`, `borne n` | abre a gaveta n (de 0 a 19) ou liga o fio no borne n (de 1 a 6) |
 | `filme n`, `plano n segundos` | abre um filme e vai direto a um plano, para fotografar |
 | `mirar ano` | lista as interações daquela época que não têm lugar de onde usar |

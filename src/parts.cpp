@@ -1,11 +1,14 @@
 // Peças móveis: portas, anéis, o robô V.A.L.D.I.R., itens e a Crono-Lata.
 #include "hands.hpp"
 #include "props.hpp"
+#include "textures.hpp"
 
 // Um anel do Cronotron, deitado no plano xy e sem a marca da hora: é o que se vê em 1957. Com a marca acesa, é a peça P_RING.
 void Props::ringBody(int k) {
     const vec3 c[3] = {{.86f, .62f, .26f}, {.80f, .42f, .24f}, {.66f, .68f, .68f}}; const float R = 1.35f + k * .50f; mat(c[k], M_BRASS, .22f, 1, 0, .3f); torus({0, 0, 0}, {0, 0, 1}, R, .10f, 72, 14); mat({.20f, .20f, .20f}, M_METAL, .35f, 1);
     for (int i = 0; i < 12; i++) { push(rotZ(-i * PI / 6) * translate({0, R, 0})); rbox({0, 0, 0}, {.11f, .26f, .24f}, .03f, 2); pop(); }
+    // Emenda onde o anel foi fechado: luva pintada de zarcão, dois aros e parafusos dos dois lados. É a única coisa que distingue uma posição da outra
+    push(rotZ(-RING_SPLICE[k] * PI / 6) * translate({0, R, 0})); mat({.60f, .17f, .08f}, M_PAINTMETAL, .5f, 0, 0, .7f); rbox({0, 0, 0}, {.40f, .31f, .29f}, .025f, 2); mat({.16f, .16f, .16f}, M_METAL, .4f, 1); for (int s = -1; s <= 1; s += 2) { rbox({s * .165f, 0, 0}, {.045f, .345f, .325f}, .012f, 2); for (int q = -1; q <= 1; q += 2) for (int x = -1; x <= 1; x += 2) cyl({x * .075f, q * .085f, s * .143f}, {x * .075f, q * .085f, s * .165f}, .026f, .024f, 6); } pop();
 }
 using namespace pal;
 
@@ -108,6 +111,8 @@ MeshB buildPart(Part p) {
     case P_BALL: b.chrome(); b.sphere({0, -.105f, 0}, {.0168f, .0168f, .0168f}, 18); b.mat({.85f, .85f, .82f}, M_PAINT, .5f); for (int k = -1; k <= 1; k += 2) b.cyl({0, 0, k * .05f}, {0, -.092f, k * .004f}, .0007f, .0007f, 4, false); break;
     case P_NEEDLE: b.mat({.10f, .09f, .09f}, M_PAINT, .4f, 0, 0, 0); b.box({0, .066f, .002f}, {.009f, .19f, .003f}, 0); b.box({0, -.045f, .002f}, {.018f, .05f, .003f}, 0); b.chrome(); b.cyl({0, 0, 0}, {0, 0, .010f}, .016f, .012f, 16); break;
     case P_HANDWHEEL: b.mat({.72f, .14f, .09f}, M_PAINTMETAL, .38f); b.torus({0, 0, .012f}, {0, 0, 1}, .125f, .013f, 36, 10); for (int k = 0; k < 5; k++) { const float a = k * 2 * PI / 5; b.cyl({0, 0, .006f}, {std::sin(a) * .122f, std::cos(a) * .122f, .012f}, .009f, .007f, 8); } b.chrome(); b.cyl({0, 0, -.01f}, {0, 0, .028f}, .024f, .018f, 14); break;
+    case P_HOURH: b.mat({.10f, .085f, .07f}, M_PAINT, .5f); b.box({0, .19f, 0}, {.072f, .52f, .012f}, 0); break;  // ponteiros para um mostrador de raio 1
+    case P_MINH: b.mat({.10f, .085f, .07f}, M_PAINT, .5f); b.box({0, .30f, .010f}, {.045f, .76f, .012f}, 0); b.mat({.70f, .15f, .10f}, M_PAINT, .4f); b.cyl({0, 0, .012f}, {0, 0, .030f}, .07f, .07f, 18); break;
     case P_LEVER: {  // braço da alavanca da porta blindada, para cima a partir do pino; gira em torno de x
         b.mat({.16f, .16f, .17f}, M_PAINTMETAL, .42f, .4f); b.cyl({-.019f, 0, 0}, {.019f, 0, 0}, .040f, .040f, 24); b.box({0, .11f, 0}, {.020f, .20f, .034f}, .004f); b.box({0, .235f, 0}, {.016f, .07f, .026f}, .003f);
         b.mat({.86f, .56f, .10f}, M_PAINT, .32f); b.lathe({0, .245f, 0}, {{0, 0}, {.017f, 0}, {.021f, .008f}, {.018f, .022f}, {.021f, .038f}, {.018f, .054f}, {.021f, .070f}, {.018f, .086f}, {.021f, .102f}, {.022f, .120f}, {.016f, .134f}, {0, .138f}}, 20);

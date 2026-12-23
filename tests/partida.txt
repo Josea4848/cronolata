@@ -246,6 +246,11 @@ usar Examinar parede
 foto pista_retrato
 saltar 1957
 esperar 1.5
+# Folhas já assinadas pelo diretor, em cima da mesa
+olhar 12.08 0.83 -11.1
+usar Ver requisi
+conferir visto 1
+foto assinadas
 ir 16.4 -7.0 0.35
 olhar 17.35 1.05 -7
 usar leitor do diretor
@@ -258,11 +263,11 @@ ir 16.6 -12.1 0.3
 olhar 16.6 0.75 -12.9
 usar Abrir cofre
 esperar 1
-tecla 1 7 4 2 0 9
 tecla Return
 conferir safeOpen 0
+tecla 1 7 4 2
 foto cofre
-tecla Down Return
+tecla Return
 conferir safeOpen 1
 esperar 2
 olhar 16.6 0.7 -13.1
@@ -280,6 +285,48 @@ olhar -15.6 1.2 -12.4
 usar Tanque
 conferir seed 2
 foto tanque_1957
+# Ninguém completou a água depois do acidente: o cristal parou de crescer
+saltar 2240
+esperar 1.5
+olhar -15.6 1.2 -12.4
+foto tanque_seco
+usar Tanque
+conferir crystal 0
+falas
+# Cartão novo para o V.A.L.D.I.R., 1957: os números das salas estão na planta do saguão
+saltar 1957
+esperar 1.5
+ir -8.2 -6.6 0.3
+olhar -6.72 1.0 -6.6
+usar Usar perfuradora
+esperar 1
+tecla Right Right Right
+cartao 9 9
+conferir card 154
+conferir modo 2
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+conferir card 0
+conferir prog 102
+falas
+ir 6.9 4.4 0.3
+olhar 6.86 1.74 5.8
+usar Ver planta
+foto planta_da_casa
+ir -8.2 -6.6 0.3
+olhar -6.72 1.0 -6.6
+usar Usar perfuradora
+esperar 1
+cartao 6 2
+conferir card 99
+foto cartao
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+conferir prog 98
+falas
+ir -14.2 -11.4 0.4
 saltar 2240
 esperar 1.5
 olhar -15.6 1.2 -12.4
@@ -325,22 +372,65 @@ olhar 5.22 0.8 -0.82
 usar Cápsula
 conferir cell 2
 foto capsula_1957
-# Pistas dos anéis: uma por época, na sala do Cronotron
+# A máquina montada em 1957, no repouso, e o que sobrou dela depois
 ir 3.4 -6.4 0.3
 olhar 4.4 1.3 -7.0
 usar Examinar planta
 saltar 2089
 esperar 1
 ir 4.4 -9.3 0.4
-olhar 5.8 2.4 -9.3
-usar Examinar marca
-foto anel_beta
+olhar 5.8 1.2 -9.3
+usar Examinar sombra
+foto sombra
 saltar 2240
 esperar 1
 ir -4.4 -9.3 0.4
 olhar -5.8 2.4 -9.3
 usar Examinar fungos
-foto anel_gama
+foto fungos
+saltar 1957
+esperar 1
+ir 0 -5.6 0.3
+olhar 0 3.35 -12.2
+foto aneis_repouso
+# Requisição da junta: primeiro sem carimbo, depois certa
+ir -2.95 -2.75 0.2
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar 1
+requisicao 2 2 0
+conferir pedido 275
+tecla Escape
+saltar 1977
+esperar 1.5
+ir -4.42 -2.7 0.2
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+foto resposta_sem_carimbo
+tecla Escape
+ir -2.95 -2.75 0.2
+saltar 1957
+esperar 1.5
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar 1
+requisicao 2 2 1
+conferir pedido 339
+foto requisicao
+tecla Escape
+saltar 1977
+esperar 1.5
+ir -4.42 -2.7 0.2
+olhar -4.42 1.72 -3.6
+usar Ver corresp
+foto resposta
+tecla Escape
+ir -7.9 10.3 0.3
+olhar -6.72 0.98 10.3
+usar Abrir encomenda
+conferir junta 3
+foto junta
+ir -2 3 0.4
 saltar 1957
 esperar 1
 # Porta blindada: entrar em 1957, abrir por dentro em 1977
@@ -380,6 +470,12 @@ olhar -5.68 0.88 -15.8
 usar Girar volante C
 conferir valves 4
 esperar 2
+conferir luzes 7
+foto vacuo_vazando
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 5
+esperar 3
 foto vacuo
 conferir luzes 6
 # Mesa de comando e botão vermelho no borne errado
@@ -406,7 +502,7 @@ ir 0 -6.4 0.3
 olhar 0 1 -7.6
 usar Console
 esperar 1
-aneis 4 11 5
+aneis 10 7 9
 hora 47
 alavancas 3 1 4 2
 conferir levers 3142
@@ -426,7 +522,7 @@ ir 0 -6.4 0.3
 olhar 0 1 -7.6
 usar Console
 esperar 1
-aneis 8 11 5
+aneis 10 5 9
 hora 52
 alavancas 2 4 1 3
 foto console

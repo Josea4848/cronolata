@@ -39,10 +39,12 @@ static const Film FILMS[FM_N] = {
         {SH_CENA, {2.6f, 1.25f, 3.2f}, {2.6f, 1.25f, 3.2f}, {-2, 1.4f, 5.8f}, {1.2f, 1.4f, 6.4f}, .95f, 5.6f, "V.A.L.D.I.R.", "O Dr. Ferraz saiu para tomar um ar. Esqueceu o chapéu.", hms(23, 18, 5)},
         {SH_CENA, {-7.2f, 1.25f, -1.8f}, {-9.6f, 1.25f, -2.4f}, {-12, 1.4f, -4}, {-12, 1.3f, -4}, .90f, 6.0f, "V.A.L.D.I.R.", "A Dra. Íris desceu. Pediu que eu não fosse atrás. Eu obedeci. Ainda penso nisso.", hms(23, 36, 40)},
         {SH_CENA, {1.6f, 1.25f, 1.2f}, {1.2f, 1.25f, 2.2f}, {0, 1.5f, 6}, {.4f, 1.5f, 12}, .95f, 5.6f, "V.A.L.D.I.R.", "O seu Tião passou com a lata. Disse que voltava antes de sair.", hms(23, 45, 10)},
-        {SH_CENA, {-1.6f, 1.35f, 1.0f}, {-2.2f, 1.45f, .2f}, {-3.4f, 3.3f, -3.85f}, {-3.4f, 3.35f, -3.85f}, .42f, 6.6f, "V.A.L.D.I.R.", "Fiquei olhando o relógio da parede. Nós dois nunca concordamos.", hms(23, 52, 0)},
-        {SH_CLARAO, {-2.2f, 1.45f, .2f}, {-2.2f, 1.45f, .2f}, {-3.4f, 3.35f, -3.85f}, {-3.4f, 3.35f, -3.85f}, .42f, 4.4f, "", "", hms(23, 52, 6)},
-        {SH_NADA, {}, {}, {}, {}, 1, 5.6f, "V.A.L.D.I.R.", "Depois disso ficou silêncio. Continuei gravando, por via das dúvidas.", hms(23, 52, 11)}}},
+        {SH_CENA, {-1.6f, 1.35f, 1.0f}, {-2.2f, 1.45f, .2f}, {-3.4f, 3.3f, -3.85f}, {-3.4f, 3.35f, -3.85f}, .42f, 6.6f, "V.A.L.D.I.R.", "Fiquei olhando o relógio da parede. Nós dois nunca concordamos.", hms(23, 48, 30)},
+        {SH_CLARAO, {-2.2f, 1.45f, .2f}, {-2.2f, 1.45f, .2f}, {-3.4f, 3.35f, -3.85f}, {-3.4f, 3.35f, -3.85f}, .42f, 4.4f, "", ""},
+        {SH_NADA, {}, {}, {}, {}, 1, 5.6f, "V.A.L.D.I.R.", "Depois disso ficou silêncio. Nem a hora eu consegui guardar. Continuei gravando, por via das dúvidas."}}},
 };
+// Que horas os relógios da parede marcam no plano que está passando. O do robô é o certo; os da casa atrasam cinco minutos.
+float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
 void Game::startFilm(int id) {
     s.films |= 1 << id; save(); film = id; shot = 0; shotT = 0; lines.clear(); raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); const Shot& q = FILMS[id].s[0]; if (q.kind != SH_CARTAZ && *q.text) A.voice(std::min(20, utf8len(q.text) / 4 + 2), FILMS[id].look == 2 ? .84f : .94f);
@@ -75,7 +77,7 @@ void Game::drawFilm() {
         const float tk = std::floor(time * 18); auto h = [&](float a) { return hash21((int)tk, (int)a); }; for (int i = 0; i < 2; i++) if (h(i + 3) > .5f) d.rect(h(i + 9) * vw, 0, h(i + 9) * vw + 2, 1080, W0, .16f); for (int i = 0; i < 3; i++) if (h(i + 20) > .55f) d.dot(h(i + 30) * vw, h(i + 40) * 1080, 2 + 5 * h(i + 50), {.02f, .02f, .02f});
         if (q.kind == SH_CARTAZ && shot == 0 && shotT < .5f) d.circle(cx, 540, 300, 6, W0);
     } else {
-        const int sec = q.n + (int)shotT; char b[64]; snprintf(b, 64, "%02d:%02d:%02d", sec / 3600, sec / 60 % 60, q.kind == SH_CLARAO ? 6 : sec % 60); const vec3 g{.62f, 1, .90f}; const bool boom = q.kind == SH_CLARAO; const vec3 c = boom ? vec3{.03f, .10f, .08f} : g; d.term = true; d.text(110, 84, 40, "OLHO 1", c, 0, 1); d.text(vw - 110, 84, 40, "16/05/1977", c, 2, 1); d.text(vw - 110, 132, 56, b, c, 2, 1); if (std::fmod(time, 1.f) < .6f) d.dot(92, 108, 9, boom ? c : vec3{1, .3f, .2f}); d.term = false;
+        const int sec = q.n + (int)shotT; char b[64]; snprintf(b, 64, "%02d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60); if (!q.n) snprintf(b, 64, "--:--:--"); const vec3 g{.62f, 1, .90f}; const bool boom = q.kind == SH_CLARAO; const vec3 c = boom ? vec3{.03f, .10f, .08f} : g; d.term = true; d.text(110, 84, 40, "OLHO 1", c, 0, 1); d.text(vw - 110, 84, 40, "16/05/1977", c, 2, 1); d.text(vw - 110, 132, 56, b, c, 2, 1); if (std::fmod(time, 1.f) < .6f) d.dot(92, 108, 9, boom ? c : vec3{1, .3f, .2f}); d.term = false;
         if (q.kind == SH_NADA) for (int i = 0; i < 160; i++) { const float u = hash21(i, (int)(time * 30)), v2 = hash21(i + 500, (int)(time * 30) + 7); d.rect(u * vw, v2 * 1080, u * vw + 30 * hash21(i, 3) + 4, v2 * 1080 + 3, g, .10f + .16f * hash21(i, 11)); } d.line(cx - 26, 540, cx - 8, 540, 2, c); d.line(cx + 8, 540, cx + 26, 540, 2, c); d.line(cx, 514, cx, 532, 2, c); d.line(cx, 548, cx, 566, 2, c);
     }
     if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); for (auto& l : w) { d.text(cx, y, 34, l, W0, 1, on); y += 46; } }

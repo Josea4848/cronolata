@@ -1,4 +1,4 @@
-// Puzzles ligados ao Cronotron: fusível, gaveteiro, borne do botão vermelho, vácuo, console e a parada.
+// Puzzles: fusível, gaveteiro, borne do botão vermelho, vácuo, requisição, cartão do V.A.L.D.I.R., relógios, console e a parada.
 #include "panel.hpp"
 #include "archive.hpp"
 #include "props.hpp"
@@ -14,15 +14,57 @@ void Game::usePuzzle(const Interact& a) {
         if (s.fuseIn) say("", "O fusível novo está firme no lugar."); else if (!s.fuse) say("", LOOKS[K_FUSIVEL77]);
         else if (s.fuse == 2) { s.fuse = 0; s.fuseIn = 1; A.play(S_LEVER); A.play(S_HUM, .5f); say("", "Encaixou. O vidro continua claro."); changed(); }
         else { const bool weak = s.fuse == 1; s.fuse = 0; A.play(S_SPARK); A.play(S_ERR, .4f); shake = std::max(shake, .3f); say("", weak ? "O de 5 amperes pisca uma vez e fica preto na sua mão." : "O de 30 amperes aguenta. Quem não aguenta é a fiação: cheiro de queimado na parede. Você arranca depressa, e ele vai para o lixo."); changed(); } break;
-    case A_VALVE: s.valves ^= 1 << a.arg; A.play(S_RATCHET, .8f, .8f); A.play(S_HISS, .5f); save(); break;
+    case A_VALVE: s.valves ^= 1 << a.arg; A.play(S_RATCHET, .8f, .8f); A.play(S_HISS, .5f); if (a.arg == 2 && s.valves & 4 && s.junta != State::JUNTA_OK) { A.play(S_HISS, .9f, 1.3f); say("", "O ponteiro sobe um dedo, assobia por baixo e desiste."); } save(); break;
+    case A_PUMP: usePump(a.arg); break;
+    case A_PARCEL: if (s.junta == State::JUNTA_OK) { say("", "Outra junta. Esta pode ficar de reserva por mais vinte anos."); A.play(S_UI, .4f); break; } s.junta = pedMat(s.pedido) + 1; s.pedido += PED_PEGO; A.play(S_PICK); notify(MATERIAL[s.junta - 1]); say("", "No fundo do caixote, um bilhete: \"favor devolver a palha\"."); changed(); break;
+    case A_VISTO: if (s.visto) { say("", "Continua uma pilha. As que você pegou não fizeram falta."); A.play(S_UI, .4f); break; } s.visto = 1; A.play(S_PAGE); notify("Requisições assinadas"); say("", "Requisições em branco, todas já assinadas pelo Dr. Ferraz. Ele assina a semana inteira na segunda, sem ler. Você leva algumas."); changed(); break;
     case A_SCRAM: pressButton(); break;
     default: break;
     }
 }
+// A junta entre os flanges de cada bomba, em 1977. Só a da C acabou, e só a J-14 serve nela.
+void Game::usePump(int k) {
+    if (k < 2) { say("", "Borracha de vinte anos, ainda firme. Esta envelheceu bem."); A.play(S_UI, .4f); return; } if (s.junta == State::JUNTA_OK) { say("", "A junta nova abraçou o cano."); A.play(S_UI, .4f); return; }
+    if (!s.junta) { say("", "A borracha virou farelo. A plaqueta também não ajuda: a ferrugem chegou antes."); A.play(S_UI, .4f); return; }
+    if (s.junta == State::JUNTA_C) { s.junta = State::JUNTA_OK; A.play(S_RATCHET); A.play(S_LEVER, .6f); say("", "Entrou justa. Seis parafusos, e nenhum sobrou."); changed(); return; }
+    A.play(S_CLINK); A.play(S_ERR, .3f); say("", s.junta < State::JUNTA_C ? "Pequena. Dança entre os flanges, dá até para ver o outro lado." : "Grande. Sobra borracha para fora, e nenhum parafuso passa.");
+}
+// Resposta do almoxarifado em 1977 ao que foi pedido em 1957. Reclama de uma coisa por vez, como todo almoxarifado.
+std::string Game::reply() const {
+    const int p = s.pedido; if (!p) return "Nada consta."; const std::string h = std::string("Pedido: ") + MATERIAL[pedMat(p)] + ". Entregar em: " + SETOR[pedSet(p)] + ".\n";
+    if (pedMat(p) == 4) return h + "Atendido em onze minutos, sem carimbo, sem visto e sem fila. Café não se discute."; if (pedMat(p) == 5) return h + "Atendido em 1957. Vieram todos presos uns nos outros. Ninguém conseguiu soltar um só, e a corrente hoje vai até a estufa.";
+    switch (pedCar(p)) { case 0: return h + "Devolvido. Pedido sem carimbo é carta, e carta é com a Neide."; case 2: return h + "Incluído na fila dos urgentes. Posição atual: 212. O que não é urgente a gente entrega na hora, porque não tem fila."; case 3: return h + "Voltamos no dia seguinte, como mandava o carimbo. No dia seguinte o carimbo dizia a mesma coisa. Voltamos todo dia por três anos. Arquivado em 1960."; default: break; }
+    if (!((p - 1) & PED_VISTO)) return h + "Aprovado por quem? Sem o visto do diretor, isto é só um papel com uma opinião.";
+    switch (pedSet(p)) { case 0: return h + "Entregue em 1958. A recepção informa que serve muito bem de descanso de xícara."; case 1: return h + "1958: aguarda verba.\n1964: aguarda verba.\n1970: aguarda verba.\n1976: aguarda verba. O laboratório pergunta se pode ao menos aguardar sentado."; case 3: return h + "Entregue em 1958. O Dr. Ferraz mandou emoldurar e quis saber de que congresso era."; case 4: return h + "Entregue em 1958. O seu Jurandir plantou. Não pegou."; default: break; }
+    return h + "Entregue em março de 1971. O almoxarifado se orgulha: catorze anos, e a previsão era de vinte.";
+}
+std::string Game::noteBody(int id) const {
+    if (id == N_RESPOSTA) return reply(); if (id != N_VALDIR40 || !cardOk(s.prog)) return NOTES[id].body;
+    const std::string did = s.prog == 0x66 ? "Reguei o carro." : s.wet() ? "Completei a água do tanque da doutora, até o risco. Entro por um buraco no entulho que é do meu tamanho. Fui eu que fiz." : std::string(taskDid(s.prog)) + " " + ROOMS[s.prog & 15] + ".";
+    return "Dia 103.369 de espera. " + did + " Conversei com as plantas. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo.";
+}
+
+// ---- Relógios e rádio ----
+// Que horas a parede marca, em minutos. Todos os relógios da casa seguem o pêndulo da diretoria, que atrasa cinco minutos.
+float Game::clockMin(int e) const { if (e == E77) { const float f = mode == G_FILM ? filmClock() : -1; return f >= 0 ? f : 23 * 60 + 47; } return 9 * 60 + 15 + std::floor(s.time / 60); }
+static std::string spoken(int m) {  // "nove horas e vinte minutos"
+    static const char* const U[20] = {"", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"}; static const char* const T[6] = {"", "", "vinte", "trinta", "quarenta", "cinquenta"};
+    auto n = [&](int v, bool fem) { std::string a = v < 20 ? "" : T[v / 10], b; const int u = v < 20 ? v : v % 10; b = fem && u == 1 ? "uma" : fem && u == 2 ? "duas" : U[u]; return a.empty() ? b : b.empty() ? a : a + " e " + b; };
+    const int h = m / 60 % 24, q = m % 60; std::string r = h ? n(h, true) + (h == 1 ? " hora" : " horas") : "zero hora"; if (!q) return r + " em ponto"; return r + " e " + n(q, false) + (q == 1 ? " minuto" : " minutos");
+}
+// O rádio da recepção em 1957: a estação da casa, a Rádio Relógio, um jogo e o silêncio.
+void Game::turnDial() {
+    dial = (dial + 1) % 4; radioOn = dial == 1; lines.clear(); A.play(S_DIAL); A.play(S_STATIC, .6f);
+    if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café entrou no Brasil escondido em um buquê de flores."); say("RÁDIO RELÓGIO", "Hora certa do Observatório Nacional: " + spoken((int)clockMin(E57) + 5) + "."); A.play(S_OK, .3f, 1.4f); }
+    else if (dial == 3) say("LOCUTOR ESPORTIVO", "Zero a zero, minha gente, e o goleiro já está lendo o jornal!"); else say("", "Rádio desligado.");
+}
+void Game::safeRest() { safe[0] = 31; safe[1] = 65; safe[2] = SAFE_CODE[2]; }  // como o Dr. Ferraz deixa os discos: o terceiro ele nunca tira do lugar
+
 void Game::puzzleItems(int e, std::vector<DynItem>& o) {
     const vec4 ag = er[e].w.look.age;
+    if (e == E57 || e == E77 || e == EFIM) { const float m = clockMin(e) + (e == E77 && mode != G_FILM ? .10f * std::sin(time * 9) * (std::sin(time * 1.7f) > .4f) : 0); for (const ClockSpot& c : CLOCK_AT) { const mat4 M = onWall(c.p, c.n) * scale({c.r, c.r, c.r}); o.push_back({&part[P_HOURH], M * rotZ(-m / 60 * PI / 6), ag, 1, false}); o.push_back({&part[P_MINH], M * rotZ(-m * PI / 30), ag, 1, false}); } }
     if (e == E57 || e == E77 || e == EFIM) for (int k = 0; k < 3; k++) {  // três manômetros do vácuo e os volantes
-        const bool ok = (s.valves >> k & 1) == (k == 2); const float want = e == E57 ? -1.75f : e == EFIM || ok || s.done ? -.42f + .02f * std::sin(time * 3 + k) : 1.28f + .05f * std::sin(time * 17 + k * 2) * std::sin(time * 5.3f), wh = e == E77 ? (s.valves >> k & 1) * 4.2f : 0;
+        const bool open = (s.valves >> k & 1) == (k == 2), leak = k == 2 && s.junta != State::JUNTA_OK, ok = open && !leak; const float want = e == E57 ? -1.75f : e == EFIM || ok || s.done ? -.42f + .02f * std::sin(time * 3 + k) : open ? .98f + .13f * std::sin(time * 11) * std::sin(time * 3.7f) : 1.28f + .05f * std::sin(time * 17 + k * 2) * std::sin(time * 5.3f), wh = e == E77 ? (s.valves >> k & 1) * 4.2f : 0;
         if (e == E77) { needle[k] = damp(needle[k], want, 1.6f, dt); wheelA[k] = damp(wheelA[k], wh, 5, dt); } const mat4 M = onWall({-5.85f, 1.42f, -14.0f - k * .9f}, {1, 0, 0});
         o.push_back({&part[P_NEEDLE], M * translate({0, 0, .083f}) * rotZ(-(e == E77 ? needle[k] : want)), ag, 1, false}); o.push_back({&part[P_HANDWHEEL], M * translate({0, -.54f, .17f}) * rotZ(-(e == E77 ? wheelA[k] : 0)), ag, 1, true});
     }
@@ -60,7 +102,7 @@ static void fuseIcon(Draw2D& d, float x, float y, int amp, bool on) {  // cartuc
 }
 bool Game::drawNewStation(int st, bool live) {
     Draw2D& d = d1; const int cur = live ? cursor : -1; const bool say = live && stMsgT > 0, bad = say && stMsg[0] == '!'; const std::string m = !say ? "" : bad ? stMsg.substr(1) : stMsg;
-    if (st == ST_CONSOLE) { drawConsole(live); return true; }
+    if (st == ST_CONSOLE) { drawConsole(live); return true; } if (st == ST_FORM) { drawForm(live); return true; } if (st == ST_PUNCH) { drawPunch(live); return true; }
     if (st == ST_DRAWERS) {
         board(d, {.27f, .37f, .31f}); if (live && tpage == 1) { d.rect(40, 36, 792, 480, PAP2); d.rect(48, 44, 784, 472, {.34f, .22f, .13f}); d.rect(48, 44, 784, 104, PAP); d.text(416, 50, 40, "FUSÍVEIS", IK, 1, 1, true); for (int i = 0; i < 3; i++) fuseIcon(d, 168 + i * 248.f, 262, FUSE_A[i], i == cur); }
         else for (int i = 0; i < DW_N; i++) {
@@ -90,6 +132,24 @@ void Game::drawConsole(bool live) {
     for (int k = 0; k < 4; k++) { const float x = 500 + k * 88.f; const bool dn = leverDown(s.levers, k), on = cur == 4 + k; if (on) d.rect(x - 38, 344, x + 38, 566, SEL); d.rect(x - 32, 350, x + 32, 560, {.24f, .19f, .16f}); d.dot(x, 370, 11, BR2); d.dot(x, 370, 8, {.30f, .95f, .40f}); d.dot(x - 2, 367, 3, {.85f, 1, .85f}); d.rect(x - 7, 392, x + 7, 526, BAK); const float y = dn ? 508.f : 408.f; d.line(x, 459, x, y, 11, BR); d.dot(x, y, 19, BR2); d.dot(x, y, 16, EN_RED); d.dot(x - 5, y - 5, 5, {1, .60f, .50f}); d.text(x, 531, 18, LEVER[k], PAP, 1); }
 }
 
+// Requisição de material: três campos para escolher, o visto que se tem ou não, e o tubo.
+void Game::drawForm(bool live) {
+    Draw2D& d = d1; const int cur = live ? cursor : -1; const vec3 BL{.12f, .18f, .42f}; d.rect(0, 0, 832, 624, PAP); d.frame(16, 16, 816, 608, 3, IK); d.text(44, 28, 36, "REQUISIÇÃO DE MATERIAL", IK, 0, 1, true); d.text(788, 36, 24, "nº 0412", EN_RED, 2); d.rect(16, 86, 816, 89, IK); d.text(44, 100, 23, "Uma via. Vai pelo tubo. A resposta fica no escaninho da recepção,", IK2); d.text(44, 130, 23, "quando houver resposta.", IK2);
+    static const char* const LB[4] = {"MATERIAL", "ENTREGAR EM", "CARIMBO", "VISTO DO DIRETOR"}; for (int i = 0; i < 4; i++) {
+        const float y = 176 + i * 78.f; const bool on = i == cur && i < 3; if (on) d.rect(268, y + 4, 792, y + 70, SEL, .55f); d.text(44, y + 22, 22, LB[i], IK2); d.rect(276, y + 64, 784, y + 66, IK); if (on) d.text(286, y + 14, 34, "◄", EN_RED), d.text(774, y + 14, 34, "►", EN_RED, 2); if (i == 0) d.text(530, y + 14, 34, MATERIAL[form[0]], BL, 1); if (i == 1) d.text(530, y + 14, 34, SETOR[form[1]], BL, 1);
+        if (i == 2) { if (form[2]) { const float w = textWidth(fontUi(), CARIMBO[form[2]], 34) / 2 + 16; d.frame(530 - w, y + 8, 530 + w, y + 58, 4, EN_RED); d.text(530, y + 13, 34, CARIMBO[form[2]], EN_RED, 1); } else d.text(530, y + 20, 25, "sem carimbo", IK2 * 1.2f, 1); }
+        if (i == 3) { if (s.visto) { vec2 o{430, y + 46}; for (int k = 1; k <= 60; k++) { const float t = k / 60.f; const vec2 q{430 + 210 * t + 10 * std::sin(t * 40), y + 40 - 20 * std::sin(t * 23) * (1 - t * .6f)}; d.line(o.x, o.y, q.x, q.y, 3, BL); o = q; } d.line(420, y + 56, 660, y + 48, 2.5f, BL); } else d.text(530, y + 20, 25, "em branco", IK2 * 1.2f, 1); }
+    }
+    d.rect(236, 500, 596, 556, cur == 3 ? SEL : BR2); d.rect(241, 505, 591, 551, cur == 3 ? SEL : BR); d.text(416, 508, 30, "Mandar pelo tubo", IK, 1); if (live && stMsgT > 0) { d.rect(140, 494, 692, 562, EN_TEAL); d.text(416, 508, 28, stMsg, PAP, 1); } if (live) d.text(416, 570, 21, hintText("[SETAS] escolher · [ENTER] confirmar · [ESC] sair"), IK2, 1);
+}
+// Perfuradora: em cima, os cartões antigos, com a ordem datilografada; embaixo, o cartão em branco. As duas fileiras de furos ficam alinhadas.
+void Game::drawPunch(bool live) {
+    Draw2D& d = d1; const int cur = live ? cursor : -1; board(d, {.13f, .27f, .27f}); d.text(416, 18, 26, "CARTÕES DO V.A.L.D.I.R.", PAP, 1, 1, true); const vec3 CD{.93f, .86f, .66f};
+    auto card = [&](float y0, float y1, float yh, int code, bool keys) { d.rect(150, y0, 712, y1, CD); d.rect(120, y0 + 30, 150, y1, CD); for (int i = 0; i < 15; i++) d.line(120 + i * 2.f, y0 + 30 - i * 2.f, 152, y0 + 30 - i * 2.f, 2.4f, CD); for (int k = 0; k < 8; k++) { const float x = 266 + k % 4 * 100.f, y = yh + k / 4 * 72.f; const bool h = code >> (7 - k) & 1; if (keys && cur == 1 + k) d.dot(x, y, 35, SEL); if (h) { d.rect(x - 13, y - 24, x + 13, y + 24, {.03f, .05f, .05f}); d.rect(x - 13, y - 24, x + 13, y - 20, {0, 0, 0}); } else d.frame(x - 13, y - 24, x + 13, y + 24, 2, CD * .72f); } };
+    if (cur == 0) d.rect(112, 58, 720, 298, SEL); card(66, 290, 168, CARDS[deck].code, false); d.text(190, 82, 32, CARDS[deck].task, IK, 0, .9f); d.text(690, 82, 32, CARDS[deck].room, IK, 2, .9f); d.text(690, 252, 20, num(deck + 1) + " de 5", IK2, 2); d.text(74, 152, 44, "◄", cur == 0 ? SEL : PAP, 1); d.text(758, 152, 44, "►", cur == 0 ? SEL : PAP, 1);
+    card(318, 496, 376, punch, true); d.rect(226, 512, 606, 566, cur == 9 ? SEL : BR2); d.rect(231, 517, 601, 561, cur == 9 ? SEL : BR); d.text(416, 520, 28, "Perfurar e retirar", IK, 1); if (live && stMsgT > 0) { d.rect(180, 506, 652, 570, EN_RED); d.text(416, 520, 27, stMsg, PAP, 1); } if (live) d.text(416, 578, 21, hintText("[SETAS] mover · [ENTER] marcar furo · [ESC] sair"), PAP, 1);
+}
+
 // ---- Teclas dos painéis novos ----
 bool Game::newStationKey(SDL_Scancode k) {
     const bool up = k == SDL_SCANCODE_UP || k == SDL_SCANCODE_W, dn = k == SDL_SCANCODE_DOWN || k == SDL_SCANCODE_S, lf = k == SDL_SCANCODE_LEFT || k == SDL_SCANCODE_A, rt = k == SDL_SCANCODE_RIGHT || k == SDL_SCANCODE_D, ok = k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_KP_ENTER || k == SDL_SCANCODE_SPACE || k == SDL_SCANCODE_E;
@@ -102,11 +162,20 @@ bool Game::newStationKey(SDL_Scancode k) {
         const int o = cursor; if (lf || up) cursor = (cursor + 5) % 6; if (rt || dn) cursor = (cursor + 1) % 6; if (o != cursor) A.play(S_KEY, .7f); if (!ok) return true;
         if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; A.play(S_CLINK); msg("Solto"); } else if (!s.wire && !s.relay) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;
     }
+    if (station == ST_FORM) {
+        static const int N[3] = {6, 5, 4}; if (up) cursor = (cursor + 3) % 4; if (dn) cursor = (cursor + 1) % 4; if (up || dn) A.play(S_KEY, .7f); if ((lf || rt) && cursor < 3) { form[cursor] = (form[cursor] + (rt ? 1 : N[cursor] - 1)) % N[cursor]; A.play(cursor == 2 ? S_STAMP : S_PENCIL, .6f); facesDirty = true; } if (!ok) return true; if (cursor < 3) { cursor++; A.play(S_KEY); return true; }
+        s.pedido = 1 + form[0] + form[1] * 8 + form[2] * 64 + (s.visto ? PED_VISTO : 0); A.play(S_WHOOSH); msg("Fuuup. O tubo engoliu o papel."); changed(); return true;
+    }
+    if (station == ST_PUNCH) {
+        int row = cursor == 0 ? 0 : cursor == 9 ? 3 : cursor <= 4 ? 1 : 2, col_ = row == 1 || row == 2 ? (cursor - 1) % 4 : 0; const int o = cursor; if (up || dn) { row = (row + (dn ? 1 : 3)) % 4; cursor = row == 0 ? 0 : row == 3 ? 9 : (row - 1) * 4 + 1 + col_; } if (o != cursor) A.play(S_KEY, .7f);
+        if (lf || rt) { if (row == 0) { deck = (deck + (rt ? 1 : 4)) % 5; A.play(S_PAGE, .7f); facesDirty = true; } else if (row < 3) { cursor = (row - 1) * 4 + 1 + (col_ + (rt ? 1 : 3)) % 4; A.play(S_KEY, .7f); } } if (!ok) return true;
+        if (cursor == 0) { deck = (deck + 1) % 5; A.play(S_PAGE, .7f); facesDirty = true; } else if (cursor < 9) { punch ^= 1 << (8 - cursor); A.play(S_CLICK); facesDirty = true; } else if (!punch) { A.play(S_ERR, .6f); msg("Sem furo nenhum. A máquina devolveu."); } else { s.card = 1 + punch; A.play(S_STAMP); A.play(S_RATCHET, .6f, 1.4f); notify("Cartão perfurado"); setMode(G_PLAY); changed(); } return true;
+    }
     if (station != ST_DRAWERS) return false;
     if (tpage == 1) { const int o = cursor; if (lf || up) cursor = (cursor + 2) % 3; if (rt || dn) cursor = (cursor + 1) % 3; if (o != cursor) A.play(S_KEY, .7f); if (ok) { s.fuse = cursor + 1; A.play(S_PICK); msg("Fusível de " + std::to_string(FUSE_A[cursor]) + " amperes"); notify("Fusível de " + std::to_string(FUSE_A[cursor]) + " A"); tpage = 0; cursor = DW_FUSE; changed(); } return true; }
     if (up) cursor = (cursor + DW_N - 4) % DW_N; if (dn) cursor = (cursor + 4) % DW_N; if (lf) cursor = cursor / 4 * 4 + (cursor + 3) % 4; if (rt) cursor = cursor / 4 * 4 + (cursor + 1) % 4; if (up || dn || lf || rt) { tpage = 0; A.play(S_KEY, .7f); } if (!ok) return true;
     const DrawerText& q = DRAWERS[cursor]; const bool old = s.era != E57; A.play(S_DRAWER); tpage = 2; if (!old && cursor == DW_FUSE) { tpage = 1; cursor = 0; stMsgT = 0; return true; }
     if (!old && cursor == DW_WIRE) { if (s.wire || s.relay) msg("Só o carretel. O fio está com você, ou onde você o deixou."); else { s.wire = 1; A.play(S_PICK); msg("Dois metros de fio vermelho, grosso. Era o fim do carretel."); notify("Pedaço de fio"); changed(); } return true; }
-    if (old && cursor == DW_GUARDA && !s.cart40) { s.cart40 = 1; setMode(G_PLAY); insertCart(); notify("Cartucho temporal: 2240"); changed(); return true; }
+    if (old && cursor == DW_GUARDA && !s.cart40) { s.cart40 = 1; setMode(G_PLAY); insertCart(E40); notify("Cartucho temporal: 2240"); changed(); return true; }
     msg(old ? q.y77 : q.y57); return true;
 }

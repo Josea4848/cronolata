@@ -161,7 +161,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/world.cpp` | constrói o lugar em cada época, a partir do estado do jogo |
 | `src/story.hpp` | todos os textos, papéis e falas |
 | `src/game.cpp` | regras, movimento, saltos |
-| `src/puzzle.cpp`, `src/panel.hpp` | aparelhos do Cronotron: gaveteiro, bornes, fusível, vácuo, mesa de comando e botão vermelho |
+| `src/puzzle.cpp`, `src/panel.hpp` | aparelhos e puzzles: gaveteiro, bornes, fusível, vácuo, requisição, cartões, relógios, mesa de comando e botão vermelho |
 | `src/films.cpp` | fitas de áudio, roteiro dos filmes e o arquivo da Lata |
 | `src/archive.cpp`, `src/archive.hpp` | onde ficam papéis, fitas e projetores; os modelos deles |
 | `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
@@ -212,6 +212,8 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 (cada muda em cada época do canteiro, as páginas do livro de plantas e saves antigos).
 `tests/salas.txt` mira e usa cada objeto que se examina ou liga, nas cinco versões do lugar, e confere que ele responde e que o cano da oficina barra a passagem.
 `tests/arquivo.txt` abre papéis, fitas e filmes pelo arquivo da Lata, usa os painéis novos com o mouse e carrega um save antigo.
+`tests/ordem.txt` joga em outra ordem (2240 antes de 1977, com os dois cartuchos de uma vez) e erra de propósito.
+`tests/guiche.txt` faz todos os pedidos possíveis no guichê da recepção, testa as juntas erradas e usa os dois painéis com o mouse.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
 ```bash
