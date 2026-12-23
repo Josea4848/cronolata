@@ -235,7 +235,7 @@ void Game::dynList(int e, std::vector<DynItem>& o) {
     // Nenhuma porta entra na parede: as de correr andam na frente dela, as de enrolar somem na caixa (Build::slideTrack e rollBox) e a da diretoria gira para dentro da sala
     auto slide = [&](const mat4& M) { add(P_DOOR, M * scale({1.05f, 1, 1})); add(P_HANGER, M); }; auto roll = [&](const mat4& M, float up) { for (int i = 0; i < 13; i++) { const float y = .1f + i * .2f + up; if (y < 2.82f) add(i ? P_SLAT : P_SLATLOW, M * T(0, y, 0)); } };
     if (e != E89) { slide(T(-12 + lab * 2.04f, 0, -4.30f)); if (e == E77) roll(T(-12, 0, 6.24f), ez(an[AN_OFI]) * 2.5f); else slide(T(-14.04f, 0, 6.30f) * rotY(PI)); }
-    if (e == E77) roll(T(8, 0, -4.24f) * scale({.8f, 1, 1}), 0); else { const float t = e == EFIM ? 1 : e == E57 ? ez(an[AN_DIR]) : 0; add(P_DOOR, T(7.222f, 0, -4.195f) * rotY(t * 1.7f) * T(.777f, 0, .055f) * rotY(PI) * scale({.785f, .96f, 1})); }
+    if (e == E77) roll(T(8, 0, -4.24f) * scale({.8f, 1, 1}), 0); else { const float t = e == EFIM ? 1 : e == E57 ? ez(an[AN_DIR]) : 0; const mat4 M = translate(HINGE) * rotY(t * 1.7f); add(P_HINGE, M); add(P_DOOR, M * T(.782f, 0, .042f) * rotY(PI) * scale({.785f, .96f, 1})); }
     if (e == E57 || e == E77 || e == EFIM) { float t = ez(an[AN_ENT]) * .875f; add(P_GLASSDOOR, T(.555f + t, .01f, 5.90f), 1, false); add(P_GLASSDOOR, T(-.555f - t, .01f, 5.90f) * rotY(PI), 1, false); } else if (e == E40) { add(P_GLASSDOOR, T(-1.42f, .01f, 5.90f) * rotY(PI), 1, false); add(P_GLASSDOOR, T(1.30f, -.02f, 5.88f) * rotZ(-.05f), 1, false); }
     float bl = e == E57 || e == EFIM ? 1 : e == E77 ? ez(an[AN_BLAST]) : 0; add(P_BLAST, T(0, bl * 3.30f, -4.34f));  // na frente da parede, entre os trilhos (Build::core)
    

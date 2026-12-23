@@ -223,6 +223,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/final.txt` joga só o fim, com e sem `--controle`: objetivo, conversa, câmera saindo da usina, créditos e volta ao menu.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
+`tests/carro.txt`, com `--controle`, corre e pula contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
 ```bash
 ./cronolata --som som.wav
 ```

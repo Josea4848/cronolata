@@ -10,6 +10,9 @@ void Build::board(float k) { mat((n89 ? vec3{.60f, .55f, .48f} : n40 ? vec3{.50f
 void Build::solidRing(vec3 c, float yaw, float len, float wid, float h) {
     const float s = .40f; const int nl = (int)(len / s + .99f), nw = (int)(wid / s + .99f); const vec3 u{std::sin(yaw), 0, std::cos(yaw)}, v{std::cos(yaw), 0, -std::sin(yaw)};
     for (int i = 0; i < nl; i++) for (int j = 0; j < nw; j++) { if (i && j && i < nl - 1 && j < nw - 1) continue; const vec3 p = c + u * ((i / std::max(1.f, nl - 1.f) - .5f) * (len - s)) + v * ((j / std::max(1.f, nw - 1.f) - .5f) * (wid - s)); colC(p + vec3{0, h / 2, 0}, {s, h, s}); }
+    // Miolo: sem ele, quem pula o contorno (ou cai dentro num salto) atravessa a lataria
+    const float S = .9f, m = S * .71f; const int fl = std::max(2, (int)std::ceil((len - 2 * m) / S) + 1), fw = wid > 2 * m + .1f ? (int)std::ceil((wid - 2 * m) / S) + 1 : 1;
+    for (int i = 0; i < fl; i++) for (int j = 0; j < fw; j++) colC(c + u * ((i / (fl - 1.f) - .5f) * (len - 2 * m)) + v * (fw > 1 ? (j / (fw - 1.f) - .5f) * (wid - 2 * m) : 0) + vec3{0, h / 2, 0}, {S, h, S});
 }
 // Grade de barras verticais de a até b, com travessas; lost tira barras.
 void Build::grille2(vec3 a, vec3 b, float h, float step, float lost) {
@@ -68,7 +71,7 @@ void Build::garage() {
 void Build::carShow() {
     const vec3 c{8.6f, 0, 22.6f}; const float yaw = -2.45f, L = 5.3f, W = 2.7f; const vec3 u{std::sin(yaw), 0, std::cos(yaw)}, v{std::cos(yaw), 0, -std::sin(yaw)};
     push(translate(c) * rotY(yaw)); board(1.02f); rbox({0, .05f, 0}, {W, .14f, L}, .04f, 3); pop(); car(c + vec3{0, .12f, 0}, yaw, vec3{.20f, .56f, .58f} * (n77 ? .8f : 1.f), ruin);
-    if (!ruin) { std::vector<vec3> q; const float a = L / 2 + .17f, b = W / 2 + .17f; for (vec2 k : {vec2{-1, -1}, vec2{0, -1}, vec2{1, -1}, vec2{1, 1}, vec2{0, 1}, vec2{-1, 1}}) q.push_back(c + u * (k.x * a) + v * (k.y * b)); ropeLine(q, true); solidRing(c, yaw, L + .50f, W + .50f, 1.0f); } else solidRing(c, yaw, 4.7f, 1.9f, 1.3f);
+    if (!ruin) { std::vector<vec3> q; const float a = L / 2 + .17f, b = W / 2 + .17f; for (vec2 k : {vec2{-1, -1}, vec2{0, -1}, vec2{1, -1}, vec2{1, 1}, vec2{0, 1}, vec2{-1, 1}}) q.push_back(c + u * (k.x * a) + v * (k.y * b)); ropeLine(q, true); solidRing(c, yaw, L + .50f, W + .50f, 2.4f);  /* alto: ninguém pula para cima dele */ } else solidRing(c, yaw, 4.7f, 1.9f, 2.4f);
     const vec3 p = c + v * (W / 2 + .62f) + u * .9f; push(translate(p) * rotY(yaw + PI / 2)); board(); box({0, .40f, 0}, {.24f, .80f, .20f}, .01f); push(translate({0, .83f, .02f}) * rotX(-.65f)); mat(brass, M_BRASS, .3f, 1); box({0, 0, 0}, {.46f, .02f, .30f}, .004f); mat({.10f, .09f, .07f}, M_PAINT, .7f); for (int i = 0; i < 4; i++) box({i ? -.04f : 0, .012f, -.09f + i * .055f}, {i ? .30f : .36f, .002f, i ? .012f : .024f}, 0); pop(); pop(); colC(p + vec3{0, .45f, 0}, {.40f, .9f, .40f});
     look(n57 || fim ? K_CARRO57 : n77 ? K_CARRO77 : n89 ? K_CARRO89 : s.prog == 0x66 ? K_CARRO40 : K_CARRO40B, c + vec3{0, .8f, 0}, {4.2f, 1.6f, 4.2f}); if (n40 && s.prog == 0x66) { bush(c + vec3{0, .87f, -.1f}, .9f, T_FERN, {.55f, .95f, .45f}, 60); bush(c + vec3{.2f, .92f, .2f}, .7f, T_IPE, {1, .55f, .75f}, 26); }
 }
