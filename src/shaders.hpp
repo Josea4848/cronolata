@@ -245,7 +245,7 @@ void main(){ float d=texture(uD,uv).r; vec4 h=uInvVP*vec4(uv*2-1,max(d,1e-5),1);
     vec3 a=giA(p)*.10*uFogCol; a+=uSunCol*ph*uFog.z*sunVis(p,vec3(0),fract(rnd+float(i)*.37),1);
     for(int k=0;k<n;k++){ vec3 l; float at=lightAtt(k,p,true,l); if(at>.0005&&L[k].col.a>1.5) at*=lampVis(p,vec3(0),fract(rnd+float(i)*.37),1); if(at>.0005) a+=L[k].col.rgb*min(at,6.)*.055*uFog.w; }
     float e=exp(-de*dt); S+=T*a*(1.-e); T*=e; }
-  if(d>0.&&all>46.){ float e=exp(-(all-46.)*uFog.x*.42); S+=T*sky(normalize(vec3(rd.x,.03,rd.z)),false)*(1.-e); T*=e; }  // além do volume, a cor do horizonte
+  if(d>0.&&all>46.){ float e=exp(-(all-46.)*uFog.x*.42); S+=T*sky(normalize(vec3(rd.x,.012,rd.z)),false)*(1.-e); T*=e; }  // além do volume, a cor do horizonte, abaixo da serra mais baixa: mais alto, os vãos dela viram faixas no morro
   o=vec4(S,T); })";
 static const char* FS_FOGAPPLY = R"(
 in vec2 uv; out vec4 o; uniform sampler2D uFogT,uD; uniform float uNear;

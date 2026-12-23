@@ -38,3 +38,7 @@ No console, em 1977. Nada aqui diz se está certo antes de o botão vermelho ser
 16. **Botão vermelho.** Em qualquer uma das duas mesas de operação. O console só prepara; quem executa é o botão.
 
 Se falhar com tudo encaixado, as alavancas voltam e o painel de alarmes mostra o que estava errado: ANEL (os três juntos), DERIVA (hora) ou ECO (ordem das alavancas).
+
+## O fim
+
+Com tudo certo, a tela clareia e você aparece no 2089 consertado. O objetivo na tela pede uma conversa com o V.A.L.D.I.R., no saguão. Depois dela a câmera sai da usina, sobem os créditos e o jogo volta ao menu.

@@ -65,7 +65,7 @@ outra época entra rolando, em preto e branco, até a cor travar. Leva cerca de 
 
 ## Os puzzles e a história
 
-O jogo não tem lista de objetivos nem dá dicas. Na noite de 16 de maio de 1977 muita coisa falhou ao mesmo tempo, e cabe a
+O jogo não tem lista de objetivos nem dá dicas. O único aviso vem no fim, quando só falta uma conversa. Na noite de 16 de maio de 1977 muita coisa falhou ao mesmo tempo, e cabe a
 você descobrir o quê, por quê e em que época dá para consertar. A maior parte pode ser feita em qualquer ordem.
 
 O que se sabe do acidente está espalhado em papéis, cartazes, oito fitas de rolo e três filmes. Nem todo mundo conta a mesma
@@ -126,7 +126,7 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
 A saída do cartão perfurado pode ser pulada com E, Enter, Esc, um clique, A ou B. Um filme só fecha com Esc, o botão
-direito do mouse, B ou MENU.
+direito do mouse, B ou MENU. Os mesmos botões pulam a saída da câmera e os créditos no fim do jogo.
 
 O que você carrega aparece em uma barra embaixo da tela, sem precisar erguer a Lata.
 
@@ -220,6 +220,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/arquivo.txt` abre papéis, fitas e filmes pelo arquivo da Lata, usa os painéis novos com o mouse e carrega um save antigo.
 `tests/ordem.txt` joga em outra ordem (2240 antes de 1977, com os dois cartuchos de uma vez) e erra de propósito.
 `tests/guiche.txt` faz todos os pedidos possíveis no guichê da recepção, testa as juntas erradas e usa os dois painéis com o mouse.
+`tests/final.txt` joga só o fim, com e sem `--controle`: objetivo, conversa, câmera saindo da usina, créditos e volta ao menu.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 
 ```bash

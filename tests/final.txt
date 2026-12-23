@@ -1,0 +1,71 @@
+# O fim do jogo: objetivo na tela, conversa com o V.A.L.D.I.R., câmera saindo da usina, créditos e menu
+novo
+estado device 1 done 1 rings 1 coreOpen 1 labOpen 1 dirOpen 1 ofiOpen 1 cell 3 crystal 2 jumps 9
+conferir objetivo 0
+camera 1 0 0 -5.7 180 0
+esperar 1
+conferir objetivo 1
+foto objetivo
+# Sair para o menu antes da conversa não perde o objetivo
+tecla Escape
+conferir modo 3
+tecla Down Down Down Return
+conferir modo 1
+tecla Return
+conferir modo 2
+conferir era 4
+conferir objetivo 1
+# Sair no meio da conversa também não: ela recomeça
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+usar VALDIR
+conferir objetivo 0
+esperar 3
+tecla Escape
+conferir modo 3
+tecla Down Down Down Return
+conferir modo 1
+esperar 5
+conferir modo 1
+tecla Return
+conferir modo 2
+conferir objetivo 1
+# Conversa inteira. Falar de novo no meio não a repete
+usar VALDIR
+esperar 2
+tecla E
+falas
+esperar 1
+conferir modo 10
+esperar 8
+foto lobby
+esperar 8
+foto fachada
+# Outra tecla não interrompe; Esc pula para os créditos, e de lá para o menu
+tecla Space
+conferir modo 10
+tecla Escape
+conferir modo 9
+esperar 2
+foto creditos
+tecla Escape
+conferir modo 1
+# Continuar volta ao saguão. Desta vez, até o fim sem pular nada
+tecla Return
+conferir modo 2
+conferir era 4
+conferir objetivo 1
+usar VALDIR
+falas
+esperar 24
+conferir modo 10
+esperar 3
+conferir modo 9
+esperar 44
+conferir modo 1
+# Os créditos do menu não têm a câmera e também voltam ao menu
+modo creditos
+conferir filme -1
+esperar 1
+tecla Escape
+conferir modo 1

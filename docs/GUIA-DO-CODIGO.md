@@ -69,6 +69,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Requisição de material | listas `MATERIAL`, `SETOR` e `CARIMBO` e o formato de `State::pedido` em `src/story.hpp`; tela em `Game::drawForm`, respostas em `Game::reply`, junta em `Game::usePump` (`src/puzzle.cpp`); guichê em `Props::formDesk` (`src/archive.cpp`) |
 | Cartões do V.A.L.D.I.R. | tarefas em `TASK`, salas em `ROOMS` e regra em `cardOk`, tudo em `src/story.hpp`; tela em `Game::drawPunch`; a saída do cartão é `Game::punchStep` (tempos e sons) mais a peça `P_CARD` em `Game::puzzleItems`; entrega em `Game::talkValdir`. O efeito de cada cartão é lido de `State::prog` (tanque: `State::wet`; carro: `Build::carShow`) |
 | Manual do V.A.L.D.I.R. | texto em `MANUAL_ROBO` (`src/story.hpp`), uma página por item, com a marcação explicada ali. A lista de tarefas sai de `TASK`. Tela em `Game::drawManual`; figuras `T_ROBO_FIG` e `T_ROBO_CAPA`; o livreto no chão é `Props::robotManual`. Todo papel com páginas entra em `Game::bookPages` |
+| Fim do jogo | caminho da câmera na tabela `SAIDA` (`src/films.cpp`): instante, posição e para onde olha. Objetivo na tela em `Game::goal`. Duração dos créditos em `CRED_T` (`src/game.hpp`) e texto em `Game::drawCredits` |
 | Relógios que andam e rádio de 1957 | `CLOCK_AT` em `src/archive.hpp`, `Game::clockMin` e `Game::turnDial` em `src/puzzle.cpp`. O atraso de cinco minutos vale em todo lugar: relógios, rádio e filme |
 | Emenda e repouso dos anéis | `RING_SPLICE` e `RING_SOL` em `src/textures.hpp`. A planta e a máquina de 1957 se desenham sozinhas a partir deles. A soma de `RING_SOL` tem de ser par, senão os botões não chegam lá |
 | Itens nos bolsos | `Game::pockets` (`src/ui.cpp`) monta a lista, para a aba ITENS da Lata (`Game::itm` é a linha escolhida, `Game::wheel` anda por ela) e para a barra embaixo da tela (`Game::itemBar`). Item novo: um nome em `Item` (`src/game.hpp`) e um desenho em `itemIcon` |
@@ -97,7 +98,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 
 Os puzzles seguem quatro regras, tiradas de jogos parecidos:
 
-- **O jogo não avisa.** Não há lista de objetivos, e nenhum aparelho diz que falta algo. Quem joga vê o sintoma e deduz a causa.
+- **O jogo não avisa.** Não há lista de objetivos (a única exceção é a conversa final, depois da vitória), e nenhum aparelho diz que falta algo. Quem joga vê o sintoma e deduz a causa.
 - **Erro custa pouco.** Fusível queimado se pega outro, fio se muda de borne, alavanca volta. Nada trava a partida.
 - **Resposta em conjunto.** A parada final só é julgada quando o botão é apertado, e o painel diz o tipo do erro (anel, hora ou ordem),
   não o valor certo. Assim não vale tentar um controle por vez.
@@ -177,6 +178,7 @@ Uma ação com tecla própria é um `Bind`: tem uma tecla em `Config::bind` e um
 ## Acrescentar uma época
 
 O jogo tem quatro épocas para visitar e uma quinta, `EFIM`, que é o futuro consertado.
+A parada certa leva a `EFIM`. Lá o jogo segue uma ordem só: objetivo na tela, conversa com o V.A.L.D.I.R., o filme `FM_SAIDA`, créditos sobre a última vista e menu. Depois disso, "Continuar" volta ao saguão de `EFIM`, antes da conversa.
 
 1. `src/world.hpp`: enum `Era` e a tabela `ERA_YEAR`.
 2. `src/world.cpp`: um caso em `eraLook` e as diferenças de cenário em `buildEra`.

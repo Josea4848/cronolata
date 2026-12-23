@@ -535,13 +535,19 @@ foto estabilizando
 esperar 6
 conferir era 4
 esperar 4
+conferir objetivo 1
 foto futuro
 falas
 ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
 usar VALDIR
+conferir objetivo 0
 foto valdir_final
 falas
-esperar 4
-foto creditos
+esperar 1
+# A câmera sai da usina e os créditos sobem
+conferir modo 10
+esperar 24
 conferir modo 9
+esperar 6
+foto creditos

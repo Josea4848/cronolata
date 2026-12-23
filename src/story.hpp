@@ -148,7 +148,7 @@ static const TapeText TAPES[TP_N] = {
 };
 
 // ---------------------------------------------------------------- Gaveteiro da oficina (4 colunas por 5 linhas)
-enum Film_ { FM_CINE, FM_TREINO, FM_VALDIR, FM_N };  // roteiro e planos em src/films.cpp
+enum Film_ { FM_CINE, FM_TREINO, FM_VALDIR, FM_N, FM_SAIDA = FM_N };  /* a saída, no fim do jogo, não entra no arquivo da Lata */  // roteiro e planos em src/films.cpp
 enum Drawer_ { DW_FUSE = 4, DW_WIRE = 8, DW_GUARDA = 16, DW_N = 20 };
 struct DrawerText { const char *name, *y57, *y77; };
 static const DrawerText DRAWERS[DW_N] = {
