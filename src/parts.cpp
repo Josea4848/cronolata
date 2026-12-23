@@ -27,10 +27,13 @@ static void lataBody(Props& b) {  // Unidades em metros; tela voltada para +z, c
     // Fios remendados e fita isolante
     b.mat({.70f, .14f, .10f}, M_PAINT, .5f, 0, 0, .3f); b.tube({{-.085f, .108f, -.028f}, {-.105f, .118f, -.012f}, {-.128f, .100f, -.004f}, {-.132f, .070f, .002f}, {-.120f, .062f, .008f}}, .0022f, 6); b.mat({.16f, .28f, .50f}, M_PAINT, .5f, 0, 0, .3f); b.tube({{.020f, .113f, -.036f}, {.050f, .126f, -.018f}, {.080f, .112f, -.004f}, {.086f, .092f, .007f}}, .0022f, 6); b.mat({.60f, .56f, .44f}, M_FABRIC, .8f, 0, 0, .8f); b.push(translate({.118f, .092f, -.001f}) * rotZ(-.6f)); b.box({0, 0, 0}, {.060f, .017f, .0165f}, .002f); b.pop();
 }
+vec3 handWrist();
+static const mat4 CUFF = translate({-.022f, -.062f, -.040f}) * rotZ(.35f) * rotX(.25f);
+vec3 handWrist() { return vec3{-.142f, -.030f, -.030f} + xpoint(CUFF, {0, -.026f, 0}); }
 static void hand(Props& b) {  // luva de couro segurando o lado esquerdo da lata
     vec3 c{.33f, .21f, .13f}; b.mat(c, M_SKIN, .75f, 0, 0, .4f); b.push(translate({-.142f, -.030f, -.030f}));
     b.rbox({-.012f, -.006f, -.030f}, {.050f, .105f, .070f}, .022f, 4); std::vector<std::vector<vec3>> f; for (int i = 0; i < 4; i++) { float y = .040f - i * .0245f; b.tube({{-.020f, y, -.050f}, {.012f, y + .002f, -.066f}, {.050f, y + .003f, -.066f}, {.072f, y + .002f, -.060f}}, .0112f, 10); b.sphere({.072f, y + .002f, -.060f}, {.0112f, .0112f, .0112f}, 10); b.sphere({-.020f, y, -.050f}, {.0125f, .0125f, .0125f}, 10); }
-    b.tube({{-.014f, -.020f, -.006f}, {-.004f, .006f, .024f}, {.012f, .024f, .040f}, {.030f, .034f, .0415f}}, .0132f, 12); b.sphere({.030f, .034f, .0415f}, {.0130f, .0130f, .0120f}, 12); b.sphere({-.014f, -.020f, -.006f}, {.0165f, .0165f, .0165f}, 12); b.mat(c * .7f, M_SKIN, .8f, 0, 0, .4f); b.push(translate({-.022f, -.062f, -.040f}) * rotZ(.35f) * rotX(.25f)); b.cyl({0, .008f, 0}, {0, -.040f, 0}, .036f, .043f, 20, false); b.torus({0, -.040f, 0}, {0, 1, 0}, .043f, .0045f, 22, 8); b.mat({.35f, .37f, .27f}, M_FABRIC, .9f, 0, 0, .8f); b.cyl({0, -.036f, 0}, {.012f, -.42f, .02f}, .041f, .058f, 20, false); for (int i = 0; i < 5; i++) b.torus({.001f * i, -.06f - i * .035f, .001f * i}, {.03f, 1, .05f}, .0425f + i * .0018f, .0042f, 20, 6); b.pop(); b.pop();
+    b.tube({{-.014f, -.020f, -.006f}, {-.004f, .006f, .024f}, {.012f, .024f, .040f}, {.030f, .034f, .0415f}}, .0132f, 12); b.sphere({.030f, .034f, .0415f}, {.0130f, .0130f, .0120f}, 12); b.sphere({-.014f, -.020f, -.006f}, {.0165f, .0165f, .0165f}, 12); b.mat(c * .7f, M_SKIN, .8f, 0, 0, .4f); b.push(CUFF); b.cyl({0, .008f, 0}, {0, -.040f, 0}, .036f, .043f, 20, false); b.torus({0, -.040f, 0}, {0, 1, 0}, .043f, .0045f, 22, 8); b.pop(); b.pop();
 }
 static void handPinch(Props& b) {  // mão direita segurando um cartucho pela ponta: a origem é o meio dessa ponta, o cartucho fica em -x
     vec3 c{.33f, .21f, .13f}; b.mat(c, M_SKIN, .75f, 0, 0, .4f); b.rbox({.062f, -.004f, -.004f}, {.046f, .088f, .044f}, .019f, 4);
@@ -79,7 +82,7 @@ MeshB buildPart(Part p) {
     case P_LATA: lataBody(b); break;
     case P_KNOB: b.mat({.11f, .11f, .11f}, M_PAINT, .35f, 0, 0, .3f); b.cyl({0, 0, 0}, {0, 0, .014f}, .0215f, .0190f, 30); for (int i = 0; i < 16; i++) { float a = i * PI / 8; b.cyl({std::cos(a) * .0208f, std::sin(a) * .0208f, .001f}, {std::cos(a) * .0190f, std::sin(a) * .0190f, .0135f}, .0020f, .0018f, 6); } b.mat({.95f, .90f, .72f}, M_PAINT, .3f, 0, 1.4f, 0); b.box({0, .012f, .0146f}, {.0028f, .013f, .0012f}, 0); break;
     case P_HAND: hand(b); break; case P_HANDR: handPinch(b); break;
-    case P_BOOT: case P_SHIN: case P_THIGH: case P_TORSO: buildBody(b, p); break;
+    case P_BOOT: case P_GLOVE: case P_GRIP: buildBody(b, p); break;
     case P_FLAG: default: b.box({0, 0, 0}, {.1f, .1f, .1f}); break;
     }
     return b;

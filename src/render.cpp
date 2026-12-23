@@ -39,6 +39,11 @@ void Renderer::drawChunks(const GpuMesh& m, const vec4* pl, vec3 eye, float radi
     std::sort(vis.begin(), vis.end(), [](auto& a, auto& b) { return a.first < b.first; }); mdN.clear(); mdO.clear(); for (auto& v : vis) { mdN.push_back(v.second->count); mdO.push_back((const void*)(size_t)(v.second->first * 4)); } glBindVertexArray(m.vao); glMultiDrawElements(GL_TRIANGLES, mdN.data(), GL_UNSIGNED_INT, mdO.data(), (GLsizei)mdN.size());
 }
 void Renderer::pace() { GLsync f = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0); if (fence) { glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, 100000000); glDeleteSync(fence); } fence = f; }
+// Quatro cópias em memória mapeada, em rodízio: a placa lê uma enquanto o quadro novo é escrito em outra (há no máximo dois quadros na fila, ver Renderer::pace).
+void GpuMesh::stream(const MeshData& d) {
+    const GLsizeiptr n = (GLsizeiptr)(d.v.size() * sizeof(Vtx)); if (!vao) { upload(d); glDeleteBuffers(1, &vb); glCreateBuffers(1, &vb); const GLbitfield f = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT; glNamedBufferStorage(vb, n * 4, nullptr, f); map = (char*)glMapNamedBufferRange(vb, 0, n * 4, f); }
+    turn = (turn + 1) % 4; if (map) std::memcpy(map + n * turn, d.v.data(), (size_t)n); glVertexArrayVertexBuffer(vao, 0, vb, n * turn, sizeof(Vtx));
+}
 void GpuMesh::free() { if (vao) { glDeleteVertexArrays(1, &vao); glDeleteBuffers(1, &vb); glDeleteBuffers(1, &ib); vao = 0; } }
 
 static GLuint tex2D(int w, int h, GLenum fmt, bool linear = true, int mips = 1) {

@@ -27,7 +27,9 @@ struct GpuMesh {
     GLuint vao = 0, vb = 0, ib = 0; int nOpaque = 0, nGlass = 0; AABB box; std::vector<Chunk> chunks;
     void upload(const MeshData& d) { size_t sent = 0; send(d, sent, ~size_t(0)); }
     bool send(const MeshData& d, size_t& sent, size_t budget);  // envia até budget bytes por chamada; true quando acabou
+    void stream(const MeshData& d);  // malha que muda a cada quadro, sempre com o mesmo número de vértices
     void free();
+    char* map = nullptr; int turn = 0;
 };
 
 struct Light {
