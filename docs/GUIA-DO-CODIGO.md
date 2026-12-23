@@ -47,6 +47,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Teclas, botões e valores padrão | `Config`, em `src/game.hpp`, e `Config::defaults`, em `src/game.cpp` |
 | Controle | `src/gamepad.cpp` |
 | Corpo, passada e sombra de quem joga | `src/body.cpp` |
+| Mãos e o jeito de segurar cada objeto | `src/hands.cpp` |
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
 | Raios de 1977 | `Game::storm`, em `src/game.cpp` (quando e onde), e `bolt`, em `src/shaders.hpp` (o desenho) |
 | Buraco do ipê em 2240 | `Build::breach`, em `src/world.cpp` |
@@ -142,13 +143,21 @@ Fica em `src/body.cpp` e tem duas partes:
 - `Game::stepBody` cuida da passada. O pé de apoio fica preso ao chão do mundo (`Foot`) e o outro vai até o próximo
   apoio. `stride` dá o tamanho do passo para cada velocidade. Quem muda o personagem de lugar de uma vez põe
   `bodyOk = false`, para os pés irem junto.
-- `Game::poseBody` veste o corpo. Botas e mãos são peças prontas (`buildBody`). Casaco, calça e mangas são panos
-  refeitos a cada quadro por `Sew` e enviados por `GpuMesh::stream`. Só são refeitos quando se olha para baixo.
+- `Game::poseBody` veste o corpo. As botas são peças prontas (`buildBoot`). Casaco, calça e mangas são panos
+  refeitos a cada quadro por `Sew` e enviados por `GpuMesh::stream`. Casaco e calça só são refeitos quando se olha
+  para baixo.
+
+O braço é uma curva só (`Arm`), do ombro ao punho. Ela termina no eixo da mão, então a manga nunca se separa da luva.
+Olhando para a frente, o cotovelo acompanha a câmera. Olhando para baixo, ele volta para o corpo (`carry`).
+
+As mãos ficam em `src/hands.cpp`. Cada pose (`HandPose`) é um campo de distância transformado em malha ao abrir o jogo.
+Os dedos fecham até encostar no objeto. Para uma pose nova, descreva em `grasp` o objeto (`solid`), a posição do punho
+(`at`) e onde o polegar encosta (`thumb`). Quem desenha a mão multiplica a matriz do objeto por `handAt(pose)`.
 
 O corpo fica atrás dos olhos (`bodyBack`), um pouco mais quando o campo de visão é maior. A cabeça só existe para as
 fotos por fora do comando `vista`.
 
-A sombra de quem joga não usa mapa. `Game::poseBody` monta o corpo com até 16 cápsulas e `bodyVis`, em `FS_LIGHT`,
+A sombra de quem joga não usa mapa. `Game::poseBody` monta o corpo com até 20 cápsulas e `bodyVis`, em `FS_LIGHT`,
 testa cada ponto contra elas na direção da luz. Vale para o sol e para as cinco lâmpadas que mais iluminam o corpo.
 `DynItem::own` marca o que é de quem joga: 1 para as pernas, que só recebem sombra do tronco para cima, e 2 para as
 mãos e a Lata, que não recebem nenhuma.
@@ -158,9 +167,9 @@ mãos e a Lata, que não recebem nenhuma.
 - **Sirenes** (`Build::siren`): `cosO` abaixo de -1,2 diz a `lightAtt` que a luz clareia em volta e é mais forte
   para onde o refletor aponta. A cúpula que gira é `P_BEACON`. A grade é `P_GUARD`, sem sombra, para não riscar as paredes.
 - **Lanterna** (`Light::lamp`): `lampBeam` desenha o facho, com miolo forte e borda suave. `Renderer::lampShadow` refaz o
-  mapa de sombra dela a cada quadro, só enquanto está acesa. `Game::lampStep` atrasa o facho em relação ao olhar e mede
-  a distância do alvo, para enfraquecer de perto. `Game::lampLights` põe também uma luz fraca no ponto atingido, que faz
-  o papel da luz rebatida.
+  mapa de sombra dela a cada quadro, só enquanto está acesa. `Game::lampStep` ergue a mão, aperta o botão e só então
+  acende. Também atrasa o facho em relação ao olhar e mede a distância do alvo, para enfraquecer de perto.
+  `Game::lampLights` põe uma luz fraca no ponto atingido, que faz o papel da luz rebatida.
 
 O filtro de imagem fica em `FS_FINAL`, depois da correção de cor. Blocos e linhas têm sempre um número
 inteiro de pixels, para não formar ondas na tela. `FrameFx::fine` vai a 1 quando há algo para ler e tira

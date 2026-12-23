@@ -293,7 +293,7 @@ void Game::action(int b) {
     if (mode != G_PLAY || endT >= 0) return; if (cartT >= 0) { if (b == B_USE || b == B_LATA) skipCart(); return; } switch (b) {
     case B_USE: if (target >= 0) { if (raised) raised = false; use(er[s.era].w.acts[target]); } else if (target == -2) talkValdir(); else if (target == -3) { s.device = 1; sel = E57; raised = true; page = 0; A.play(S_PICK); A.play(S_RAISE); A.play(S_CHANNEL, .4f); notify("Crono-Lata"); say("", "Uma lata de biscoito com tela, antena e válvula. Está morna. Está apitando para VOCÊ."); changed(); } break;
     case B_LATA: if (s.device) { raised = !raised; A.play(raised ? S_RAISE : S_LOWER); snowT = .2f; waveDrag = -1; if (raised) { page = 0; lm = {224, 226}; if (sel == s.era || !available(sel)) for (int i = 0; i < 4; i++) if (ORD[i] != s.era && available(ORD[i])) { sel = ORD[i]; break; } } } break;
-    case B_LIGHT: lamp = !lamp; A.play(S_KEY); break; case B_PAD: A.play(S_PAGE); padMute = .15f; setMode(G_PAD); break; case B_E1: case B_E2: case B_E3: case B_E4: if (s.device && !calibrating()) { sel = ORD[b - B_E1]; tryJump(sel); } break; default: break; }
+    case B_LIGHT: lamp = !lamp; break; case B_PAD: A.play(S_PAGE); padMute = .15f; setMode(G_PAD); break; case B_E1: case B_E2: case B_E3: case B_E4: if (s.device && !calibrating()) { sel = ORD[b - B_E1]; tryJump(sel); } break; default: break; }
 }
 void Game::text(const char* t) { if (mode == G_PAD && padMute <= 0 && pad[padPage].text.size() < 1600) { pad[padPage].text += t; A.play(S_PENCIL, .7f); } }
 void Game::mouseMove(float dx, float dy, float x, float y) {

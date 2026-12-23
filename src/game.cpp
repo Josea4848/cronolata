@@ -1,4 +1,6 @@
+#include <future>
 #include "game.hpp"
+#include "hands.hpp"
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -248,15 +250,26 @@ mat4 Game::lataPose(const Camera& c) const {
     p = p + vec3{-.074f, .004f, -.052f} * sh + vec3{-.007f, .001f, 0} * prs + vec3{-.013f, .004f, .004f} * kc; yw -= .82f * sh - .03f * prs; pt += .05f * sh; rl += .035f * prs - .05f * kc;
     float j = transOld >= 0 && transT < .5f ? (.5f - transT) * .012f : 0; return viewBasis(c) * translate(p + vec3{bx + std::sin(time * 71) * j, by + sway + std::cos(time * 83) * j, 0}) * rotY(yw) * rotX(pt) * rotZ(rl);
 }
-mat4 Game::cellPose(const Camera& c) const { return viewBasis(c) * translate({.13f + std::sin(stepPh * PI) * bobA * .006f, -.34f - std::fabs(std::cos(stepPh * PI)) * bobA * .006f + std::sin(time * 1.3f) * .0015f, -.42f}) * rotX(.25f) * rotY(.5f); }
+mat4 Game::cellPose(const Camera& c) const { return viewBasis(c) * translate({.215f + std::sin(stepPh * PI) * bobA * .008f, -.455f - std::fabs(std::cos(stepPh * PI)) * bobA * .008f + std::sin(time * 1.3f) * .0015f, -.52f}) * rotX(.10f + .05f * std::sin(stepPh * PI + .6f) * bobA) * rotY(.32f) * rotZ(.05f * std::cos(stepPh * PI) * bobA); }
+// Lanterna na mão: sobe de baixo e aponta para onde o facho bate, um instante depois do olhar.
+mat4 Game::torchPose(const Camera& c) const {
+    const float k = smooth(0, 1, torchA), b = bobA, kick = torchT > 0 ? std::sin(sat(torchT / .16f) * PI) : 0; const vec3 r = normalize(cross(c.dir, c.up)), u = cross(r, c.dir), h = lampD * std::max(lampHit, 1.4f); vec3 p = mix(vec3{.330f, -.640f, -.340f}, vec3{.232f, -.205f, -.455f}, k) + vec3{std::sin(stepPh * PI) * b * .010f, -std::fabs(std::cos(stepPh * PI)) * b * .010f + std::sin(time * 1.2f + 1) * .0016f, .004f * kick};
+    vec3 f = normalize(mix(vec3{-.25f, .75f, -.60f}, normalize(vec3{dot(h, r), dot(h, u), -dot(h, c.dir)} - p), k)), z = f * -1.f, y0{-.12f - .025f * kick, 1, .10f}, x = normalize(cross(y0, z)); return viewBasis(c) * translate(p) * basis(x, cross(z, x), z, {0, 0, 0});
+}
+// Cartucho a caminho da ranhura: chega, desliza, emperra, entra de vez. A mão vai junto e depois sai de lado, longe do olho; away vai a 1 quando ela já saiu de cena.
+mat4 Game::cartPose(const Camera& c, mat4& hand, float& away) const {
+    const float ct = cartT; if (ct < 0) { away = 1; return hand = mat4(); } const int e = s.cart77 == 1 ? E77 : E40; const float a = smooth(.20f, .78f, ct), in = smooth(CART_PUSH, CART_PUSH + .22f, ct), w = ct > CART_PUSH + .22f && ct < CART_IN ? std::sin(ct * 38) : 0; float last = sat((ct - CART_IN + .07f) / .07f); last *= last; away = smooth(CART_IN + .14f, CART_IN + .60f, ct);
+    const mat4 M = lataPose(c) * translate(cartAt(e) + vec3{.20f, -.24f, -.10f} * (1 - a) + vec3{.060f - .040f * in - .020f * last, 0, 0}) * rotY(-.35f * (1 - a)) * rotZ(-.45f * (1 - a) + .035f * w);
+    hand = M * translate({.0297f + .24f * away, -.28f * away * away, -.24f * smooth(.22f, 1, away)}) * rotZ(-.30f * away); return M;
+}
 void Game::viewModel(std::vector<DynItem>& o, const Camera& c) {
     if (freeCam || zoom > .5f || mode == G_MENU || mode == G_CREDITS || endT >= 0) return;
-    if (s.cell == CELL_HAND) { const mat4 M = cellPose(c); o.push_back({&part[P_CELL], M * scale({.62f, .62f, .62f}), {.1f, 0, 0, 0}, 1, false, 2}); o.push_back({&part[P_GRIP], M * translate({0, .279f, 0}), {.3f, 0, 0, 0}, 1, false, 2}); }
-    if (!s.device) return; const float ct = cartT; const mat4 M = lataPose(c); vec4 ag{.52f, 0, 0, 0}; o.push_back({&part[P_LATA], M, ag, 1, false, 2}); o.push_back({&part[P_KNOB], M * translate({.098f, .050f, .0065f}) * rotZ(-knob), {.3f, 0, 0, 0}, 1, false, 2}); o.push_back({&part[P_HAND], M, {.3f, 0, 0, 0}, 1, false, 2});
-    for (int e : {E77, E40}) { if ((e == E77 ? s.cart77 : s.cart40) < 1) continue; const bool now = ct >= 0 && (e == E77 ? s.cart77 : s.cart40) == 1; if (!now) { o.push_back({&part[P_CART], M * translate(cartAt(e)) * cartLie(), {.2f, 0, 0, 0}, 1, false, 2}); continue; }
-        float a = smooth(.20f, .78f, ct), in = smooth(CART_PUSH, CART_PUSH + .22f, ct), out = smooth(CART_IN + .14f, CART_IN + .60f, ct), w = ct > CART_PUSH + .22f && ct < CART_IN ? std::sin(ct * 38) : 0, last = sat((ct - CART_IN + .07f) / .07f); last *= last;  // chega, desliza, emperra, entra de vez
-        vec3 off = vec3{.26f, -.26f, .10f} * (1 - a) + vec3{.060f - .040f * in - .020f * last, 0, 0}; mat4 tl = rotY(-.55f * (1 - a)) * rotZ(-.45f * (1 - a) + .035f * w), S = translate(cartAt(e) + off) * tl;
-        o.push_back({&part[P_CART], M * S * cartLie(), {.2f, 0, 0, 0}, 1, false, 2}); if (out < 1) o.push_back({&part[P_HANDR], M * S * translate(vec3{.0297f, 0, 0} + vec3{.24f, -.30f, .12f} * out) * rotZ(-.30f * out), {.3f, 0, 0, 0}, 1, false, 2}); }
+    auto put = [&](Part p, const mat4& M, float age = .3f, float em = 1) { o.push_back({&part[p], M, {age, 0, 0, 0}, em, false, 2}); };
+    if (s.cell == CELL_HAND) { const mat4 M = cellPose(c); put(P_CELL, M * scale({.62f, .62f, .62f}), .1f); put(P_GRIP, M * translate({0, .279f, 0}) * handAt(HAND_GRIP)); }
+    else if (torchA > 0 && cartT < 0) { const mat4 M = torchPose(c); const bool press = torchT > .04f; put(P_TORCH, M, .55f, lampK); put(press ? P_TORCH1 : P_TORCH0, M * handAt(press ? HAND_TORCH : HAND_TORCH_UP)); }
+    if (!s.device) return; const mat4 M = lataPose(c); put(P_LATA, M, .52f); put(P_KNOB, M * translate({.098f, .050f, .0065f}) * rotZ(-knob)); put(P_HAND, M * handAt(HAND_LATA)); float away; mat4 H; const mat4 K = cartPose(c, H, away);
+    for (int e : {E77, E40}) { const int has = e == E77 ? s.cart77 : s.cart40; if (has < 1) continue; if (cartT < 0 || has != 1) { put(P_CART, M * translate(cartAt(e)) * cartLie(), .2f); continue; }
+        put(P_CART, K * cartLie(), .2f); if (away < 1) put(P_HANDR, H * handAt(HAND_PINCH)); }
 }
 void Game::particles(int e, vec3 cam) {
     if (e == E77) for (auto& l : er[e].g.lights) if (l.anim == 2) { vec3 q = cam - l.pos; float D = length(q); if (D > 22 || D < .5f) continue; q = q / D; float k = smooth(.35f, 1, dot(q, l.dir)); vec3 at = l.pos + q * .13f; parts.push_back({at, .20f + .16f * k, vec3{2.6f, .20f, .07f} * (.35f + 1.3f * k), -.32f, 0, 0, 1, 0}); }  // halo da sirene, mais forte quando o refletor olha para cá
@@ -290,7 +303,7 @@ void Game::updateLata() {
 }
 void Game::update(float d) {
     dt = d; time += d; R.time = time; collectGI(); if (mode == G_LOADING) {
-        if (loadStage == 0) { readSave(s); R.setTexArray(makeTextures()); loadMsg = "Recortando cartazes"; } else if (loadStage == 1) { for (int p = 0; p < P_N; p++) part[p].upload(buildPart((Part)p)); loadMsg = "Soldando a lata"; } else if (loadStage < 2 + ERA_N) { int e = loadStage - 2; giLeft++; ensure(e); const char* m[5] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; loadMsg = m[e]; } else if (giLeft > 0) loadMsg = "Espalhando a luz"; else { setMode(G_MENU); return; }
+        if (loadStage == 0) { readSave(s); R.setTexArray(makeTextures()); loadMsg = "Recortando cartazes"; } else if (loadStage == 1) { std::vector<std::future<MeshB>> f; for (int p = 0; p < P_N; p++) f.push_back(std::async(std::launch::async, buildPart, (Part)p)); for (int p = 0; p < P_N; p++) part[p].upload(f[p].get()); loadMsg = "Soldando a lata"; } else if (loadStage < 2 + ERA_N) { int e = loadStage - 2; giLeft++; ensure(e); const char* m[5] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; loadMsg = m[e]; } else if (giLeft > 0) loadMsg = "Espalhando a luz"; else { setMode(G_MENU); return; }
         if (loadStage < 2 + ERA_N) loadStage++; loadPct = (loadStage + (ERA_N - giLeft) * (loadStage >= 2 + ERA_N ? 1 : 0)) / (2.f + ERA_N * 2); return; }
     gentle = mode != G_MENU; pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD; if (world && !s.done) s.time += d;
     if (mode == G_PLAY || mode == G_STATION) { movePlayer(); stepBody(); } lampStep(); zoom = clampf(zoom + (mode == G_STATION ? 1 : -1) * d * 3, 0, 1); if (zoom <= 0 && mode != G_STATION) station = -1; R.activeScreen = station; updateLata(); animate(); findTarget(); stMsgT = std::max(0.f, stMsgT - d); toastT = std::max(0.f, toastT - d); padMute = std::max(0.f, padMute - d); if (padTip > 0 && mode == G_PLAY) padTip = std::max(0.f, padTip - d);
@@ -311,14 +324,19 @@ vec3 Game::storm(float t, float* start) {
         float f = st(0, .5f, .06f) + st(.13f, .75f + .35f * hash21(k, 43), .15f) + (hash21(k, 44) > .55f ? st(.48f, .5f, .11f) : 0); if (f > r.x) { r = {f, 1 + (k * 37 % 211) * 1.7f, (hash21(k, 42) - .5f) * 1.5f}; if (start) *start = t0; } }
     return r;
 }
-// Lanterna presa no peito, do lado direito. O facho chega um instante depois do olhar, balança com o passo e enfraquece quando o alvo está perto, para não estourar.
+// Lanterna: a mão direita ergue, o polegar aperta e só então a luz acende. Para desligar, aperta e depois abaixa.
+// Com a mão ocupada (célula, cartucho ou a Lata erguida) ela fica presa no peito e continua acesa.
+// O facho chega um instante depois do olhar, balança com o passo e enfraquece quando o alvo está perto, para não estourar.
 void Game::lampStep() {
-    vec3 d = dir(), o = eye(); lampK = damp(lampK, lamp ? 1.f : 0.f, lamp ? 24 : 34, dt); lampD = dot(lampD, d) < .3f ? d : normalize(mix(lampD, d, 1 - std::exp(-17 * dt))); if (lampK < .01f) return;
+    const bool hold = s.cell != CELL_HAND && cartT < 0 && !raised && station < 0; torchT = std::max(0.f, torchT - dt);
+    if (lamp != lampOn && (!hold || !lamp || torchA > .86f)) { lampOn = lamp; torchT = .16f; A.play(S_KEY, .8f); }
+    const bool up = hold && (lamp || torchT > 0); torchA = up ? std::min(1.f, torchA + dt / .30f) : std::max(0.f, torchA - dt / .34f);
+    vec3 d = dir(), o = eye(); lampK = damp(lampK, lampOn ? 1.f : 0.f, lampOn ? 24 : 34, dt); lampD = dot(lampD, d) < .3f ? d : normalize(mix(lampD, d, 1 - std::exp(-17 * dt))); if (lampK < .01f) return;
     float t = 14; for (auto* v : {&er[s.era].w.col, &er[s.era].w.walls}) for (auto& b : *v) { float q = rayBox(o, lampD, b); if (q >= 0) t = std::min(t, q); } if (lampD.y < -.01f) t = std::min(t, -o.y / lampD.y); lampHit = damp(lampHit, std::max(t, .3f), 14, dt);
 }
 void Game::lampLights(std::vector<Light>& o, const Camera& c) const {
     if (lampK < .01f) return; const vec3 r = normalize(cross(c.dir, c.up)), u = cross(r, c.dir), warm{1, .84f, .60f}; const float ph = stepPh * PI, b = bobA; vec3 hit = c.pos + lampD * std::max(lampHit, 1.2f);
-    Light l; l.lamp = true; l.pos = c.pos + r * (.17f + std::sin(ph) * b * .012f) - u * .20f; l.dir = normalize(normalize(hit - l.pos) + r * (std::sin(ph) * b * .010f) + u * (std::cos(2 * ph) * b * .007f)); l.color = warm * (mixf(34, 82, smooth(1, 5.5f, lampHit)) * lampK); l.radius = 26; l.shadow = false; o.push_back(l);
+    Light l; l.lamp = true; l.pos = c.pos + r * (.17f + std::sin(ph) * b * .012f) - u * .20f; if (torchA > 0 && s.cell != CELL_HAND) { vec3 q = (xpoint(torchPose(c), {0, .064f, -.045f}) - c.pos) / .3f; float L = length(q), t = L + .15f; q = q / L; for (auto* v : {&er[s.era].w.col, &er[s.era].w.walls}) for (auto& w : *v) { float x = rayBox(c.pos, q, w); if (x >= 0) t = std::min(t, x); } l.pos = mix(l.pos, c.pos + q * std::max(.06f, std::min(L, t - .12f)), smooth(0, 1, torchA)); } /* sai da lente, sem atravessar parede */ l.dir = normalize(normalize(hit - l.pos) + r * (std::sin(ph) * b * .010f) + u * (std::cos(2 * ph) * b * .007f)); l.color = warm * (mixf(34, 82, smooth(1, 5.5f, lampHit)) * lampK); l.radius = 26; l.shadow = false; o.push_back(l);
     // O que o facho clareia devolve luz para a sala: uma luz fraca e sem sombra, um pouco antes do ponto atingido, presa às paredes daquele cômodo.
     static const AABB box[7] = {{{-60, -1, -60}, {60, 20, 60}}, {{-18, -1, -4}, {18, 5.6f, 6}}, {{-18, -1, -16}, {-6, 4.1f, -4}}, {{-6, -1, -18}, {6, 8.1f, -4}}, {{6, -1, -14}, {18, 4.1f, -4}}, {{-18, -1, 6}, {-6, 4.6f, 16}}, {{6, -1, 6}, {18, 8, 18}}};
     float k = lampK * smooth(13, 6, lampHit); if (k < .01f) return; Light f; f.pos = c.pos + lampD * (lampHit - std::min(.8f, lampHit * .45f)); f.dir = lampD * -1.f; f.cosO = -1.5f; f.color = warm * (3.4f * k); f.radius = 7.5f; f.shadow = false; const AABB& q = box[room(f.pos)]; f.lo = q.lo; f.hi = q.hi; o.push_back(f);

@@ -84,7 +84,7 @@ void main(){
   c=pow(c,vec3(2.2)); // cores autoradas em sRGB
   vec3 p=mix(vW,vL,uLocal); vec3 pn=uLocal>.5?normalize(transpose(mat3(uM))*N):N;
   vec3 emis=c*em; float h=0.; bool leaf=false; float ground=1.;
-  if(vId>=20) p=vec3(vUV,.37); vec4 a1=nz(p*.11),a2=nz(p*.47+.3),a3=nz(p*1.9+.6); float n1=a1.r,n2=a2.r,n3=a3.r; vec2 q=vId>=20?vUV:planar(p,pn);
+  if(vId==20||vId==21) p=vec3(vUV,.37); vec4 a1=nz(p*.11),a2=nz(p*.47+.3),a3=nz(p*1.9+.6); float n1=a1.r,n2=a2.r,n3=a3.r; vec2 q=vId==20||vId==21?vUV:planar(p,pn);
   if(vId==0||vId==1){
     float m=n1*.5+n2*.33+n3*.17, th=mix(1.05,.50,wear); float chip=smoothstep(th-.012,th+.02,m);
     vec3 plaster=mix(vec3(.30,.27,.23),vec3(.42,.39,.34),n3)*(.75+.5*n2);
@@ -135,7 +135,8 @@ void main(){
     float ru=smoothstep(mix(1.05,.48,wear),mix(1.1,.58,wear),n1*.5+n2*.35+n3*.15); c=mix(c,mix(vec3(.13,.045,.018),vec3(.36,.15,.05),n3),ru); metal=mix(metal,0.,ru); rough=mix(rough,.93,ru);
   } else if(vId==19){ c*=.7+.5*n3+.2*n2; h=.0008*n3;
   } else if(vId==20){ float f=nz(vec3(q*9.,.2)).r,g=nz(vec3(q*31.,.7)).g; float px=max(length(dFdx(q)),length(dFdy(q)))*400.; float tw=sin((q.x+q.y)*1900.)*(1.-sat(px*1.1)); c*=(.74+.30*f+.22*g)*(1.+.13*tw); rough=.97; h=(.0005*f+.0003*g)*min(1.,length(dFdx(vW))/max(length(dFdx(q)),1e-6)); // sarja; o relevo acompanha a escala da peça
-  } else if(vId==21){ float f=nz(vec3(q*8.,.5)).r,g=nz(vec3(q*40.,.1)).g; c*=.62+.42*f+.30*g; rough=sat(rough+.30*(f-.45)); h=.0005*g; }
+  } else if(vId==21){ float f=nz(vec3(q*8.,.5)).r,g=nz(vec3(q*40.,.1)).g; c*=.62+.42*f+.30*g; rough=sat(rough+.30*(f-.45)); h=.0005*g;
+  } else if(vId==22){ float f=nz(p*8.+.5).r,g=nz(p*61.).g,k=nz(p*143.).b; c*=.68+.38*f+.18*g+.08*k; rough=sat(rough+.30*(f-.5)); h=(.00016*g+.00011*k)*min(1.,length(dFdx(vW))/max(length(dFdx(vL)),1e-6)); }
   if(ground>.5&&vId!=9){
     float up=smoothstep(.45,.92,N.y); vec3 w=vW;
     float du=up*uAge.y*smoothstep(.22,.52,nz(w*.17).r*.6+nz(w*.9).r*.4)*(vId==6||vId==15?.55:1.);
@@ -188,7 +189,7 @@ in vec2 uv; out vec4 o;
 uniform sampler2D uG0,uG1,uG2,uD,uAO,uHist; uniform mat4 uInvVP,uVP,uPrevVP; uniform float uNear; uniform int uSSR;
 vec3 pos(vec2 u,float d){vec4 h=uInvVP*vec4(u*2-1,d,1);return h.xyz/h.w;}
 // Corpo de quem joga: cápsulas entre o ponto e a luz, com penumbra que abre com a distância. i0 pula as pernas quando o ponto é delas.
-uniform vec4 uBodyA[16],uBodyB[16],uBodyS; uniform int uBodyN; uniform float uBodyK;
+uniform vec4 uBodyA[20],uBodyB[20],uBodyS; uniform int uBodyN; uniform float uBodyK;
 float bodyVis(vec3 P,vec3 l,float far,float size,int i0){
   vec3 oo=P-uBodyS.xyz; float el=1.-l.y*l.y,lh=dot(l,oo),tt=el>1e-4?clamp((oo.y*l.y-lh)/el,0.,far):0.; float sy=clamp(oo.y+l.y*tt,-.62,.62); tt=clamp(l.y*sy-lh,0.,far); vec3 q=oo+l*tt; q.y-=sy; float R=uBodyS.w+size*tt; if(dot(q,q)>R*R) return 1.; float v=1.;  // antes de tudo, uma cápsula só em volta do corpo
   for(int i=i0;i<uBodyN;i++){ vec3 A=uBodyA[i].xyz,b=uBodyB[i].xyz-A,o=P-A; float r=uBodyA[i].w,bb=max(dot(b,b),1e-6),bl=dot(b,l),bo=dot(b,o),lo=dot(l,o),den=bb-bl*bl;
@@ -204,7 +205,7 @@ void main(){
   vec3 c=em;
   if(dot(uSunCol,vec3(1))>.001){ float nl=dot(N,uSunDir); if(nl>0.||leaf){ float s=sunVis(P,N*bias,rnd,8); if(body&&s>0.) s*=mix(1.,bodyVis(P,uSunDir,60.,.018,i0),uBodyK); if(s>0.){ if(leaf) c+=uSunCol*s*alb*(.32*sat(nl*.6+.4)+.55*pow(sat(dot(-V,uSunDir)),3.)+.1); else c+=uSunCol*s*brdf(N,V,uSunDir,alb,F0,rough,metal); } } }
   int n=int(cnt.x);
-  for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(L[i].col.a>1.5){ s=lampVis(P,N,rnd,8); if(own==2) s*=.05; } else if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue; if(body&&L[i].col.a<.5&&a*nl*dot(L[i].col.rgb,vec3(.34))>.006){ float D=distance(P,L[i].pr.xyz); s*=mix(1.,bodyVis(P,l,D,.09/max(D,.5),i0),uBodyK); }
+  for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(L[i].col.a>1.5){ s=lampVis(P,N,rnd,8); if(own==2) s*=.01; } else if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue; if(body&&L[i].col.a<.5&&a*nl*dot(L[i].col.rgb,vec3(.34))>.006){ float D=distance(P,L[i].pr.xyz); s*=mix(1.,bodyVis(P,l,D,.09/max(D,.5),i0),uBodyK); }
     c+=L[i].col.rgb*a*s*(leaf?alb*.25*sat(nl*.5+.5):brdf(N,V,l,alb,F0,rough,metal)); }
   vec3 E=giE(P,N); if(body&&own==0) ao*=mix(1.,bodyAO(P,N),uBodyK); float nv=sat(dot(N,V)); vec3 R=reflect(-V,N); vec2 ab=vec2(-1.04,1.04)*(min((1.-rough)*(1.-rough),exp2(-9.28*nv))*(1.-rough)+.0425-.0275*rough)+vec2(1.04,0.)*0.+vec2(-.572,.022)*rough+vec2(1.,-.04)*1.; 
   vec3 Fe=F0*sat(ab.x*.8+.1)+sat(.35*pow(1.-nv,5.)*(1.-rough)); vec3 spec=giS(P,N,R)/PI*1.4; float so=sat(pow(nv+ao,rough)-1.+ao);

@@ -82,7 +82,7 @@ struct Renderer {
     std::vector<std::pair<const char*, float>> prof; uint64_t profT = 0; bool profOn = false; void mark(const char* n);  // tempo de cada etapa, para o comando "perfil"
     vec3 storm{0, 0, 0};  // raio de 1977: clarão, desenho, direção
     GLuint lampTex = 0; mat4 lampVP;
-    vec4 bodyA[16], bodyB[16], bodyS; int bodyN = 0; float bodyK = 1;  // cápsulas do corpo (raio em w), esfera que o envolve, força da sombra
+    vec4 bodyA[20], bodyB[20], bodyS; int bodyN = 0; float bodyK = 1;  // cápsulas do corpo (raio em w), esfera que o envolve, força da sombra
     float time = 0; int frame = 0; int activeScreen = -1; bool resetTAA = true; float quality = 1;
     GLuint scr0 = 0, scr1 = 0, peek = 0; static constexpr int S0W = 640, S0H = 480, S1W = 832, S1H = 624, PW = 480, PH = 360;
     bool init(int w, int h, int ow, int oh);

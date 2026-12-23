@@ -7,7 +7,8 @@
 enum MatId : uint8_t {
     M_PAINT, M_CONCRETE, M_PAINTMETAL, M_METAL, M_LINO, M_WOOD, M_SOIL, M_LEAF, M_DECAL, M_SCREEN,
     M_GLASS, M_FABRIC, M_TILE, M_BARK, M_ROCK, M_ASPHALT, M_CRYSTAL, M_BRASS, M_GRATE, M_SKIN,
-    M_CLOTH, M_HIDE  // pano e couro de peças que se dobram: a textura segue o uv, e não a posição
+    M_CLOTH, M_HIDE,  // pano e couro de peças que se dobram: a textura segue o uv, e não a posição
+    M_GLOVE  // couro das mãos
 };
 struct Mat { vec3 c{0.8f, 0.8f, 0.8f}; MatId id = M_PAINT; float rough = 0.6f, metal = 0, emis = 0, wear = 1; };
 

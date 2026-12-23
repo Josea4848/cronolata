@@ -3,6 +3,7 @@
 // saem dos pés e do olhar. A roupa é uma malha só por peça, refeita a cada quadro por cima desses ossos.
 #include <array>
 #include "game.hpp"
+#include "hands.hpp"
 #include "props.hpp"
 using namespace pal;
 
@@ -11,7 +12,7 @@ static vec3 fwd(float y) { return {std::sin(y), 0, -std::cos(y)}; }
 static vec3 lft(float y) { return {-std::cos(y), 0, -std::sin(y)}; }
 static const vec3 UP{0, 1, 0};
 
-// ---------------------------------------------------------------- Peças rígidas: o pé da bota e a luva
+// ---------------------------------------------------------------- Peça rígida: o pé da bota (as mãos estão em hands.cpp)
 static float shoeW(float t) { float w = .036f + .013f * smooth(.35f, .70f, t); if (t > .70f) { float q = (t - .70f) / .30f; w *= std::sqrt(std::max(0.f, 1 - q * q)); } if (t < .14f) { float q = 1 - t / .14f; w *= std::sqrt(std::max(0.f, 1 - q * q * .96f)); } return w; }
 static float shoeH(float t) { float h = mixf(.112f, .050f, smooth(.26f, .72f, t)); if (t > .74f) { float q = (t - .74f) / .26f; h *= std::pow(std::max(0.f, 1 - q * q), .42f); } if (t < .10f) h *= std::sqrt(std::max(.02f, 1 - (1 - t / .10f) * (1 - t / .10f))); return h; }
 static float shoeZ(float t) { return -.080f + .272f * t; }
@@ -26,21 +27,7 @@ static void boot(Props& b) {  // origem no tornozelo, sola em y = -.095
     b.mat(lt * .55f, M_SKIN, .6f, 0, 0, .3f); b.skin(14, 6, [&](float u, float w) { return top(mixf(.30f, .62f, u), mixf(-.013f, .013f, w)) - vec3{0, .0012f, 0}; }, true);  // língua
     for (int i = 0; i < 5; i++) { float t = .34f + i * .058f; b.mat({.90f, .84f, .68f}, M_FABRIC, .9f, 0, 0, .3f); for (int s = -1; s <= 1; s += 2) b.tube({top(t, s * .019f), top(t + .02f, 0) + vec3{0, .0018f, 0}, top(t + .045f, -s * .019f)}, .0027f, 6); b.mat(brass, M_BRASS, .3f, 1, 0, .3f); for (int s = -1; s <= 1; s += 2) b.sphere(top(t, s * .0205f), {.0036f, .0024f, .0036f}, 8); }
 }
-static void glove(Props& b) {  // mão direita solta: punho na origem, dedos para baixo, palma virada para o corpo (+x)
-    vec3 c{.33f, .21f, .13f}; b.mat(c, M_SKIN, .75f, 0, 0, .4f); b.rbox({.006f, -.050f, .002f}, {.040f, .098f, .082f}, .018f, 4);
-    for (int i = 0; i < 4; i++) { float z = .031f - i * .0205f, l = i == 3 ? .84f : i == 1 ? 1.05f : 1; b.limb({{.000f, -.082f, z}, {.010f, -.086f - .015f * l, z * 1.02f}, {.033f, -.086f - .016f * l, z}, {.043f, -.084f + .002f * l, z * .98f}, {.030f, -.070f, z * .97f}}, {.0122f, .0122f, .0118f, .0112f, .0100f}, 12, 4); b.sphere({.030f, -.070f, z * .97f}, {.0100f, .0100f, .0100f}, 10); b.sphere({.002f, -.088f, z}, {.0128f, .0128f, .0120f}, 10); }
-    b.rbox({.023f, -.084f, .000f}, {.026f, .026f, .070f}, .010f, 3);  // miolo do punho: sem ele se via através da mão
-    b.limb({{.008f, -.026f, .030f}, {.024f, -.046f, .042f}, {.046f, -.066f, .036f}, {.055f, -.082f, .014f}}, {.0180f, .0158f, .0135f, .0108f}, 12, 4); b.sphere({.055f, -.082f, .014f}, {.0108f, .0108f, .0108f}, 10);
-    b.mat(c * .7f, M_SKIN, .8f, 0, 0, .4f); b.cyl({0, .034f, 0}, {.002f, -.020f, 0}, .0465f, .038f, 24, false); b.torus({0, .034f, 0}, UP, .0465f, .0045f, 24, 8);
-}
-static const vec3 GRIP_W{.004f, .012f, .088f}, GRIP_D{.24f, -.42f, .87f};  // punho e direção do antebraço da mão que carrega a célula
-static void grip(Props& b) {  // mão direita fechada em volta de uma alça que passa pela origem, ao longo de x
-    vec3 c{.33f, .21f, .13f}; b.mat(c, M_SKIN, .75f, 0, 0, .4f); b.push(translate({.001f, .016f, .046f}) * rotX(.16f)); b.rbox({0, 0, 0}, {.090f, .034f, .082f}, .016f, 4); b.pop();
-    for (int i = 0; i < 4; i++) { float x = -.0325f + i * .0218f, l = i == 3 ? .90f : 1; b.limb({{x, .0215f, .016f}, {x, .0245f, -.008f * l}, {x, .0040f, -.0245f * l}, {x, -.0165f * l, -.0140f}, {x, -.0185f * l, .0040f}}, {.0118f, .0118f, .0112f, .0106f, .0092f}, 12, 4); b.sphere({x, -.0185f * l, .0040f}, {.0092f, .0092f, .0092f}, 10); b.sphere({x, .0220f, .012f}, {.0124f, .0122f, .0124f}, 10); }
-    b.limb({{-.034f, .010f, .062f}, {-.050f, -.002f, .036f}, {-.044f, -.020f, .012f}, {-.026f, -.0285f, -.004f}}, {.0168f, .0148f, .0130f, .0105f}, 12, 4); b.sphere({-.026f, -.0285f, -.004f}, {.0105f, .0105f, .0105f}, 10);
-    const vec3 d = normalize(GRIP_D); b.mat(c * .7f, M_SKIN, .8f, 0, 0, .4f); b.cyl(GRIP_W - d * .016f, GRIP_W + d * .040f, .035f, .042f, 24, false); b.torus(GRIP_W + d * .040f, d, .042f, .0045f, 24, 8);
-}
-void buildBody(Props& b, Part p) { if (p == P_BOOT) boot(b); else if (p == P_GRIP) grip(b); else glove(b); }
+void buildBoot(Props& b) { boot(b); }
 
 // ---------------------------------------------------------------- Passada
 float Game::stride(float v) const { float fc = sat(dot(goDir, fwd(s.yaw))); return mixf(.84f, 1, fc) * (v < 1.4f ? mixf(.50f, .72f, v / 1.4f) : v < 3.1f ? mixf(.72f, 1.06f, (v - 1.4f) / 1.7f) : mixf(1.06f, 1.55f, sat((v - 3.1f) / 2.3f))); }
@@ -118,6 +105,23 @@ struct Limb {  // osso duplo com a dobra arredondada; s é a distância desde a 
     float flex() const { return 1 - sat(dot(d1, d2)); }
 };
 
+// Do ombro à mão numa curva só. O fim dela segue o punho, então a manga nunca se separa da luva, para onde quer que se olhe.
+// x mede o braço em repouso: 0 no ombro, UA no cotovelo e ARM_L no punho. Se a mão está mais longe, a curva estica.
+static const float UA = .285f, FA = .262f, ARM_L = UA + FA;
+struct Arm {
+    static constexpr int N = 60; static constexpr float X0 = -.066f, X1 = .580f; std::array<vec3, N + 1> p, u, w; float flex; mutable float lx = -99; mutable vec3 lp, lu, lw;
+    Arm(vec3 sh, vec3 el, vec3 wr, vec3 hy, vec3 hx) {  // hy: do punho para os dedos; hx: a largura da mão
+        const float ST = .078f; const vec3 we = wr - hy * ST;  // o trecho dentro do punho da manga é reto, no eixo da mão
+        const vec3 d1 = normalize(el - sh), d2 = normalize(we - el); const float l1 = length(el - sh), l2 = length(we - el), R = .055f, L = l2 - R; flex = 1 - sat(dot(d1, d2));
+        for (int i = 0; i <= N; i++) { float x = X0 + (X1 - X0) * i / N; if (x > ARM_L - ST) { p[i] = wr + hy * (x - ARM_L); continue; } float s = x < UA ? x / UA * l1 : l1 + (x - UA) / (FA - ST) * l2, q = s - l1; if (q < -R) { p[i] = sh + d1 * s; continue; } vec3 e = el + d2 * R; if (q < R) { float t = (q + R) / (2 * R); vec3 a = el - d1 * R; p[i] = a * ((1 - t) * (1 - t)) + el * (2 * t * (1 - t)) + e * (t * t); continue; }
+            float t = (q - R) / L, t2 = t * t, t3 = t2 * t; p[i] = e * (2 * t3 - 3 * t2 + 1) + d2 * (L * (t3 - 2 * t2 + t)) + we * (3 * t2 - 2 * t3) + hy * (L * .9f * (t3 - t2)); }
+        vec3 S = cross(d1, d2); if (length(S) < .02f) S = cross(d1, std::fabs(d1.y) < .9f ? UP : vec3{1, 0, 0}); S = normalize(S); auto T = [&](int i) { return normalize(p[std::min(N, i + 1)] - p[std::max(0, i - 1)]); };
+        for (int i = 0; i <= N; i++) { vec3 t = T(i); S = normalize(S - t * dot(S, t)); u[i] = S; } const int iw = (int)((ARM_L - X0) / (X1 - X0) * N); const vec3 tw = T(iw); float a = std::atan2(dot(cross(u[iw], hx), tw), dot(u[iw], hx)); if (a > PI / 2) a -= PI; if (a < -PI / 2) a += PI;
+        for (int i = 0; i <= N; i++) { vec3 t = T(i), v = cross(t, u[i]); float b = a * smooth(UA - .02f, ARM_L - .05f, X0 + (X1 - X0) * i / N); u[i] = u[i] * std::cos(b) + v * std::sin(b); w[i] = cross(t, u[i]); }
+    }
+    vec3 pt(float x, float sn, float cs, float rx, float rz) const { if (x != lx) { lx = x; float f = clampf((x - X0) / (X1 - X0), 0, .9999f) * N; int i = (int)f; f -= i; lp = mix(p[i], p[i + 1], f); lu = mix(u[i], u[i + 1], f); lw = mix(w[i], w[i + 1], f); } return lp + lu * (sn * rx) + lw * (cs * rz); }
+};
+
 // ---------------------------------------------------------------- Pose e desenho
 void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
     R.bodyN = 0; if (mode == G_MENU || mode == G_CREDITS || endT >= 0 || (freeCam && !showBody) || !bodyOk) return; R.bodyK = 1 - sat(zoom * 2); if (R.bodyK <= 0) return;
@@ -126,29 +130,41 @@ void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
     const vec3 at = pos(), base{pel.x, at.y, pel.z}, chest = pel + UP * (.465f - .012f * run * gait) + fwd(cy) * (gait * mixf(.010f, .075f, .45f * jog + .55f * run) * std::max(-.2f, dot(goDir, fwd(cy)))) + UP * (.0025f * std::sin(time * 1.7f));
     vec3 hip[2], knee[2], ank[2], toe[2]; for (int k = 0; k < 2; k++) { float sd = k ? -1.f : 1.f; const Foot& f = foot[k]; hip[k] = pel + lft(hy) * (sd * .092f); ank[k] = f.ank; vec3 pole = normalize(fwd(hy) + fwd(f.yaw) * .8f + lft(hy) * (sd * .10f) + UP * .25f), d = ank[k] - hip[k]; float L = length(d); if (L > LEG * .9985f) { ank[k] = hip[k] + d * (LEG * .9985f / L); } knee[k] = bend2(hip[k], ank[k], THIGH, SHIN, pole); toe[k] = ank[k] + fwd(f.yaw) * (std::cos(f.pitch) * .15f) + UP * (-.062f - std::sin(f.pitch) * .15f); }
     // Braços: o direito balança contra a perna; o esquerdo leva a Lata, na mesma linha de visão da mão que aparece na tela
-    const bool cell = s.cell == CELL_HAND, ins = cartT >= 0; vec3 sh[2], el[2], wr[2]; const float UA = .285f, FA = .262f; const vec3 eyeP = c.pos; auto full = [&](vec3 p) { return eyeP + (p - eyeP) / .3f; }; const mat4 LM = lataPose(c), CM = cellPose(c);
-    for (int k = 0; k < 2; k++) { float sd = k ? -1.f : 1.f, sw = gait * mixf(mixf(.30f, .42f, jog), .72f, run) * (k ? st : -st), fx = mixf(.22f, mixf(.22f, mixf(.95f, 1.45f, run), jog), gait) + .35f * std::max(0.f, sw) + .5f * airK; vec3 X = lft(cy) * sd, Z = fwd(cy); sh[k] = chest + X * .168f - UP * .014f - Z * .008f; float a = sw - .10f * jog * gait; vec3 u = normalize(UP * -std::cos(a) + Z * std::sin(a) + X * (.13f + .25f * airK)); el[k] = sh[k] + u * UA; float b = a + fx; wr[k] = el[k] + normalize(UP * -std::cos(b) + Z * std::sin(b) - X * (.10f + .25f * jog * gait)) * FA; }
-    if (s.device) { wr[0] = full(xpoint(LM, handWrist())); vec3 pole = UP * -1.f + lft(s.yaw) * .55f - fwd(s.yaw) * .35f; float L = length(wr[0] - sh[0]), q = std::max(1.f, L / (UA + FA) * 1.01f); el[0] = bend2(sh[0], wr[0], UA * q, FA * q, pole); }
-    if (cell) { wr[1] = full(xpoint(CM, vec3{0, .279f, 0} + GRIP_W + normalize(GRIP_D) * .026f)); float L = length(wr[1] - sh[1]), q = std::max(1.f, L / (UA + FA) * 1.01f); el[1] = bend2(sh[1], wr[1], UA * q, FA * q, UP * -1.f - lft(s.yaw) * .55f - fwd(s.yaw) * .3f); }
+    float away = 1; const bool cell = s.cell == CELL_HAND; mat4 CP; cartPose(c, CP, away); const mat4 LM = lataPose(c); const bool ins = !cell && cartT >= 0 && away < 1, torch = !cell && !ins && torchA > 0, busy = cell || ins || torch;
+    // O que está nas mãos: peça segurada, a pose da mão e para onde vai o antebraço, no espaço da câmera
+    const mat4 V = viewBasis(c), RM = cell ? cellPose(c) * translate({0, .279f, 0}) : ins ? CP : torchPose(c); const HandPose RH = cell ? HAND_GRIP : ins ? HAND_PINCH : HAND_TORCH; const mat4 HM[2] = {LM * handAt(HAND_LATA), RM * handAt(RH)};
+    vec3 sh[2], el[2], wr[2], hy2[2], hx2[2], ev[2]; const vec3 eyeP = c.pos; auto full = [&](vec3 p) { return eyeP + (p - eyeP) / .3f; };
+    for (int k = 0; k < 2; k++) { float sd = k ? -1.f : 1.f, sw = gait * mixf(mixf(.30f, .42f, jog), .72f, run) * (k ? st : -st), fx = mixf(.22f, mixf(.22f, mixf(.95f, 1.45f, run), jog), gait) + .35f * std::max(0.f, sw) + .5f * airK; vec3 X = lft(cy) * sd, Z = fwd(cy); sh[k] = chest + X * .168f - UP * .014f - Z * .008f; float a = sw - .10f * jog * gait; vec3 u = normalize(UP * -std::cos(a) + Z * std::sin(a) + X * (.36f + .20f * airK)); el[k] = sh[k] + u * UA; float b = a + fx; wr[k] = el[k] + normalize(UP * -std::cos(b) + Z * std::sin(b) - X * (.05f + .30f * jog * gait)) * FA; ev[k] = el[k]; hy2[k] = normalize(wr[k] - el[k]); vec3 f = Z * sd; hx2[k] = normalize(f - hy2[k] * dot(f, hy2[k])); }
+    // Mão ocupada: de frente, o antebraço acompanha a câmera junto com a mão; olhando para baixo, ele sai do ombro de verdade
+    auto carry = [&](int k, vec3 fore) { const mat4& H = HM[k]; wr[k] = full(xpoint(H, {0, 0, 0})); hy2[k] = normalize(xdir(H, {0, 1, 0})); hx2[k] = normalize(xdir(H, {1, 0, 0})); const float sd = k ? -1.f : 1.f; float L = length(wr[k] - sh[k]), q = std::max(1.f, L / ARM_L * 1.01f); el[k] = bend2(sh[k], wr[k], UA * q, FA * q, UP * -1.f + lft(s.yaw) * (.55f * sd) - fwd(s.yaw) * .32f); ev[k] = mix(wr[k] + normalize(xdir(V, normalize(fore))) * (FA * 1.15f), el[k], smooth(-.30f, -.92f, c.dir.y)); };
+    if (s.device) carry(0, mix(vec3{-.16f, -.62f, .74f}, vec3{-.34f, -.80f, .50f}, raise)); if (busy) carry(1, cell ? vec3{.42f, -.62f, .66f} : ins ? vec3{.60f, -.62f, .50f} : vec3{.34f, -.66f, .66f});
 
     // Silhueta: pernas primeiro (o próprio pé ignora essas seis), depois tronco, cabeça, braços e a Lata
-    auto cap = [&](vec3 a, vec3 b, float r) { if (R.bodyN < 16) { R.bodyA[R.bodyN] = {a.x, a.y, a.z, r}; R.bodyB[R.bodyN++] = {b.x, b.y, b.z, 0}; } };
+    auto cap = [&](vec3 a, vec3 b, float r) { if (R.bodyN < 20) { R.bodyA[R.bodyN] = {a.x, a.y, a.z, r}; R.bodyB[R.bodyN++] = {b.x, b.y, b.z, 0}; } };
     for (int k = 0; k < 2; k++) cap(hip[k], knee[k], .084f); for (int k = 0; k < 2; k++) cap(knee[k], ank[k], .064f); for (int k = 0; k < 2; k++) cap(ank[k] - fwd(foot[k].yaw) * .05f + UP * -.062f, toe[k], .050f);
     for (int k = -1; k <= 1; k += 2) cap(pel + lft(hy) * (k * .070f) - UP * .06f, chest + lft(cy) * (k * .072f) - UP * .09f, .108f); cap(sh[0] - lft(cy) * .02f - UP * .012f, sh[1] + lft(cy) * .02f - UP * .012f, .060f);
     cap(chest + UP * .02f, chest + UP * .18f + fwd(cy) * .02f, .050f); cap(chest + UP * .218f + fwd(cy) * .035f, chest + UP * .268f + fwd(cy) * .040f, .097f);
-    for (int k = 0; k < 2; k++) { cap(sh[k], el[k], .050f); cap(el[k], wr[k] + normalize(wr[k] - el[k]) * .07f, .042f); }
-    if (cell) { cap(full(xpoint(CM, {0, .02f, 0})), full(xpoint(CM, {0, .20f, 0})), .075f); } else if (s.device) { mat4 m = LM; vec3 q = full(xpoint(m, {0, 0, -.045f})), x = normalize(xdir(m, {1, 0, 0})) * .075f; cap(q - x, q + x, .088f); }
+    for (int k = 0; k < 2; k++) { cap(sh[k], el[k], .050f); cap(el[k], wr[k], .042f); cap(wr[k], wr[k] + hy2[k] * .085f, .040f); }  // braço, antebraço e mão
+    if (s.device) for (float y : {-.046f, .046f}) cap(full(xpoint(LM, {-.080f, y, -.045f})), full(xpoint(LM, {.080f, y, -.045f})), .056f);  // a Lata, em formato de caixa
+    if (cell) cap(full(xpoint(RM, {0, -.245f, 0})), full(xpoint(RM, {0, -.080f, 0})), .072f); else if (torch) cap(full(xpoint(RM, {0, -.065f, 0})), full(xpoint(RM, {0, .060f, -.010f})), .021f);
     vec3 mid = base + UP * .90f + fwd(s.yaw) * .08f; R.bodyS = {mid.x, mid.y, mid.z, .60f};
 
     const vec3 pant{.55f, .46f, .33f}, coat{.36f, .37f, .26f}, hide{.36f, .19f, .10f}, strap{.27f, .16f, .09f}; const float ARM = freeCam ? 1.f : .3f;
     // ---- braço esquerdo: desenhado perto do olho, na escala da mão da Lata, para nunca furar parede
-    auto sleeve = [&](Sew& w, int k, float end) { const float sd = k ? -1.f : 1.f; Limb l(sh[k], el[k], wr[k], cross(normalize(wr[k] - sh[k]), lft(cy)) * -1.f, .05f); vec3 pole = el[k] - (sh[k] + wr[k]) * .5f; if (length(pole) > .02f) l = Limb(sh[k], el[k], wr[k], pole, .05f); const float S = l.l1 + l.l2 - end, fl = l.flex(); static const Curve rad{{{-.066f, .004f, .004f, 0}, {-.062f, .024f, .024f, 0}, {-.050f, .043f, .043f, 0}, {-.030f, .058f, .058f, 0}, {.0f, .067f, .070f, 0}, {.04f, .069f, .073f, 0}, {.10f, .064f, .068f, 0}, {.20f, .058f, .061f, 0}, {.285f, .055f, .058f, 0}, {.36f, .053f, .055f, 0}, {.46f, .046f, .047f, 0}, {.56f, .041f, .042f, 0}}};
-        auto pt = [&, S, fl](float s, float a, float out, float& shd) { const auto& m = w.keep([&]() -> Sew::Keep { float x = s * .547f / (l.l1 + l.l2); vec3 r = rad.at(x); float g = std::exp(-(x - .285f) * (x - .285f) / .0045f), in = .5f + .5f * std::cos(a), n = vnoise(std::cos(a) * 1.4f + 7 * k + x * 9, std::sin(a) * 1.4f + 3) - .5f; return {std::sin(a), std::cos(a), r.x, r.y, .012f * n * smooth(-.02f, .08f, x) + .004f * std::sin(x * 62 + 2.2f * std::sin(a + k * 2) + 1.3f) * (.3f + .7f * vnoise(x * 14, k * 5.f + 2)), .0085f * g * (1 - in) * std::sin((x - .285f) * 150 + 1.2f * std::sin(a))}; });
-            float d = m[4] + fl * m[5]; shd = 1 + 16 * d; return l.pt(s, m[0], m[1], m[2] + d + out, m[3] + d + out); };
-        w.sheet(46, 28, coat, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float s = -.066f + (S + .066f) * (u < .2f ? u * u * 2.5f + u * .25f : .15f + (u - .2f) * 1.0625f), a = 2 * PI * v; uv = {v * .40f, s}; return pt(s, a, 0, q); });
-        w.sheet(5, 28, coat * .88f, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float s = S - .050f + .050f * u, a = 2 * PI * v, e = u < .2f || u > .8f ? 0.f : .0045f; uv = {v * .36f, s}; vec3 r = pt(s, a, e, q); q = 1; return r; }); (void)sd; };
-    if (s.device && zoom < .5f) { Sew w(cloth[2], at, ARM, eyeP); sleeve(w, 0, .0f); sendCloth(cloth[2]); o.push_back({&cloth[2].g, translate(at), {.3f, 0, 0, 0}, 1, false, 2}); if (freeCam) for (Part p : {P_LATA, P_HAND}) o.push_back({&part[p], translate(eyeP) * scale({1 / .3f, 1 / .3f, 1 / .3f}) * translate(eyeP * -1.f) * LM, {.5f, 0, 0, 0}, 1, false, 2}); }
-    if (cell) { Sew w(cloth[6], at, ARM, eyeP); sleeve(w, 1, .0f); sendCloth(cloth[6]); o.push_back({&cloth[6].g, translate(at), {.3f, 0, 0, 0}, 1, false, 2}); if (freeCam) { const mat4 F = translate(eyeP) * scale({1 / .3f, 1 / .3f, 1 / .3f}) * translate(eyeP * -1.f) * CM; o.push_back({&part[P_CELL], F * scale({.62f, .62f, .62f}), {.1f, 0, 0, 0}, 1, false, 2}); o.push_back({&part[P_GRIP], F * translate({0, .279f, 0}), {.3f, 0, 0, 0}, 1, false, 2}); } }
+    auto sleeve = [&](Sew& w, int k) { const Arm l(sh[k], ev[k], wr[k], hy2[k], hx2[k]); const float fl = l.flex; static const Curve rad{{{-.066f, .004f, .004f, 0}, {-.062f, .024f, .024f, 0}, {-.050f, .043f, .043f, 0}, {-.030f, .058f, .058f, 0}, {.0f, .067f, .070f, 0}, {.04f, .069f, .073f, 0}, {.10f, .064f, .068f, 0}, {.20f, .058f, .061f, 0}, {.285f, .055f, .058f, 0}, {.36f, .0535f, .0525f, 0}, {.43f, .0495f, .0445f, 0}, {.462f, .0445f, .0375f, 0}, {.482f, .0375f, .0290f, 0}}};
+        auto pt = [&, fl](float x, float a, float out, float& shd) { const auto& m = w.keep([&]() -> Sew::Keep { vec3 r = rad.at(x); float g = std::exp(-(x - .285f) * (x - .285f) / .0045f), in = .5f + .5f * std::cos(a), n = vnoise(std::cos(a) * 1.4f + 7 * k + x * 9, std::sin(a) * 1.4f + 3) - .5f, cf = smooth(.36f, .45f, x) * smooth(.480f, .462f, x), sp = std::sin(x * 74 + 2 * a + 1.6f * std::sin(a * 2 + k)) * smooth(.30f, .36f, x) * smooth(.47f, .43f, x);
+                return {std::sin(a), std::cos(a), r.x, r.y, .012f * n * smooth(-.02f, .08f, x) * smooth(.48f, .45f, x) + .0032f * std::sin(x * 62 + 2.2f * std::sin(a + k * 2) + 1.3f) * (.3f + .7f * vnoise(x * 14, k * 5.f + 2)) * smooth(.47f, .42f, x) + .0024f * sp + .0022f * cf * std::sin(a * 11 + 3 * n), .0085f * g * (1 - in) * std::sin((x - .285f) * 150 + 1.2f * std::sin(a))}; });
+            float d = m[4] + fl * m[5]; shd = 1 + 16 * d; return l.pt(x, m[0], m[1], m[2] + d + out, m[3] + d + out); };
+        w.sheet(58, 32, coat, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float x = -.066f + .548f * (u < .16f ? u * u * 2.8f + u * .20f : .10368f + (u - .16f) * 1.06705f), a = 2 * PI * v; uv = {v * .36f, x}; return pt(x, a, 0, q); });
+        // punho da manga: faixa justa, dobrada para dentro até encostar na luva, sem deixar vão
+        static const Curve cuff{{{0, .468f, -.0040f, 1}, {.12f, .4695f, .0034f, .92f}, {.20f, .474f, .0042f, 1}, {.45f, .495f, .0044f, 1}, {.68f, .517f, .0042f, 1}, {.76f, .5215f, .0030f, .95f}, {.82f, .5220f, .0000f, .70f}, {.90f, .519f, -.0080f, .42f}, {1, .511f, -.0170f, .30f}}};
+        auto band = [&](float u, float a, float out) { vec3 k3 = cuff.at(u); return l.pt(k3.x, std::sin(a), std::cos(a), .0372f + k3.y + out, .0286f + k3.y + out); };
+        w.sheet(20, 36, coat * .90f, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float a = 2 * PI * v; vec3 k3 = cuff.at(u); uv = {v * .24f, u * .08f}; q = k3.z * (std::fabs(u - .27f) < .02f || std::fabs(u - .63f) < .02f ? .72f : 1.f); return band(u, a, 0); });
+        w.sheet(8, 6, coat * .84f, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float e = std::min({u, 1 - u, v, 1 - v}), a = mixf(.30f, 1.55f, u); uv = {u * .05f, v * .03f}; q = e < .15f ? .78f : 1; return band(mixf(.34f, .60f, v), a, e < .05f ? -.001f : .0030f); }, false, l.pt(.495f, std::sin(.9f), std::cos(.9f), 1, 1) - l.pt(.495f, 0, 0, 0, 0));  // presilha
+        w.knob(band(.47f, 1.30f, .0030f), normalize(band(.47f, 1.30f, .02f) - band(.47f, 1.30f, 0)), .0062f, vec3{.24f, .17f, .11f}, M_PAINT, .35f); };
+    const mat4 FULL = translate(eyeP) * scale({1 / .3f, 1 / .3f, 1 / .3f}) * translate(eyeP * -1.f); auto held = [&](Part p, const mat4& M) { o.push_back({&part[p], FULL * M, {.3f, 0, 0, 0}, 1, false, 2}); };  // só nas fotos por fora; em jogo quem desenha é viewModel
+    if (s.device && zoom < .5f) { Sew w(cloth[2], at, ARM, eyeP); sleeve(w, 0); sendCloth(cloth[2]); o.push_back({&cloth[2].g, translate(at), {.3f, 0, 0, 0}, 1, false, 2}); if (freeCam) held(P_LATA, LM), held(P_HAND, HM[0]); }
+    if (busy && zoom < .5f) { Sew w(cloth[6], at, ARM, eyeP); sleeve(w, 1); sendCloth(cloth[6]); o.push_back({&cloth[6].g, translate(at), {.3f, 0, 0, 0}, 1, false, 2}); if (freeCam) { held(cell ? P_GRIP : ins ? P_HANDR : P_TORCH0, HM[1]); if (cell) held(P_CELL, cellPose(c) * scale({.62f, .62f, .62f})); if (torch) held(P_TORCH, RM); } }
     if (!showBody && c.dir.y > -.10f && cloth[0].g.vao) return;  // olhando para a frente, o corpo não aparece
 
     // ---- pernas: calça para dentro do cano, cano e cadarço da bota
@@ -192,8 +208,8 @@ void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
     { const vec3 X = lft(cy), Z = fwd(cy), O = chest + UP * .092f; for (int i = 0; i < 2; i++) j.sheet(24, 10, vec3{.64f, .21f, .13f}, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float a = 2 * PI * u, b = 2 * PI * v, r = .015f + .004f * std::sin(a * 5 + i * 2 + 2 * std::sin(b)); uv = {u * .4f, v * .1f}; q = .82f + .25f * std::sin(b); return O + UP * (i * .018f - .010f + .010f * std::cos(a + i)) + (X * (std::sin(a) * .058f) + Z * (std::cos(a) * .056f)) * (1 + r / .058f * std::cos(b)) + UP * (r * std::sin(b)); });
         j.sheet(10, 40, coat * .93f, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float a = mixf(.30f, 2 * PI - .30f, v), k = u < .4f ? u / .4f : 1, m = u < .4f ? 0 : (u - .4f) / .6f, tip = std::exp(-std::min(v, 1 - v) * std::min(v, 1 - v) / .004f), r = .076f + .010f * k + m * (.036f + .022f * tip), h = -.004f + .036f * k - m * (.040f + .026f * tip) + .010f * std::sin(m * PI); uv = {v * .5f, u * .09f}; q = u < .4f ? .85f : 1; return O + X * (std::sin(a) * r * 1.02f) + Z * (std::cos(a) * r * .98f) + UP * h; }, false, UP); }
     auto put = [&](int c) { sendCloth(cloth[c]); o.push_back({&cloth[c].g, translate(at), {.35f, 0, 0, 0}, 1, false, 2}); };
-    if (!cell && !ins) { Sew w(cloth[3], at, 1, eyeP); sleeve(w, 1, .0f); put(3); } if (!s.device) { Sew w(cloth[4], at, 1, eyeP); sleeve(w, 0, .0f); put(4); }
+    if (!busy) { Sew w(cloth[3], at, 1, eyeP); sleeve(w, 1); put(3); } if (!s.device) { Sew w(cloth[4], at, 1, eyeP); sleeve(w, 0); put(4); }
     if (freeCam) { Sew w(cloth[5], at, 1, eyeP); const vec3 O = chest + UP * .243f + fwd(cy) * .037f; w.sheet(18, 28, vec3{.70f, .50f, .38f}, M_HIDE, .6f, [&](float u, float v, float&, vec2& uv) { float a = 2 * PI * v, b = PI * u; uv = {v * .5f, u * .3f}; return O + (lft(cy) * (std::sin(a) * .080f) + fwd(cy) * (std::cos(a) * .098f)) * std::sin(b) + UP * (std::cos(b) * .125f); }); put(5); }
     sendCloth(cloth[1]); o.push_back({&cloth[1].g, translate(at), {.35f, 0, 0, 0}, 1, false, 2});
-    auto hand = [&](int k) { vec3 y = normalize(el[k] - wr[k]), x = normalize(lft(cy) - y * dot(lft(cy), y)), zz = cross(x, y); mat4 M = translate(wr[k]) * basis(x, y, zz, {0, 0, 0}) * scale({k ? 1.f : -1.f, 1, 1}); o.push_back({&part[P_GLOVE], M, {.3f, 0, 0, 0}, 1, false, 2}); }; if (!cell && !ins) hand(1); if (!s.device) hand(0);
+    auto hand = [&](int k) { o.push_back({&part[P_GLOVE], translate(wr[k]) * basis(hx2[k], hy2[k], cross(hx2[k], hy2[k]), {0, 0, 0}) * scale({k ? 1.f : -1.f, 1, 1}), {.3f, 0, 0, 0}, 1, false, 2}); }; if (!busy) hand(1); if (!s.device) hand(0);  // a esquerda é o espelho da direita
 }
