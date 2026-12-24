@@ -68,7 +68,7 @@ static const char* FS_GEO = R"(
 in vec3 vW,vL,vN; in vec4 vC,vM; in vec2 vUV; flat in int vId;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=2) out vec4 o2;
 uniform sampler3D uNoise; uniform sampler2DArray uTex; uniform sampler2D uScr0,uScr1;
-uniform vec4 uAge; uniform vec3 uDust; uniform float uTime,uEmis; uniform int uActive; uniform mat4 uM; uniform float uLocal,uOwn;
+uniform vec4 uAge; uniform vec3 uDust; uniform float uTime,uEmis; uniform int uActive; uniform mat4 uM; uniform float uLocal,uOwn; uniform vec4 uBurn;
 vec4 nz(vec3 p){return texture(uNoise,p);}
 vec2 planar(vec3 p,vec3 n){vec3 a=abs(n);return a.y>max(a.x,a.z)?p.xz:a.x>a.z?p.zy:p.xy;}
 vec3 bump(vec3 P,vec3 N,float h){vec3 dx=dFdx(P),dy=dFdy(P);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);return normalize(abs(det)*N-g+N*1e-12);}
@@ -83,7 +83,7 @@ void main(){
   vec3 N=normalize(vN),c=vC.rgb; float em=vC.a*vC.a*32.*uEmis; float rough=vM.y,metal=vM.z; float wear=sat(uAge.x*vM.w);
   c=pow(c,vec3(2.2)); // cores autoradas em sRGB
   vec3 p=mix(vW,vL,uLocal); vec3 pn=uLocal>.5?normalize(transpose(mat3(uM))*N):N;
-  vec3 emis=c*em; float h=0.; bool leaf=false; float ground=1.;
+  vec3 emis=c*em; float h=0.; bool leaf=false; float ground=1.,bare=0.;
   if(vId==20||vId==21) p=vec3(vUV,.37); vec4 a1=nz(p*.11),a2=nz(p*.47+.3),a3=nz(p*1.9+.6); float n1=a1.r,n2=a2.r,n3=a3.r; vec2 q=vId==20||vId==21?vUV:planar(p,pn);
   if(vId==5){ float a=vUV.x,cs=cos(a),sn=sin(a); mat3 M=mat3(cs,0.,sn,0.,1.,0.,-sn,0.,cs); q=planar(M*p,M*pn); }  // o veio gira junto com o móvel
   if(vId==0||vId==1){
@@ -93,7 +93,7 @@ void main(){
     vec3 brick=mix(vec3(.33,.29,.25),mix(vec3(.30,.10,.055),vec3(.42,.17,.09),h12(floor(b))),mort)*(.7+.5*n3);
     float st=nz(vec3(p.x*.9,p.y*.07,p.z*.9)).r; vec3 paint=c*(.93+.14*a3.g)*mix(1.,.55+.75*smoothstep(.3,.62,st),wear*.75);
     paint=mix(paint,paint*vec3(.75,.62,.42),wear*.5*smoothstep(.45,.7,n2));
-    c=mix(paint,mix(plaster,brick,deep),chip); rough=mix(rough,.95,chip); h=-.006*chip-.012*deep*mix(1.,.4,mort)+.0012*a3.g;
+    c=mix(paint,mix(plaster,brick,deep),chip); rough=mix(rough,.95,chip); bare=chip; h=-.006*chip-.012*deep*mix(1.,.4,mort)+.0012*a3.g;
   } else if(vId==23){
     float pw=.155, bi=floor(q.y/pw), bf=fract(q.y/pw), bl=2.3, sh=h11(bi+5.)*bl, ji=floor((q.x+sh)/bl), jf=fract((q.x+sh)/bl)*bl; float hb=h12(vec2(bi,ji)+3.1);
     float fin=1.-smoothstep(.0,.05,min(bf,1.-bf)), butt=1.-smoothstep(.0,.006,min(jf,bl-jf)); float gn=nz(vec3(q.x*.55,q.y*7.,hb*4.)).g, pit=smoothstep(.62,.72,nz(vec3(q*5.3,hb*7.)).g);
@@ -146,6 +146,10 @@ void main(){
   } else if(vId==20){ float f=nz(vec3(q*9.,.2)).r,g=nz(vec3(q*31.,.7)).g; float px=max(length(dFdx(q)),length(dFdy(q)))*400.; float tw=sin((q.x+q.y)*1900.)*(1.-sat(px*1.1)); c*=(.74+.30*f+.22*g)*(1.+.13*tw); rough=.97; h=(.0005*f+.0003*g)*min(1.,length(dFdx(vW))/max(length(dFdx(q)),1e-6)); // sarja; o relevo acompanha a escala da peça
   } else if(vId==21){ float f=nz(vec3(q*8.,.5)).r,g=nz(vec3(q*40.,.1)).g; c*=.62+.42*f+.30*g; rough=sat(rough+.30*(f-.45)); h=.0005*g;
   } else if(vId==22){ float f=nz(p*8.+.5).r,g=nz(p*61.).g,k=nz(p*143.).b; c*=.68+.38*f+.18*g+.08*k; rough=sat(rough+.30*(f-.5)); h=(.00010*g+.00006*k)*min(1.,length(dFdx(vW))/max(length(dFdx(vL)),1e-6)); }
+  // Sombra queimada: tinge a tinta, o reboco e a faixa por igual, e some um pouco onde a tinta já caiu
+  if(uBurn.w>=0.&&abs(vW.x-uBurn.x)<.03&&uLocal<.5){
+    vec2 u=vec2(vW.z-uBurn.z,uBurn.y-vW.y)/2.7+.5; vec4 t=textureLod(uTex,vec3(clamp(u,.004,.996),uBurn.w),0.); float s=t.a*(.80+.24*n3)*(1.-.45*bare);
+    c=mix(c,c*vec3(1.30,1.24,1.12),t.r*.55*(1.-bare)); c*=mix(vec3(1),vec3(.115,.100,.090),s); rough=mix(rough,.94,s*.7); }
   if(ground>.5&&vId!=9){
     float up=smoothstep(.45,.92,N.y); vec3 w=vW;
     float du=up*uAge.y*smoothstep(.22,.52,nz(w*.17).r*.6+nz(w*.9).r*.4)*(vId==6||vId==15?.55:1.);

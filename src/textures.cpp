@@ -21,6 +21,25 @@ static void robot(Canvas& c, float x, float y, float k, vec3 body, vec3 dark, ve
     c.line(x, y - 82 * k, x, y - 108 * k, 5 * k, dark); c.circle(x, y - 112 * k, 8 * k, RED); c.line(x - 52 * k, y + 12 * k, x - 88 * k, y - 28 * k, 13 * k, dark); c.circle(x - 90 * k, y - 32 * k, 12 * k, body); c.line(x + 52 * k, y + 12 * k, x + 82 * k, y + 52 * k, 13 * k, dark); c.circle(x + 84 * k, y + 56 * k, 12 * k, body); c.circle(x, y + 32 * k, 17 * k, dark); c.circle(x, y + 32 * k, 11 * k, eye); c.circle(x, y + 110 * k, 24 * k, dark);
 }
 
+// Sombra de alguém de jaleco e coque, braço esticado, queimada na parede pelo Clarão. Alfa: quanto a parede ficou escura;
+// vermelho: quanto ela desbotou em volta. Quem usa é o próprio material da parede (Look::burn), por isso a borda pode ser difusa.
+static void burnFigure(Canvas& c) {
+    auto mn = [](float a, float b, float k) { const float h = std::max(k - std::fabs(a - b), 0.f) / k; return std::min(a, b) - h * h * k * .25f; };
+    c.pixels([&](float x, float y0) {
+        const float y = y0 + 9 * sat((470 - y0) / 180); const vec2 p{x, y}; auto cone = [&](vec2 a, vec2 b, float ra, float rb) { const vec2 d = b - a, q = p - a; const float h = sat(dot(q, d) / dot(d, d)); return length(q - d * h) - mixf(ra, rb, h); };
+        float d = cone({243, 201}, {250, 204}, 23, 21); d = mn(d, cone({254, 208}, {258, 226}, 15, 7.5f), 6); d = mn(d, cone({264, 206}, {273, 213}, 5, 2.5f), 4);  // crânio, queixo, nariz
+        d = mn(d, length(p - vec2{217, 211}) - 11.5f, 8); d = mn(d, cone({234, 214}, {238, 236}, 12, 9), 8);  // coque e nuca
+        d = mn(d, cone({241, 228}, {241, 250}, 11, 13), 9);  // pescoço
+        d = mn(d, cone({226, 263}, {260, 263}, 14, 14), 22); d = mn(d, cone({243, 276}, {241, 334}, 27, 22), 16);  // ombros e tronco
+        d = mn(d, std::max(mn(cone({240, 334}, {227, 462}, 20, 27), cone({244, 334}, {268, 462}, 20, 28), 14), y - 452), 4);  // jaleco, mais largo na barra
+        d = mn(d, cone({226, 446}, {217, 504}, 12, 7.5f), 6); d = mn(d, cone({264, 446}, {279, 504}, 12, 7.5f), 6); d = mn(d, cone({215, 508}, {232, 510}, 6, 5), 4); d = mn(d, cone({279, 508}, {298, 510}, 6, 5), 4);
+        d = mn(d, cone({264, 268}, {312, 284}, 13, 10.5f), 12); d = mn(d, cone({312, 284}, {360, 289}, 10.5f, 10), 8); d = mn(d, cone({364, 289}, {380, 290}, 6, 6), 4);  // o braço que alcança o botão
+        for (int i = 0; i < 4; i++) d = mn(d, cone({382, 286.f + i * 2.6f}, {402.f - 2 * std::fabs(i - 1.f), 282.f + i * 4.2f}, 2.6f, 1.9f), 2); d = mn(d, cone({374, 285}, {386, 276}, 3, 2.2f), 3);
+        d = mn(d, cone({224, 268}, {203, 312}, 12, 9.5f), 12); d = mn(d, cone({203, 312}, {196, 350}, 9.5f, 9), 8); d = mn(d, cone({195, 356}, {194, 369}, 5.5f, 4.5f), 4);
+        // A luz veio de uma bola, não de um ponto: a borda é uma penumbra, mais larga longe do chão, e um pouco irregular
+        const float s = mixf(8, 5.5f, sat((y - 200) / 300)) - 2 * sat((x - 350) / 30), n = (vnoise(x * .045f, y * .045f) - .5f) * 3 + (vnoise(x * .16f + 9, y * .16f) - .5f) * 1.2f, k = sat(.5f - (d + n) / (2 * s));
+        const float r = std::hypot(x - 256, (y - 330) * .92f) / 256, halo = sat((d + 4) / 34) * (1 - sat((r - .42f) / .52f)); return vec4{halo * halo * (3 - 2 * halo), 0, 0, k * k * (3 - 2 * k)}; });
+}
 // Letra de mão: algarismos em traço trêmulo e palavras que ninguém decifra ('~', um arco por sinal). wear apaga pedaços.
 static void hand(Canvas& c, Rng& g, const std::string& s, float x, float y, float h, vec3 k, float a, float wear) {
     using P = std::vector<vec2>; static const std::vector<P> dg[10] = {
@@ -166,12 +185,7 @@ static void paint(int id, Canvas& c) {
         auto cut = [&](float x0, float y0, float x1, float y1) { c.line(x0 + 2.5f, y0 + 2.5f, x1 + 2.5f, y1 + 2.5f, 5, sh, .55f); c.line(x0, y0, x1, y1, 5, k, .7f); }; for (int n = 0; n < 11; n++) { const int q = n / 5; const float x = 112 + q * 142.f + (n % 5) * 24.f, y = 196 + q * 16.f; if (n % 5 == 4) cut(x - 108, y + 84 + g.r(-6, 6), x + 2, y + 16 + g.r(-6, 6)); else cut(x + g.r(-4, 4), y + g.r(-6, 6), x + g.r(-4, 4), y + 96 + g.r(-8, 8)); } cut(404, 356, 446, 351); cut(425, 354, 422, 402); break; }
     case T_TROPHY: c.fill({.72f, .54f, .20f}); c.frame(16, 120, 496, 392, 8, {.35f, .24f, .06f}); c.text(D, 256, 110, 130, "42º", INK, 1); c.text(D, 256, 246, 40, "CONGRESSO DE CRONOFÍSICA", INK, 1, .66f); c.text(D, 256, 306, 44, "Dr. A. FERRAZ", INK, 1, .8f); break;
     case T_BLUEPRINT: { c.fill({.08f, .20f, .42f}); vec3 l{.82f, .90f, 1}; for (int i = 0; i <= 16; i++) { c.line(i * 32.f, 0, i * 32.f, 512, 1, l, .25f); c.line(0, i * 32.f, 512, i * 32.f, 1, l, .25f); } for (int k = 0; k < 3; k++) { const float r = 74 + k * 40.f, a = -(RING_SOL[k] + RING_SPLICE[k]) * PI / 6 - PI / 2; c.ring(256, 270, r, 7, l); const vec2 u{std::cos(a), std::sin(a)}, v{-u.y, u.x}, m{256 + u.x * r, 270 + u.y * r}; auto q = [&](float x, float y) { return vec2{m.x + u.x * y + v.x * x, m.y + u.y * y + v.y * x}; }; c.poly({q(-19, -13), q(19, -13), q(19, 13), q(-19, 13)}, l); c.poly({q(-14, -8), q(14, -8), q(14, 8), q(-14, 8)}, {.08f, .20f, .42f}); c.line(q(-6, -8).x, q(-6, -8).y, q(-6, 8).x, q(-6, 8).y, 3, l); c.line(q(6, -8).x, q(6, -8).y, q(6, 8).x, q(6, 8).y, 3, l); } c.circle(256, 270, 20, l); c.line(256, 96, 256, 444, 2, l, .45f); c.line(82, 270, 430, 270, 2, l, .45f); c.text(D, 26, 6, 34, "CRONOTRON", l); c.text(M, 28, 48, 20, "FL. 7 · FECHAMENTO DOS ANÉIS", l); c.text(M, 28, 478, 18, "VISTA POSTERIOR", l); c.text(M, 486, 478, 18, "Í. Valadão, 1957", l, 2); break; }
-    case T_BURN: {  // sombra de uma pessoa de jaleco, braço esticado, queimada na parede pelo Clarão
-        const vec3 k{.030f, .024f, .018f}; for (int i = 0; i < 900; i++) { const float a = g.r(0, 2 * PI), r = 90 + 150 * std::sqrt(g.f()); c.circle(250 + std::cos(a) * r, 330 + std::sin(a) * r * .95f, g.r(4, 22), {.10f, .075f, .05f}, .035f); }
-        for (int q = 3; q >= 0; q--) { const float o = q * 5.f, al = q ? .10f : .80f; auto P = [&](std::vector<vec2> v) { vec2 m{}; for (vec2 z : v) m = m + z * (1.f / v.size()); for (vec2& z : v) { const vec2 e = z - m; const float l = std::max(1.f, std::sqrt(e.x * e.x + e.y * e.y)); z = z + e * (o / l); } c.poly(v, k, al); };
-            c.ellipse(246, 214, 21 + o, 26 + o, 0, 0, k, al); c.ellipse(230, 194, 13 + o, 12 + o, 0, 0, k, al); P({{238, 236}, {258, 236}, {262, 254}, {234, 254}}); P({{214, 254}, {284, 254}, {278, 330}, {292, 432}, {204, 432}, {222, 330}}); P({{216, 430}, {244, 430}, {240, 505}, {218, 505}}); P({{256, 430}, {284, 430}, {288, 505}, {264, 505}});
-            P({{272, 254}, {290, 262}, {358, 286}, {354, 302}, {276, 284}}); P({{352, 284}, {382, 288}, {396, 296}, {380, 304}, {352, 302}}); P({{216, 256}, {228, 270}, {206, 356}, {192, 352}, {204, 280}}); }
-        break; }
+    case T_BURN: burnFigure(c); break;
     case T_GLOW: {  // manchas de fungo, sem desenho nenhum
         const vec3 k{.45f, 1, .80f}; for (int n = 0; n < 34; n++) { const float x = g.r(60, 452), y = 512 - 430 * std::pow(g.f(), 1.4f) - 30, s = g.r(10, 38) * (.4f + y / 640); for (int i = 0; i < 16; i++) { const float a = g.r(0, 2 * PI), r = s * std::sqrt(g.f()); c.circle(x + std::cos(a) * r, y + std::sin(a) * r * .7f, g.r(2, 8), k * g.r(.35f, 1)); } } break; }
     case T_FUSE: for (int h = 0; h < 2; h++) {  // plaqueta do circuito 7: nova à esquerda, chamuscada à direita

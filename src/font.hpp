@@ -44,4 +44,5 @@ struct Canvas {
     // align: 0 esquerda, 1 centro, 2 direita. y é o topo da linha.
     void text(const Font& f, float x, float y, float size, const char* s, vec3 c, int align = 0, float squeeze = 1, float a = 1);
     void grunge(uint32_t seed, float amount);
+    template <class Fn> void pixels(Fn f) { for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { const vec4 q = f(x + .5f, y + .5f); unsigned char* o = &px[(y * w + x) * 4]; const float v[4] = {q.x, q.y, q.z, q.w}; for (int i = 0; i < 4; i++) o[i] = (unsigned char)(sat(v[i]) * 255 + .5f); } }  // cor e alfa de cada ponto, sem misturar
 };

@@ -242,6 +242,13 @@ pelo chiado; por isso o chiado precisa estar no máximo nesse instante. O som é
 
 As opções de sombras, reflexos, névoa e oclusão entram por `Renderer::setQuality`.
 
+### Sombra queimada na parede
+
+A sombra de 2089, na sala do Cronotron, não é um decalque: decalque tem borda dura e fica atrás ou na frente da tinta.
+`Look::burn` guarda o centro dela e a camada `T_BURN`, e o shader de geometria (`FS_GEO`) escurece a própria parede, com
+faixa, reboco e tudo. Em `burnFigure`, em `src/textures.cpp`, o alfa é o quanto escurece, já com a penumbra, e o vermelho
+é o clarão desbotado em volta. Só a parede de `x` igual ao do centro, com folga de 3 cm, recebe a sombra.
+
 ### Corpo de quem joga
 
 Fica em `src/body.cpp` e tem duas partes:

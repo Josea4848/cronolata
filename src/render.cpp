@@ -174,7 +174,7 @@ void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, con
     bindEra(e); glBindTextureUnit(1, texArr); glBindTextureUnit(2, scr0); glBindTextureUnit(3, scr1);
     // Geometria
     glBindFramebuffer(GL_FRAMEBUFFER, r.fG); glViewport(0, 0, r.w, r.h); glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE); glDepthFunc(GL_GREATER); glClearDepth(0); glClear(GL_DEPTH_BUFFER_BIT); glDisable(GL_BLEND);
-    Shader& g = sGeo; g.use(); g.i("uNoise", 8); g.i("uTex", 1); g.i("uScr0", 2); g.i("uScr1", 3); g.m4("uVP", VP); g.f("uTime", time); g.v3("uDust", k.dust); g.i("uActive", activeScreen); g.f("uWind", k.wind);
+    Shader& g = sGeo; g.use(); g.i("uNoise", 8); g.i("uTex", 1); g.i("uScr0", 2); g.i("uScr1", 3); g.m4("uVP", VP); g.f("uTime", time); g.v3("uDust", k.dust); g.i("uActive", activeScreen); g.f("uWind", k.wind); g.v4("uBurn", k.burn);
     auto draw = [&](const GpuMesh& m, const mat4& M, vec4 age, float em, float local, int own) { g.f("uOwn", (float)own); g.m4("uM", M); g.v4("uAge", age); g.f("uEmis", em); g.f("uLocal", local); glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.nOpaque, GL_UNSIGNED_INT, nullptr); };
     for (auto& d : dyn) draw(*d.mesh, d.M, d.age, d.emis, 1, d.own); g.f("uOwn", 0); g.m4("uM", mat4()); g.v4("uAge", k.age); g.f("uEmis", 1); g.f("uLocal", 0); drawChunks(e.mesh, pl, cam.pos, 1e6f);
     glDisable(GL_DEPTH_TEST); mark("geometria");
