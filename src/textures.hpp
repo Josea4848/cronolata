@@ -1,6 +1,7 @@
 // Camadas de textura desenhadas por código (512x512 cada).
 #pragma once
 #include "font.hpp"
+#include "lang.hpp"
 enum Layer {
     T_NONE, T_LEAF, T_GRASS, T_IPE, T_IVY, T_P_ATOMO, T_P_AMANHA, T_P_SEGURA, T_P_GUARANA, T_CODE, T_S_LAB, T_S_DIR, T_S_OFI, T_S_EST, T_S_NUC, T_S_AURORA,
     T_EMBLEM, T_CLOCK, T_CLOCK2347, T_CALENDAR, T_PORTRAIT, T_SCRATCH, T_TROPHY, T_BLUEPRINT, T_BURN, T_GLOW, T_I_TERM, T_I_KEYPAD, T_I_PANEL, T_I_SAFE, T_I_CONSOLE, T_BOARD,
@@ -9,6 +10,8 @@ enum Layer {
     T_DAYS, T_BADGES, T_CARDS, T_JACKS, T_GAUGES, T_ANNUN, T_STRIP, T_TV, T_SEEDS, T_WARN, T_ACESSO, T_P_HORA, T_P_AREIA, T_P_FESTA, T_HERB2, T_HERB3, T_HERB4, T_I_FORM, T_I_PUNCH, T_JUNTA, T_PLANTA, T_ROBO_FIG, T_ROBO_CAPA, T_COUNT
 };
 std::vector<Canvas> makeTextures();
+extern std::vector<std::vector<Spot>> layerText;  // o que está escrito em cada camada, e onde
+std::vector<Spot> readLayer(int id, int l);       // o mesmo, em outro idioma
 std::vector<std::pair<int, Canvas>> makePictures();  // camada e desenho dos quadros com gente: são os mais lentos, então ficam prontos enquanto o resto carrega
 void paintPortrait(Canvas& c); void paintPhoto(Canvas& c, int k);  // quadros com gente (portraits.cpp)
 // Posições corretas dos três anéis do Cronotron, em horas de relógio (alfa, beta, gama).

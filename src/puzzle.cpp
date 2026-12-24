@@ -94,7 +94,7 @@ static void fuseIcon(Draw2D& d, float x, float y, int amp, bool on) {  // cartuc
     if (on) d.rect(x - 100, y - 62, x + 100, y + 104, SEL); d.rect(x - 74, y - 24, x + 74, y + 24, {.70f, .82f, .80f}); d.rect(x - 74, y - 20, x + 74, y - 10, {.92f, .97f, .96f}); d.line(x - 50, y + 2, x + 50, y + 2, 2 + amp * .16f, {.55f, .55f, .52f}); for (int s = -1; s <= 1; s += 2) { d.rect(x + (s < 0 ? -86 : 46), y - 28, x + (s < 0 ? -46 : 86), y + 28, BR2); d.rect(x + (s < 0 ? -84 : 48), y - 24, x + (s < 0 ? -48 : 84), y + 14, BR); } d.text(x, y + 44, 40, num(amp) + " A", on ? IK : PAP, 1, 1, true);
 }
 bool Game::drawNewStation(int st, bool live) {
-    Draw2D& d = d1; const int cur = live ? cursor : -1; const bool say = live && stMsgT > 0, bad = say && stMsg[0] == '!'; const std::string m = !say ? "" : bad ? stMsg.substr(1) : stMsg;
+    Draw2D& d = d1; const int cur = live ? cursor : -1; const bool say = live && stMsgT > 0 && !logging(), bad = say && stMsg[0] == '!'; const std::string m = !say ? "" : bad ? stMsg.substr(1) : stMsg;
     if (st == ST_CONSOLE) { drawConsole(live); return true; } if (st == ST_FORM) { drawForm(live); return true; } if (st == ST_PUNCH) { drawPunch(live); return true; }
     if (st == ST_DRAWERS) {
         board(d, {.27f, .37f, .31f}); if (live && tpage == 1) { d.rect(40, 36, 792, 480, PAP2); d.rect(48, 44, 784, 472, {.34f, .22f, .13f}); d.rect(48, 44, 784, 104, PAP); d.text(416, 50, 40, "FUSÍVEIS", IK, 1, 1, true); for (int i = 0; i < 3; i++) fuseIcon(d, 168 + i * 248.f, 262, FUSE_A[i], i == cur); }
@@ -103,7 +103,7 @@ bool Game::drawNewStation(int st, bool live) {
             d.rect(x + 2, y + 2, x + w - 2, y + h - 2, {.05f, .06f, .05f}); const float o = open ? 10.f : 0; d.rect(x + 5, y + 5 + o, x + w - 5, y + h - 5 + o * .4f, c * .75f); d.rect(x + 7, y + 7 + o, x + w - 7, y + h - 9 + o * .4f, c); if (on) d.frame(x + 3, y + 3 + o, x + w - 3, y + h - 3 + o * .4f, 4, SEL);
             d.rect(x + 14, y + 14 + o, x + w - 14, y + 46 + o, BR2); d.rect(x + 17, y + 17 + o, x + w - 17, y + 43 + o, PAP); float sz = 21; const float tw = textWidth(fontUi(), DRAWERS[i].name, sz); if (tw > w - 40) sz *= (w - 40) / tw; d.text(x + w / 2, y + 30 + o - sz * .70f, sz, DRAWERS[i].name, IK, 1); d.dot(x + w / 2, y + 62 + o, 9, BR2); d.dot(x + w / 2 - 1, y + 61 + o, 7, BR);
         }
-        if (say) { auto w = wrapText(fontUi(), m, 25, 736); float y = w.size() < 2 ? 509.f : 493.f; d.rect(40, 486, 792, 570, bad ? EN_RED : PAP); for (auto& l : w) { d.text(416, y, 25, l, bad ? PAP : IK, 1); y += 34; } } if (live) d.text(416, 578, 21, hintText(tpage == 1 ? "[SETAS] escolher · [ENTER] pegar · [ESC] fechar a gaveta" : "[SETAS] escolher · [ENTER] abrir · [ESC] sair"), PAP, 1);
+        if (say) { const InTongue mine(lang); auto w = wrapText(fontUi(), m, 25, 736); float y = w.size() < 2 ? 509.f : 493.f; d.rect(40, 486, 792, 570, bad ? EN_RED : PAP); for (auto& l : w) { d.text(416, y, 25, l, bad ? PAP : IK, 1); y += 34; } } if (live && !logging()) { const InTongue mine(lang); d.text(416, 578, 21, hintText(tpage == 1 ? "[SETAS] escolher · [ENTER] pegar · [ESC] fechar a gaveta" : "[SETAS] escolher · [ENTER] abrir · [ESC] sair"), PAP, 1); }
         return true;
     }
     if (st == ST_RELAY) {
@@ -112,7 +112,7 @@ bool Game::drawNewStation(int st, bool live) {
         for (int i = 0; i < 6; i++) { const float x = X(i); d.line(x, 92 + 18 * std::sin(i * 2.f), x, 236, 15, C[i] * .55f + vec3{.02f, .02f, .02f}); d.line(x - 2, 92 + 18 * std::sin(i * 2.f), x - 2, 236, 9, C[i]); if (i == cur) d.dot(x, 250, 47, SEL); d.dot(x, 250, 38, C[i] * .7f); d.dot(x, 250, 33, C[i]); d.dot(x, 250, 20, BR2); d.dot(x - 1, 249, 17, BR); d.line(x - 11, 245, x + 11, 254, 4, BR2); }
         d.rect(330, 470, 502, 550, {.30f, .17f, .10f}); d.dot(416, 500, 24, BR2); d.dot(415, 499, 20, BR); d.text(416, 526, 21, "BOTÃO DAS MESAS", PAP, 1);  // a ponta que o Zeca deixou pronta
         const vec2 a{416, 500}; vec2 b = s.relay ? vec2{X(s.relay - 1), 252} : vec2{470, 420}, o = a; for (int k = 1; k <= 24; k++) { const float t = k / 24.f, sag = std::sin(t * PI); vec2 p{mixf(a.x, b.x, t) + (s.relay ? 0 : 26 * std::sin(t * 6)), mixf(a.y, b.y, t) + sag * (s.relay ? 46.f : 10.f)}; d.line(o.x, o.y, p.x, p.y, 9, {.38f, .06f, .04f}); d.line(o.x, o.y, p.x, p.y, 5, EN_RED); o = p; } d.dot(b.x, b.y, 7, BR);
-        if (say) { const float w = textWidth(fontUi(), m.c_str(), 27) / 2 + 22; d.rect(416 - w, 330, 416 + w, 378, bad ? EN_RED : PAP); d.text(416, 335, 27, m, bad ? PAP : IK, 1); } if (live) d.text(416, 578, 21, hintText("[SETAS] escolher borne · [ENTER] ligar o fio · [ESC] sair"), PAP, 1); return true;
+        if (say) { const InTongue mine(lang); const float w = textWidth(fontUi(), m.c_str(), 27) / 2 + 22; d.rect(416 - w, 330, 416 + w, 378, bad ? EN_RED : PAP); d.text(416, 335, 27, m, bad ? PAP : IK, 1); } if (live && !logging()) { const InTongue mine(lang); d.text(416, 578, 21, hintText("[SETAS] escolher borne · [ENTER] ligar o fio · [ESC] sair"), PAP, 1); } return true;
     }
     return false;
 }
@@ -124,7 +124,7 @@ void Game::drawForm(bool live) {
         if (i == 2) { if (form[2]) { const float w = textWidth(fontUi(), CARIMBO[form[2]], 34) / 2 + 16; d.frame(530 - w, y + 8, 530 + w, y + 58, 4, EN_RED); d.text(530, y + 13, 34, CARIMBO[form[2]], EN_RED, 1); } else d.text(530, y + 20, 25, "sem carimbo", IK2 * 1.2f, 1); }
         if (i == 3) { if (s.visto) { vec2 o{430, y + 46}; for (int k = 1; k <= 60; k++) { const float t = k / 60.f; const vec2 q{430 + 210 * t + 10 * std::sin(t * 40), y + 40 - 20 * std::sin(t * 23) * (1 - t * .6f)}; d.line(o.x, o.y, q.x, q.y, 3, BL); o = q; } d.line(420, y + 56, 660, y + 48, 2.5f, BL); } else d.text(530, y + 20, 25, "em branco", IK2 * 1.2f, 1); }
     }
-    d.rect(236, 500, 596, 556, cur == 3 ? SEL : BR2); d.rect(241, 505, 591, 551, cur == 3 ? SEL : BR); d.text(416, 508, 30, "Mandar pelo tubo", IK, 1); if (live && stMsgT > 0) { d.rect(140, 494, 692, 562, EN_TEAL); d.text(416, 508, 28, stMsg, PAP, 1); } if (live) d.text(416, 570, 21, hintText("[SETAS] escolher · [ENTER] confirmar · [ESC] sair"), IK2, 1);
+    d.rect(236, 500, 596, 556, cur == 3 ? SEL : BR2); d.rect(241, 505, 591, 551, cur == 3 ? SEL : BR); d.text(416, 508, 30, "Mandar pelo tubo", IK, 1); if (live && stMsgT > 0 && !logging()) { const InTongue mine(lang); d.rect(140, 494, 692, 562, EN_TEAL); d.text(416, 508, 28, stMsg, PAP, 1); } if (live && !logging()) { const InTongue mine(lang); d.text(416, 570, 21, hintText("[SETAS] escolher · [ENTER] confirmar · [ESC] sair"), IK2, 1); }
 }
 // Perfuradora: um cartão em branco, oito casas e nenhuma legenda. O que cada fileira quer dizer está no manual do robô.
 void Game::drawPunch(bool live) {
@@ -135,7 +135,7 @@ void Game::drawPunch(bool live) {
     for (int k = 0; k < 8; k++) { const float x = ox + 266 + k % 4 * 100.f, y = Y + k / 4 * 72.f; const bool h = punch >> (7 - k) & 1; if (cur == k) d.dot(x, y, 35, SEL); if (h && cut >> (7 - k) & 1) { d.rect(x - 13, y - 24, x + 13, y + 24, {.03f, .05f, .05f}); d.rect(x - 13, y - 24, x + 13, y - 20, {0, 0, 0}); } else { if (h) d.rect(x - 13, y - 24, x + 13, y + 24, CD * .84f); d.frame(x - 13, y - 24, x + 13, y + 24, 2, CD * .72f); } }
     if (run) { int j = 0; for (int k = 0; k < 8; k++) if (punch >> (7 - k) & 1) { const float t = punchT - (.25f + .14f * j++); if (t < -.10f || t > .08f) continue; const float x = 266 + k % 4 * 100.f, p = t < 0 ? (1 + t / .10f) : 1 - t / .08f, b = Y - 64 + (k / 4 * 72.f + 40) * p; d.rect(x - 24, Y - 70, x + 24, b, {.55f, .57f, .56f}); d.rect(x - 24, Y - 70, x - 16, b, {.80f, .82f, .80f}); d.rect(x - 13, b, x + 13, b + 24, {.30f, .31f, .31f}); } }  // o punção desce em cada furo marcado
     d.rect(112, Y - 76, 832, Y - 62, GR); d.rect(112, Y - 76, 832, Y - 72, GL); if (run) return;
-    d.rect(226, 512, 606, 566, cur == 8 ? SEL : BR2); d.rect(231, 517, 601, 561, cur == 8 ? SEL : BR); d.text(416, 520, 28, "Perfurar e retirar", IK, 1); if (live && stMsgT > 0) { d.rect(180, 506, 652, 570, EN_RED); d.text(416, 520, 27, stMsg, PAP, 1); } if (live) d.text(416, 578, 21, hintText("[SETAS] mover · [ENTER] marcar furo · [ESC] sair"), PAP, 1);
+    d.rect(226, 512, 606, 566, cur == 8 ? SEL : BR2); d.rect(231, 517, 601, 561, cur == 8 ? SEL : BR); d.text(416, 520, 28, "Perfurar e retirar", IK, 1); if (live && stMsgT > 0 && !logging()) { const InTongue mine(lang); d.rect(180, 506, 652, 570, EN_RED); d.text(416, 520, 27, stMsg, PAP, 1); } if (live && !logging()) { const InTongue mine(lang); d.text(416, 578, 21, hintText("[SETAS] mover · [ENTER] marcar furo · [ESC] sair"), PAP, 1); }
 }
 
 // ---- Teclas dos painéis novos ----

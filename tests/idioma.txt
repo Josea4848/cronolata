@@ -1,4 +1,4 @@
-# Troca de idioma no meio do jogo: placas, letreiro, avisos e papéis mudam na hora; o que foi escrito no bloco, não.
+# Troca de idioma no meio do jogo: menus, dicas e o Ler mudam na hora; o mundo fica sempre em inglês, e o que foi escrito no bloco não muda.
 novo
 estado device 1 cart77 2 notes 3 labOpen 1 dirOpen 1 ofiOpen 1 muda 1
 camera 1957 0 1.62 17 0 6

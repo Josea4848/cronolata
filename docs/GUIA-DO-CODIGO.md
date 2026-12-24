@@ -185,12 +185,23 @@ acusa texto sem par, par sem uso, par repetido e número diferente de `{}`, de `
 - O que o jogador escreveu fica dentro de um `KeepText`, que desliga a tradução.
 - Nos cartazes e nas placas, uma tradução mais comprida é apertada até caber na largura do original. Isso vale para as letras de título
   (`fontDisp`). Nas miúdas, prefira uma tradução mais curta.
-- Senhas, números e símbolos são os mesmos nos dois idiomas, para um puzzle não mudar de resposta. A exceção é a lista de palavras do
-  Painel Valadão, que é traduzida inteira, sempre com sete letras.
+- Senhas, números e símbolos são os mesmos nos dois idiomas, para um puzzle não mudar de resposta. As palavras do Painel Valadão são
+  sempre as inglesas, com sete letras.
 - Nomes próprios ficam: Aurora, Valadão, Tião, V.A.L.D.I.R.
 
-Trocar de idioma (`Game::setLang`) refaz em outra linha de execução as texturas que têm letras (`Canvas::words`) e as épocas, por causa do
-letreiro da fachada. O jogo continua rodando enquanto isso.
+**O mundo fala inglês.** O que está escrito em um objeto usa `WORLD_LANG`, seja qual for o idioma dos menus. Quem desenha um objeto abre um
+escopo: `InTongue` nas texturas e na malha (`makeTextures`, `buildEra`, `buildPart`), `WorldText` em papéis, painéis, tela da Lata e cartões
+dos filmes. Dica de tecla e aviso, mesmo desenhados em cima de um painel, são o jogo falando: ficam em um `InTongue mine(lang)`. Por isso
+trocar de idioma (`Game::setLang`) não refaz textura nem época.
+
+**Ler** (`src/read.cpp`). `Game::readable` diz o que há para ler: papel, painel, tela da Lata ou placa. O texto não é escrito duas vezes:
+`readFill` desenha o mesmo objeto de novo no idioma do jogo, com um `TextLog` aberto, que anota cada texto e onde ele ficou. `rowsOf` junta o
+que está na mesma altura em uma linha. Papéis e livros usam direto o texto da nota.
+
+- Placa ou cartaz novo já funciona, se for um `decal` com `M_DECAL`: `MeshB::decal` guarda o lugar dele em `EraWorld::signs`, e só ficam os que
+  têm palavra. Número solto não conta, para o Ler não entregar uma senha riscada na parede.
+- Conjunto de plaquetas que se lê de uma vez: acrescente um `Sign` do tamanho do conjunto, como em `Props::stopBoard`.
+- Aparelho novo: desenhe dicas e avisos só quando `logging()` for falso, senão eles aparecem no quadro.
 
 **Idioma novo:** acrescente-o em `Lang` e `LANG_NAME` (`src/lang.hpp`), crie a tabela ao lado de `src/lang_en.cpp` e escolha-a em
 `find` (`src/lang.cpp`). As fontes embutidas só têm as letras do português e do inglês: outros acentos e o alfabeto russo pedem uma nova
@@ -388,7 +399,8 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `raio` | adianta o relógio até o próximo raio forte de 1977 |
 | `corpo ano x z giro distância giro inclinação nome` | fotografa por fora o corpo de quem joga, parado |
 | `vista distância giro inclinação nome` | fotografa por fora o corpo como está naquele instante, andando ou parado |
-| `idioma en`, `idioma pt` | troca de idioma e espera as placas ficarem prontas; `conferir idioma n` diz qual está valendo (0 português, 1 inglês) |
+| `idioma en`, `idioma pt` | troca de idioma; `conferir idioma n` diz qual está valendo (0 português, 1 inglês) |
+| `trecho texto` | falha se o Ler não estiver aberto com esse texto; `leitura` escreve tudo o que ele mostra. `conferir lendo` e `conferir placa` dizem se ele está aberto e se há placa no meio da tela |
 | `campo n` | muda o campo de visão |
 | `pes mm` | falha se, desde o último `pes`, o pé de apoio escorregou ou a perna ficou curta mais que isso |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |

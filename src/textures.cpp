@@ -243,13 +243,17 @@ static void paint(int id, Canvas& c) {
     default: break;
     }
 }
+std::vector<std::vector<Spot>> layerText;
+std::vector<Spot> readLayer(int id, int l) { if (l == WORLD_LANG) return layerText[id]; const InTongue mine(l); TextLog log; Canvas c(S, S); paint(id, c); return log.v; }
 std::vector<Canvas> makeTextures() {
+    layerText.assign(T_COUNT, {});
     std::vector<Canvas> v(T_COUNT, Canvas(S, S)); std::vector<std::thread> th; std::atomic<int> nx{0};
-    for (int k = 0; k < (int)std::max(2u, std::thread::hardware_concurrency()); k++) th.emplace_back([&] { for (int i; (i = nx++) < T_COUNT;) paint(i, v[i]); });
+    for (int k = 0; k < (int)std::max(2u, std::thread::hardware_concurrency()); k++) th.emplace_back([&] { const InTongue world(WORLD_LANG); for (int i; (i = nx++) < T_COUNT;) { TextLog log; paint(i, v[i]); layerText[i] = std::move(log.v); } });
     for (auto& t : th) t.join();
     return v;
 }
 std::vector<std::pair<int, Canvas>> makePictures() {
+    const InTongue world(WORLD_LANG);
     std::vector<std::pair<int, Canvas>> v; for (int id : {(int)T_PORTRAIT, (int)T_PHOTOS, T_PHOTOS + 1, T_PHOTOS + 2, T_PHOTOS + 3}) { v.push_back({id, Canvas(S, S)}); if (id == T_PORTRAIT) paintPortrait(v.back().second); else paintPhoto(v.back().second, id - T_PHOTOS); }
     return v;
 }

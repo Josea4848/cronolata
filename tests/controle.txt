@@ -59,7 +59,7 @@ botao CIMA CIMA CIMA CIMA A
 conferir modo 5
 # Restaurar volta ao padrão
 botao CIMA CIMA CIMA
-conferir linha 13
+conferir linha 14
 botao A
 conferir botao5 2
 botao B
@@ -211,4 +211,30 @@ esperar .4
 conferir folha 2
 conferir modo 7
 botao B
+conferir modo 2
+# Ler: LT abre e fecha o pop-up, LB e RB viram a página do livro, e B fecha só o pop-up
+novo
+estado device 1 cart77 2 notes 2047 labOpen 1 dirOpen 1 ofiOpen 1 jumps 9
+camera 1957 12 0 15.4 180 -25
+usar livro
+botao LT
+conferir lendo 1
+botao RB
+conferir folha 3
+botao LB
+conferir folha 2
+foto livro_ler
+botao B
+conferir lendo 0
+conferir modo 7
+botao LT LT
+conferir lendo 0
+botao B
+conferir modo 2
+camera 1957 6.86 0 4.0 180 0
+olhar 6.86 1.74 5.79
+botao LT
+conferir lendo 1
+botao A
+conferir lendo 0
 conferir modo 2

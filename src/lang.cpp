@@ -7,6 +7,14 @@
 
 std::atomic<int> lang{LG_PT};
 static thread_local int keep = 0;
+static thread_local int tongue = -1; static thread_local std::vector<Spot>* spots = nullptr;
+InTongue::InTongue(int l) : o(tongue) { tongue = l; }
+InTongue::~InTongue() { tongue = o; }
+TextLog::TextLog() : o(spots) { spots = &v; }
+TextLog::~TextLog() { spots = o; }
+bool logging() { return spots; }
+void logText(float x, float y, float size, const std::string& s) { if (spots) spots->push_back({x, y, size, s}); }
+WorldText::WorldText() : InTongue(spots ? tongue >= 0 ? tongue : (int)lang : WORLD_LANG) {}
 KeepText::KeepText() { keep++; }
 KeepText::~KeepText() { keep--; }
 
@@ -22,7 +30,7 @@ int missingText() { std::lock_guard<std::mutex> l(mx); for (auto& s : miss) prin
 
 static const char* find(std::string_view s) {
     static const std::unordered_map<std::string_view, const char*> EN = [] { std::unordered_map<std::string_view, const char*> m; for (int i = 0; i < EN_TEXT_N; i++) m[EN_TEXT[i].pt] = EN_TEXT[i].to; return m; }();
-    if (lang == LG_PT || keep || s.empty()) return nullptr; auto i = EN.find(s); if (i != EN.end()) return i->second;
+    if ((tongue >= 0 ? tongue : (int)lang) == LG_PT || keep || s.empty()) return nullptr; auto i = EN.find(s); if (i != EN.end()) return i->second;
     if (watching && looksPt(std::string(s))) { std::lock_guard<std::mutex> l(mx); miss.insert(std::string(s)); } return nullptr;
 }
 const char* tr(const char* s) { const char* t = s ? find(s) : nullptr; return t ? t : s; }

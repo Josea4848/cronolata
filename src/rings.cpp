@@ -108,6 +108,7 @@ static void turnIcon(Draw2D& d, float x, float y, float r, int dir, float w, vec
 }
 static vec4 ctl(int c) { const int k = c < 3 ? c : (c - 3) / 2; const float x = 14 + k * 326.f; if (c < 3) return {x + 12, 62, x + 308, 214}; const float b = x + 12 + (c - 3) % 2 * 152.f; return {b, 226, b + 144, 304}; }
 void Game::consoleBoard(Draw2D& d, float X, float Y, float z, int cur) const {
+    const WorldText world;
     const auto R = [&](float x0, float y0, float x1, float y1, vec3 c, float a = 1) { d.rect(X + x0 * z, Y + y0 * z, X + x1 * z, Y + y1 * z, c, a); }; const auto T = [&](float x, float y, float sz, const std::string& t, vec3 c, bool disp = false) { d.text(X + x * z, Y + y * z, sz * z, t, c, 1, 1, disp); };
     R(0, 0, 1000, 330, vec3{.17f, .13f, .115f} * .45f); R(6, 6, 994, 324, {.17f, .13f, .115f}); R(6, 6, 994, 10, {.30f, .24f, .21f});
     for (int k = 0; k < 3; k++) {

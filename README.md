@@ -96,7 +96,11 @@ Abre em tela cheia. Para abrir em janela: `./cronolata --janela`. F11 alterna.
 O jogo está em português e em inglês. Na primeira vez ele segue o idioma do sistema; depois, troque em
 Configurações > Jogo > Idioma, até no meio da partida. Para abrir direto em um deles: `./cronolata --idioma en` ou `--idioma pt`.
 
-![A entrada em inglês](imagens/ingles.jpg)
+O idioma vale para menus, dicas, falas e legendas. O mundo fala sempre inglês: letreiro, placas, cartazes, papéis, livros, painéis
+e a tela da Crono-Lata. Para ler qualquer um deles no seu idioma, em letra comum, use o **Ler** (R, ou LT no controle). Ele abre um
+quadro preto por cima do objeto e vale também para quem joga em inglês e só quer uma letra mais fácil.
+
+![Ler aberto sobre o livro de plantas](imagens/ler.jpg)
 
 ## Controles
 
@@ -109,7 +113,8 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Andar | WASD | analógico esquerdo |
 | Olhar | mouse | analógico direito |
 | Correr | Shift | L3 (vale até soltar o analógico) |
-| Usar, pegar, ler | E | X |
+| Usar, pegar, abrir | E | X |
+| Ler no seu idioma, em letra comum | R, ou o botão Ler na tela | LT |
 | Erguer a Crono-Lata | Tab | Y |
 | Lanterna | F | R3 |
 | Bloco de notas (escrever e desenhar) | N | VIEW |
@@ -127,6 +132,9 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Calibrar: frequência e amplitude | arraste as barras, ou teclas de andar | analógico esquerdo |
 | Calibrar: fase, só em 2240 | arraste a barra, ou Espaço e Shift | LB, RB |
 | Pular a animação do cartucho | E, Tab, Esc ou clique | qualquer botão, menos o direcional |
+
+Com o Ler aberto: roda, setas ou analógico rolam o texto; ← e →, ou LB e RB, viram a página do livro; R, E, Esc, um clique ou B fecham
+só o quadro, e o objeto continua aberto.
 
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
 A saída do cartão perfurado pode ser pulada com E, Enter, Esc, um clique, A ou B. Um filme só fecha com Esc, o botão
@@ -176,6 +184,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/films.cpp` | fitas de áudio, roteiro dos filmes e o arquivo da Lata |
 | `src/archive.cpp`, `src/archive.hpp` | onde ficam papéis, fitas e projetores; os modelos deles |
 | `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
+| `src/read.cpp` | o Ler: acha a placa no meio da tela, colhe o texto do objeto e desenha o quadro |
 | `src/lang.cpp`, `src/lang_en.cpp` | idiomas: a busca da tradução e a tabela do inglês |
 | `src/gamepad.cpp` | controle: botões, analógicos, vibração |
 | `src/icons.cpp` | botões do controle desenhados nas dicas |
@@ -233,6 +242,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/carro.txt`, com `--controle`, corre contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
 `tests/colisao.txt` anda contra o reator, o tanque do laboratório e a estátua do foguete, de 32 lados e em cada época, e confere que não há barreira invisível em volta.
 `tests/idioma.txt` troca de idioma no meio da partida e confere que o bloco de notas não é traduzido.
+`tests/ler.txt` abre o Ler em livro, manual, placa, painel, gaveteiro, requisição e Lata, nos dois idiomas, com teclas e com o botão da tela.
 
 Qualquer roteiro roda em inglês com `--idioma en` no fim. Ele falha se algum texto aparecer sem tradução.
 

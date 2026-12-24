@@ -41,6 +41,7 @@ void Props::boardPiece(int i, bool lit) {
 void Props::stopBoard(bool ruin, bool wreck) {
     push(boardAt(ruin)); const vec3 iron = ruin ? vec3{.36f, .26f, .19f} : vec3{.30f, .33f, .32f}; mat(ruin ? vec3{.24f, .26f, .22f} : vec3{.34f, .46f, .42f}, M_PAINTMETAL, ruin ? .7f : .42f, 0, ruin ? 0 : .05f); rbox({0, 0, 0}, {BW, BH, .10f}, .02f, 2); mat(iron, M_PAINTMETAL, .45f); for (int k = -1; k <= 1; k += 2) { box({0, k * (BH / 2 - .02f), .03f}, {BW + .05f, .055f, .13f}, .008f); box({k * (BW / 2 - .01f), 0, .03f}, {.055f, BH, .13f}, .008f); }
     chrome(); for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) sphere({a * (BW / 2 - .02f), b * (BH / 2 - .02f), .096f}, {.016f, .016f, .008f}, 10);
+    signs.push_back({xpoint(T, {0, 0, .08f}), normalize(xdir(T, {0, 0, 1})), xdir(T, {BW / 2, 0, 0}), xdir(T, {0, BH / 2, 0}), T_ANNUN, {0, 0}, {1, 1}});  // o Ler vale para o painel inteiro, e não placa por placa
     // Plaquetas esmaltadas: título e nomes
     const auto plate = [&](float x, float y, float w, float h, vec4 q) { mat({1, 1, 1}, M_DECAL, .5f, 0, ruin ? 0 : .30f, ruin ? 1.f : .3f); decal({x, y, .0515f}, {0, 0, 1}, {0, 1, 0}, w, h, T_ANNUN, {q.x / 512, q.y / 512}, {q.z / 512, q.w / 512}); };
     plate(0, .53f, 1.30f, .203f, {0, 0, 512, 80}); plate(NX[3], -.45f, .74f, .139f, {0, 84, 512, 180}); static const int PL[5] = {0, 1, 2, 4, 5}; for (int i = 0; i < 5; i++) { const float u = i % 2 * 256.f, v = 184 + i / 2 * 100.f; plate(NX[PL[i]], -.27f, .37f, .139f, {u, v, u + 256, v + 96}); }

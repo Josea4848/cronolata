@@ -58,10 +58,11 @@ struct Round { vec2 c; float r, y0, y1; };  // colisão redonda: barra quem anda
 
 struct EraWorld {
     MeshB mesh; std::vector<AABB> col, walls; std::vector<Round> rounds; std::vector<Light> lights; Look look;  // walls repete só as paredes: a mira não as atravessa
-    std::vector<Interact> acts; std::vector<Emitter> emits; std::vector<Station> stations;
+    std::vector<Interact> acts; std::vector<Sign> signs; std::vector<Emitter> emits; std::vector<Station> stations;
 };
 Look eraLook(Era e);
 void buildEra(Era e, const State& s, EraWorld& out);
+bool legible(const Sign& g);  // tem alguma coisa escrita (read.cpp)
 
 // O que está sob o pé. cover: o que o tempo pôs por cima, 0 nada, 1 areia e cacos (2089), 2 musgo (2240).
 enum Floor { F_LINO, F_TILE, F_WOOD, F_CARPET, F_METAL, F_CONCRETE, F_STONE, F_DIRT, F_GRASS, F_N };

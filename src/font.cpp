@@ -120,9 +120,10 @@ void Canvas::rays(float x, float y, int n, float r, vec3 c, float a, float phase
         poly({{x, y}, {x + r * std::cos(a0), y + r * std::sin(a0)}, {x + r * std::cos(a1), y + r * std::sin(a1)}}, c, a);
     }
 }
-void Canvas::text(const Font& face, float x, float top, float size, const char* s, vec3 c, int align, float squeeze, float a) { const char* pt = s; s = tr(s); words = true;
+void Canvas::text(const Font& face, float x, float top, float size, const char* s, vec3 c, int align, float squeeze, float a) { const char* pt = s; s = tr(s);
     if (s != pt && &face == &fontDisp()) { const KeepText raw; const float a = textWidth(face, pt, size), b = textWidth(face, s, size); if (b > a) squeeze *= std::max(.62f, a / b); }  // a tradução cabe no lugar que o texto original tinha
     if (align) x -= textWidth(face, s, size) * squeeze * (align == 1 ? 0.5f : 1.f);
+    if (logging()) logText(x + textWidth(face, s, size) * squeeze / 2, top, size, s);
     while (uint32_t u = utf8next(s)) {
         int g; const Font& f = pickFont(face, u, g); const float k = size / f.px, y = top + (face.base / (float)face.px - f.base / (float)f.px) * size; int gx = (g % f.cols) * f.cw, gy = (g / f.cols) * f.ch;
         float x0 = x - f.pad * k * squeeze;

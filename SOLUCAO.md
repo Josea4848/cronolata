@@ -2,12 +2,14 @@
 
 A ordem é livre: cada passo só exige o que está em **precisa de**. O painel grande da sala do Cronotron, em 1977, desenha o circuito da parada: CÉLULA, CRISTAL, VÁCUO, ANÉIS PARADOS, FREIO e BOTÃO. O que está inteiro acende; o que falta fica apagado.
 
+No cenário tudo está escrito em inglês. Os nomes abaixo são os que o Ler (R, ou LT no controle) mostra em português.
+
 ## Entrar nas épocas
 
 1. **A Lata (2089).** Ao lado do esqueleto, junto da portaria. Libera 1957 e 2089.
 2. **Laboratório (1957).** O Dr. Ferraz rabiscou o código na parede do saguão, e cobriram com um cartaz antes da festa. Em 2089 o cartaz caiu: **4719**. O teclado só funciona em 1957.
 3. **Cartucho de 1977.** Entre no laboratório em 1957 e salte para 2089 lá dentro. Calibre casando as duas ondas.
-4. **Cartucho de 2240.** Entre na oficina em 1957 e salte para 1977 ou para 2089: o gaveteiro e o bilhete da Dra. Íris estão nas duas épocas. A "gaveta que você batizou" é a **NÃO SEI, MAS GUARDA**. Dá para chegar a 2240 antes de ter 1977.
+4. **Cartucho de 2240.** Entre na oficina em 1957 e salte para 1977 ou para 2089: o gaveteiro e o bilhete da Dra. Íris estão nas duas épocas. A "gaveta que você batizou" é a **NÃO SEI, MAS GUARDA** ("NO IDEA, BUT KEEP IT"). Dá para chegar a 2240 antes de ter 1977.
 
 ## Consertar o que falhou em 1977
 
@@ -16,7 +18,7 @@ A ordem é livre: cada passo só exige o que está em **precisa de**. O painel g
 7. **Fio solto.** O botão vermelho nunca foi ligado. Em 1957, pegue o fio no gaveteiro da oficina e ligue o botão ao borne **verde** (freio dos anéis) nos bastidores da sala do Cronotron. A tabela de cores está na oficina, em 1957. Os outros bornes acionam outra coisa. O cabo verde que desce do freio até os bastidores mostra o mesmo. Sem o fio, o botão só faz clique.
 8. **Vácuo.** Nos três manômetros da parede oeste, em 1977, um ponteiro está no vermelho. Gire **só o volante de baixo dele, o C**. O ponteiro sobe e volta: a junta de borracha da bomba C virou farelo, e a plaqueta está comida de ferrugem. São três partes:
    - **Qual junta.** Em 1957 a plaqueta ainda se lê: **J-14**. A lista do Zeca conta que a J-12, das outras duas bombas, "dança dentro".
-   - **Requisição (1957).** No guichê ao lado do tubo, na recepção: Junta J-14, entregar na **Oficina**, carimbo **APROVADO**, com o **visto do diretor**. O visto está na mesa do Dr. Ferraz em 1957: ele assina a pilha em branco na segunda-feira (precisa ter entrado na diretoria, passo 10). Não há limite de pedidos.
+   - **Requisição (1957).** No guichê ao lado do tubo, na recepção: Junta J-14, entregar na **Oficina**, carimbo **APROVADO** ("APPROVED"), com o **visto do diretor**. O visto está na mesa do Dr. Ferraz em 1957: ele assina a pilha em branco na segunda-feira (precisa ter entrado na diretoria, passo 10). Não há limite de pedidos.
    - **Entrega (1977).** A resposta fica no escaninho da recepção e reclama de uma coisa por vez. Se o pedido estava certo, a encomenda espera na bancada da oficina. Encaixe a junta na bomba C. Outra medida não serve, e basta pedir de novo.
 9. **Blindagem do tanque.** O painel do laboratório em 1977 (senha pelo jogo das letras) não fecha a blindagem porque o fusível do circuito 7 queimou. A etiqueta, legível em 1957, diz **15 A**. Pegue o fusível de 15 A no gaveteiro em 1957 e troque em 1977.
 10. **Diretoria.** Plante o ipê no canteiro do saguão em 1957. Em 2240 a raiz abriu a parede. Outra muda, ou o ipê plantado depois, não abre nada: volte ao ano em que plantou e troque.

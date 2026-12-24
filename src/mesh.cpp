@@ -174,7 +174,7 @@ void MeshB::leafQuad(vec3 c, vec3 n, float s, float roll, int layer, vec3 shadeN
     quadv(i0, i1, i2, i3);
 }
 void MeshB::decal(vec3 c, vec3 n, vec3 up, float w, float h, int layer, vec2 u0, vec2 u1) {
-    n = normalize(n); vec3 r = normalize(cross(up, n)); up = cross(n, r); r *= w / 2; up *= h / 2; float L = layer * 2.0f;
+    n = normalize(n); vec3 r = normalize(cross(up, n)); up = cross(n, r); r *= w / 2; up *= h / 2; float L = layer * 2.0f; if (m.id == M_DECAL) signs.push_back({xpoint(T, c), normalize(xdir(T, n)), xdir(T, r), xdir(T, up), layer, u0, u1});
     quad(c - r - up, c + r - up, c + r + up, c - r + up, {L + u0.x, u0.y}, {L + u1.x, u1.y});
 }
 void MeshB::append(const MeshData& o, const mat4& t) {

@@ -29,7 +29,6 @@ float iconWidth(int k);     // em alturas de letra
 struct Canvas {
     int w, h;
     std::vector<unsigned char> px;  // RGBA
-    bool words = false;             // tem letras: muda com o idioma
     Canvas(int W, int H) : w(W), h(H), px(W * H * 4, 0) {}
     void put(int x, int y, vec3 c, float a, bool alphaOnly = false);
     void fill(vec3 c, float a = 1);

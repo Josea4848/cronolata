@@ -106,7 +106,7 @@ conferir efeitos 90
 arrastar 1100 245 1292 245
 clicar 1425 158
 conferir aba 3
-clicar 600 867
+clicar 600 913
 conferir tecla5 8
 tecla Escape
 conferir modo 3

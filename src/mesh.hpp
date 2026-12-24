@@ -28,8 +28,9 @@ struct MeshData {
     void split(float cell);  // agrupa os triângulos por vizinhança; não usa a placa, pode rodar em outra thread
 };
 
+struct Sign { vec3 c, n, r, u; int layer; vec2 a, b; };  // desenho plano colado no cenário: centro, frente, meia largura, meia altura, camada e pedaço dela
 struct MeshB : MeshData {
-    mat4 T; Mat m;
+    mat4 T; Mat m; std::vector<Sign> signs;
     std::vector<mat4> stack;
     void push(const mat4& t) { stack.push_back(T); T = T * t; }
     void pop() { T = stack.back(); stack.pop_back(); }
