@@ -170,6 +170,12 @@ muda o valor durante o arraste. O arquivo só é gravado ao soltar. Pelas setas,
 preso sobre uma barra (`Game::onBar`), a repetição é mais rápida. O "Voltar" não faz parte da lista da aba:
 `Game::drawBack` o desenha no mesmo lugar nas quatro.
 
+## Perguntar antes de fazer
+
+`askOpen(ASK_...)` abre um quadro por cima do menu; `askText` diz o título, o aviso e os dois botões, e `askPick` faz o que foi escolhido, em
+`src/ui.cpp`. Pergunta nova: um valor no enum de `src/game.hpp` e um caso em cada uma das duas. A resposta marcada ao abrir é sempre a que não
+muda nada, ESC é ela também, e `setMode` fecha a pergunta. Nos roteiros, `conferir pergunta` e `conferir resposta` (0 sim, 1 não).
+
 ## Idiomas
 
 O texto em português, escrito onde é usado, é também a chave da tradução. `src/lang_en.cpp` é uma lista de pares:

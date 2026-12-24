@@ -1,0 +1,74 @@
+# Perguntas do menu: sair e começar de novo pedem confirmação em um quadro. A resposta marcada de início é sempre a que não muda nada.
+# Sem jogo salvo, não há o que apagar: Novo jogo começa direto
+conferir modo 1
+conferir pergunta 0
+conferir linha 0
+tecla Up
+conferir linha 3
+tecla Return
+conferir pergunta 1
+conferir resposta 1
+foto sair_menu
+tecla Return
+conferir pergunta 0
+conferir saindo 0
+conferir modo 1
+# ESC também desiste; as setas de cima e de baixo não mexem no menu de trás
+tecla Return
+conferir pergunta 1
+tecla Up Down
+conferir linha 3
+conferir resposta 1
+tecla Left
+conferir resposta 0
+tecla Escape
+conferir pergunta 0
+conferir saindo 0
+tecla Down Return
+conferir pergunta 0
+conferir modo 2
+# Na pausa: mesma pergunta, com o aviso de que o jogo fica salvo
+estado device 1 cart77 2 notes 3
+tecla Escape
+conferir modo 3
+tecla Up Return
+conferir pergunta 1
+foto sair_pausa
+# Mouse: fora dos botões nada acontece; em Cancelar, fecha
+clicar 960 300
+conferir pergunta 1
+clicar 1070 625
+conferir pergunta 0
+conferir saindo 0
+conferir modo 3
+# Com jogo salvo, Novo jogo pergunta antes de apagar
+modo menu
+tecla Down
+conferir linha 1
+tecla Return
+conferir pergunta 2
+foto novo
+tecla Right
+conferir resposta 1
+tecla Return
+conferir pergunta 0
+conferir modo 1
+# Continuar ainda abre o jogo salvo: nada foi apagado
+tecla Up Return
+conferir modo 2
+conferir device 1
+conferir cart77 2
+# Agora sim: começar apaga o progresso
+modo menu
+tecla Down Return Left Return
+conferir pergunta 0
+conferir modo 2
+conferir device 0
+conferir cart77 0
+# E sair, com o mouse, sai
+modo pausa
+tecla Up Return
+conferir pergunta 1
+clicar 850 625
+conferir pergunta 0
+conferir saindo 1

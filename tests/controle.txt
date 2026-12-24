@@ -238,3 +238,19 @@ conferir lendo 1
 botao A
 conferir lendo 0
 conferir modo 2
+# Perguntas do menu: direcional escolhe, A responde, B desiste
+modo pausa
+botao CIMA A
+conferir pergunta 1
+conferir resposta 1
+botao B
+conferir pergunta 0
+conferir modo 3
+botao A
+conferir pergunta 1
+botao ESQ
+conferir resposta 0
+foto sair_controle
+botao DIR A
+conferir pergunta 0
+conferir saindo 0

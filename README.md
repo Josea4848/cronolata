@@ -136,6 +136,8 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 Com o Ler aberto: roda, setas ou analógico rolam o texto; ← e →, ou LB e RB, viram a página do livro; R, E, Esc, um clique ou B fecham
 só o quadro, e o objeto continua aberto.
 
+Sair do jogo e começar um novo jogo por cima de um salvo pedem confirmação em um quadro na tela. Cancelar já vem marcado.
+
 Nos painéis e leitores: setas ou mouse, Enter confirma, Esc sai. No controle: direcional, A e B.
 A saída do cartão perfurado pode ser pulada com E, Enter, Esc, um clique, A ou B. Um filme só fecha com Esc, o botão
 direito do mouse, B ou MENU. Os mesmos botões pulam a saída da câmera e os créditos no fim do jogo.
@@ -241,6 +243,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 `tests/carro.txt`, com `--controle`, corre contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
 `tests/colisao.txt` anda contra o reator, o tanque do laboratório e a estátua do foguete, de 32 lados e em cada época, e confere que não há barreira invisível em volta.
+`tests/menu.txt` confere as perguntas de sair e de novo jogo, com teclado e mouse, e que cancelar não apaga nada.
 `tests/idioma.txt` troca de idioma no meio da partida e confere que o bloco de notas não é traduzido.
 `tests/ler.txt` abre o Ler em livro, manual, placa, painel, gaveteiro, requisição e Lata, nos dois idiomas, com teclas e com o botão da tela.
 
