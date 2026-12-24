@@ -14,24 +14,24 @@ Config::Config() { defaults(); }
 void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4}; 
     const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT};
     for (int i = 0; i < B_N; i++) bind[i] = d[i], joy[i] = j[i]; }
-#define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx)
-static int slot(int i) { return i < B_USE ? i : i + 1; }  // número da ação no arquivo: o 5 era o pulo, que saiu, e as outras continuam com o número que tinham
+#define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx) X(lang)
 #define ST_I(X) X(era) X(device) X(cart77) X(cart40) X(labOpen) X(dirOpen) X(ofiOpen) X(coreOpen) X(muda) X(bed) X(bedEra) X(safeOpen) X(disco) X(seed) X(hacked) X(shield) X(crystal) X(panel) X(cell) X(ring0) X(ring1) X(ring2) X(rings) X(done) X(wire) X(relay) X(fuse) X(fuseIn) X(valves) X(clockM) X(levers) X(alarm) X(pedido) X(visto) X(junta) X(card) X(prog) X(tapes) X(films) X(notes) X(jumps) X(talks) X(hints)
 #define ST_F(X) X(x) X(y) X(z) X(yaw) X(pitch) X(time)
+static int slot(int i) { return i < B_USE ? i : i + 1; }  // número da ação no arquivo: o 5 era o pulo, que saiu, e as outras continuam com o número que tinham
 void Config::load(const std::string& f) { std::ifstream in(f); std::string k; while (in >> k) { int v; if (!(in >> v)) break;
 #define X(n) if (k == #n) n = v;
     CFG(X)
 #undef X
     for (int i = 0; i < B_N; i++) { if (i >= B_RUN && k == "joy" + std::to_string(slot(i))) joy[i] = v; if (k == "bind" + std::to_string(slot(i))) bind[i] = v; } }
-    scale = std::clamp(scale, 50, 150); fov = std::clamp(fov, 55, 105); sens = std::clamp(sens, 10, 400); }
+    scale = std::clamp(scale, 50, 150); fov = std::clamp(fov, 55, 105); sens = std::clamp(sens, 10, 400); lang = std::clamp(lang, 0, LG_N - 1); }
 void Config::save(const std::string& f) const { std::ofstream o(f);
 #define X(n) o << #n << ' ' << n << '\n';
     CFG(X)
 #undef X
     for (int i = 0; i < B_N; i++) o << "bind" << slot(i) << ' ' << bind[i] << "\njoy" << slot(i) << ' ' << joy[i] << '\n'; }
 std::string bindLabel(int c) {
-    if (c >= 1000) { const char* n[] = {"?", "Mouse esq.", "Mouse meio", "Mouse dir.", "Mouse 4", "Mouse 5"}; return n[std::clamp(c - 1000, 0, 5)]; }
-    switch (c) { case SDL_SCANCODE_TAB: return "TAB"; case SDL_SCANCODE_SPACE: return "ESPAÇO"; case SDL_SCANCODE_LSHIFT: return "SHIFT"; case SDL_SCANCODE_RSHIFT: return "SHIFT dir."; case SDL_SCANCODE_LCTRL: return "CTRL"; case SDL_SCANCODE_LALT: return "ALT"; case SDL_SCANCODE_RETURN: return "ENTER"; case SDL_SCANCODE_UP: return "↑"; case SDL_SCANCODE_DOWN: return "↓"; case SDL_SCANCODE_LEFT: return "←"; case SDL_SCANCODE_RIGHT: return "→"; default: break; }
+    if (c >= 1000) { const char* n[] = {"?", "Mouse esq.", "Mouse meio", "Mouse dir.", "Mouse 4", "Mouse 5"}; return tr(n[std::clamp(c - 1000, 0, 5)]); }
+    switch (c) { case SDL_SCANCODE_TAB: return "TAB"; case SDL_SCANCODE_SPACE: return tr("ESPAÇO"); case SDL_SCANCODE_LSHIFT: return "SHIFT"; case SDL_SCANCODE_RSHIFT: return tr("SHIFT dir."); case SDL_SCANCODE_LCTRL: return "CTRL"; case SDL_SCANCODE_LALT: return "ALT"; case SDL_SCANCODE_RETURN: return "ENTER"; case SDL_SCANCODE_UP: return "↑"; case SDL_SCANCODE_DOWN: return "↓"; case SDL_SCANCODE_LEFT: return "←"; case SDL_SCANCODE_RIGHT: return "→"; default: break; }
     const char* n = SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)c, SDL_KMOD_NONE, false)); if (!n || !*n) n = SDL_GetScancodeName((SDL_Scancode)c); std::string r = n && *n ? n : "?"; if (r.size() == 1 && r[0] >= 'a' && r[0] <= 'z') r[0] -= 32; return r;
 }
 
@@ -56,7 +56,7 @@ static void channel(FrameFx& fx, float t) {
     fx.stat = b < .18f ? 1 : std::exp(-(b - .18f) * 9); if (fx.stat < .01f) fx.stat = 0; fx.sync = b < .18f ? 1 : std::exp(-(b - .18f) * 7); if (fx.sync < .02f) fx.sync = 0; fx.tape = 1 - smooth(.38f, .89f, b); float r = 1 - b / .64f; fx.roll = r > 0 ? r * r * 1.9f : 0; fx.roll -= std::floor(fx.roll);
 }
 bool Game::init(int w, int h) {
-    W = w; H = h; cfg.load(pref + "config.txt"); applyGfx(); float k = cfg.scale / 100.f; if (!R.init((int)(w * k), (int)(h * k), w, h)) return false;
+    W = w; H = h; cfg.load(pref + "config.txt"); lang = cfg.lang; applyGfx(); float k = cfg.scale / 100.f; if (!R.init((int)(w * k), (int)(h * k), w, h)) return false;
     A.master = cfg.vMaster / 100.f; A.music = cfg.vMusic / 100.f; A.sfx = cfg.vSfx / 100.f; if (!headless) A.init(); worker = std::thread([this] { workerMain(); }); loadPad(); return true;
 }
 void Game::shutdown() { stopWorker = true; cancelGI = true; cv.notify_all(); if (worker.joinable()) worker.join(); A.quit(); cfg.save(pref + "config.txt"); }
@@ -68,7 +68,7 @@ void Game::workerMain() {
 void Game::queueGI(int e) { std::lock_guard<std::mutex> l(mx); for (auto it = jobs.begin(); it != jobs.end();) it = it->era == e ? jobs.erase(it) : it + 1; if (curJob == e) cancelGI = true; Job j{e, ++er[e].gen, std::make_shared<MeshData>(std::move(static_cast<MeshData&>(er[e].w.mesh))), er[e].w.lights, er[e].w.look}; if (e == s.era) jobs.push_front(std::move(j)); else jobs.push_back(std::move(j)); cv.notify_one(); }
 void Game::collectGI() { std::vector<Done> d; { std::lock_guard<std::mutex> l(mx); d.swap(done); } for (auto& x : d) if (x.gen == er[x.era].gen) { R.uploadGI(er[x.era].g, x.gi); giLeft--; } }
 std::string Game::signature(int e) const {
-    std::ostringstream o; int pl = s.ipe() ? 100 : s.plant(e) > PL_SPROUT ? s.bed * 10 + s.plant(e) + (s.bedEra == E57 ? 0 : 5) : 0;
+    std::ostringstream o; o << lang << ' '; int pl = s.ipe() ? 100 : s.plant(e) > PL_SPROUT ? s.bed * 10 + s.plant(e) + (s.bedEra == E57 ? 0 : 5) : 0;
     if (e == E57) o << s.labOpen << s.dirOpen << s.safeOpen << s.panel; else if (e == E77) o << pl << (s.cart40 > 0) << s.coreOpen << s.ofiOpen << s.done << (s.cell >= CELL_CAP57) << s.fuseIn << (s.pedido > 0) << (pedOk(s.pedido) && !pedPego(s.pedido)) << (s.junta == State::JUNTA_OK); else if (e == E89) o << pl << (s.cart77 > 0) << s.shield << s.wet(); else if (e == E40) o << pl << s.shield << s.wet() << (s.prog == 0x66); else o << pl;
     return o.str();
 }
@@ -111,8 +111,16 @@ bool Game::load() { State n; if (!readSave(n)) return false; s = n; safeDials();
     const vec3 p = pos(); for (float r = .2f; blocked(s.era, pos()) && r < 4; r += .1f) for (int k = 0; k < 16; k++) { const vec3 q = p + vec3{std::cos(k * PI / 8) * r, 0, std::sin(k * PI / 8) * r}; if (room(q) == room(p) && !blocked(s.era, q)) { s.x = q.x; s.z = q.z; break; } }
     return true; }
 void Game::newGame() { s = State(); cartT = punchT = -1; had = -1; padTip = 0; vel = {}; for (float& a : an) a = 0; raised = false; raise = 0; sel = E57; panel = Panel(); film = filmNext = -1; credT = 0; arq = 0; lines.clear(); for (auto& e : toy) for (auto& t : e) t = ToyRt(); for (int& g : gagN) g = 0; for (int& g : toySaid) g = 0; endT = -1; transOld = -1; safeDials(); form[0] = form[1] = form[2] = dial = punch = 0; words.clear(); lamp = false; page = 0; pad.assign(4, {}); savePad(); for (int e = 0; e < ERA_N; e++) ensure(e); R.resetTAA = true; setMode(G_PLAY); save(); say("", "2089. Serra da Aurora.", 3.5f); say("", "Os antigos diziam que havia uma estação aqui, e que ela parou o relógio do mundo.", 5); }
+// Troca de idioma: os painéis são repintados na hora; placas e cartazes, desenhados em outra thread.
+void Game::setLang(int l) { cfg.lang = l; lang = l; textGen++; facesDirty = true; toastT = denyT = 0; }
+void Game::pumpText() {
+    if (retext.valid()) {
+        if (retext.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return; auto v = retext.get(); std::vector<std::pair<int, Canvas>> up;
+        for (int i = 0; i < (int)v.size(); i++) if (v[i].words) up.push_back({i, std::move(v[i])}); R.setTexLayers(up); facesDirty = true; return; }
+    if (textDone != textGen) { textDone = textGen; retext = std::async(std::launch::async, makeTextures); }
+}
 void Game::notify(const std::string& t) { toast = t; toastT = 3.6f; }
-void Game::say(const std::string& who, const std::string& t, float d) { lines.push_back({who, t, d > 0 ? d : 2.0f + utf8len(t) * .052f}); if (lines.size() == 1) { lineT = lineV = 0; if (who == "V.A.L.D.I.R.") lineV = A.voice(std::min(22, utf8len(t) / 4 + 2), s.era == E57 || s.era == EFIM ? 1.f : s.era == E77 ? 1.08f : s.era == E89 ? .62f : .84f); else if (!who.empty()) { static const std::pair<const char*, float> TOM[] = {{"ÍRIS", 1.34f}, {"NEIDE", 1.50f}, {"TIÃO", .78f}, {"JURANDIR", .70f}, {"FERRAZ", .88f}, {"OPERADOR", 1.05f}, {"LOCUTOR", .94f}}; float p = 1.4f; int n = 3; for (auto& q : TOM) if (who == q.first) p = q.second, n = std::min(20, utf8len(t) / 4 + 2); const float q = A.voice(n, p); if (n > 3) lineV = q; } } }
+void Game::say(const std::string& who, const std::string& text, float d) { const std::string t = tr(text); lines.push_back({who, text, d > 0 ? d : 2.0f + utf8len(t) * .052f}); if (lines.size() == 1) { lineT = lineV = 0; if (who == "V.A.L.D.I.R.") lineV = A.voice(std::min(22, utf8len(t) / 4 + 2), s.era == E57 || s.era == EFIM ? 1.f : s.era == E77 ? 1.08f : s.era == E89 ? .62f : .84f); else if (!who.empty()) { static const std::pair<const char*, float> TOM[] = {{"ÍRIS", 1.34f}, {"NEIDE", 1.50f}, {"TIÃO", .78f}, {"JURANDIR", .70f}, {"FERRAZ", .88f}, {"OPERADOR", 1.05f}, {"LOCUTOR", .94f}}; float p = 1.4f; int n = 3; for (auto& q : TOM) if (who == q.first) p = q.second, n = std::min(20, utf8len(t) / 4 + 2); const float q = A.voice(n, p); if (n > 3) lineV = q; } } }
 void Game::quiet() { lines.clear(); lineT = lineV = 0; A.hush(); }  // corta a legenda e a voz juntas
 
 int Game::room(vec3 p) const { if (p.z > -4 && p.z < 6 && std::fabs(p.x) < 18) return 1; if (p.x < -6 && p.z < -4 && p.z > -16) return 2; if (std::fabs(p.x) < 6 && p.z < -4) return 3; if (p.x > 6 && p.z < -4 && p.z > -14) return 4; if (p.x < -6 && p.z > 6 && p.z < 16) return 5; if (p.x > 6 && p.z > 6 && p.z < 18) return 6; return 0; }
@@ -139,16 +147,16 @@ void Game::findTarget() {
 }
 bool Game::tryJump(int e) {
     auto deny = [&](const std::string& m) { denyMsg = m; denyT = 2.6f; A.play(S_DENY, .7f); if (!raised) notify(m); return false; };
-    if (!s.device || transOld >= 0 || endT >= 0) return false; if (s.era == EFIM) return deny("Sem destino. Você já está onde precisava estar."); if (e == s.era) return deny("Você já está em " + std::to_string(ERA_YEAR[e]) + "."); if (!available(e)) return deny("Época sem calibragem: falta o cartucho de " + std::to_string(ERA_YEAR[e]) + "."); if (s.cell == CELL_HAND) return deny("Massa instável nas mãos. A célula não atravessa o salto.");
+    if (!s.device || transOld >= 0 || endT >= 0) return false; if (s.era == EFIM) return deny("Sem destino. Você já está onde precisava estar."); if (e == s.era) return deny(trf("Você já está em {}.", {std::to_string(ERA_YEAR[e])})); if (!available(e)) return deny(trf("Época sem calibragem: falta o cartucho de {}.", {std::to_string(ERA_YEAR[e])})); if (s.cell == CELL_HAND) return deny("Massa instável nas mãos. A célula não atravessa o salto.");
     ensure(e); vec3 p = pos(); bool ok = !blocked(e, p); if (!ok) for (float r : {.2f, .4f, .6f}) { for (int k = 0; k < 8 && !ok; k++) { vec3 q = p + vec3{std::cos(k * PI / 4) * r, 0, std::sin(k * PI / 4) * r}; if (!blocked(e, q) && !blocked(s.era, q)) { p = q; ok = true; } } if (ok) break; }
-    if (!ok) return deny("Destino obstruído em " + std::to_string(ERA_YEAR[e]) + ". Dê alguns passos.");
+    if (!ok) return deny(trf("Destino obstruído em {}. Dê alguns passos.", {std::to_string(ERA_YEAR[e])}));
     quiet(); transOld = s.era; transT = 0; s.era = e; if (length(p - pos()) > .02f) bodyOk = false; /* saiu do lugar: os pés vão junto */ s.x = p.x; s.y = p.y; s.z = p.z; s.jumps++; A.play(S_CHANNEL, 1.f); A.play(S_WARP, .3f); shake = .25f; toastT = 0; save();
     if (e == E77 && !(s.hints & 1)) { s.hints |= 1; say("ALTO-FALANTE", "Atenção. Perda de contenção no Cronotron. Isto não é um treinamento. O treinamento foi cancelado por falta de verba."); } if (e == E40 && !(s.hints & 2)) { s.hints |= 2; say("", "2240. Ninguém consertou nada. A mata resolveu do jeito dela.", 4.5f); } if (e == E57 && !(s.hints & 4)) { s.hints |= 4; say("", "1957. Véspera da inauguração. Todo mundo foi para o baile na cidade.", 4.5f); }
     target = -1; return true;
 }
 void Game::openNote(int id) { noteOpen = id; if (bookPages() && id != bookId) bookId = id, bookPage = 0; s.notes |= 1 << id; A.play(S_PAGE); setMode(G_PAPER); save(); }
 void Game::openStation(int id) { station = id; typed.clear(); cursor = id == ST_KEYPAD && !joyOn ? -1 : 0; tpage = 0; stMsg.clear(); stMsgT = 0; raised = false; A.play(S_OK, .5f); if (id == ST_SAFE) facesDirty = true; if (id == ST_LAB && !s.hacked) startHack(); setMode(G_STATION); }
-void Game::startHack() { static const char* W[] = {"CRISTAL", "MOMENTO", "PASSADO", "SEGUNDO", "RELOGIO", "MINUTOS", "FUTUROS", "CAPSULA", "ORBITAS", "SEMANAS", "DECADAS", "ETERNOS", "ATOMICO", "ENERGIA", "MISTURA", "FORMULA"}; Rng g(headless ? 5u : (uint32_t)SDL_GetTicks() | 1u); words.assign(W, W + 16); for (int i = 15; i > 0; i--) std::swap(words[i], words[g.i(0, i)]); words.resize(10); pass = g.i(0, 9); tries = 4; tried.clear(); cursor = 0; }
+void Game::startHack() { static const char* W[] = {"CRISTAL", "MOMENTO", "PASSADO", "SEGUNDO", "RELOGIO", "MINUTOS", "FUTUROS", "CAPSULA", "ORBITAS", "SEMANAS", "DECADAS", "ETERNOS", "ATOMICO", "ENERGIA", "MISTURA", "FORMULA"}; Rng g(headless ? 5u : (uint32_t)SDL_GetTicks() | 1u); words.clear(); for (auto* w : W) words.push_back(tr(w)); for (int i = 15; i > 0; i--) std::swap(words[i], words[g.i(0, i)]); words.resize(10); pass = g.i(0, 9); tries = 4; tried.clear(); cursor = 0; }
 
 void Game::use(const Interact& a) {
     bool e57 = s.era == E57; quiet();
@@ -164,7 +172,7 @@ void Game::use(const Interact& a) {
     case A_SAFE: if (!s.safeOpen) openStation(ST_SAFE); else if (s.seed == 0) { s.seed = 1; A.play(S_CHIME); notify("Semente de cristal"); say("", "Pequena, morna e vibrando um pouco."); changed(); } else say("", "Só sobrou um sanduíche. De 1957. Fresquinho."); break;
     case A_CART77: s.cart77 = 1; insertCart(E77); notify("Cartucho temporal: 1977"); changed(); break;
     case A_CART40: break;
-    case A_SAPLING: { const int old = s.muda; s.muda = a.arg; A.play(S_PLANT, .6f); notify(std::string("Muda de ") + MUDA_NAME[s.muda]); say("", MUDA_TAKE[s.muda]); if (old) say("", std::string("A muda de ") + MUDA_NAME[old] + " voltou para a bancada."); changed(); break; }
+    case A_SAPLING: { const int old = s.muda; s.muda = a.arg; A.play(S_PLANT, .6f); notify(trf("Muda de {}", {MUDA_NAME[s.muda]})); say("", MUDA_TAKE[s.muda]); if (old) say("", trf("A muda de {} voltou para a bancada.", {MUDA_NAME[old]})); changed(); break; }
     case A_BED: useBed(); break;
     case A_VAT: if (e57) { if (s.seed == 1) { s.seed = 2; A.play(S_CHIME); notify("Semente no tanque"); say("", "A semente afundou e começou a brilhar."); changed(); } else say("", s.seed == 2 ? "A semente brilha no fundo. Ainda não dá para ver crescer." : "Tanque de crescimento, morno e sem nada dentro. A água está no risco vermelho. Tem um regador encostado."); }
         else if (s.era == E77) say("", s.seed == 2 ? s.shield ? "A blindagem está fechada. Por uma fresta passa um brilho pequeno." : "Um cristal de dois milímetros gira devagar no líquido. O vidro do tanque treme junto com o chão." : s.shield ? "Blindagem fechada, tanque vazio." : "O tanque ainda funciona, mas não há nada crescendo.");
@@ -188,14 +196,14 @@ void Game::use(const Interact& a) {
 void Game::talkValdir() {
     const std::string V = "V.A.L.D.I.R."; if (s.era == EFIM && credT == -1) return;  /* a conversa final já começou */ A.play(S_UI, .4f); quiet(); s.talks++;
     if (s.era == E57 && s.card) {  // entrega o cartão perfurado
-        const int c = s.card - 1; s.card = 0; A.play(S_CART); if (cardOk(c)) { s.prog = c; say(V, "Cartão novo! \"" + std::string(taskSay(c)) + " " + ROOMS[c & 15] + "\". Vou fazer isso todo dia, até alguém me dar outro."); } else say(V, "Li o cartão duas vezes. Não é ordem nenhuma, mas os furos são bonitos. Fico com o de antes."); changed(); return;
+        const int c = s.card - 1; s.card = 0; A.play(S_CART); if (cardOk(c)) { s.prog = c; say(V, trf("Cartão novo! \"{} {}\". Vou fazer isso todo dia, até alguém me dar outro.", {taskSay(c), ROOMS[c & 15]})); } else say(V, "Li o cartão duas vezes. Não é ordem nenhuma, mas os furos são bonitos. Fico com o de antes."); changed(); return;
     }
     if (s.era == EFIM) { say(V, "Bem-vindo à Estação Aurora! Hoje é um dia normal. Em 1977 também foi."); say(V, "Eu me lembro das duas versões, sabia? Numa delas, esperei 283 anos por uma visita de lata verde."); say(V, "Nesta, a visita chegou na hora. Guardei a frase mesmo assim. Posso dizer?"); say(V, "Obrigado por voltar."); credT = -1; return; }
-    const auto lore = [&] { const int e = s.era, k = chat[e]++ % 6; if (e == E57 && k == 1 && s.prog != 0x66 && cardOk(s.prog)) say(V, "Já cumpri o cartão de hoje: \"" + std::string(taskSay(s.prog)) + " " + ROOMS[s.prog & 15] + "\". Amanhã cumpro de novo."); else say(V, VALDIR_SAY[e][k]); };
+    const auto lore = [&] { const int e = s.era, k = chat[e]++ % 6; if (e == E57 && k == 1 && s.prog != 0x66 && cardOk(s.prog)) say(V, trf("Já cumpri o cartão de hoje: \"{} {}\". Amanhã cumpro de novo.", {taskSay(s.prog), ROOMS[s.prog & 15]})); else say(V, VALDIR_SAY[e][k]); };
     if (s.era == E57) { if (!(s.hints & 8)) { s.hints |= 8; say(V, "Olá! Sou o V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção."); say(V, "Essa lata na sua mão é igualzinha à da Dra. Íris. Que coincidência, ela só vai terminar de construir amanhã."); } else lore(); }
     else if (s.era == E77) { if (!(s.hints & 16)) { s.hints |= 16; say(V, "É você! De 1957! Não envelheceu nada. Já o prédio, em compensação..."); } else lore(); }
     else if (s.era == E89) { if (!(s.hints & 32)) { s.hints |= 32; say(V, "Bzzt... ainda... aqui. Bateria... 2%."); } else lore(); }
-    else if (!(s.hints & 64)) { s.hints |= 64; const bool own = s.plant(E40) == PL_OLD; say(V, std::string("Você demorou 283 anos. Não estou reclamando. Fiz amizade com ") + (s.ipe() ? "um ipê." : own && s.bed == MU_MANACA ? "um manacá." : own && s.bed == MU_DUMB ? "uma comigo-ninguém-pode. Conversa pouco." : "uma samambaia.")); openNote(N_VALDIR40); }
+    else if (!(s.hints & 64)) { s.hints |= 64; const bool own = s.plant(E40) == PL_OLD; say(V, trf("Você demorou 283 anos. Não estou reclamando. Fiz amizade com {}", {s.ipe() ? "um ipê." : own && s.bed == MU_MANACA ? "um manacá." : own && s.bed == MU_DUMB ? "uma comigo-ninguém-pode. Conversa pouco." : "uma samambaia."})); openNote(N_VALDIR40); }
     else if (!(s.films >> FM_VALDIR & 1)) { say(V, "Naquela noite eu gravei tudo com o meu olho bom. Ninguém nunca pediu para ver. Eu mostro assim mesmo."); filmNext = FM_VALDIR; }
     else lore();
 }
@@ -203,15 +211,15 @@ void Game::talkValdir() {
 void Game::useBed() {
     const int e = s.era, now = s.plant(e); auto year = [](int k) { return std::to_string(ERA_YEAR[k]); };
     if (now == PL_NONE && !s.muda) { say("", BED_EMPTY[e]); return; }
-    if (now > PL_SPROUT) { say("", s.bedEra == E57 ? BED_GROWN[s.bed][e - E77] : s.bedEra == E89 ? BED_LATE89 : s.bed == MU_DUMB ? BED_TOUGH77 : BED_LATE77); if (s.muda) say("", "Para trocar o que está plantado aqui, só voltando a " + year(s.bedEra) + "."); return; }
+    if (now > PL_SPROUT) { say("", s.bedEra == E57 ? BED_GROWN[s.bed][e - E77] : s.bedEra == E89 ? BED_LATE89 : s.bed == MU_DUMB ? BED_TOUGH77 : BED_LATE77); if (s.muda) say("", trf("Para trocar o que está plantado aqui, só voltando a {}.", {year(s.bedEra)})); return; }
     const int old = now == PL_SPROUT ? s.bed : 0, lost = now == PL_NONE ? s.bed : 0, put = s.muda; s.muda = old; s.bed = put; s.bedEra = put ? e : E57; A.play(S_PLANT);
-    if (!put) { notify(std::string("Muda de ") + MUDA_NAME[old]); say("", "Arrancada com raiz e tudo. Cabe no bolso de novo."); }
-    else { notify(std::string("Canteiro de ") + year(e) + ": " + MUDA_NAME[put]); say("", BED_PUT[e]); if (old) say("", std::string("A muda de ") + MUDA_NAME[old] + " voltou para o bolso."); if (lost) say("", "O que você plantou aqui no futuro acaba de nunca ter existido."); }
+    if (!put) { notify(trf("Muda de {}", {MUDA_NAME[old]})); say("", "Arrancada com raiz e tudo. Cabe no bolso de novo."); }
+    else { notify(trf("Canteiro de {}: {}", {year(e), MUDA_NAME[put]})); say("", BED_PUT[e]); if (old) say("", trf("A muda de {} voltou para o bolso.", {MUDA_NAME[old]})); if (lost) say("", "O que você plantou aqui no futuro acaba de nunca ter existido."); }
     changed();
 }
 std::string Game::targetLabel() const {
     if (target == -2) return s.era == EFIM && !goal() ? "" : s.era == E57 && s.card ? "Dar cartão ao V.A.L.D.I.R." : s.era == E89 ? "Cutucar V.A.L.D.I.R." : "Falar com V.A.L.D.I.R."; if (target == -3) return "Pegar a lata que apita"; if (target < 0) return ""; const Interact& a = er[s.era].w.acts[target]; if (a.a == A_TOY) return toy[s.era][a.arg].on ? TOYS[a.arg].off : TOYS[a.arg].on; if (a.a != A_BED) return a.label;
-    const int now = s.plant(s.era); if (now > PL_SPROUT || (now == PL_NONE && !s.muda)) return a.label; if (!s.muda) return std::string("Arrancar muda de ") + MUDA_NAME[s.bed]; return std::string(now ? "Trocar por muda de " : "Plantar muda de ") + MUDA_NAME[s.muda];
+    const int now = s.plant(s.era); if (now > PL_SPROUT || (now == PL_NONE && !s.muda)) return a.label; if (!s.muda) return trf("Arrancar muda de {}", {MUDA_NAME[s.bed]}); return trf(now ? "Trocar por muda de {}" : "Plantar muda de {}", {MUDA_NAME[s.muda]});
 }
 Camera Game::camera() const {
     if (freeCam) return freeC; if (mode == G_FILM) return filmCam(); if (outside()) return exitCam(shotT + credT);
@@ -324,14 +332,14 @@ void Game::updateLata() {
     raise = clampf(raise + (raised ? 1 : -1) * dt * 4.2f, 0, 1); denyT = std::max(0.f, denyT - dt); snowT = std::max(0.f, snowT - dt); float kt = calibrating() ? wave[0] * 5 : (sel == E57 ? 0 : sel == E77 ? 1 : sel == E89 ? 2 : 3) * .85f - 1.3f; knob = damp(knob, kt, 10, dt);
     if (calibrating() && cartT < 0 && mode == G_PLAY && raise > .9f) { vec2 j = joyStick(0); auto sh = [&](SDL_GamepadButton b) { return gp && SDL_GetGamepadButton(gp, b) ? 1.f : 0.f; }; float jp = sh(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) - sh(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER); bool ph = calEra() == E40; float in[3] = {(float)held[B_RIGHT] - held[B_LEFT] + j.x, (float)held[B_FWD] - held[B_BACK] - j.y, ph ? (float)held[B_RUN] - space + jp : 0.f};
         for (int i = 0; i < 3; i++) { waveHold[i] = std::fabs(in[i]) > .02f ? waveHold[i] + dt : 0; wave[i] = clampf(wave[i] + in[i] * mixf(.05f, .32f, smooth(.18f, .75f, waveHold[i])) * dt, 0, 1); }  // toque curto: ajuste fino
-        if (waveDrag >= 0) wave[waveDrag] = sat((lm.x - 194) / 212); vec3 g = waveGoal(); float e = std::max(std::fabs(wave[0] - g.x), std::fabs(wave[1] - g.y)); if (ph) e = std::max(e, std::fabs(wave[2] - g.z)); if (e < WAVE_TOL) { waveOk += dt; if (waveOk > 1.0f) { int era = calEra(); if (era == E77) s.cart77 = 2; else s.cart40 = 2; sel = era; waveOk = 0; waveDrag = -1; lm = {224, 226}; wave[0] = wave[1] = wave[2] = .3f; snowT = .35f; A.play(S_WIN); A.play(S_CHANNEL, .5f); notify(std::string("Nova época: ") + std::to_string(ERA_YEAR[era])); changed(); } } else waveOk = 0; if ((held[B_LEFT] || held[B_RIGHT] || held[B_FWD] || held[B_BACK] || length(j) > .2f || jp != 0) && (int)(time * 14) != (int)((time - dt) * 14)) A.play(S_DIAL, .5f); }
+        if (waveDrag >= 0) wave[waveDrag] = sat((lm.x - 194) / 212); vec3 g = waveGoal(); float e = std::max(std::fabs(wave[0] - g.x), std::fabs(wave[1] - g.y)); if (ph) e = std::max(e, std::fabs(wave[2] - g.z)); if (e < WAVE_TOL) { waveOk += dt; if (waveOk > 1.0f) { int era = calEra(); if (era == E77) s.cart77 = 2; else s.cart40 = 2; sel = era; waveOk = 0; waveDrag = -1; lm = {224, 226}; wave[0] = wave[1] = wave[2] = .3f; snowT = .35f; A.play(S_WIN); A.play(S_CHANNEL, .5f); notify(trf("Nova época: {}", {std::to_string(ERA_YEAR[era])})); changed(); } } else waveOk = 0; if ((held[B_LEFT] || held[B_RIGHT] || held[B_FWD] || held[B_BACK] || length(j) > .2f || jp != 0) && (int)(time * 14) != (int)((time - dt) * 14)) A.play(S_DIAL, .5f); }
     if (transOld >= 0) { if (transT < TV_CUT && transT + dt >= TV_CUT) R.resetTAA = true; transT += dt; if (transT > TV_END) { transOld = -1; } }
 }
 void Game::update(float d) {
     dt = d; time += d; R.time = time; collectGI(); if (mode == G_LOADING) {
         if (loadStage == 0) { readSave(s); R.setTexArray(makeTextures()); pics = std::async(std::launch::async, makePictures); loadMsg = "Recortando cartazes"; } else if (loadStage == 1) { std::vector<std::future<MeshB>> f; for (int p = 0; p < P_N; p++) f.push_back(std::async(std::launch::async, buildPart, (Part)p)); for (int p = 0; p < P_N; p++) part[p].upload(f[p].get()); makeLamps(); loadMsg = "Soldando a lata"; } else if (loadStage < 2 + ERA_N) { int e = loadStage - 2; giLeft++; ensure(e); const char* m[5] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; loadMsg = m[e]; } else if (giLeft > 0) loadMsg = "Espalhando a luz"; else { if (pics.valid()) R.setTexLayers(pics.get()); setMode(G_MENU); return; }
         if (loadStage < 2 + ERA_N) loadStage++; loadPct = (loadStage + (ERA_N - giLeft) * (loadStage >= 2 + ERA_N ? 1 : 0)) / (2.f + ERA_N * 2); return; }
-    gentle = mode != G_MENU; pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
+    gentle = mode != G_MENU; pumpBuild(); pumpText(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
     if (mode == G_PLAY || mode == G_STATION) { movePlayer(); stepBody(); } if (world) toyStep(); lampStep(); zoom = clampf(zoom + (mode == G_STATION ? 1 : -1) * d * 3, 0, 1); if (zoom <= 0 && mode != G_STATION) station = -1; R.activeScreen = station; updateLata(); animate(); findTarget(); if (punchT >= 0) punchStep(d); stepItems(d); stMsgT = std::max(0.f, stMsgT - d); toastT = std::max(0.f, toastT - d); padMute = std::max(0.f, padMute - d); bookT = std::max(0.f, bookT - d * 4); if (padTip > 0 && mode == G_PLAY) padTip = std::max(0.f, padTip - d);
     if (!lines.empty() && mode == G_PLAY) { lineT += d; if (lineT > lines.front().dur) { lines.pop_front(); lineT = 0; if (!lines.empty()) { Line l = lines.front(); lines.pop_front(); auto rest = lines; lines.clear(); say(l.who, l.text, l.dur); for (auto& x : rest) lines.push_back(x); } } }
     if (s.era == EFIM && credT == -1 && lines.empty() && mode == G_PLAY) { startFilm(FM_SAIDA); credT = 0; }  // acabou a conversa: a câmera sai da usina
@@ -342,7 +350,7 @@ void Game::update(float d) {
     if (thunderT > 0 && (thunderT -= d) <= 0 && s.era == E77 && world) A.play(S_THUNDER, (room(pos()) > 0 ? .34f : .7f) * (1.1f - .25f * hash21((int)(boltT * 10), 8)), .86f + .24f * hash21((int)(boltT * 10), 9), thunderPan);
     int era = mode == G_MENU ? menuEra() : mode == G_FILM ? filmEra() : s.era; vec3 p = outside() ? camera().pos : pos(); int rm = room(p); if (world && s.era == E89) { float near = 1 / (1 + .12f * dot(p - vec3{0, 0, -12}, p - vec3{0, 0, -12})); geigerT -= d; if (geigerT < 0) { A.play(S_GEIGER, .5f + near); geigerT = -std::log(1 - .999f * hash21((int)(time * 1000), 3)) / (.7f + 22 * near); } } if (world && s.era == E77 && !s.done) { rumbleT -= d; if (rumbleT < 0) { rumbleT = 14 + 9 * hash21((int)time, 5); A.play(S_BOOM, .45f); shake = 1.1f; } if (hash21((int)(time * 8), 9) > .985f && (int)(time * 8) != (int)((time - d) * 8)) A.play(S_SPARK, .5f); }
     if (endT >= 0) { endT += d; shake = std::max(shake, sat(endT / 5) * 1.6f); if (endT > 7) { endT = -1; s.era = EFIM; bodyOk = false; s.x = 0; s.y = 0; s.z = -5.7f; s.yaw = PI; s.pitch = 0; raised = false; R.resetTAA = true; transOld = -1; lines.clear(); changed(); say("", "Silêncio.", 3); say("", "2089, de novo. Só que desta vez a estação continua de pé.", 5); say("", "Tem música no saguão. Alguém deixou a luz acesa para você.", 5); hintT = 4; } }
-    hintT = std::max(0.f, hintT - d); int tr = mode == G_MENU ? M_MENU : mode == G_CREDITS || era == EFIM ? M_END : era == E57 ? M_57 : era == E77 ? M_77 : era == E89 ? M_89 : M_40; float rd = length(p - vec3{-4.2f, 0, -.1f}); A.scene(era, rm > 0 && mode != G_MENU ? 1.f : 0.f, tr, d, radioOn * sat(1.2f - rd / 13), era == E77 ? sat(1.2f - length(p - vec3{0, 0, -12}) / 14) : 0, mode == G_PAUSE || mode == G_SETTINGS || mode == G_BINDS ? .45f : mode == G_FILM && !outside() ? .25f : 1.f);
+    hintT = std::max(0.f, hintT - d); int song = mode == G_MENU ? M_MENU : mode == G_CREDITS || era == EFIM ? M_END : era == E57 ? M_57 : era == E77 ? M_77 : era == E89 ? M_89 : M_40; float rd = length(p - vec3{-4.2f, 0, -.1f}); A.scene(era, rm > 0 && mode != G_MENU ? 1.f : 0.f, song, d, radioOn * sat(1.2f - rd / 13), era == E77 ? sat(1.2f - length(p - vec3{0, 0, -12}) / 14) : 0, mode == G_PAUSE || mode == G_SETTINGS || mode == G_BINDS ? .45f : mode == G_FILM && !outside() ? .25f : 1.f);
     fps = damp(fps, 1 / std::max(d, 1e-4f), 2, d);
 }
 // Raio de 1977: um a cada quatro ou cinco segundos, com duas ou três descargas (nunca mais de três clarões por segundo).

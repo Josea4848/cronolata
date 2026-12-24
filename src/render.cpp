@@ -1,4 +1,5 @@
 #include "render.hpp"
+#include "lang.hpp"
 #include <SDL3/SDL.h>
 #include <cstring>
 #include "shaders.hpp"
@@ -214,7 +215,7 @@ void Draw2D::line(float x0, float y0, float x1, float y1, float w, vec3 c, float
 }
 void Draw2D::circle(float x, float y, float r, float w, vec3 c, float a, int seg) { for (int i = 0; i < seg; i++) { float t0 = 2 * PI * i / seg, t1 = 2 * PI * (i + 1) / seg; line(x + r * std::cos(t0), y + r * std::sin(t0), x + r * std::cos(t1), y + r * std::sin(t1), w, c, a); } }
 float Draw2D::text(float x, float y, float size, const std::string& str, vec3 c, int align, float a, bool dsp) {
-    const Font& face = dsp ? fontDisp() : term ? fontMono() : fontUi(); const char* s = str.c_str(); const float mid = y + size * .70f; if (align) x -= textWidth(face, s, size) * (align == 1 ? 0.5f : 1); y -= size * (dsp ? .06f : term ? .13f : .087f);  // centraliza as maiúsculas na linha
+    const Font& face = dsp ? fontDisp() : term ? fontMono() : fontUi(); const std::string say = tr(str); const char* s = say.c_str(); const float mid = y + size * .70f; if (align) x -= textWidth(face, s, size) * (align == 1 ? 0.5f : 1); y -= size * (dsp ? .06f : term ? .13f : .087f);  // centraliza as maiúsculas na linha
     while (uint32_t u = utf8next(s)) { if (int b = iconOf(u); b >= 0) { button(x, mid, size, b, c, a); x += iconWidth(b) * size; continue; } int g; const Font& f = pickFont(face, u, g); float k = size / f.px; if (u != ' ') { float gx = (float)(g % f.cols * f.cw), gy = (float)(g / f.cols * f.ch), X = x - f.pad * k, Y = y + (face.base / (float)face.px - f.base / (float)f.px) * size; quad(X, Y, X + f.cw * k, Y + f.ch * k, {gx / f.w, gy / f.h}, {(gx + f.cw) / f.w, (gy + f.ch) / f.h}, c, a, &f == &fontDisp() ? 2 : &f == &fontMono() ? 1 : 6); } x += f.adv[g] * k; }
     return x;
 }

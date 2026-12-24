@@ -22,7 +22,7 @@ botao DIR DIR
 conferir sombra 2
 botao RB
 conferir aba 1
-botao BAIXO DIR
+botao BAIXO BAIXO DIR
 conferir sens 110
 foto jogo
 botao RB

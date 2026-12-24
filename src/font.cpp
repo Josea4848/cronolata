@@ -1,4 +1,5 @@
 #include "font.hpp"
+#include "lang.hpp"
 #include "font_data.inc"
 
 static const Font MONO{mono_cw, mono_ch, mono_cols, mono_n, mono_w, mono_h, mono_pad, mono_base, mono_px, mono_cp, mono_adv, mono_px_data};
@@ -43,10 +44,10 @@ template <class F> static std::vector<std::string> wrapBy(const std::string& s, 
     flushWord(); out.push_back(line);
     return out;
 }
-std::vector<std::string> wrapText(const std::string& s, int cols) { return wrapBy(s, [&](const std::string& l, const std::string& w) { return utf8len(l) + 1 + utf8len(w) <= cols; }); }
-std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width) { return wrapBy(s, [&](const std::string& l, const std::string& w) { return textWidth(f, (l + ' ' + w).c_str(), size) <= width; }); }
+std::vector<std::string> wrapText(const std::string& s, int cols) { return wrapBy(tr(s), [&](const std::string& l, const std::string& w) { return utf8len(l) + 1 + utf8len(w) <= cols; }); }
+std::vector<std::string> wrapText(const Font& f, const std::string& s, float size, float width) { return wrapBy(tr(s), [&](const std::string& l, const std::string& w) { return textWidth(f, (l + ' ' + w).c_str(), size) <= width; }); }
 float textWidth(const Font& f, const char* s, float size) {
-    float w = 0; int g; while (uint32_t c = utf8next(s)) { if (int k = iconOf(c); k >= 0) { w += iconWidth(k); continue; } const Font& q = pickFont(f, c, g); w += q.adv[g] / q.px; }
+    s = tr(s); float w = 0; int g; while (uint32_t c = utf8next(s)) { if (int k = iconOf(c); k >= 0) { w += iconWidth(k); continue; } const Font& q = pickFont(f, c, g); w += q.adv[g] / q.px; }
     return w * size;
 }
 
@@ -119,7 +120,8 @@ void Canvas::rays(float x, float y, int n, float r, vec3 c, float a, float phase
         poly({{x, y}, {x + r * std::cos(a0), y + r * std::sin(a0)}, {x + r * std::cos(a1), y + r * std::sin(a1)}}, c, a);
     }
 }
-void Canvas::text(const Font& face, float x, float top, float size, const char* s, vec3 c, int align, float squeeze, float a) {
+void Canvas::text(const Font& face, float x, float top, float size, const char* s, vec3 c, int align, float squeeze, float a) { const char* pt = s; s = tr(s); words = true;
+    if (s != pt && &face == &fontDisp()) { const KeepText raw; const float a = textWidth(face, pt, size), b = textWidth(face, s, size); if (b > a) squeeze *= std::max(.62f, a / b); }  // a tradução cabe no lugar que o texto original tinha
     if (align) x -= textWidth(face, s, size) * squeeze * (align == 1 ? 0.5f : 1.f);
     while (uint32_t u = utf8next(s)) {
         int g; const Font& f = pickFont(face, u, g); const float k = size / f.px, y = top + (face.base / (float)face.px - f.base / (float)f.px) * size; int gx = (g % f.cols) * f.cw, gy = (g / f.cols) * f.ch;

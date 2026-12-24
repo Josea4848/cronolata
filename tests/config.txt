@@ -51,16 +51,27 @@ conferir modo 5
 # Abas pelo mouse
 clicar 805 158
 conferir aba 1
-arrastar 1100 245 1200 245 1220 245
+# Idioma: primeira linha da aba; as setas trocam, e restaurar o padrão não mexe nele
+idioma pt
+conferir idioma 0
+clicar 1545 245
+conferir idioma 1
+foto idioma
+clicar 600 658
+conferir idioma 1
+clicar 1270 245
+conferir idioma 0
+# Sensibilidades: arrastar, 100% no meio, extremos, setas do teclado
+arrastar 1100 303 1200 303 1220 303
 conferir sensmouse 100
-arrastar 1220 303 1400 303 1460 303
+arrastar 1220 361 1400 361 1460 361
 conferir sens 400
-arrastar 1220 245 1000 245 900 245
+arrastar 1220 303 1000 303 900 303
 conferir sensmouse 10
 tecla Right
 conferir sensmouse 20
 foto sensibilidade
-clicar 600 600
+clicar 600 658
 conferir sensmouse 100
 conferir sens 100
 clicar 1115 158

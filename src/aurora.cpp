@@ -1,6 +1,7 @@
 #include "aurora.hpp"
 #include <cmath>
 #include "font.hpp"
+#include "lang.hpp"
 
 namespace {
 Stroke arc(float cx, float cy, float rx, float ry, float d0, float d1, int n = 0) { Stroke s; if (!n) n = std::max(4, (int)(std::fabs(d1 - d0) / 15)); for (int i = 0; i <= n; i++) { float a = (d0 + (d1 - d0) * i / n) * PI / 180; s.push_back({cx + rx * std::cos(a), cy + ry * std::sin(a)}); } return s; }
@@ -65,9 +66,9 @@ AuroraText auroraText(const std::string& t, float track, bool atoms) {
     o.w = x; return o;
 }
 float auroraDraw(Canvas& c, float x, float y, float h, const std::string& t, vec3 col, float wt, int align, float track, float fit) {
-    AuroraText q = auroraText(t, track); float k = fit > 0 ? std::min(1.f, fit / (q.w * h)) * h : h; x -= q.w * k * (align == 1 ? .5f : align == 2 ? 1.f : 0.f);
+    AuroraText q = auroraText(tr(t), track); c.words = true; float k = fit > 0 ? std::min(1.f, fit / (q.w * h)) * h : h; x -= q.w * k * (align == 1 ? .5f : align == 2 ? 1.f : 0.f);
     for (auto& s : q.s) for (size_t i = 0; i + 1 < s.size(); i++) c.line(x + s[i].x * k, y - s[i].y * h, x + s[i + 1].x * k, y - s[i + 1].y * h, wt * h * (s.size() == 2 && s[1].x - s[0].x < .002f && s[1].x > s[0].x ? 1.7f : 1.f), col); return q.w * k;
 }
 void auroraRing(Canvas& c, float x, float y, float r, float h, const std::string& t, vec3 col, float wt, float a0, float a1) {
-    AuroraText q = auroraText(t, .30f); float k = (a1 - a0) / q.w; for (auto& s : q.s) for (size_t i = 0; i + 1 < s.size(); i++) { auto P = [&](vec2 p) { float a = a0 + p.x * k, R = r + (p.y - .5f) * (k > 0 ? h : -h); return vec2{x + std::cos(a) * R, y + std::sin(a) * R}; }; int n = std::max(1, (int)(std::fabs(s[i + 1].x - s[i].x) * 5)); for (int j = 0; j < n; j++) { vec2 u = P(mix(s[i], s[i + 1], (float)j / n)), v = P(mix(s[i], s[i + 1], (float)(j + 1) / n)); c.line(u.x, u.y, v.x, v.y, wt * h, col); } }
+    AuroraText q = auroraText(tr(t), .30f); c.words = true; float k = (a1 - a0) / q.w; for (auto& s : q.s) for (size_t i = 0; i + 1 < s.size(); i++) { auto P = [&](vec2 p) { float a = a0 + p.x * k, R = r + (p.y - .5f) * (k > 0 ? h : -h); return vec2{x + std::cos(a) * R, y + std::sin(a) * R}; }; int n = std::max(1, (int)(std::fabs(s[i + 1].x - s[i].x) * 5)); for (int j = 0; j < n; j++) { vec2 u = P(mix(s[i], s[i + 1], (float)j / n)), v = P(mix(s[i], s[i + 1], (float)(j + 1) / n)); c.line(u.x, u.y, v.x, v.y, wt * h, col); } }
 }

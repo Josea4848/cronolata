@@ -93,6 +93,11 @@ cmake --build build -j
 
 Abre em tela cheia. Para abrir em janela: `./cronolata --janela`. F11 alterna.
 
+O jogo está em português e em inglês. Na primeira vez ele segue o idioma do sistema; depois, troque em
+Configurações > Jogo > Idioma, até no meio da partida. Para abrir direto em um deles: `./cronolata --idioma en` ou `--idioma pt`.
+
+![A entrada em inglês](imagens/ingles.jpg)
+
 ## Controles
 
 Teclado, mouse ou controle. O jogo percebe qual você está usando e troca as dicas na tela.
@@ -145,7 +150,7 @@ Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam
 | Aba | Opções |
 |---|---|
 | Vídeo | tela cheia, VSync, FPS máximo, escala de resolução, sombras, reflexos, névoa e oclusão, filtro de imagem, campo de visão, mostrar FPS |
-| Jogo | sensibilidade do mouse e do controle, em barras que se arrastam; inverter eixo vertical, balanço, tremor, vibração |
+| Jogo | idioma; sensibilidade do mouse e do controle, em barras que se arrastam; inverter eixo vertical, balanço, tremor, vibração |
 | Som | volume geral, da música e dos efeitos, em barras que se arrastam com o mouse; pelas setas, muda de um em um, e segurar continua |
 | Controles | teclas e botões |
 
@@ -170,6 +175,7 @@ O progresso salva sozinho em `~/.local/share/cronolata/`: `save.txt`, `config.tx
 | `src/films.cpp` | fitas de áudio, roteiro dos filmes e o arquivo da Lata |
 | `src/archive.cpp`, `src/archive.hpp` | onde ficam papéis, fitas e projetores; os modelos deles |
 | `src/ui.cpp` | tela da Lata, painéis da Estação, menus, bloco de notas |
+| `src/lang.cpp`, `src/lang_en.cpp` | idiomas: a busca da tradução e a tabela do inglês |
 | `src/gamepad.cpp` | controle: botões, analógicos, vibração |
 | `src/icons.cpp` | botões do controle desenhados nas dicas |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | gráficos |
@@ -223,6 +229,14 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/final.txt` joga só o fim, com e sem `--controle`: objetivo, conversa, câmera saindo da usina, créditos e volta ao menu.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 `tests/carro.txt`, com `--controle`, corre contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
+`tests/idioma.txt` troca de idioma no meio da partida e confere que o bloco de notas não é traduzido.
+
+Qualquer roteiro roda em inglês com `--idioma en` no fim. Ele falha se algum texto aparecer sem tradução.
+
+```bash
+python3 tests/textos.py
+```
+Confere, sem abrir o jogo, se todo texto do código tem tradução e se nenhuma ficou sobrando.
 
 ```bash
 ./cronolata --som som.wav

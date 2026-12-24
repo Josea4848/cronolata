@@ -6,7 +6,7 @@ using namespace panel;
 
 // ---- Fitas ----
 void Game::playTape(int id) {
-    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", std::string("Fita: ") + TAPES[id].title, 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id;
+    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", trf("Fita: {}", {TAPES[id].title}), 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id;
 }
 
 // ---- Filmes ----
@@ -60,7 +60,7 @@ Camera Game::exitCam(float t) {
 // Que horas os relógios da parede marcam no plano que está passando. O do robô é o certo; os da casa atrasam cinco minutos.
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
-void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = q.kind != SH_CARTAZ && *q.text ? A.voice(std::min(20, utf8len(q.text) / 4 + 2), f.look == 2 ? .84f : .94f) : 0; }
+void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = q.kind != SH_CARTAZ && *q.text ? A.voice(std::min(20, utf8len(tr(q.text)) / 4 + 2), f.look == 2 ? .84f : .94f) : 0; }
 void Game::startFilm(int id) {
     if (id == FM_SAIDA) { quiet(); film = id; shot = 0; shotT = 0; filmTip = 4; raised = false; setMode(G_FILM); R.resetTAA = true; return; }
     s.films |= 1 << id; save(); quiet(); film = id; shot = 0; shotT = 0; filmTip = 3; raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); filmVoice();
@@ -91,7 +91,7 @@ static void leverBoard(Draw2D& d, float cx, const Film& f, int shot, float t, fl
 }
 void Game::drawFilm() {
     if (film < 0) return; Draw2D& d = hud; const float vw = 1080.f * W / H, cx = vw / 2; const Film& f = FILMS[film]; const Shot& q = f.s[shot]; const float on = sat(shotT * 4) * sat((q.dur - shotT) * 4), amb = (f.look == 1 ? .90f + .10f * std::sin(std::floor(time * 18) * 2.3f) : 1.f) * on; const vec3 W0{.97f, .94f, .84f};
-    if (film == FM_SAIDA) { if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + " pular" : "[ESC] pular", W0, 2, .55f * sat(filmTip * 2)); return; }
+    if (film == FM_SAIDA) { if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + tr(" pular") : "[ESC] pular", W0, 2, .55f * sat(filmTip * 2)); return; }
     if (f.look == 1) {  // janela do projetor: cantos escuros, riscos e poeira por cima dos cartazes também
         if (q.kind == SH_CARTAZ) { d.rect(cx - 620, 250, cx + 620, 830, vec3{.09f, .09f, .085f} * amb); d.frame(cx - 600, 270, cx + 600, 810, 5, W0 * amb * .8f); d.frame(cx - 584, 286, cx + 584, 794, 2, W0 * amb * .6f); d.text(cx, 416, 92, q.who, W0 * amb, 1, 1, true); d.rect(cx - 150, 562, cx + 150, 566, W0 * amb * .8f); auto w = wrapText(fontUi(), q.text, 46, 1080); float y = 606; for (auto& l : w) { d.text(cx, y, 46, l, W0 * amb, 1); y += 60; } }
         if (q.kind == SH_ALAVANCA) leverBoard(d, cx, f, shot, shotT, amb);
@@ -102,7 +102,7 @@ void Game::drawFilm() {
         if (q.kind == SH_NADA) for (int i = 0; i < 160; i++) { const float u = hash21(i, (int)(time * 30)), v2 = hash21(i + 500, (int)(time * 30) + 7); d.rect(u * vw, v2 * 1080, u * vw + 30 * hash21(i, 3) + 4, v2 * 1080 + 3, g, .10f + .16f * hash21(i, 11)); } d.line(cx - 26, 540, cx - 8, 540, 2, c); d.line(cx + 8, 540, cx + 26, 540, 2, c); d.line(cx, 514, cx, 532, 2, c); d.line(cx, 548, cx, 566, 2, c);
     }
     if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, filmV > 0 ? shotT / filmV : 1); }
-    if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + " sair" : "[ESC] sair", W0, 2, .55f * sat(filmTip * 2));
+    if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + tr(" sair") : "[ESC] sair", W0, 2, .55f * sat(filmTip * 2));
 }
 
 // ---- Arquivo da Lata: papéis, fitas e filmes já encontrados ----

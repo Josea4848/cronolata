@@ -31,23 +31,28 @@ void Game::usePump(int k) {
 }
 // Resposta do almoxarifado em 1977 ao que foi pedido em 1957. Reclama de uma coisa por vez, como todo almoxarifado.
 std::string Game::reply() const {
-    const int p = s.pedido; if (!p) return "Nada consta."; const std::string h = std::string("Pedido: ") + MATERIAL[pedMat(p)] + ". Entregar em: " + SETOR[pedSet(p)] + ".\n";
-    if (pedMat(p) == 4) return h + "Atendido em onze minutos, sem carimbo, sem visto e sem fila. Café não se discute."; if (pedMat(p) == 5) return h + "Atendido em 1957. Vieram todos presos uns nos outros. Ninguém conseguiu soltar um só, e a corrente hoje vai até a estufa.";
-    switch (pedCar(p)) { case 0: return h + "Devolvido. Pedido sem carimbo é carta, e carta é com a Neide."; case 2: return h + "Incluído na fila dos urgentes. Posição atual: 212. O que não é urgente a gente entrega na hora, porque não tem fila."; case 3: return h + "Voltamos no dia seguinte, como mandava o carimbo. No dia seguinte o carimbo dizia a mesma coisa. Voltamos todo dia por três anos. Arquivado em 1960."; default: break; }
-    if (!((p - 1) & PED_VISTO)) return h + "Aprovado por quem? Sem o visto do diretor, isto é só um papel com uma opinião.";
-    switch (pedSet(p)) { case 0: return h + "Entregue em 1958. A recepção informa que serve muito bem de descanso de xícara."; case 1: return h + "1958: aguarda verba.\n1964: aguarda verba.\n1970: aguarda verba.\n1976: aguarda verba. O laboratório pergunta se pode ao menos aguardar sentado."; case 3: return h + "Entregue em 1958. O Dr. Ferraz mandou emoldurar e quis saber de que congresso era."; case 4: return h + "Entregue em 1958. O seu Jurandir plantou. Não pegou."; default: break; }
-    return h + "Entregue em março de 1971. O almoxarifado se orgulha: catorze anos, e a previsão era de vinte.";
+    const int p = s.pedido; if (!p) return "Nada consta."; const std::string h = trf("Pedido: {}. Entregar em: {}.\n", {MATERIAL[pedMat(p)], SETOR[pedSet(p)]});
+    if (pedMat(p) == 4) return h + tr("Atendido em onze minutos, sem carimbo, sem visto e sem fila. Café não se discute."); if (pedMat(p) == 5) return h + tr("Atendido em 1957. Vieram todos presos uns nos outros. Ninguém conseguiu soltar um só, e a corrente hoje vai até a estufa.");
+    switch (pedCar(p)) { case 0: return h + tr("Devolvido. Pedido sem carimbo é carta, e carta é com a Neide."); case 2: return h + tr("Incluído na fila dos urgentes. Posição atual: 212. O que não é urgente a gente entrega na hora, porque não tem fila."); case 3: return h + tr("Voltamos no dia seguinte, como mandava o carimbo. No dia seguinte o carimbo dizia a mesma coisa. Voltamos todo dia por três anos. Arquivado em 1960."); default: break; }
+    if (!((p - 1) & PED_VISTO)) return h + tr("Aprovado por quem? Sem o visto do diretor, isto é só um papel com uma opinião.");
+    switch (pedSet(p)) { case 0: return h + tr("Entregue em 1958. A recepção informa que serve muito bem de descanso de xícara."); case 1: return h + tr("1958: aguarda verba.\n1964: aguarda verba.\n1970: aguarda verba.\n1976: aguarda verba. O laboratório pergunta se pode ao menos aguardar sentado."); case 3: return h + tr("Entregue em 1958. O Dr. Ferraz mandou emoldurar e quis saber de que congresso era."); case 4: return h + tr("Entregue em 1958. O seu Jurandir plantou. Não pegou."); default: break; }
+    return h + tr("Entregue em março de 1971. O almoxarifado se orgulha: catorze anos, e a previsão era de vinte.");
 }
 std::string Game::noteBody(int id) const {
     if (id == N_RESPOSTA) return reply(); if (id != N_VALDIR40 || !cardOk(s.prog)) return NOTES[id].body;
-    const std::string did = s.prog == 0x66 ? "Reguei o carro." : s.wet() ? "Completei a água do tanque da doutora, até o risco. Entro por um buraco no entulho que é do meu tamanho. Fui eu que fiz." : std::string(taskDid(s.prog)) + " " + ROOMS[s.prog & 15] + ".";
-    return "Dia 103.369 de espera. " + did + " Conversei com as plantas. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo.";
+    const std::string did = s.prog == 0x66 ? "Reguei o carro." : s.wet() ? "Completei a água do tanque da doutora, até o risco. Entro por um buraco no entulho que é do meu tamanho. Fui eu que fiz." : trf("{} {}.", {taskDid(s.prog), ROOMS[s.prog & 15]});
+    return trf("Dia 103.369 de espera. {} Conversei com as plantas. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo.", {did});
 }
 
 // ---- Relógios e rádio ----
 // Que horas a parede marca, em minutos. Todos os relógios da casa seguem o pêndulo da diretoria, que atrasa cinco minutos.
 float Game::clockMin(int e) const { if (e == E77) { const float f = mode == G_FILM ? filmClock() : -1; return f >= 0 ? f : 23 * 60 + 47; } return 9 * 60 + 15 + std::floor(s.time / 60); }
+static std::string spokenEn(int m) {  // "nine hours and twenty minutes"
+    static const char* const U[20] = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"}; static const char* const T[6] = {"", "", "twenty", "thirty", "forty", "fifty"};
+    auto n = [&](int v) { return v < 20 ? std::string(U[v]) : T[v / 10] + (v % 10 ? std::string("-") + U[v % 10] : ""); }; const int h = m / 60 % 24, q = m % 60; const std::string r = n(h) + (h == 1 ? " hour" : " hours"); return q ? r + " and " + n(q) + (q == 1 ? " minute" : " minutes") : r + " exactly";
+}
 static std::string spoken(int m) {  // "nove horas e vinte minutos"
+    if (lang == LG_EN) return spokenEn(m);
     static const char* const U[20] = {"", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"}; static const char* const T[6] = {"", "", "vinte", "trinta", "quarenta", "cinquenta"};
     auto n = [&](int v, bool fem) { std::string a = v < 20 ? "" : T[v / 10], b; const int u = v < 20 ? v : v % 10; b = fem && u == 1 ? "uma" : fem && u == 2 ? "duas" : U[u]; return a.empty() ? b : b.empty() ? a : a + " e " + b; };
     const int h = m / 60 % 24, q = m % 60; std::string r = h ? n(h, true) + (h == 1 ? " hora" : " horas") : "zero hora"; if (!q) return r + " em ponto"; return r + " e " + n(q, false) + (q == 1 ? " minuto" : " minutos");
@@ -55,7 +60,7 @@ static std::string spoken(int m) {  // "nove horas e vinte minutos"
 // O rádio da recepção em 1957: a estação da casa, a Rádio Relógio, um jogo e o silêncio.
 void Game::turnDial() {
     dial = (dial + 1) % 4; radioOn = dial == 1; quiet(); A.play(S_DIAL); A.play(S_STATIC, .6f);
-    if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café entrou no Brasil escondido em um buquê de flores."); say("RÁDIO RELÓGIO", "Hora certa do Observatório Nacional: " + spoken((int)clockMin(E57) + 5) + "."); A.play(S_OK, .3f, 1.4f); }
+    if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café entrou no Brasil escondido em um buquê de flores."); say("RÁDIO RELÓGIO", trf("Hora certa do Observatório Nacional: {}.", {spoken((int)clockMin(E57) + 5)})); A.play(S_OK, .3f, 1.4f); }
     else if (dial == 3) say("LOCUTOR ESPORTIVO", "Zero a zero, minha gente, e o goleiro já está lendo o jornal!"); else say("", "Rádio desligado.");
 }
 void Game::safeDials() { safe[0] = s.disco % 100; safe[1] = s.disco / 100 % 100; safe[2] = s.disco / 10000 % 100; facesDirty = true; }
@@ -187,7 +192,7 @@ bool Game::newStationKey(SDL_Scancode k) {
         if (cursor < 8) { punch ^= 1 << (7 - cursor); A.play(S_CLICK); facesDirty = true; } else if (!punch) { A.play(S_ERR, .6f); msg("Sem furo nenhum. A máquina devolveu."); } else { punchT = 0; stMsgT = 0; A.play(S_LEVER, .4f, 1.5f); } return true;
     }
     if (station != ST_DRAWERS) return false;
-    if (tpage == 1) { const int o = cursor; if (lf || up) cursor = (cursor + 2) % 3; if (rt || dn) cursor = (cursor + 1) % 3; if (o != cursor) A.play(S_KEY, .7f); if (ok) { s.fuse = cursor + 1; A.play(S_PICK); msg("Fusível de " + std::to_string(FUSE_A[cursor]) + " amperes"); notify("Fusível de " + std::to_string(FUSE_A[cursor]) + " A"); tpage = 0; cursor = DW_FUSE; changed(); } return true; }
+    if (tpage == 1) { const int o = cursor; if (lf || up) cursor = (cursor + 2) % 3; if (rt || dn) cursor = (cursor + 1) % 3; if (o != cursor) A.play(S_KEY, .7f); if (ok) { s.fuse = cursor + 1; A.play(S_PICK); msg(trf("Fusível de {} amperes", {std::to_string(FUSE_A[cursor])})); notify(trf("Fusível de {} A", {std::to_string(FUSE_A[cursor])})); tpage = 0; cursor = DW_FUSE; changed(); } return true; }
     if (up) cursor = (cursor + DW_N - 4) % DW_N; if (dn) cursor = (cursor + 4) % DW_N; if (lf) cursor = cursor / 4 * 4 + (cursor + 3) % 4; if (rt) cursor = cursor / 4 * 4 + (cursor + 1) % 4; if (up || dn || lf || rt) { tpage = 0; A.play(S_KEY, .7f); } if (!ok) return true;
     const DrawerText& q = DRAWERS[cursor]; const bool old = s.era != E57; A.play(S_DRAWER); tpage = 2; if (!old && cursor == DW_FUSE) { tpage = 1; cursor = 0; stMsgT = 0; return true; }
     if (!old && cursor == DW_WIRE) { if (s.wire || s.relay) msg("Só o carretel. O fio está com você, ou onde você o deixou."); else { s.wire = 1; A.play(S_PICK); msg("Dois metros de fio vermelho, grosso. Era o fim do carretel."); notify("Pedaço de fio"); changed(); } return true; }

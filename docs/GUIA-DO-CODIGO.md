@@ -31,6 +31,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Textos, bilhetes, falas | `src/story.hpp` |
 | Livro de plantas | texto em `N_LIVRO` (`src/story.hpp`), uma linha por espécie: `nome\|texto\|bilhete à mão`. Página em `Game::drawBook` e virada em `Game::turnPage` (`src/ui.cpp`). Desenhos em `herb` (`src/textures.cpp`), na mesma ordem, quatro por textura (`T_HERBAL`, `T_HERB2` a `T_HERB4`). Quem acrescentar uma folha muda `BOOK_PAGES` |
 | Textos dos painéis e leitores | `src/ui.cpp` |
+| Traduções | `src/lang_en.cpp`; veja [Idiomas](#idiomas) |
 | Paredes, portas e peças dos puzzles | a função de cada sala, em `src/world.cpp` |
 | Mobília e tralha das salas | `Build::furnish`, em `src/world.cpp`; os modelos estão em `src/props.cpp` e `src/decor.cpp` |
 | Objetos de cada sala | `Build::dress`, em `src/rooms.cpp` (lugar e época); os modelos estão em `src/interior.cpp` e `src/benches.cpp` |
@@ -97,7 +98,8 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 6. Espalhe as pistas: pelo menos duas, em épocas e formas diferentes (papel, fita, filme, objeto). Nenhuma diz o que fazer.
 7. Se o que falta deve aparecer no painel de alarmes, ligue uma lâmpada em `Game::annun`.
 8. Acrescente os passos em `tests/partida.txt`, inclusive a tentativa errada, e rode o teste.
-9. Atualize `SOLUCAO.md`.
+9. Acrescente os textos novos em `src/lang_en.cpp` e rode `python3 tests/textos.py`.
+10. Atualize `SOLUCAO.md`.
 
 Os puzzles seguem quatro regras, tiradas de jogos parecidos:
 
@@ -164,6 +166,32 @@ Os volumes e as sensibilidades são barras arrastáveis: `isBar` diz quais opç�
 muda o valor durante o arraste. O arquivo só é gravado ao soltar. Pelas setas, o volume anda de um em um; com o direcional
 preso sobre uma barra (`Game::onBar`), a repetição é mais rápida. O "Voltar" não faz parte da lista da aba:
 `Game::drawBack` o desenha no mesmo lugar nas quatro.
+
+## Idiomas
+
+O texto em português, escrito onde é usado, é também a chave da tradução. `src/lang_en.cpp` é uma lista de pares:
+o texto do código e o inglês. Quem desenha ou mede letras (`Canvas::text`, `Draw2D::text`, `textWidth`, `wrapText` e o letreiro)
+já traduz sozinho.
+
+**Texto novo ou mudado:** escreva em português no código, ponha o par em `src/lang_en.cpp` e rode `python3 tests/textos.py`. Ele
+acusa texto sem par, par sem uso, par repetido e número diferente de `{}`, de `|` ou de linhas.
+
+- Frase com partes que variam usa `trf("Plantar muda de {}", {nome})`. As partes também são traduzidas. Se a ordem muda no outro
+  idioma, a tradução usa `{1}`, `{2}`. Não some pedaços de frase com `+`: a ordem das palavras muda de um idioma para o outro.
+- Os rótulos das interações continuam em português por dentro. É por eles que `usar` e `rotulo` procuram, em qualquer idioma.
+- O que o jogador escreveu fica dentro de um `KeepText`, que desliga a tradução.
+- Nos cartazes e nas placas, uma tradução mais comprida é apertada até caber na largura do original. Isso vale para as letras de título
+  (`fontDisp`). Nas miúdas, prefira uma tradução mais curta.
+- Senhas, números e símbolos são os mesmos nos dois idiomas, para um puzzle não mudar de resposta. A exceção é a lista de palavras do
+  Painel Valadão, que é traduzida inteira, sempre com sete letras.
+- Nomes próprios ficam: Aurora, Valadão, Tião, V.A.L.D.I.R.
+
+Trocar de idioma (`Game::setLang`) refaz em outra linha de execução as texturas que têm letras (`Canvas::words`) e as épocas, por causa do
+letreiro da fachada. O jogo continua rodando enquanto isso.
+
+**Idioma novo:** acrescente-o em `Lang` e `LANG_NAME` (`src/lang.hpp`), crie a tabela ao lado de `src/lang_en.cpp` e escolha-a em
+`find` (`src/lang.cpp`). As fontes embutidas só têm as letras do português e do inglês: outros acentos e o alfabeto russo pedem uma nova
+rodada de `tools/bake_font.cpp`.
 
 ## Entrada
 
@@ -342,6 +370,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `raio` | adianta o relógio até o próximo raio forte de 1977 |
 | `corpo ano x z giro distância giro inclinação nome` | fotografa por fora o corpo de quem joga, parado |
 | `vista distância giro inclinação nome` | fotografa por fora o corpo como está naquele instante, andando ou parado |
+| `idioma en`, `idioma pt` | troca de idioma e espera as placas ficarem prontas; `conferir idioma n` diz qual está valendo (0 português, 1 inglês) |
 | `campo n` | muda o campo de visão |
 | `pes mm` | falha se, desde o último `pes`, o pé de apoio escorregou ou a perna ficou curta mais que isso |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |
@@ -357,6 +386,8 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 
 Com `--controle`, o SDL cria um controle virtual e o jogador automático anda, mira a Lata, resolve os
 painéis e salta por ele. `tecla` com setas, Enter, Esc e números também vira botão.
+
+Os roteiros rodam em português. Com `--idioma en` no fim, rodam em inglês, e o teste falha se aparecer texto sem tradução.
 
 O teste usa a pasta de saída para os saves, então não toca na partida de quem joga.
 
