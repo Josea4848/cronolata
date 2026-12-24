@@ -69,6 +69,11 @@ struct Props : MeshB {
     void fumeHood(vec3 p, float yaw, float emis);
     void oscilloscope(vec3 p, float yaw, float emis);
     void computer(vec3 p, float yaw, int n, float emis);
+    // Peças de painel, no plano z = 0 e viradas para +z. em 0 é desligado, e sem força as luzes ficam apagadas.
+    void gauge(vec3 c, float r, int face, float val, bool glass = true, float em = 0);  // face: 0 a 8, na textura T_DIALS; val: 0 a 1
+    void pilot(vec3 c, float r, vec3 col, float em);                                    // luz-piloto com aro
+    void dialPanel(float w, float h, float em, uint32_t seed, bool old = false);        // seis mostradores, luzes e chaves
+    void brainPanel(float em, uint32_t seed, bool old = false);                         // frente do Cérebro 57, 74 x 74 cm
     void gasCylinders(vec3 p, float yaw, int n);
     void sink(vec3 p, float yaw, float w);
     void cart(vec3 p, float yaw, int kind);  // 0 vidraria, 1 peças

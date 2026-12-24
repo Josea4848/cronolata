@@ -12,7 +12,7 @@ FILES = "story.hpp toys.cpp toys.hpp ui.cpp game.cpp puzzle.cpp films.cpp archiv
 LIT = re.compile(r'"((?:\\.|[^"\\\n])*)"|//[^\n]*|/\*.*?\*/|\'(?:\\.|[^\'\\])\'', re.S)
 
 # Iguais nos dois idiomas, nomes próprios, nomes de tecla e textos que o jogador não vê.
-SAME = set("""28 mm|config.txt|CRONOLATA|- Í.|notas.txt| FPS|BETA|joy|bind|\\njoy|Mouse 4|Mouse 5|TAB|SHIFT|CTRL|ALT|ENTER|save.txt|clockM|sapling|FORMULA
+SAME = set("""kV|MW|bar|Hz|mm|28 mm|config.txt|CRONOLATA|- Í.|notas.txt| FPS|BETA|joy|bind|\\njoy|Mouse 4|Mouse 5|TAB|SHIFT|CTRL|ALT|ENTER|save.txt|clockM|sapling|FORMULA
 tela da Lata|sombras|interface|Guarapari, Espírito Santo · 1953|Au|MENU|DIPLOMA|Dr. FERRAZ|SERRA · 1957|Dr. A. FERRAZ|Í. Valadão, 1957|CIRC. 7|Cr$ 3,00|Fig. 1
 7 cronotron|Lab. Í. Valadão|LAB|DIR|EXT|ZL|ZR|SHARE|OPTIONS|[ENTER]|[ESC]|[BACKSPACE]|A. Ferraz|CAFÉ|AURORA|ESTAÇÃO|STATION|CRONOTRON|ÍRIS|TIÃO|FERRAZ|JURANDIR|NEIDE
 DR. FERRAZ|Bzzt...|MATERIAL|AMPLITUDE|OPERATOR|ÍRIS V.|A. FERRAZ|CÉLIA|NAIR|OTÁVIO|BIBI|RUI|DALVA|PEDRO|IVONE|ZECA|LÚCIA|VALDIR|ipê|manacá|Ipê|Manacá|Zeca

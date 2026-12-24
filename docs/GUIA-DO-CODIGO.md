@@ -249,6 +249,13 @@ A sombra de 2089, na sala do Cronotron, não é um decalque: decalque tem borda 
 faixa, reboco e tudo. Em `burnFigure`, em `src/textures.cpp`, o alfa é o quanto escurece, já com a penumbra, e o vermelho
 é o clarão desbotado em volta. Só a parede de `x` igual ao do centro, com folga de 3 cm, recebe a sombra.
 
+### Painéis de aparelho
+
+Mostrador, luz, chave e carretel são peças, não desenho. Em `src/decor.cpp`: `gauge` faz um mostrador, `pilot` uma
+luz-piloto, `dialPanel` o painel de seis mostradores e `brainPanel` a frente do Cérebro 57. Só a escala e o nome vêm de
+textura (`T_DIALS`, com nove escalas, e `T_COMPUTER`). O brilho `em` igual a 0 apaga as luzes, e `old` tira mostradores,
+vidros e carretéis nas ruínas.
+
 ### Corpo de quem joga
 
 Fica em `src/body.cpp` e tem duas partes:
