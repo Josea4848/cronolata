@@ -138,7 +138,8 @@ conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo:
    são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas e preenche o miolo. O jogador
    sobe sozinho degraus de até 46 cm e não pula.
    Uma caixa só deixaria uma barreira invisível em volta dele. Uma forma curva pede faixas estreitas, como as do balcão da
-   recepção, em `src/world.cpp`.
+   recepção, em `src/world.cpp`. Um objeto redondo usa `colR(base, raio, altura)`, como o reator: quem anda encosta no
+   disco e desliza pela curva. Confira com `rodear`, em `tests/colisao.txt`.
 4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
    próprio (`emis`), que entra na luz indireta.
 
@@ -357,6 +358,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `ir x z tolerância` | anda até o ponto |
 | `barrado x z` | anda em linha reta por três segundos e falha se chegar ao ponto |
 | `longe x z r` | falha se o jogador estiver a menos de `r` metros do ponto |
+| `rodear x z raio` | anda contra um objeto redondo de 32 lados, reto e de través; falha se o jogador parar antes de encostar ou entrar nele |
 | `segurar botão segundos` | com `--controle`, mantém um botão apertado |
 | `olhar x y z` | mira em um ponto |
 | `usar texto` | usa a interação cujo rótulo contém o texto |

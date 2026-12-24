@@ -17,6 +17,8 @@ struct Build : Props {
 
     void col(vec3 a, vec3 b) { AABB x; x.grow(a); x.grow(b); o.col.push_back(x); }
     void colC(vec3 c, vec3 sz) { col(c - sz * .5f, c + sz * .5f); }
+    // Objeto redondo, com a base em c: o disco barra quem anda, e três caixas que cabem dentro dele servem à mira e à lanterna.
+    void colR(vec3 c, float r, float h) { o.rounds.push_back({{c.x, c.z}, r, c.y, c.y + h}); for (vec2 k : {vec2{.68f, .68f}, vec2{.41f, .87f}, vec2{.87f, .41f}}) colC(c + vec3{0, h / 2, 0}, {k.x * r * 2, h, k.y * r * 2}); }
     void act(Act a, int arg, vec3 c, vec3 sz, const std::string& l) { AABB x; x.grow(c - sz * .5f); x.grow(c + sz * .5f); o.acts.push_back({a, arg, x, l}); }
     void look(int id, vec3 c, vec3 sz, const std::string& l = "Examinar") { act(A_LOOK, id, c, sz, l); }
     void light(vec3 p, float r, vec3 c, int anim, vec3 lo, vec3 hi, bool shadow = true) { Light l; l.pos = p; l.radius = r; l.color = c; l.anim = anim; l.lo = lo; l.hi = hi; l.shadow = shadow; o.lights.push_back(l); }

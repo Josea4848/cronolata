@@ -53,8 +53,10 @@ struct Station { int id; vec3 c, n, up; float w, h, dist; };
 enum EmitType { EM_DUST, EM_SMOKE, EM_FIRE, EM_SPARK, EM_FIREFLY, EM_PETAL, EM_STEAM, EM_CORE, EM_ASH, EM_POLLEN };
 struct Emitter { EmitType t; vec3 p, ext; float rate; vec3 c{1, 1, 1}; };
 
+struct Round { vec2 c; float r, y0, y1; };  // colisão redonda: barra quem anda, sem as quinas de uma caixa
+
 struct EraWorld {
-    MeshB mesh; std::vector<AABB> col, walls; std::vector<Light> lights; Look look;  // walls repete só as paredes: a mira não as atravessa
+    MeshB mesh; std::vector<AABB> col, walls; std::vector<Round> rounds; std::vector<Light> lights; Look look;  // walls repete só as paredes: a mira não as atravessa
     std::vector<Interact> acts; std::vector<Emitter> emits; std::vector<Station> stations;
 };
 Look eraLook(Era e);
