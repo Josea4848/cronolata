@@ -1,11 +1,27 @@
-# Base redonda do reator: o jogador só para ao encostar nela e desliza pela curva, sem barreira invisível nas diagonais.
+# Objetos redondos (reator, tanque do laboratório e estátua do foguete): o jogador só para ao encostar e desliza pela curva, sem barreira invisível nas diagonais.
 novo
 estado device 1 cart77 2 cart40 2 notes 3 coreOpen 1 labOpen 1 ofiOpen 1
 camera 1957 0 1.62 -6 0 0
 rodear 0 -12.2 2.9
+camera 1957 -13 1.62 -10 0 0
+rodear -15.6 -12.4 1.0
+camera 1957 -7.6 1.62 25 0 0
+rodear -7.6 22 1.3
 camera 1977 0 1.62 -6 0 0
 rodear 0 -12.2 2.9
+camera 1977 -13 1.62 -10 0 0
+rodear -15.6 -12.4 1.0
+camera 1977 -7.6 1.62 25 0 0
+rodear -7.6 22 1.3
 camera 2089 0 1.62 -6 0 0
 rodear 0 -12.2 2.9
+camera 2089 -13 1.62 -10 0 0
+rodear -15.6 -12.4 1.0
+camera 2089 -7.6 1.62 25 0 0
+rodear -7.6 22 1.3
 camera 2240 0 1.62 -6 0 0
 rodear 0 -12.2 2.9
+camera 2240 -13 1.62 -10 0 0
+rodear -15.6 -12.4 1.0
+camera 2240 -7.6 1.62 25 0 0
+rodear -7.6 22 1.3

@@ -229,7 +229,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/final.txt` joga só o fim, com e sem `--controle`: objetivo, conversa, câmera saindo da usina, créditos e volta ao menu.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
 `tests/carro.txt`, com `--controle`, corre contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
-`tests/colisao.txt` anda contra a base redonda do reator, de 32 lados e em cada época, e confere que não há barreira invisível em volta.
+`tests/colisao.txt` anda contra o reator, o tanque do laboratório e a estátua do foguete, de 32 lados e em cada época, e confere que não há barreira invisível em volta.
 `tests/idioma.txt` troca de idioma no meio da partida e confere que o bloco de notas não é traduzido.
 
 Qualquer roteiro roda em inglês com `--idioma en` no fim. Ele falha se algum texto aparecer sem tradução.
