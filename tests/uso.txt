@@ -1,0 +1,130 @@
+# Every item in the place where it goes: nothing happens until it is selected, and then it does
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 coreOpen 1 jumps 9 seed 1 fuse 2 wire 1
+camera 1957 -14.2 0 -11.4 300 -10
+# Tank and crystal
+olhar -15.6 1.2 -12.4
+usar Tanque
+conferir seed 1
+mao semente
+usar Tanque
+conferir seed 2
+# Fuse
+saltar 1977
+esperar 1.5
+ir -13.35 -14.4 0.3
+olhar -13.35 1.52 -15.7
+usar Caixa de fus
+conferir fuse 2
+conferir fuseIn 0
+mao fusivel
+usar Caixa de fus
+conferir fuseIn 1
+# Pump gasket
+estado junta 3
+ir -4.0 -15.8 0.3
+olhar -5.73 0.62 -15.9
+usar Junta da bomba C
+conferir junta 3
+mao junta
+usar Junta da bomba C
+conferir junta 5
+# Crystal and cell in the machine. The cell comes in the hand; put away, it still weighs and still blocks the jump
+estado crystal 1 cell 3
+ir 2.5 -6.7 0.35
+olhar 2.5 1.0 -7.9
+usar ristal
+conferir crystal 1
+mao cristal
+usar ristal
+conferir crystal 2
+ir 5.2 0.6 0.4
+olhar 5.22 0.8 -0.82
+usar Cápsula
+conferir cell 1
+conferir mao 3
+esperar 1
+foto celula_na_mao
+mao nada
+esperar 1
+foto celula_guardada
+# No way of jumping with the cell: hand empty, another item selected, cell in the hand; by key, by the Tin and by the controller
+saltar_nao 1957
+mao fio
+saltar_nao 2240
+mao celula
+saltar_nao 2089
+mao fio
+erguer
+escolher 1957
+foto lata_bloqueada
+tecla Return
+esperar 1
+conferir ano 1977
+lata 220 230 clique
+esperar 1
+conferir ano 1977
+baixar
+conectar
+botao CIMA
+esperar 1
+conferir ano 1977
+desconectar
+modo play
+conferir cell 1
+mao nada
+usar Cápsula
+conferir cell 1
+ir -2.5 -6.7 0.35
+olhar -2.5 1.0 -7.9
+usar élula
+conferir cell 1
+mao celula
+usar élula
+conferir cell 4
+conferir mao 0
+# Paint brush
+saltar 1957
+esperar 1.5
+estado pincel 1
+ir 0 -8.6 0.25
+olhar 0 1.2 -12.2
+usar Examinar
+conferir risco 0
+mao pincel
+rotulo Passar o pincel nos anéis
+usar Examinar
+conferir risco 1
+falas
+# Terminals: the wire can be selected with the panel open; what comes off a terminal stays in the hand
+ir 3.95 -12.7 0.15
+olhar 4.8 1.36 -12.7
+usar Mexer nos bornes
+esperar 1
+borne 2
+conferir relay 0
+foto bornes_sem_fio
+mao fio
+foto bornes_com_fio
+borne 2
+conferir relay 2
+borne 2
+conferir relay 0
+conferir mao 5
+borne 3
+conferir relay 3
+tecla Escape
+# Requisition: the signature is only on the paper when the signed ones are selected
+estado visto 1
+ir -2.95 -2.75 0.2
+olhar -2.965 1.05 -3.58
+usar Preencher
+esperar 1
+foto em_branco
+requisicao 2 2 1
+conferir pedido 83
+mao vistos
+foto assinada
+requisicao 2 2 1
+conferir pedido 339
+tecla Escape

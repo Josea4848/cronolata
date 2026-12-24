@@ -82,7 +82,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | End of the game | path of the camera in the table `SAIDA` (`src/films.cpp`): moment, position and where it looks. Objective on screen in `Game::goal`. Length of the credits in `CRED_T` (`src/game.hpp`) and text in `Game::drawCredits` |
 | Running clocks and the radio of 1957 | `CLOCK_AT` in `src/archive.hpp`, `Game::clockMin` and `Game::turnDial` in `src/puzzle.cpp`. The five-minute delay applies everywhere: clocks, radio and film |
 | Rest position of the rings | `RING_SOL`, in `src/textures.hpp`. The stripe painted in 1957 breaks and joins by itself from it. `pullLever` never lets a ring stop in the right position by luck |
-| Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab (`Game::itm` is the chosen row, `Game::wheel` moves through it) and for the bar at the bottom of the screen (`Game::itemBar`). A new item needs a name in `Item` (`src/game.hpp`) and a drawing in `itemIcon` |
+| Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab and for the bar at the bottom of the screen (`Game::itemBar`). The selected one is `State::hand`: 1 + `Item`, or 0 for the empty hand. A new item needs a name in `Item` (`src/game.hpp`), a drawing in `itemIcon`, and `holding(IT_...)` in the rule and in the label of every place that uses it |
 | Captions and voices | `Audio::voice` returns how long the speech lasts, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
 | Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
 | Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
@@ -232,6 +232,10 @@ An action with a key of its own is a `Bind`: it has a key in `Config::bind` and 
   `hintText("[SETAS] ... [ENTER] ...")` for screens, and both change the text by themselves.
 - The buttons follow the brand of the controller, in `joyLabel`: drawings for Xbox and unknown brands, names for
   PlayStation and Switch. D-pad and sticks are drawn for all of them.
+- The numbers 1 to 9 and 0, the wheel, LB and RB select an item (`pick`, `stepHand`). They are not a `Bind`; if the player gives a
+  number to an action, the action wins. `barOn` tells when the bar is in use: in play, and on the panels that take an item.
+- `config.txt` starts with `keys 2`. Without that line, the file is from when the numbers were the quick jumps, and `Config::load` moves
+  them to F1 to F4.
 - A drawn button is one more letter in the text: `icon(IC_A) + " saltar"`. The drawing is in `Draw2D::button`
   (`src/icons.cpp`). On the Tin's screen it takes the color of the text. `keyTag` adds brackets only when it is a name.
 
@@ -391,7 +395,9 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `segurar button seconds` | with `--controle`, holds a button down |
 | `olhar x y z` | aims at a point |
 | `usar text` | uses the interaction whose label contains the text |
-| `rotulo text` | fails if the label under the aim does not contain the text |
+| `mao name` | selects an item with its number, or with RB on the controller: `muda`, `semente`, `celula`, `cristal`, `fio`, `fusivel`, `vistos`, `junta`, `cartao`, `pincel`, or `nada` for the empty hand |
+| `roda n` | turns the mouse wheel by `n` notches, positive up; less than one is what a touchpad sends |
+| `rotulo text` | fails if the label under the aim is not that one, in Portuguese. A label built from pieces, such as the seedling ones, comes out in the language of the run: write both, separated by ` \| ` |
 | `mexer year` | aims at and uses every object that can be examined or turned on in that era; fails if any does not respond |
 | `saltar year`, `saltar_nao year` | jumps, or checks that the jump is refused |
 | `tecla A B ...` | presses keys |
@@ -407,9 +413,10 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `gaveta n`, `borne n` | opens drawer n (0 to 19) or connects the wire to terminal n (1 to 6) |
 | `filme n`, `plano n seconds` | opens a film and goes straight to a shot, to photograph it |
 | `mirar year` | lists the interactions of that era that have no spot from which they can be used |
-| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `perfurando` tells whether the card is still coming out; `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
+| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `item` is the position of the selected one in the bar and `mao` is `State::hand`, both 0 with the hand empty; `perfurando` tells whether the card is still coming out; `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
 | `estado field value ...` | forces a state, to test a section |
 | `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
+| `preferencias field value ...` | writes the settings file by hand and loads it, to test an old one |
 | `foto name` | saves an image in the output folder |
 | `piso year x z name` | checks which floor the game recognizes at that point |
 | `raio` | moves the clock forward to the next strong lightning of 1977 |

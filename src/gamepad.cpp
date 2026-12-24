@@ -56,7 +56,7 @@ void Game::joyButton(int c, bool down) {
     if (c == cfg.joy[B_READ] && readToggle()) return; if (isDp) dpad[dp] = true; auto hit = [&](SDL_Scancode k) { key(k, true, false); };
     if (screenMode(mode)) {
         if (isDp) { navDir = c; navT = .38f; hit(arrow(c)); } else if (c == SDL_GAMEPAD_BUTTON_SOUTH) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_EAST || (c == SDL_GAMEPAD_BUTTON_START && mode != G_MENU)) { if (ask || mode == G_SETTINGS || mode == G_BINDS || mode == G_PAUSE || mode == G_STATION) hit(SDL_SCANCODE_ESCAPE); }
-        else if (c == SDL_GAMEPAD_BUTTON_START) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_WEST && mode == G_STATION) hit(SDL_SCANCODE_BACKSPACE); else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) { if (!ask && (mode == G_SETTINGS || mode == G_BINDS)) setTab(tab + (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1)); }
+        else if (c == SDL_GAMEPAD_BUTTON_START) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_WEST && mode == G_STATION) hit(SDL_SCANCODE_BACKSPACE); else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) { if (!ask && (mode == G_SETTINGS || mode == G_BINDS)) setTab(tab + (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1)); else if (barOn()) stepHand(c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1); }
         return; }
     if (mode == G_PAPER && c == cfg.joy[B_PAD]) { A.play(S_PAGE, .6f); setMode(G_PAD); return; }
     if (mode == G_PAPER && bookPages()) { const int q = c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_RIGHT ? 1 : c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_LEFT ? -1 : 0; if (q) { turnPage(q); return; } }
@@ -70,7 +70,7 @@ void Game::joyButton(int c, bool down) {
             case SDL_GAMEPAD_BUTTON_SOUTH: case RT: mouseButton(1, true); return; default: break; }
         else if (isDp || c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) return;
     }
-    bool any = false; for (int i = B_RUN; i < B_N; i++) if (cfg.joy[i] == c) { any = true; joyHeld[i] = true; if (i == B_RUN) joyRun = !joyRun; action(i); } if (!any && c == RT) action(B_USE);
+    bool any = false; for (int i = B_RUN; i < B_N; i++) if (cfg.joy[i] == c) { any = true; joyHeld[i] = true; if (i == B_RUN) joyRun = !joyRun; action(i); } if (!any && c == RT) action(B_USE); if (!any && !raised && barOn() && (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) stepHand(c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1);
 }
 void Game::joyUpdate(float d) {
     if (!gp) return; vec2 l = joyStick(0), r = joyStick(2);

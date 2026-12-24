@@ -75,6 +75,7 @@ cartao 5 4
 conferir card 85
 ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
+mao cartao
 usar VALDIR
 conferir prog 84
 falas

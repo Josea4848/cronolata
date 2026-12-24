@@ -105,6 +105,7 @@ conferir pincel 0
 usar Latas de tinta
 camera 1957 0 1.62 -8.6 0 0
 olhar 0 1.2 -12.2
+mao pincel
 rotulo Passar o pincel nos anéis
 usar Examinar
 conferir risco 1

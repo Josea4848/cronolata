@@ -58,6 +58,7 @@ conferir modo 2
 # Terminals with the mouse
 camera 1957 3.95 1.62 -12.7 90 0
 olhar 4.8 1.36 -12.7
+mao fio
 usar Mexer nos bornes
 esperar 1
 clicar 873 456

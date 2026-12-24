@@ -2,6 +2,8 @@
 
 The order is free: each step only requires what it names. The big board in the Cronotron room, in 1977, draws the shutdown circuit: CELL, CRYSTAL, VACUUM, RINGS STOPPED, BRAKE and BUTTON. What is whole lights up; what is missing stays dark.
 
+An item from the bar at the bottom of the screen only works while it is selected (wheel, numbers, or LB and RB). That goes for everything below that is planted, fitted, connected or handed over.
+
 Everything written in the scenery is in English. Read (R, or LT on a controller) shows it in the language of the game.
 
 ## Getting into the eras
@@ -27,7 +29,7 @@ Everything written in the scenery is in English. Read (R, or LT on a controller)
     The one who stays at the station for those 280 years is V.A.L.D.I.R., and every day it follows the last punched card it was given. The one from 1957 tells it to water the courtyard, which is why there are flowers in the car in 2240.
     - **The robot's manual (1957).** It is lying on the workshop floor, behind the generator. It says that the top row of the card is the task, the bottom row is the room, and that each one is a binary number, read from left to right (the positions are worth 8, 4, 2 and 1).
     - **Card punch (1957).** It is at the laboratory computer. Water is task **6** (0110: **second and third holes**). The room numbers are on the floor plan, on the lobby wall: the laboratory is **2** (0010: **third hole**).
-    - Give the card to V.A.L.D.I.R. in 1957. The order between seed, shield and card does not matter.
+    - With the card selected, talk to V.A.L.D.I.R. in 1957 to hand it over. The order between seed, shield and card does not matter.
 
 ## The shutdown
 

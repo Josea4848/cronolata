@@ -106,7 +106,7 @@ black box on top of the object, and it also helps those who play in English and 
 
 Keyboard, mouse or controller. The game notices which one you are using and changes the hints on screen.
 With an Xbox controller, the hints show the drawn buttons.
-Everything in the table can be changed in Settings > Controls, except walking and looking on a controller.
+Everything in the table can be changed in Settings > Controls, except selecting items and, on a controller, walking and looking.
 
 | Action | Keyboard and mouse | Controller (Xbox names) |
 |---|---|---|
@@ -118,7 +118,8 @@ Everything in the table can be changed in Settings > Controls, except walking an
 | Raise the Chrono-Tin | Tab | Y |
 | Flashlight | F | R3 |
 | Notepad (write and draw) | N | VIEW |
-| Jump straight to 1957, 1977, 2089, 2240 | 1, 2, 3, 4 | D-pad ↑, →, ↓, ← |
+| Select an item | mouse wheel, or 1 to 9 | LB, RB |
+| Jump straight to 1957, 1977, 2089, 2240 | F1, F2, F3, F4 | D-pad ↑, →, ↓, ← |
 | Pause | Esc | MENU |
 
 | With the Tin raised | Keyboard and mouse | Controller |
@@ -126,7 +127,7 @@ Everything in the table can be changed in Settings > Controls, except walking an
 | Choose the era | mouse wheel, or click on the year | D-pad ↑ ↓ |
 | Jump | click on the picture, or again on the chosen year | A |
 | Change page (jump, items, archive, map) | click on the tab, or right button | LB, RB |
-| In the items: move through the list | wheel, arrows or click | D-pad ↑ ↓ |
+| In the items: select one | wheel, arrows, numbers or click | D-pad ↑ ↓ |
 | In the archive: choose, open | wheel or arrows, click or Enter | D-pad ↑ ↓, A |
 | Lower it | Esc or Tab | B or Y |
 | Calibrate: frequency and amplitude | drag the bars, or movement keys | left stick |
@@ -142,7 +143,9 @@ On panels and readers: arrows or mouse, Enter confirms, Esc leaves. On a control
 The punched card coming out can be skipped with E, Enter, Esc, a click, A or B. A film only closes with Esc, the right
 mouse button, B or MENU. The same buttons skip the camera's way out and the credits at the end of the game.
 
-What you carry appears in a bar at the bottom of the screen, with no need to raise the Tin.
+What you carry appears in a bar at the bottom of the screen, with no need to raise the Tin. An item is only used, planted
+or handed over while it is selected, with the gold frame. Choosing the same number again empties the hand, and
+the wheel also goes through the empty hand. The bar also works on the terminals and on the requisition, which take an item.
 
 ![Item bar](imagens/itens.jpg)
 
@@ -242,6 +245,8 @@ These run the same way:
 | `tests/menu.txt` | the questions for quitting and for a new game, with keyboard and mouse, and that canceling erases nothing |
 | `tests/bloco.txt` | the notepad |
 | `tests/lata.txt` | the mouse on the Tin's screen |
+| `tests/itens.txt` | selecting items with the wheel, the numbers, the Tin and the controller; the robot and the garden bed with and without the right item selected; and old settings files |
+| `tests/uso.txt` | every other place that takes an item: nothing happens until it is selected |
 | `tests/fita.txt` | the cartridge going into the Tin |
 | `tests/muda.txt` | each seedling in each era of the garden bed, the pages of the plant book and old saves |
 | `tests/salas.txt` | aims at and uses every object that can be examined or turned on, in the five versions of the place; that each one responds, and that the workshop pipe blocks the way |

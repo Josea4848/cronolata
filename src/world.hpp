@@ -28,6 +28,7 @@ struct State {  // everything that is saved
     int valves = 0;                                  // vacuum wheels already turned (bits)
     int pedido = 0, visto = 0, junta = 0;            // requisition sent through the tube (see PED_ in story.hpp); 1 = forms signed by the director; gasket in hand (1 to 4, see MATERIAL) or JUNTA_OK installed
     int card = 0, prog = 0x66;                       // punched card in hand (1 + code); code of the card V.A.L.D.I.R. is following: task * 16 + room
+    int hand = 0;                                    // item selected in the bar: 1 + Item (see game.hpp); 0 = empty hand. Only the selected one can be used or handed over
     int notes = 0, tapes = 0, films = 0, jumps = 0, talks = 0, hints = 0;
     float time = 0;
     bool ipe() const { return bed == MU_IPE && bedEra == E57; }  // only this one breaks the wall of the director's office

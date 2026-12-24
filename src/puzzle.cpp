@@ -11,7 +11,7 @@ void Game::usePuzzle(const Interact& a) {
     case A_TAPE: playTape(a.arg); break;
     case A_FILM: startFilm(a.arg); break;
     case A_FUSEBOX:
-        if (s.fuseIn) say("", "O fusível novo está firme no lugar."); else if (!s.fuse) say("", LOOKS[K_FUSIVEL77]);
+        if (s.fuseIn) say("", "O fusível novo está firme no lugar."); else if (!s.fuse || !holding(IT_FUSE)) say("", LOOKS[K_FUSIVEL77]);
         else if (s.fuse == 2) { s.fuse = 0; s.fuseIn = 1; A.play(S_LEVER); A.play(S_HUM, .5f); say("", "Encaixou. O vidro continua claro."); changed(); }
         else { const bool weak = s.fuse == 1; s.fuse = 0; A.play(S_SPARK); A.play(S_ERR, .4f); shake = std::max(shake, .3f); say("", weak ? "O de 5 amperes pisca uma vez e fica preto na sua mão." : "O de 30 amperes aguenta. Quem não aguenta é a fiação: cheiro de queimado na parede. Você arranca depressa, e ele vai para o lixo."); changed(); } break;
     case A_VALVE: s.valves ^= 1 << a.arg; A.play(S_RATCHET, .8f, .8f); A.play(S_HISS, .5f); if (a.arg == 2 && s.valves & 4 && s.junta != State::JUNTA_OK) { A.play(S_HISS, .9f, 1.3f); say("", "O ponteiro sobe um dedo, assobia por baixo e desiste."); } save(); break;
@@ -25,7 +25,7 @@ void Game::usePuzzle(const Interact& a) {
 // The gasket between the flanges of each pump, in 1977. Only the one on C is worn out, and only the J-14 fits it.
 void Game::usePump(int k) {
     if (k < 2) { say("", "Borracha de vinte anos, ainda firme. Esta envelheceu bem."); A.play(S_UI, .4f); return; } if (s.junta == State::JUNTA_OK) { say("", "A junta nova abraçou o cano."); A.play(S_UI, .4f); return; }
-    if (!s.junta) { say("", "A borracha virou farelo. A plaqueta também não ajuda: a ferrugem chegou antes."); A.play(S_UI, .4f); return; }
+    if (!s.junta || !holding(IT_JUNTA)) { say("", "A borracha virou farelo. A plaqueta também não ajuda: a ferrugem chegou antes."); A.play(S_UI, .4f); return; }
     if (s.junta == State::JUNTA_C) { s.junta = State::JUNTA_OK; A.play(S_RATCHET); A.play(S_LEVER, .6f); say("", "Entrou justa. Seis parafusos, e nenhum sobrou."); changed(); return; }
     A.play(S_CLINK); A.play(S_ERR, .3f); say("", s.junta < State::JUNTA_C ? "Pequena. Dança entre os flanges, dá até para ver o outro lado." : "Grande. Sobra borracha para fora, e nenhum parafuso passa.");
 }
@@ -122,7 +122,7 @@ void Game::drawForm(bool live) {
     static const char* const LB[4] = {"MATERIAL", "ENTREGAR EM", "CARIMBO", "VISTO DO DIRETOR"}; for (int i = 0; i < 4; i++) {
         const float y = 176 + i * 78.f; const bool on = i == cur && i < 3; if (on) d.rect(268, y + 4, 792, y + 70, SEL, .55f); d.text(44, y + 22, 22, LB[i], IK2); d.rect(276, y + 64, 784, y + 66, IK); if (on) d.text(286, y + 14, 34, "◄", EN_RED), d.text(774, y + 14, 34, "►", EN_RED, 2); if (i == 0) d.text(530, y + 14, 34, MATERIAL[form[0]], BL, 1); if (i == 1) d.text(530, y + 14, 34, SETOR[form[1]], BL, 1);
         if (i == 2) { if (form[2]) { const float w = textWidth(fontUi(), CARIMBO[form[2]], 34) / 2 + 16; d.frame(530 - w, y + 8, 530 + w, y + 58, 4, EN_RED); d.text(530, y + 13, 34, CARIMBO[form[2]], EN_RED, 1); } else d.text(530, y + 20, 25, "sem carimbo", IK2 * 1.2f, 1); }
-        if (i == 3) { if (s.visto) { vec2 o{430, y + 46}; for (int k = 1; k <= 60; k++) { const float t = k / 60.f; const vec2 q{430 + 210 * t + 10 * std::sin(t * 40), y + 40 - 20 * std::sin(t * 23) * (1 - t * .6f)}; d.line(o.x, o.y, q.x, q.y, 3, BL); o = q; } d.line(420, y + 56, 660, y + 48, 2.5f, BL); } else d.text(530, y + 20, 25, "em branco", IK2 * 1.2f, 1); }
+        if (i == 3) { if (s.visto && holding(IT_VISTO)) { vec2 o{430, y + 46}; for (int k = 1; k <= 60; k++) { const float t = k / 60.f; const vec2 q{430 + 210 * t + 10 * std::sin(t * 40), y + 40 - 20 * std::sin(t * 23) * (1 - t * .6f)}; d.line(o.x, o.y, q.x, q.y, 3, BL); o = q; } d.line(420, y + 56, 660, y + 48, 2.5f, BL); } else d.text(530, y + 20, 25, "em branco", IK2 * 1.2f, 1); }
     }
     d.rect(236, 500, 596, 556, cur == 3 ? SEL : BR2); d.rect(241, 505, 591, 551, cur == 3 ? SEL : BR); d.text(416, 508, 30, "Mandar pelo tubo", IK, 1); if (live && stMsgT > 0 && !logging()) { const InTongue mine(lang); d.rect(140, 494, 692, 562, EN_TEAL); d.text(416, 508, 28, stMsg, PAP, 1); } if (live && !logging()) { const InTongue mine(lang); d.text(416, 570, 21, hintText("[SETAS] escolher · [ENTER] confirmar · [ESC] sair"), IK2, 1); }
 }
@@ -145,11 +145,11 @@ bool Game::newStationKey(SDL_Scancode k) {
     if (station == ST_CONSOLE) { consoleKey(up, dn, lf, rt, ok); return true; }
     if (station == ST_RELAY) {
         const int o = cursor; if (lf || up) cursor = (cursor + 5) % 6; if (rt || dn) cursor = (cursor + 1) % 6; if (o != cursor) A.play(S_KEY, .7f); if (!ok) return true;
-        if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; A.play(S_CLINK); msg("Solto"); } else if (!s.wire && !s.relay) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;
+        if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; s.hand = 1 + IT_WIRE; /* it stays in the fingers */ A.play(S_CLINK); msg("Solto"); } else if (!s.relay && !(s.wire && holding(IT_WIRE))) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;
     }
     if (station == ST_FORM) {
         static const int N[3] = {6, 5, 4}; if (up) cursor = (cursor + 3) % 4; if (dn) cursor = (cursor + 1) % 4; if (up || dn) A.play(S_KEY, .7f); if ((lf || rt) && cursor < 3) { form[cursor] = (form[cursor] + (rt ? 1 : N[cursor] - 1)) % N[cursor]; A.play(cursor == 2 ? S_STAMP : S_PENCIL, .6f); facesDirty = true; } if (!ok) return true; if (cursor < 3) { cursor++; A.play(S_KEY); return true; }
-        s.pedido = 1 + form[0] + form[1] * 8 + form[2] * 64 + (s.visto ? PED_VISTO : 0); A.play(S_WHOOSH); msg("Fuuup. O tubo engoliu o papel."); changed(); return true;
+        s.pedido = 1 + form[0] + form[1] * 8 + form[2] * 64 + (s.visto && holding(IT_VISTO) ? PED_VISTO : 0); A.play(S_WHOOSH); msg("Fuuup. O tubo engoliu o papel."); changed(); return true;
     }
     if (station == ST_PUNCH) {
         const int o = cursor, c = cursor % 4; int row = cursor / 4; if (up || dn) { row = (row + (dn ? 1 : 2)) % 3; cursor = row * 4 + (row < 2 ? c : 0); } if ((lf || rt) && row < 2) cursor = row * 4 + (c + (rt ? 1 : 3)) % 4; if (o != cursor) A.play(S_KEY, .7f); if (!ok) return true;  // 0 to 7: positions; 8: button

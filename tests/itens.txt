@@ -1,0 +1,136 @@
+# Item bar: choosing with the wheel and the numbers, and nothing is used or handed over without being selected
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 coreOpen 1 jumps 9 muda 2 seed 1 wire 1 fuse 2 card 99
+camera 1957 2.4 0 0.4 160 -8
+conferir bolsos 5
+conferir item 0
+foto mao_vazia
+roda -1
+conferir item 1
+roda -2
+conferir item 3
+foto terceiro
+roda 3
+conferir item 0
+roda 1
+conferir item 5
+roda -1
+conferir item 0
+# A touchpad sends slices of a notch: only a whole one changes the item
+roda -0.4
+roda -0.4
+conferir item 0
+roda -0.4
+conferir item 1
+roda 1
+conferir item 0
+# Numbers: the same one again empties the hand, and one with no item does nothing
+tecla 4
+conferir item 4
+tecla 2
+conferir item 2
+tecla 9
+conferir item 2
+tecla 2
+conferir item 0
+# The numbers no longer jump; F1 to F4 do
+tecla 2 2
+conferir ano 1957
+tecla F2
+esperar 1.5
+conferir ano 1977
+tecla F1
+esperar 1.5
+conferir ano 1957
+# The ITEMS tab of the Tin shows and changes the same selection
+tecla 1
+erguer 1
+conferir item 1
+tecla Down
+conferir item 2
+foto aba_itens
+tecla 5
+conferir item 5
+baixar
+conferir item 5
+tecla 5
+# Robot: with the card in the pocket it only talks; with the card selected it takes it
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+rotulo Falar com V.A.L.D.I.R.
+usar VALDIR
+conferir card 99
+conferir prog 102
+falas
+mao fusivel
+rotulo Falar com V.A.L.D.I.R.
+usar VALDIR
+conferir card 99
+falas
+mao cartao
+rotulo Dar cartão ao V.A.L.D.I.R.
+foto cartao_na_mao
+usar VALDIR
+conferir card 0
+conferir prog 98
+conferir mao 0
+falas
+rotulo Falar com V.A.L.D.I.R.
+# Bed: plants only the selected seedling; with the hand empty it pulls out what is there
+ir 10.7 -1.7 0.3
+olhar 10.7 0.5 -3.1
+rotulo Canteiro
+usar Canteiro
+conferir bed 0
+mao muda
+rotulo Plantar muda de samambaia | Plant fern seedling
+usar Canteiro
+conferir bed 2
+conferir mao 0
+estado muda 3
+mao muda
+rotulo Trocar por muda de manacá | Swap for manacá seedling
+usar Canteiro
+conferir bed 3
+conferir muda 2
+mao nada
+rotulo Arrancar muda de manacá | Pull up manacá seedling
+usar Canteiro
+conferir bed 0
+conferir muda 3
+# The selection is saved with the game
+mao fusivel
+modo menu
+continuar
+conferir mao 6
+# Controller: LB and RB, in play and with a panel open
+estado muda 1 wire 1 fuse 0 visto 1 seed 0 hand 0
+conectar
+botao RB
+conferir item 1
+botao RB RB
+conferir item 3
+botao LB
+conferir item 2
+foto controle
+ir 3.95 -12.7 0.15
+olhar 4.8 1.36 -12.7
+usar Mexer nos bornes
+esperar 1
+botao RB
+conferir item 3
+botao LB
+conferir item 2
+botao B
+desconectar
+# Settings from before: whoever had the numbers for the jumps gets F1 to F4, and whoever had chosen another key keeps it
+preferencias bind10 30 bind11 31 bind12 32 bind13 33
+conferir tecla9 58
+conferir tecla10 59
+conferir tecla11 60
+conferir tecla12 61
+preferencias bind10 30 bind11 24 bind12 32 bind13 33
+conferir tecla9 58
+conferir tecla10 24
+preferencias keys 2 bind10 30
+conferir tecla9 30

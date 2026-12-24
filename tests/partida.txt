@@ -162,6 +162,7 @@ esperar 2
 # Thirty amps in a fifteen-amp box: the fuse is lost
 ir -13.35 -14.4 0.3
 olhar -13.35 1.52 -15.7
+mao fusivel
 usar Caixa de fus
 conferir fuse 0
 conferir fuseIn 0
@@ -190,6 +191,7 @@ ir -13.35 -14.4 0.3
 saltar 1977
 esperar 1.5
 olhar -13.35 1.52 -15.7
+mao fusivel
 usar Caixa de fus
 conferir fuseIn 1
 foto fusivel_1977
@@ -216,6 +218,7 @@ usar muda de ip
 conferir muda 1
 ir 10.7 -1.7 0.3
 olhar 10.7 0.5 -3.1
+mao muda
 usar Canteiro
 conferir bed 1
 conferir bedEra 0
@@ -291,6 +294,7 @@ esperar 2
 # Seed in the tank, 1957
 ir -14.2 -11.4 0.4
 olhar -15.6 1.2 -12.4
+mao semente
 usar Tanque
 conferir seed 2
 foto tanque_1957
@@ -314,6 +318,7 @@ conferir card 154
 conferir modo 2
 ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
+mao cartao
 usar VALDIR
 conferir card 0
 conferir prog 102
@@ -331,6 +336,7 @@ conferir card 99
 foto cartao
 ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
+mao cartao
 usar VALDIR
 conferir prog 98
 falas
@@ -361,6 +367,7 @@ saltar 1957
 esperar 1.5
 ir 3.95 -12.7 0.15
 olhar 4.8 1.36 -12.7
+mao fio
 usar Mexer nos bornes
 esperar 1
 borne 6
@@ -404,6 +411,7 @@ foto aneis_repouso
 # Gasket requisition: first unstamped, then right
 ir -2.95 -2.75 0.2
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar 1
 requisicao 2 2 0
@@ -420,6 +428,7 @@ ir -2.95 -2.75 0.2
 saltar 1957
 esperar 1.5
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar 1
 requisicao 2 2 1
@@ -463,6 +472,7 @@ usar élula
 conferir cell 4
 ir 2.5 -6.7 0.35
 olhar 2.5 1.0 -7.9
+mao cristal
 usar ristal
 conferir crystal 2
 foto soquetes
@@ -481,6 +491,7 @@ esperar 2
 conferir luzes 5
 foto vacuo_vazando
 olhar -5.73 0.62 -15.9
+mao junta
 usar Junta da bomba C
 conferir junta 5
 esperar 3
@@ -543,6 +554,7 @@ usar Latas de tinta
 conferir pincel 1
 ir -3.3 -10.6 0.25
 olhar -1.5 1 -12.2
+mao pincel
 rotulo Passar o pincel nos anéis
 usar Examinar
 conferir risco 0

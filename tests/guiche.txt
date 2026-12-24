@@ -87,6 +87,7 @@ tecla Escape
 estado visto 1
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar .6
 requisicao 2 0 1
@@ -153,6 +154,7 @@ usar Junta da bomba A
 falas
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar .6
 requisicao 0 2 1
@@ -171,11 +173,13 @@ conferir junta 1
 conferir pedido 849
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
+mao junta
 usar Junta da bomba C
 conferir junta 1
 falas
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar .6
 requisicao 1 2 1
@@ -194,11 +198,13 @@ conferir junta 2
 conferir pedido 850
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
+mao junta
 usar Junta da bomba C
 conferir junta 2
 falas
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar .6
 requisicao 3 2 1
@@ -217,12 +223,14 @@ conferir junta 4
 conferir pedido 852
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
+mao junta
 usar Junta da bomba C
 conferir junta 4
 falas
 foto itens_mundo
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar .6
 requisicao 2 2 1
@@ -241,6 +249,7 @@ conferir junta 3
 conferir pedido 851
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
+mao junta
 usar Junta da bomba C
 conferir junta 5
 falas
@@ -254,6 +263,7 @@ falas
 # Requisition with the mouse: item to the right, stamp to the right, send
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar 1.5
 clicar 1448 420
