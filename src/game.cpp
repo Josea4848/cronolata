@@ -7,12 +7,12 @@
 #include <sstream>
 #include "textures.hpp"
 
-const char* const BIND_NAME[B_N] = {"Andar para a frente", "Andar para trás", "Andar para a esquerda", "Andar para a direita", "Correr", "Usar / pegar", "Erguer a Crono-Lata", "Lanterna", "Bloco de notas", "Salto rápido: 1957", "Salto rápido: 1977", "Salto rápido: 2089", "Salto rápido: 2240", "Ler o que está escrito"};
+const char* const BIND_NAME[B_N] = {"Andar para a frente", "Andar para trás", "Andar para a esquerda", "Andar para a direita", "Correr", "Usar / pegar", "Erguer a Crono-Lata", "Lanterna", "Bloco de notas", "Salto rápido: 1957", "Salto rápido: 1977", "Salto rápido: 2089", "Salto rápido: 2240", "Ler o que está escrito", "Largar o item"};
 static const Era QUICK[4] = {E57, E77, E89, E40};
 
 Config::Config() { defaults(); }
-void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_F1, SDL_SCANCODE_F2, SDL_SCANCODE_F3, SDL_SCANCODE_F4, SDL_SCANCODE_R};
-    const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT, JOY_AXIS + SDL_GAMEPAD_AXIS_LEFT_TRIGGER};
+void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_F1, SDL_SCANCODE_F2, SDL_SCANCODE_F3, SDL_SCANCODE_F4, SDL_SCANCODE_R, SDL_SCANCODE_Q};
+    const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT, JOY_AXIS + SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_BUTTON_EAST};
     for (int i = 0; i < B_N; i++) bind[i] = d[i], joy[i] = j[i]; }
 #define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx) X(lang)
 #define ST_I(X) X(era) X(device) X(cart77) X(cart40) X(labOpen) X(dirOpen) X(ofiOpen) X(coreOpen) X(muda) X(bed) X(bedEra) X(safeOpen) X(disco) X(seed) X(hacked) X(shield) X(crystal) X(panel) X(cell) X(ring0) X(ring1) X(ring2) X(stops) X(pincel) X(risco) X(done) X(wire) X(relay) X(fuse) X(fuseIn) X(valves) X(pedido) X(visto) X(junta) X(card) X(prog) X(hand) X(tapes) X(films) X(notes) X(jumps) X(talks) X(hints)
@@ -70,7 +70,7 @@ void Game::queueGI(int e) { std::lock_guard<std::mutex> l(mx); for (auto it = jo
 void Game::collectGI() { std::vector<Done> d; { std::lock_guard<std::mutex> l(mx); d.swap(done); } for (auto& x : d) if (x.gen == er[x.era].gen) { R.uploadGI(er[x.era].g, x.gi); giLeft--; } }
 std::string Game::signature(int e) const {
     std::ostringstream o; int pl = s.ipe() ? 100 : s.plant(e) > PL_SPROUT ? s.bed * 10 + s.plant(e) + (s.bedEra == E57 ? 0 : 5) : 0;
-    if (e == E57) o << s.labOpen << s.dirOpen << s.safeOpen << s.panel; else if (e == E77) o << pl << (s.cart40 > 0) << s.coreOpen << s.ofiOpen << s.done << (s.cell >= CELL_CAP57) << s.fuseIn << (s.pedido > 0) << (pedOk(s.pedido) && !pedPego(s.pedido)) << (s.junta == State::JUNTA_OK); else if (e == E89) o << pl << (s.cart77 > 0) << s.shield << s.wet(); else if (e == E40) o << pl << s.shield << s.wet() << (s.prog == 0x66); else o << pl;
+    if (e == E57) o << s.labOpen << s.dirOpen << s.safeOpen << s.panel; else if (e == E77) o << pl << (s.cart40 > 0) << s.coreOpen << s.ofiOpen << s.done << (s.cell >= CELL_CAP57 && s.cell != CELL_FLOOR) << s.fuseIn << (s.pedido > 0) << (pedOk(s.pedido) && !pedPego(s.pedido)) << (s.junta == State::JUNTA_OK); else if (e == E89) o << pl << (s.cart77 > 0) << s.shield << s.wet(); else if (e == E40) o << pl << s.shield << s.wet() << (s.prog == 0x66); else o << pl;
     return o.str();
 }
 // A whole era takes tens of milliseconds to build: that happens in another thread, the upload to the GPU is sliced, and the swap is instant.
@@ -94,6 +94,7 @@ void Game::save() { if (mode == G_LOADING) return; std::ofstream o(pref + "save.
 #define X(n) o << #n << ' ' << s.n << '\n';
     ST_I(X) ST_F(X)
 #undef X
+    for (int k = 0; k < FL_N; k++) if (s.fallen(k)) o << "drop" << k << "e " << s.drop[k].e << "\ndrop" << k << "x " << s.drop[k].x << "\ndrop" << k << "z " << s.drop[k].z << '\n';
 }
 bool Game::hasSave() const { return std::ifstream(pref + "save.txt").good(); }
 bool Game::readSave(State& n) const { std::ifstream in(pref + "save.txt"); if (!in) return false; std::string k; double v; bool now = false, old = true; while (in >> k >> v) { now |= k == "valves"; old &= k != "stops";
@@ -104,15 +105,16 @@ bool Game::readSave(State& n) const { std::ifstream in(pref + "save.txt"); if (!
 #define X(m) if (k == #m) n.m = (float)v;
     ST_F(X)
 #undef X
-    } if (!now) n.notes &= 0x5FF;  // save from before the new puzzles: the other bits meant something else
+    if (k.size() == 6 && k.rfind("drop", 0) == 0 && k[4] >= '0' && k[4] < '0' + FL_N) { auto& d = n.drop[k[4] - '0']; (k[5] == 'e' ? d.e : k[5] == 'x' ? d.x : d.z) = (int)v; }
+    } for (auto& d : n.drop) d.e = std::clamp(d.e, 0, (int)ERA_N - 1); if (!now) n.notes &= 0x5FF;  // save from before the new puzzles: the other bits meant something else
     if (old) { const State z; for (int k = 0; k < 3; k++) n.ring(k) = n.done ? RING_SOL[k] : z.ring(k); n.stops = n.done ? 3 : 0; }  // save from when the shutdown was a different one: it starts over, and the rest stays
     if (n.prog >> 4 == 9) n.prog = 3 << 4 | (n.prog & 15);  // Watching used to be task 9
     n.era = std::clamp(n.era, 0, (int)ERA_N - 1); return true; }
-bool Game::load() { State n; if (!readSave(n)) return false; s = n; safeDials(); ringsNow(); lines.clear(); credT = 0; film = filmNext = -1; cartT = punchT = -1; had = -1; if (s.cell == CELL_HAND) s.cell = s.era == E77 ? CELL_CAP77 : CELL_BAY; for (int i = 0; i < AN_N; i++) an[i] = 0; an[AN_LAB] = s.labOpen; an[AN_DIR] = s.dirOpen; an[AN_BLAST] = an[AN_LEVER] = s.coreOpen; an[AN_OFI] = s.ofiOpen; an[AN_SAFE] = s.safeOpen; an[AN_SHIELD] = s.shield; for (int e = 0; e < ERA_N; e++) ensure(e);
+bool Game::load() { State n; if (!readSave(n)) return false; s = n; safeDials(); ringsNow(); lines.clear(); credT = 0; film = filmNext = -1; cartT = punchT = -1; had = -1; if (s.cell == CELL_HAND) s.cell = s.era == E77 ? CELL_CAP77 : CELL_BAY; for (int i = 0; i < AN_N; i++) an[i] = 0; an[AN_LAB] = s.labOpen; an[AN_DIR] = s.dirOpen; an[AN_BLAST] = an[AN_LEVER] = s.coreOpen; an[AN_OFI] = s.ofiOpen; an[AN_SAFE] = s.safeOpen; an[AN_SHIELD] = s.shield; for (int e = 0; e < ERA_N; e++) ensure(e); fallK = -1; settleDrops();
     // An object may have moved since the game was saved: a player left inside it goes out to the nearest free spot, in the same room
     const vec3 p = pos(); for (float r = .2f; blocked(s.era, pos()) && r < 4; r += .1f) for (int k = 0; k < 16; k++) { const vec3 q = p + vec3{std::cos(k * PI / 8) * r, 0, std::sin(k * PI / 8) * r}; if (room(q) == room(p) && !blocked(s.era, q)) { s.x = q.x; s.z = q.z; break; } }
     return true; }
-void Game::newGame() { s = State(); cartT = punchT = -1; had = -1; padTip = 0; vel = {}; for (float& a : an) a = 0; raised = false; raise = 0; sel = E57; panel = Panel(); film = filmNext = -1; credT = 0; arq = 0; lines.clear(); for (auto& e : toy) for (auto& t : e) t = ToyRt(); for (int& g : gagN) g = 0; for (int& g : toySaid) g = 0; endT = -1; transOld = -1; safeDials(); ringsNow(); form[0] = form[1] = form[2] = dial = punch = 0; words.clear(); lamp = false; page = 0; pad.assign(4, {}); savePad(); for (int e = 0; e < ERA_N; e++) ensure(e); R.resetTAA = true; setMode(G_PLAY); save(); say("", "2089. Serra da Aurora.", 3.5f); say("", "Os antigos diziam que havia uma estação aqui, e que ela parou o relógio do mundo.", 5); }
+void Game::newGame() { s = State(); fallK = -1; cartT = punchT = -1; had = -1; padTip = 0; vel = {}; for (float& a : an) a = 0; raised = false; raise = 0; sel = E57; panel = Panel(); film = filmNext = -1; credT = 0; arq = 0; lines.clear(); for (auto& e : toy) for (auto& t : e) t = ToyRt(); for (int& g : gagN) g = 0; for (int& g : toySaid) g = 0; endT = -1; transOld = -1; safeDials(); ringsNow(); form[0] = form[1] = form[2] = dial = punch = 0; words.clear(); lamp = false; page = 0; pad.assign(4, {}); savePad(); for (int e = 0; e < ERA_N; e++) ensure(e); R.resetTAA = true; setMode(G_PLAY); save(); say("", "2089. Serra da Aurora.", 3.5f); say("", "Os antigos diziam que havia uma estação aqui, e que ela parou o relógio do mundo.", 5); }
 // Language change: menus, hints and captions. What is written in the world does not change (WORLD_LANG), and those who can't read English use Read.
 void Game::setLang(int l) { cfg.lang = l; lang = l; facesDirty = true; toastT = denyT = 0; }
 void Game::notify(const std::string& t) { toast = t; toastT = 3.6f; }
@@ -142,13 +144,14 @@ void Game::findTarget() {
     sign = findSign(); target = -1; if (mode != G_PLAY || endT >= 0) return; vec3 o = eye(), d = dir(); float best = 2.7f, wall = 1e9f; for (auto& b : er[s.era].w.col) { float t = rayBox(o, d, b); if (t >= 0) wall = std::min(wall, t); } float solid = 1e9f; for (auto& b : er[s.era].w.walls) { float t = rayBox(o, d, b); if (t >= 0) solid = std::min(solid, t); } auto& a = er[s.era].w.acts; float bv = 1e9f; for (size_t i = 0; i < a.size(); i++) { if (a[i].a == A_NONE) continue; if (a[i].a == A_BED && s.ipe()) continue; if (a[i].a == A_SAPLING && (s.muda == a[i].arg || s.bed == a[i].arg)) continue; float t = rayBox(o, d, a[i].box); if (t < 0 || t > best || t > wall + .55f || t > solid + .02f) continue; if (dot(a[i].side, a[i].side) > 0 && dot(o - (a[i].box.lo + a[i].box.hi) * .5f, a[i].side) < 0) continue; vec3 e = a[i].box.hi - a[i].box.lo; const bool idle = a[i].a == A_GAG || a[i].a == A_TOY; float vol = e.x * e.y * e.z * (a[i].a == A_LOOK || idle ? 4.f : 1.f); float sc = t + .25f * std::cbrt(vol) + (idle ? .10f : 0); if (sc < bv) { bv = sc; target = (int)i; } }
     // V.A.L.D.I.R. and loose items are moving parts: boxes of their own.
     AABB vb; vb.grow(POS_VALDIR - vec3{.45f, 0, .45f}); vb.grow(POS_VALDIR + vec3{.45f, 1.7f, .45f}); float t = rayBox(o, d, vb); if (t >= 0 && t < 3.2f && t < wall + .4f && t < bv) target = -2; if (s.era == E89 && !s.device) { AABB l; l.grow({2.05f, 0, 23.85f}); l.grow({2.75f, .5f, 24.55f}); t = rayBox(o, d, l); if (t >= 0 && t < 3.2f) target = -3; }
+    if (target != -2 && target != -3) if (const int k = aimDrop(o, d, wall, bv); k >= 0) target = -4 - k;  // an item on the floor (drop.cpp)
 }
 bool Game::tryJump(int e) {
     auto deny = [&](const std::string& m) { denyMsg = m; denyT = 2.6f; A.play(S_DENY, .7f); if (!raised) notify(m); return false; };
     if (!s.device || transOld >= 0 || endT >= 0 || judgeT >= 0) return false; if (s.era == EFIM) return deny("Sem destino. Você já está onde precisava estar."); if (e == s.era) return deny(trf("Você já está em {}.", {std::to_string(ERA_YEAR[e])})); if (!available(e)) return deny(trf("Época sem calibragem: falta o cartucho de {}.", {std::to_string(ERA_YEAR[e])})); if (s.cell == CELL_HAND) return deny("Massa instável com você. A célula não atravessa o salto.");
     ensure(e); vec3 p = pos(); bool ok = !blocked(e, p); if (!ok) for (float r : {.2f, .4f, .6f}) { for (int k = 0; k < 8 && !ok; k++) { vec3 q = p + vec3{std::cos(k * PI / 4) * r, 0, std::sin(k * PI / 4) * r}; if (!blocked(e, q) && !blocked(s.era, q)) { p = q; ok = true; } } if (ok) break; }
     if (!ok) return deny(trf("Destino obstruído em {}. Dê alguns passos.", {std::to_string(ERA_YEAR[e])}));
-    quiet(); transOld = s.era; transT = 0; s.era = e; if (length(p - pos()) > .02f) bodyOk = false; /* the player was moved: the feet go along */ s.x = p.x; s.y = p.y; s.z = p.z; s.jumps++; A.play(S_CHANNEL, 1.f); A.play(S_WARP, .3f); shake = .25f; toastT = 0; save();
+    quiet(); transOld = s.era; transT = 0; s.era = e; if (length(p - pos()) > .02f) bodyOk = false; /* the player was moved: the feet go along */ s.x = p.x; s.y = p.y; s.z = p.z; s.jumps++; A.play(S_CHANNEL, 1.f); A.play(S_WARP, .3f); shake = .25f; toastT = 0; settleDrops(); save();
     if (e == E77 && !(s.hints & 1)) { s.hints |= 1; say("ALTO-FALANTE", "Atenção. Perda de contenção no Cronotron. Isto não é um treinamento. O treinamento foi cancelado por falta de verba."); } if (e == E40 && !(s.hints & 2)) { s.hints |= 2; say("", "2240. Ninguém consertou nada. A mata resolveu do jeito dela.", 4.5f); } if (e == E57 && !(s.hints & 4)) { s.hints |= 4; say("", "1957. Véspera da inauguração. Todo mundo foi para o baile na cidade.", 4.5f); }
     target = -1; return true;
 }
@@ -216,7 +219,7 @@ void Game::useBed() {
     changed();
 }
 std::string Game::targetLabel() const {
-    if (target == -2) return s.era == EFIM && !goal() ? "" : s.era == E57 && s.card && holding(IT_CARD) ? "Dar cartão ao V.A.L.D.I.R." : s.era == E89 ? "Cutucar V.A.L.D.I.R." : "Falar com V.A.L.D.I.R."; if (target == -3) return "Pegar a lata que apita"; if (target < 0) return ""; const Interact& a = er[s.era].w.acts[target]; if (a.a == A_LOOK && a.arg == K_CRONO57 && s.pincel && holding(IT_BRUSH)) return "Passar o pincel nos anéis"; if (a.a == A_TOY) return toy[s.era][a.arg].on ? TOYS[a.arg].off : TOYS[a.arg].on; if (a.a != A_BED) return a.label;
+    if (target == -2) return s.era == EFIM && !goal() ? "" : s.era == E57 && s.card && holding(IT_CARD) ? "Dar cartão ao V.A.L.D.I.R." : s.era == E89 ? "Cutucar V.A.L.D.I.R." : "Falar com V.A.L.D.I.R."; if (target == -3) return "Pegar a lata que apita"; if (target <= -4) return dropName(-4 - target); if (target < 0) return ""; const Interact& a = er[s.era].w.acts[target]; if (a.a == A_LOOK && a.arg == K_CRONO57 && s.pincel && holding(IT_BRUSH)) return "Passar o pincel nos anéis"; if (a.a == A_TOY) return toy[s.era][a.arg].on ? TOYS[a.arg].off : TOYS[a.arg].on; if (a.a != A_BED) return a.label;
     const int now = s.plant(s.era), put = holding(IT_MUDA) ? s.muda : 0; if (now > PL_SPROUT || (now == PL_NONE && !put)) return a.label; if (!put) return trf("Arrancar muda de {}", {MUDA_NAME[s.bed]}); return trf(now ? "Trocar por muda de {}" : "Plantar muda de {}", {MUDA_NAME[put]});
 }
 Camera Game::camera() const {
@@ -257,7 +260,7 @@ void Game::dynList(int e, std::vector<DynItem>& o) {
     vec3 cp = POS_CAPS + vec3{0, .62f, 0}; if (e == E57 && s.cell == CELL_BAY) add(P_CELL, translate(POS_BAY + vec3{0, .80f, -.02f}) * rotY(PI), 1, false, 0); if ((e == E57 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77 || s.cell == CELL_CORE)) || (e == E77 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77))) add(P_CELL, translate(cp + vec3{0, .10f, 0}), 1, false, 0); if (e == E89 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77)) add(P_CELL, translate(cp + vec3{0, .10f, 0}), .04f, false);
     if (e == E77 || e == EFIM) { if (s.cell == CELL_CORE) add(P_CELL, T(-2.5f, .86f, -7.9f), 1, false, 0); if (s.crystal == 2) add(P_CRYSTAL_L, T(2.5f, .92f, -7.9f) * scale({.8f, .8f, .8f}), 1, false, 0); } if (e == E89 && s.cart77 == 0) add(P_CART, T(-7.55f, .06f, -7.95f) * rotY(.5f) * rotX(-1.35f), 1, false, 0); for (int k = 0; k < 4; k++) { const int m = BENCH[k]; if (s.muda == m || s.bed == m) continue; const mat4 M = T(11.0f + k * .62f, .85f, 16.9f) * rotY(PI); if (e != E40 || m != MU_IPE) add(P_POT, M, 1, true, e == E57 ? 0 : 1); add(Part((e == E57 ? P_MUDA1 : e == E89 ? P_SECA1 : e == E40 ? P_MATA1 : P_VASO1) + m - 1), M * T(0, .185f, 0), 1, true, 0); }  // the seedling taken in 1957 is missing from every era
     if (s.plant(e) == PL_SPROUT) add(Part(P_MUDA1 + s.bed - 1), T(10.7f, .36f, -3.15f), 1, true, 0);
-    toyItems(e, o); puzzleItems(e, o);
+    toyItems(e, o); puzzleItems(e, o); dropItems(e, o);
     // Rotating beacon
     if (e == E77) for (auto& l : er[e].g.lights) if (l.anim == 2) add(P_BEACON, translate(l.pos + vec3{0, .10f, 0}) * rotY(-std::atan2(l.dir.z, l.dir.x)) * rotX(PI), 1, false, .3f), add(P_GUARD, translate(l.pos + vec3{0, .10f, 0}) * rotX(PI), 1, false, .3f);
     // V.A.L.D.I.R.

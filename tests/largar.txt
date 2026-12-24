@@ -1,0 +1,160 @@
+# Dropping the selected item: what exists only once stays on the floor, the rest is thrown away, and everything can be obtained again
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 coreOpen 1 jumps 9 cell 1 crystal 1 seed 1 wire 1 safeOpen 1
+camera 1957 2.4 0 2.6 180 -20
+# With the hand empty nothing happens
+largar
+conferir bolsos 4
+conferir chao 0
+mao fio
+largar
+conferir wire 2
+conferir mao 0
+conferir chao 1
+ir 1.4 2.6 0.2
+mao semente
+largar
+conferir seed 3
+ir 0.4 2.6 0.2
+mao cristal
+largar
+conferir crystal 3
+ir -0.6 2.6 0.2
+mao celula
+esperar 1
+largar
+conferir cell 5
+conferir bolsos 0
+conferir chao 4
+falas
+retrato 1957 -0.3 0.1 2.9 1.9 160 30 60 no_chao
+retrato 1957 -1.35 0.1 2.6 0.8 190 35 50 celula_no_chao
+retrato 1957 2.4 0.05 3.35 0.6 170 40 50 fio_no_chao
+retrato 1957 -0.35 0.05 2.6 0.6 170 25 50 cristal_no_chao
+retrato 1957 0.65 0.05 2.6 0.35 170 35 50 semente_no_chao
+# With the cell on the floor the jump is free, and in the other eras there is nothing on the floor
+ir 0.4 4.4 0.3
+saltar 1977
+esperar 1.5
+conferir chao 0
+saltar 1957
+esperar 1.5
+conferir chao 4
+# The game saved in the middle keeps everything where it was
+modo menu
+continuar
+conferir chao 4
+conferir cell 5
+# Everything can be picked up again: the cell comes in the hand, the rest goes to the bar
+achar celula
+rotulo Célula de fusão
+foto mira_celula
+usar Célula
+conferir cell 1
+conferir mao 3
+largar
+achar celula
+usar Célula
+conferir cell 1
+achar semente
+usar Semente
+conferir seed 1
+achar cristal
+usar Cristal
+conferir crystal 1
+achar fio
+usar Pedaço de fio
+conferir wire 1
+conferir chao 0
+conferir bolsos 4
+# Against a wall and in a corner it never falls where the player cannot reach
+camera 1957 -14.6 0 13.9 180 -20
+mao cristal
+largar
+achar cristal
+usar Cristal
+conferir crystal 1
+# What can be obtained again: the seedling goes back to the bench, and each source hands out another one
+estado cell 0 crystal 0 seed 0 wire 0 muda 2 fuse 2 visto 1 junta 3 card 99 pincel 1
+conferir bolsos 6
+conferir vaso2 0
+mao muda
+largar
+conferir muda 0
+conferir vaso2 1
+mao fusivel
+largar
+conferir fuse 0
+mao vistos
+largar
+conferir visto 0
+mao junta
+largar
+conferir junta 0
+mao cartao
+largar
+conferir card 0
+mao pincel
+largar
+conferir pincel 0
+conferir bolsos 0
+conferir chao 0
+falas
+ir -3.4 -8.4 0.25
+olhar -4.6 0.15 -8.9
+usar Latas de tinta
+conferir pincel 1
+# From the Tin and with the controller
+estado wire 1 pincel 0
+erguer 1
+tecla 1
+tecla Q
+esperar .5
+conferir wire 2
+baixar
+achar fio
+usar Pedaço de fio
+conectar
+botao RB
+conferir mao 5
+botao B
+esperar .5
+conferir wire 2
+conferir chao 1
+desconectar
+# If something now stands where the item was, it comes out to the nearest free spot
+gravado era 0 device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 coreOpen 1 jumps 9 cell 5 crystal 3 hints 128 drop0e 0 drop0x 340 drop0z 160 drop2e 0 drop2x 522 drop2z -82 valves 0 stops 0 x 0 y 0 z 3
+continuar
+conferir chao 2
+achar celula
+usar Célula
+conferir cell 1
+achar cristal
+usar Cristal
+conferir crystal 1
+# A card thrown away: the punch makes another one, and the robot takes it
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 jumps 9
+camera 1957 -8.2 0 -6.6 90 0
+ir -8.2 -6.6 0.3
+olhar -6.72 1.0 -6.6
+usar Usar perfuradora
+esperar 1
+cartao 9 9
+conferir card 154
+mao cartao
+largar
+conferir card 0
+conferir bolsos 0
+olhar -6.72 1.0 -6.6
+usar Usar perfuradora
+esperar 1
+cartao 6 2
+conferir card 99
+conferir bolsos 1
+ir 2.4 0.4 0.3
+olhar 3.4 1.1 1.6
+mao cartao
+usar VALDIR
+conferir card 0
+conferir prog 98

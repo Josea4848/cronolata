@@ -145,7 +145,7 @@ bool Game::newStationKey(SDL_Scancode k) {
     if (station == ST_CONSOLE) { consoleKey(up, dn, lf, rt, ok); return true; }
     if (station == ST_RELAY) {
         const int o = cursor; if (lf || up) cursor = (cursor + 5) % 6; if (rt || dn) cursor = (cursor + 1) % 6; if (o != cursor) A.play(S_KEY, .7f); if (!ok) return true;
-        if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; s.hand = 1 + IT_WIRE; /* it stays in the fingers */ A.play(S_CLINK); msg("Solto"); } else if (!s.relay && !(s.wire && holding(IT_WIRE))) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;
+        if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; s.hand = 1 + IT_WIRE; /* it stays in the fingers */ A.play(S_CLINK); msg("Solto"); } else if (!s.relay && !(s.wire == 1 && holding(IT_WIRE))) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;
     }
     if (station == ST_FORM) {
         static const int N[3] = {6, 5, 4}; if (up) cursor = (cursor + 3) % 4; if (dn) cursor = (cursor + 1) % 4; if (up || dn) A.play(S_KEY, .7f); if ((lf || rt) && cursor < 3) { form[cursor] = (form[cursor] + (rt ? 1 : N[cursor] - 1)) % N[cursor]; A.play(cursor == 2 ? S_STAMP : S_PENCIL, .6f); facesDirty = true; } if (!ok) return true; if (cursor < 3) { cursor++; A.play(S_KEY); return true; }

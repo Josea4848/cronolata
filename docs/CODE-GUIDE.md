@@ -86,6 +86,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Running clocks and the radio of 1957 | `CLOCK_AT` in `src/archive.hpp`, `Game::clockMin` and `Game::turnDial` in `src/puzzle.cpp`. The five-minute delay applies everywhere: clocks, radio and film |
 | Rest position of the rings | `RING_SOL`, in `src/textures.hpp`. The stripe painted in 1957 breaks and joins by itself from it. `pullLever` never lets a ring stop in the right position by luck |
 | Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab and for the bar at the bottom of the screen (`Game::itemBar`). The selected one is `State::hand`: 1 + `Item`, or 0 for the empty hand. A new item needs a name in `Item` (`src/game.hpp`), a drawing in `itemIcon`, and `holding(IT_...)` in the rule and in the label of every place that uses it |
+| Dropping an item | `src/drop.cpp`. What exists only once is in `ONE` and in `Fallen` (`src/world.hpp`): it stays on the floor, and `State::drop` keeps the era and the spot, in centimeters. Everything else is thrown away in `Game::dropItem`, so its source must be able to hand out another one, or the game can no longer be finished. `Game::settleDrops` moves an item out of a spot that has been blocked since. On the floor, an item is aimed at as `target` -4 and below |
 | Captions and voices | `Audio::voice` returns how long the speech lasts, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
 | Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
 | Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
@@ -399,6 +400,8 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `olhar x y z` | aims at a point |
 | `usar text` | uses the interaction whose label contains the text |
 | `mao name` | selects an item with its number, or with RB on the controller: `muda`, `semente`, `celula`, `cristal`, `fio`, `fusivel`, `vistos`, `junta`, `cartao`, `pincel`, or `nada` for the empty hand |
+| `largar` | drops or throws away the selected item |
+| `achar name` | walks up to an item on the floor of the current era and aims at it: `celula`, `semente`, `cristal` or `fio` |
 | `roda n` | turns the mouse wheel by `n` notches, positive up; less than one is what a touchpad sends |
 | `rotulo text` | fails if the label under the aim is not that one, in Portuguese. A label built from pieces, such as the seedling ones, comes out in the language of the run: write both, separated by ` \| ` |
 | `mexer year` | aims at and uses every object that can be examined or turned on in that era; fails if any does not respond |
@@ -416,7 +419,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `gaveta n`, `borne n` | opens drawer n (0 to 19) or connects the wire to terminal n (1 to 6) |
 | `filme n`, `plano n seconds` | opens a film and goes straight to a shot, to photograph it |
 | `mirar year` | lists the interactions of that era that have no spot from which they can be used |
-| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `item` is the position of the selected one in the bar and `mao` is `State::hand`, both 0 with the hand empty; `perfurando` tells whether the card is still coming out; `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
+| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `item` is the position of the selected one in the bar and `mao` is `State::hand`, both 0 with the hand empty; `chao` is how many dropped items lie on the floor in the current era; `perfurando` tells whether the card is still coming out; `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
 | `estado field value ...` | forces a state, to test a section |
 | `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
 | `preferencias field value ...` | writes the settings file by hand and loads it, to test an old one |

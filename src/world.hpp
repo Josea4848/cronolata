@@ -10,7 +10,8 @@ inline const int ERA_YEAR[ERA_N] = {1957, 1977, 2089, 2240, 2089};
 
 enum Muda { MU_NONE, MU_IPE, MU_FERN, MU_MANACA, MU_DUMB, MU_N };  // ipê, fern, manacá, dumb cane
 enum PlantAge { PL_NONE, PL_SPROUT, PL_GROWN, PL_DEAD, PL_OLD };
-enum CellLoc { CELL_BAY, CELL_HAND, CELL_CAP57, CELL_CAP77, CELL_CORE };
+enum CellLoc { CELL_BAY, CELL_HAND, CELL_CAP57, CELL_CAP77, CELL_CORE, CELL_FLOOR };
+enum Fallen { FL_CELL, FL_SEED, FL_CRYS, FL_WIRE, FL_N };  // items that exist only once: dropped, they stay on the floor
 
 struct State {  // everything that is saved
     int era = E89;
@@ -18,19 +19,21 @@ struct State {  // everything that is saved
     int device = 0, cart77 = 0, cart40 = 0;          // cartridge: 0 no, 1 in hand, 2 calibrated
     int labOpen = 0, dirOpen = 0, ofiOpen = 0, coreOpen = 0;
     int muda = 0, bed = 0, bedEra = E57;             // seedling in hand; seedling in the bed and the era in which it was planted
-    int safeOpen = 0, seed = 0;                      // 1 in hand, 2 in the tank
+    int safeOpen = 0, seed = 0;                      // 1 in hand, 2 in the tank, 3 on the floor
     int disco = 31 + 65 * 100 + SAFE_CODE[2] * 10000;  // the three safe dials, as Dr. Ferraz left them: he never moves the third one
-    int hacked = 0, shield = 0, crystal = 0;         // crystal: 1 in hand, 2 in the Cronotron
+    int hacked = 0, shield = 0, crystal = 0;         // crystal: 1 in hand, 2 in the Cronotron, 3 on the floor
     int panel = 0, cell = CELL_BAY;
     int ring0 = 2, ring1 = 8, ring2 = 3, done = 0;   // position of each ring, in clock hours; valid only for those held by the brake
     int stops = 0, pincel = 0, risco = 0;            // rings held by the brake, from the outside in (0 to 3); brush with paint in hand; stripe of paint applied in 1957
-    int wire = 0, relay = 0, fuse = 0, fuseIn = 0;   // wire in hand; terminal it is on (1 to 6, see BORNE); fuse in hand (1 to 3, see FUSE_A); 1 = circuit 7 repaired
+    int wire = 0, relay = 0, fuse = 0, fuseIn = 0;   // wire: 1 in hand, 2 on the floor; terminal it is on (1 to 6, see BORNE); fuse in hand (1 to 3, see FUSE_A); 1 = circuit 7 repaired
     int valves = 0;                                  // vacuum wheels already turned (bits)
     int pedido = 0, visto = 0, junta = 0;            // requisition sent through the tube (see PED_ in story.hpp); 1 = forms signed by the director; gasket in hand (1 to 4, see MATERIAL) or JUNTA_OK installed
     int card = 0, prog = 0x66;                       // punched card in hand (1 + code); code of the card V.A.L.D.I.R. is following: task * 16 + room
     int hand = 0;                                    // item selected in the bar: 1 + Item (see game.hpp); 0 = empty hand. Only the selected one can be used or handed over
     int notes = 0, tapes = 0, films = 0, jumps = 0, talks = 0, hints = 0;
+    struct Drop { int e = 0, x = 0, z = 0; } drop[FL_N];  // where each dropped item lies: era and position, in centimeters
     float time = 0;
+    bool fallen(int k) const { return k == FL_CELL ? cell == CELL_FLOOR : k == FL_SEED ? seed == 3 : k == FL_CRYS ? crystal == 3 : wire == 2; }
     bool ipe() const { return bed == MU_IPE && bedEra == E57; }  // only this one breaks the wall of the director's office
     static constexpr int JUNTA_C = 3, JUNTA_OK = 5;  // the J-14, the only one that fits pump C
     bool vacuum() const { return valves == 4 && junta == JUNTA_OK; }  // only pump C was closed, and its gasket wore out
@@ -71,7 +74,7 @@ Floor floorAt(int era, vec3 p, int& cover);
 
 // Moving parts (single meshes, transformed every frame).
 constexpr vec3 HINGE{7.218f, 0, -4.204f}, HINGE_C{.78f, .56f, .24f}; constexpr float HINGE_Y[3] = {.28f, 1.24f, 2.20f};  // axis of the director's office door and the height of its three hinges
-enum Part { P_DOOR, P_HINGE, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_SLAT, P_SLATLOW, P_HANGER, P_CARD, P_HOLE, P_SHOE, P_ROD, P_RISCO, P_RISCOB, P_BRUSH, P_N };  // P_TORCH0 and 1: the flashlight hand with the thumb raised and pressing
+enum Part { P_DOOR, P_HINGE, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_SLAT, P_SLATLOW, P_HANGER, P_CARD, P_HOLE, P_SHOE, P_ROD, P_RISCO, P_RISCOB, P_BRUSH, P_WIRE, P_N };  // P_TORCH0 and 1: the flashlight hand with the thumb raised and pressing
 MeshB buildPart(Part p);
 // Ring brake: radius of each ring; for each arm, the retracted shoe, its height and its distance in front of the plane of the rings
 constexpr float RING_R[3] = {1.35f, 1.85f, 2.35f}, ARM_Y[3] = {.30f, .14f, -.14f}, ARM_X0 = 2.57f, ARM_Z = .163f;

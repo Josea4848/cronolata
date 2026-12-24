@@ -2,7 +2,7 @@
 
 The order is free: each step only requires what it names. The big board in the Cronotron room, in 1977, draws the shutdown circuit: CELL, CRYSTAL, VACUUM, RINGS STOPPED, BRAKE and BUTTON. What is whole lights up; what is missing stays dark.
 
-An item from the bar at the bottom of the screen only works while it is selected (wheel, numbers, or LB and RB). That goes for everything below that is planted, fitted, connected or handed over.
+An item from the bar at the bottom of the screen only works while it is selected (wheel, numbers, or LB and RB). That goes for everything below that is planted, fitted, connected or handed over. Dropping an item (Q, or B on a controller) never locks the game: the cell, the seed, the crystal and the wire stay on the floor where they fell, and everything else can be obtained again where it came from.
 
 Everything written in the scenery is in English. Read (R, or LT on a controller) shows it in the language of the game.
 

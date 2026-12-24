@@ -59,7 +59,7 @@ botao CIMA CIMA CIMA CIMA A
 conferir modo 5
 # Restoring brings the defaults back
 botao CIMA CIMA CIMA
-conferir linha 14
+conferir linha 15
 botao A
 conferir botao5 2
 # B leaves; with changes, it asks. B on the question returns to the screen, A saves
