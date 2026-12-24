@@ -1,6 +1,6 @@
 # O fim do jogo: objetivo na tela, conversa com o V.A.L.D.I.R., câmera saindo da usina, créditos e menu
 novo
-estado device 1 done 1 rings 1 coreOpen 1 labOpen 1 dirOpen 1 ofiOpen 1 cell 3 crystal 2 jumps 9
+estado device 1 done 1 stops 3 ring0 10 ring1 5 ring2 9 coreOpen 1 labOpen 1 dirOpen 1 ofiOpen 1 cell 3 crystal 2 jumps 9
 conferir objetivo 0
 camera 1 0 0 -5.7 180 0
 esperar 1

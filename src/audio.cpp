@@ -124,6 +124,8 @@ void Audio::makeFx() {
     auto loop = [](float t) { const float w = std::sin(PI * sat(t / 1.2f)); return w * w; };
     set(S_HUM, .5f, 1.2f, [=](int k) { BP b; return [=](float t, float, uint32_t& s) mutable { const float r = nrnd(s), a = 2 * PI * 100 * t; return (std::sin(a) * .8f + std::sin(a * 2 + k) * .45f + std::sin(a * 3.01f) * .22f + std::sin(a * 6.02f) * .10f + b(r, 900, .9f) * .30f) * loop(t); }; });
     set(S_WATER, .42f, 1.2f, [=](int k) { BP a, b, c; return [=](float t, float, uint32_t& s) mutable { const float r = nrnd(s); return (a(r, 1900 + 90 * k, .9f) * .6f + b(r, 5200, .8f) * .5f + c(std::fabs(nrnd(s)) > .996f ? nrnd(s) * 14 : 0, 1400 + 300 * k, .3f) * .5f) * loop(t); }; });
+    set(S_SCREECH, .46f, 2.0f, [](int k) { BP b, c; LP l; float ph = 0; return [=](float t, float, uint32_t& s) mutable { const float u = sat(t / 1.9f), f = mixf(1500 + 70.f * k, 430, u * u), r = nrnd(s), e = sat(t * 26) * (1 - u) * (1 - .35f * u), ch = .72f + .28f * std::sin(2 * PI * (27 - 15 * u) * t); ph += f / SRf; return (b(r, f, .10f) * 1.1f + c(r, f * 2.03f, .13f) * .5f + std::sin(2 * PI * ph) * .22f + l(r, 240) * 3.4f) * e * ch; }; });  // borracha e aço: o anel freando
+    set(S_BRUSH, .30f, 1.7f, [](int k) { BP b; LP l; return [=](float t, float, uint32_t& s) mutable { const float r = nrnd(s), w = std::sin(PI * sat(t / 1.6f)); return (b(r, 1300 + 900 * w + 60.f * k, .9f) + l(r, 700) * .5f) * w * (.70f + .30f * std::sin(2 * PI * 5.5f * t)); }; });
     set(S_FLAME, .30f, 1.2f, [=](int k) { LP l; BP b; return [=](float t, float, uint32_t& s) mutable { const float r = nrnd(s); return (l(r, 260 + 20 * k) * 2.6f + b(r, 1700, .9f) * .35f) * loop(t); }; });
 }
 void Audio::makeAmb() {

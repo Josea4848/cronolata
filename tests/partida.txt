@@ -446,13 +446,13 @@ ir 1.6 -6.0 0.3
 saltar 1977
 esperar 1.6
 foto cronotron_1977
-conferir luzes 10
+conferir luzes 2
 ir 2.4 -5.4 0.3
 olhar 2.55 1.35 -4.28
 usar alavanca
 conferir coreOpen 1
 esperar 3
-conferir luzes 9
+conferir luzes 2
 ir 5.2 0.6 0.4
 olhar 5.22 0.8 -0.82
 usar Cápsula
@@ -466,7 +466,7 @@ olhar 2.5 1.0 -7.9
 usar ristal
 conferir crystal 2
 foto soquetes
-conferir luzes 7
+conferir luzes 5
 # Vácuo: só o ponteiro do C está no vermelho
 ir -4.0 -14.0 0.3
 olhar -5.68 0.88 -14.0
@@ -478,20 +478,19 @@ olhar -5.68 0.88 -15.8
 usar Girar volante C
 conferir valves 4
 esperar 2
-conferir luzes 7
+conferir luzes 5
 foto vacuo_vazando
 olhar -5.73 0.62 -15.9
 usar Junta da bomba C
 conferir junta 5
 esperar 3
 foto vacuo
-conferir luzes 6
+conferir luzes 8
 # Mesa de comando e botão vermelho no borne errado
 ir -3.9 -5.8 0.3
 olhar -3.65 0.95 -7.1
 usar Apertar bot
 conferir done 0
-conferir alarm 0
 falas
 saltar 1957
 esperar 1.5
@@ -505,39 +504,74 @@ tecla Escape
 ir 1.6 -6.0 0.3
 saltar 1977
 esperar 1.6
-# Tudo ligado, tudo errado: três alarmes ao mesmo tempo
+# Console: as setas só andam; ALFA primeiro leva pancada; a ordem certa é de fora para dentro
+conferir luzes 9
 ir 0 -6.4 0.3
 olhar 0 1 -7.6
 usar Console
 esperar 1
-aneis 10 7 9
-hora 47
-alavancas 3 1 4 2
-conferir levers 3142
-foto console_errado
+tecla Right Left Down Right Up Right Left Left
+conferir stops 0
+conferir alavanca 0
+alavancas 1
+conferir stops 0
+foto console_pancada
+alavancas 3 1
+conferir stops 1
+alavancas 2 1
+conferir stops 3
+conferir luzes 13
+foto console_parados
 tecla Escape
+# Parado não é repouso: o painel está inteiro aceso, e o botão recusa sem desfazer nada
 ir -3.9 -5.8 0.3
 olhar -3.65 0.95 -7.1
 usar Apertar bot
 conferir done 0
-conferir alarm 7
-conferir levers 0
-conferir luzes 11
-foto alarmes
+esperar 2
+conferir done 0
+conferir stops 3
+foto recusa
 falas
-# A manobra certa
+ir 1.6 -6.0 0.3
+# Em 1957, o risco de tinta nos anéis em repouso
+saltar 1957
+esperar 1.5
+ir -3.4 -8.4 0.25
+olhar -4.6 0.15 -8.9
+usar Latas de tinta
+conferir pincel 1
+ir -3.3 -10.6 0.25
+olhar -1.5 1 -12.2
+rotulo Passar o pincel nos anéis
+usar Examinar
+conferir risco 0
+ir 0 -8.6 0.25
+olhar 0 1.2 -12.2
+usar Examinar
+conferir risco 1
+conferir pincel 0
+esperar 2
+foto risco
+falas
+# De volta: girar cada anel até o risco se juntar
+ir 1.6 -6.0 0.3
+saltar 1977
+esperar 1.6
 ir 0 -6.4 0.3
 olhar 0 1 -7.6
 usar Console
 esperar 1
+foto risco_quebrado
 aneis 10 5 9
-hora 52
-alavancas 2 4 1 3
+esperar 1
 foto console
 tecla Escape
 ir -3.9 -5.8 0.3
 olhar -3.65 0.95 -7.1
 usar Apertar bot
+conferir done 0
+esperar 2
 conferir done 1
 esperar 3
 foto estabilizando

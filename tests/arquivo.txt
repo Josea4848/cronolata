@@ -75,23 +75,47 @@ camera 1977 0 1.62 -6.3 0 0
 olhar 0 1 -7.6
 usar Console
 esperar 1
-clicar 1040 807
-foto mesa
+estado cell 4 crystal 2 valves 4 junta 5
+clicar 960 832
 conferir cursor 1
-conferir ring1 1
-conferir ring2 1
-clicar 1020 920
-conferir levers 2
-clicar 1020 920
-conferir levers 0
+conferir alavanca 2
+esperar 2
+conferir stops 0
+clicar 1286 832
+esperar 3
+conferir cursor 2
+conferir stops 1
+estado ring2 4
+clicar 1360 960
+conferir cursor 8
+conferir ring2 5
+clicar 1210 960
+clicar 1210 960
+conferir ring2 3
+clicar 550 960
+conferir ring0 2
+foto mesa
 tecla Escape
 conferir modo 2
-# Save de antes dos puzzles novos: anéis em posição que os botões acoplados não alcançam voltam ao meio-dia
+# Saves de outras versões: a parada recomeça com os anéis soltos, e o resto fica
 gravado era 1 device 1 cart77 2 cart40 2 coreOpen 1 ring0 4 ring1 2 ring2 5 rings 1 notes 2047 x 0 y 0 z 1
 continuar
-conferir ring0 0
-conferir ring1 0
-conferir ring2 0
-conferir rings 0
+conferir ring0 2
+conferir ring1 8
+conferir ring2 3
+conferir stops 0
 conferir notes 1535
-conferir clockM 47
+gravado era 1 device 1 cart77 2 cart40 2 coreOpen 1 cell 4 crystal 2 valves 4 junta 5 relay 3 clockM 52 levers 24 alarm 7 ring0 10 ring1 5 ring2 9 notes 2047 x 0 y 0 z 1
+continuar
+conferir ring0 2
+conferir ring1 8
+conferir ring2 3
+conferir stops 0
+conferir relay 3
+conferir notes 2047
+gravado era 1 device 1 cart77 2 cart40 2 coreOpen 1 cell 4 crystal 2 valves 4 junta 5 relay 3 stops 2 ring0 1 ring1 6 ring2 7 risco 1 x 0 y 0 z 1
+continuar
+conferir ring1 6
+conferir ring2 7
+conferir stops 2
+conferir risco 1

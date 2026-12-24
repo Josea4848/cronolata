@@ -18,7 +18,7 @@ void Game::usePuzzle(const Interact& a) {
     case A_PUMP: usePump(a.arg); break;
     case A_PARCEL: if (s.junta == State::JUNTA_OK) { say("", "Outra junta. Esta pode ficar de reserva por mais vinte anos."); A.play(S_UI, .4f); break; } s.junta = pedMat(s.pedido) + 1; s.pedido += PED_PEGO; A.play(S_PICK); notify(MATERIAL[s.junta - 1]); say("", "No fundo do caixote, um bilhete: \"favor devolver a palha\"."); changed(); break;
     case A_VISTO: if (s.visto) { say("", "Continua uma pilha. As que você pegou não fizeram falta."); A.play(S_UI, .4f); break; } s.visto = 1; A.play(S_PAGE); notify("Requisições assinadas"); say("", "Requisições em branco, todas já assinadas pelo Dr. Ferraz. Ele assina a semana inteira na segunda, sem ler. Você leva algumas."); changed(); break;
-    case A_SCRAM: pressButton(); break;
+    case A_SCRAM: pressButton(); break; case A_TINTA: usePaint(); break;
     default: break;
     }
 }
@@ -80,7 +80,6 @@ void Game::puzzleItems(int e, std::vector<DynItem>& o) {
         const mat4 M = basis(r, t.up, t.n, t.c + r * q.x + t.up * q.y + t.n * q.z) * rotY(-.55f * arc - .10f * in) * rotX(-.10f * in - .5f * out) * rotZ(-.045f * in);
         o.push_back({&part[P_CARD], M, {}, 1, false}); for (int k = 0; k < 8; k++) if (punch >> (7 - k) & 1) o.push_back({&part[P_HOLE], M * translate({(266 + k % 4 * 100 - 416) * .48f / 832, (407 - (376 + k / 4 * 72)) * .48f / 832, 0}), {}, 1, false});
     }
-    if (e == E77 && !s.done) { const int on = annun(); for (int k = 0; k < 28; k++) if (on >> k & 1) o.push_back({&lampOf[k], mat4(), {.2f, 0, 0, 0}, .82f + .18f * std::sin(time * (3.1f + k % 5) + k), false}); }
 }
 // Perfurar: os furos batem um a um, o cartão corre para a fenda e sai.
 float Game::punchCut() const { return .40f + .14f * __builtin_popcount(punch); }
@@ -89,29 +88,6 @@ void Game::punchStep(float d) {
     const float o = punchT, c = punchCut(); punchT += d; auto at = [&](float t) { return o < t && punchT >= t; }; for (int j = 0; j < __builtin_popcount(punch); j++) if (at(.25f + j * .14f)) { A.play(S_STAMP, .55f, 1.45f); A.play(S_CLICK, .5f); } if (at(c)) A.play(S_RATCHET, .6f, 1.4f); if (at(c + .57f)) A.play(S_PAGE, .8f); if (punchT > c + 2.05f) punchDone();
 }
 void Game::punchDone() { s.card = 1 + punch; punch = 0; punchT = -1; facesDirty = true; A.play(S_PICK, .8f); notify("Cartão perfurado"); setMode(G_PLAY); changed(); }
-// Uma plaquinha acesa por alarme, na frente do painel apagado (Props::annunciator).
-void Game::makeLamps() {
-    const mat4 M = onWall({5.85f, 3.08f, -12.7f}, {-1, 0, 0}); for (int k = 0; k < 28; k++) { Props b; const float u0 = (2 + k % 7 * 72) / 512.f, v0 = (4 + k / 7 * 126) / 512.f, u1 = u0 + 72 / 512.f, v1 = v0 + 124 / 512.f; b.push(M); b.mat({1, .92f, .78f}, M_DECAL, .4f, 0, .62f, 0); b.decal({-.70f + .70f * (u0 + u1), .37f - .35f * (v0 + v1), .1222f}, {0, 0, 1}, {0, 1, 0}, 1.40f * (u1 - u0), .70f * (v1 - v0), T_ANNUN, {u0, v0}, {u1, v1}); b.pop(); lampOf[k].upload(b); }
-}
-// Quais das 28 lâmpadas estão acesas em 1977. Onze estão ligadas em alguma coisa; as outras o Zeca pôs para completar a fileira.
-int Game::annun() const {
-    int m = 1 << 0 | 1 << 11 | 1 << 16 | 1 << 17 | 1 << 20 | 1 << 27; auto on = [&](int k, bool v) { if (v) m |= 1 << k; };
-    on(1, !s.vacuum()); on(5, !s.shield); on(6, !s.coreOpen); on(12, s.cell != CELL_CORE); on(13, s.crystal != 2); on(18, !s.relay); on(22, s.alarm & 1); on(23, s.alarm & 1); on(24, s.alarm & 1); on(25, s.alarm & 2); on(26, s.alarm & 4); return m;
-}
-// O botão vermelho das mesas. Só faz alguma coisa se alguém ligou o fio dele em 1957.
-void Game::pressButton() {
-    A.play(S_CLICK); shake = std::max(shake, .12f); if (s.done) { say("", "Clique. Desta vez, silêncio."); return; }
-    if (!s.relay) { A.play(S_KEY, .6f, .7f); say("", "Clique. Nada."); return; }
-    if (s.relay != 3) { static const Sfx SND[6] = {S_BUZZ, S_BUBBLE, S_N, S_BELL, S_SPARK, S_WATER}; A.play(SND[s.relay - 1], .7f); say("", SCRAM[s.relay - 1]); return; }
-    A.play(S_HEAVY); if (!s.ready()) { shake = .9f; A.play(S_HUM, .7f, .7f); say("", "Os anéis freiam, tremem como quem vai parar e escapam de novo."); return; }
-    const bool ring = s.ring0 == RING_SOL[0] && s.ring1 == RING_SOL[1] && s.ring2 == RING_SOL[2], hour = s.clockM == ZERO_MIN, order = s.levers == LEVER_SOL; s.levers = 0; s.alarm = (ring ? 0 : 1) | (hour ? 0 : 2) | (order ? 0 : 4);
-    if (!s.alarm) { s.rings = 1; s.done = 1; endT = 0; A.play(S_WIN); A.play(S_BOOM); A.play(S_WARP); raised = false; changed(); return; }
-    shake = 1.6f; A.play(S_BOOM); A.play(S_BUZZ, .6f); say("", "Os anéis param. Um segundo inteiro. Depois um tranco, e tudo volta a girar. No console, as quatro alavancas sobem sozinhas."); changed();
-}
-void Game::turnKnob(int k, int d) { for (int j : {k, (k + 1) % 3}) s.ring(j) = (s.ring(j) + d + 12) % 12; A.play(S_RING, .5f); A.play(S_ROTATE, .4f); }  // cada botão arrasta também o anel seguinte
-void Game::pullLever(int k) {
-    if (!leverDown(s.levers, k)) { s.levers = s.levers * 10 + k + 1; A.play(S_LEVER, .8f); shake = std::max(shake, .2f); return; } int o = 0, p = 1; for (int v = s.levers; v; v /= 10) if (v % 10 != k + 1) { o += v % 10 * p; p *= 10; } s.levers = o; A.play(S_LEVER, .6f, 1.2f);
-}
 
 // ---- Painéis (832 x 624) ----
 static void fuseIcon(Draw2D& d, float x, float y, int amp, bool on) {  // cartucho de vidro com pontas de latão
@@ -140,15 +116,6 @@ bool Game::drawNewStation(int st, bool live) {
     }
     return false;
 }
-void Game::drawConsole(bool live) {
-    Draw2D& d = d1; const int cur = live ? cursor : -1; board(d, {.17f, .13f, .115f}); const char* nm[3] = {"ALFA", "BETA", "GAMA"}; const float cx = 226, cy = 262;
-    d.dot(cx, cy, 206, BR2); d.dot(cx, cy, 198, PAP); for (int h = 0; h < 60; h++) { const float a = h * PI / 30, r = h % 5 ? 191.f : 185.f; d.line(cx + std::sin(a) * r, cy - std::cos(a) * r, cx + std::sin(a) * 196, cy - std::cos(a) * 196, h % 5 ? 2 : 4, IK2); } for (int h = 0; h < 12; h++) { const float a = h * PI / 6; d.text(cx + std::sin(a) * 169, cy - std::cos(a) * 169 - 18, 25, num(h ? h : 12), IK, 1, 1, true); }
-    for (int k = 0; k < 3; k++) { const float r = 58 + k * 43.f, a = s.ring(k) * PI / 6; const bool on = k == cur; d.circle(cx, cy, r, on ? 8 : 4, RINGC[k], on ? 1 : .75f, 72); const vec2 p{cx + std::sin(a) * r, cy - std::cos(a) * r}; d.dot(p.x, p.y, on ? 20 : 16, IK); d.dot(p.x, p.y, on ? 17 : 13, RINGC[k]); if (on) d.dot(p.x, p.y, 7, PAP); } d.dot(cx, cy, 20, BR2); d.dot(cx, cy, 15 + (live ? 2 * std::sin(time * 6) : 0), EN_RED);
-    for (int k = 0; k < 3; k++) { const float x = 516 + k * 116.f, y = 112, a = s.ring(k) * PI / 6; if (k == cur) d.dot(x, y, 53, SEL); d.dot(x, y, 46, BR2); d.dot(x, y, 42, BAK); d.dot(x, y, 30, RINGC[k]); d.line(x, y, x + std::sin(a) * 38, y - std::cos(a) * 38, 7, PAP); d.text(x, y + 54, 24, nm[k], PAP, 1); }
-    d.text(632, 208, 20, "HORA ZERO (oficial)", PAP, 1); if (cur == 3) d.rect(498, 234, 766, 324, SEL); d.rect(506, 242, 758, 316, BR2); const std::string t = "23" + num(s.clockM, 2); for (int i = 0; i < 4; i++) { const float x = 514 + i * 58.f + (i > 1 ? 16 : 0); d.rect(x, 248, x + 52, 310, BAK); d.text(x + 26, 242, 54, std::string(1, t[i]), PAP, 1, 1, true); d.rect(x, 277.5f, x + 52, 280.5f, {0, 0, 0}, .6f); } d.text(632, 250, 38, "h", PAP, 1);
-    for (int k = 0; k < 4; k++) { const float x = 500 + k * 88.f; const bool dn = leverDown(s.levers, k), on = cur == 4 + k; if (on) d.rect(x - 38, 344, x + 38, 566, SEL); d.rect(x - 32, 350, x + 32, 560, {.24f, .19f, .16f}); d.dot(x, 370, 11, BR2); d.dot(x, 370, 8, {.30f, .95f, .40f}); d.dot(x - 2, 367, 3, {.85f, 1, .85f}); d.rect(x - 7, 392, x + 7, 526, BAK); const float y = dn ? 508.f : 408.f; d.line(x, 459, x, y, 11, BR); d.dot(x, y, 19, BR2); d.dot(x, y, 16, EN_RED); d.dot(x - 5, y - 5, 5, {1, .60f, .50f}); d.text(x, 531, 18, LEVER[k], PAP, 1); }
-}
-
 // Requisição de material: três campos para escolher, o visto que se tem ou não, e o tubo.
 void Game::drawForm(bool live) {
     Draw2D& d = d1; const int cur = live ? cursor : -1; const vec3 BL{.12f, .18f, .42f}; d.rect(0, 0, 832, 624, PAP); d.frame(16, 16, 816, 608, 3, IK); d.text(44, 28, 36, "REQUISIÇÃO DE MATERIAL", IK, 0, 1, true); d.text(788, 36, 24, "nº 0412", EN_RED, 2); d.rect(16, 86, 816, 89, IK); d.text(44, 100, 23, "Uma via. Vai pelo tubo. A resposta fica no escaninho da recepção,", IK2); d.text(44, 130, 23, "quando houver resposta.", IK2);
@@ -175,10 +142,7 @@ void Game::drawPunch(bool live) {
 bool Game::newStationKey(SDL_Scancode k) {
     const bool up = k == SDL_SCANCODE_UP || k == SDL_SCANCODE_W, dn = k == SDL_SCANCODE_DOWN || k == SDL_SCANCODE_S, lf = k == SDL_SCANCODE_LEFT || k == SDL_SCANCODE_A, rt = k == SDL_SCANCODE_RIGHT || k == SDL_SCANCODE_D, ok = k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_KP_ENTER || k == SDL_SCANCODE_SPACE || k == SDL_SCANCODE_E;
     auto msg = [&](const std::string& m, float t = 3.4f) { stMsg = m; stMsgT = t; };
-    if (station == ST_CONSOLE) {
-        if (up) cursor = (cursor + 7) % 8; if (dn) cursor = (cursor + 1) % 8; if (up || dn) A.play(S_KEY, .7f); if (s.done) return true;
-        if (lf || rt) { const int q = rt ? 1 : -1; if (cursor < 3) turnKnob(cursor, q); else if (cursor == 3) { s.clockM = (s.clockM + q + 60) % 60; A.play(S_DIAL, .7f); } else { cursor = 4 + (cursor - 4 + q + 4) % 4; A.play(S_KEY, .7f); } } if (ok) { if (cursor >= 4) pullLever(cursor - 4); else { cursor++; A.play(S_KEY); } } return true;
-    }
+    if (station == ST_CONSOLE) { consoleKey(up, dn, lf, rt, ok); return true; }
     if (station == ST_RELAY) {
         const int o = cursor; if (lf || up) cursor = (cursor + 5) % 6; if (rt || dn) cursor = (cursor + 1) % 6; if (o != cursor) A.play(S_KEY, .7f); if (!ok) return true;
         if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; A.play(S_CLINK); msg("Solto"); } else if (!s.wire && !s.relay) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;

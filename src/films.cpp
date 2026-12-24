@@ -28,10 +28,9 @@ static const Film FILMS[FM_N + 1] = {
     {"Filme de treinamento nº 3 (1957)", E77, 1, {
         {SH_CARTAZ, {}, {}, {}, {}, 1, 3.6f, "TREINAMENTO Nº 3", "A partida"},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 4.4f, "ANTES DE COMEÇAR", "Lave as mãos. Tire o relógio do pulso."},
-        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.4f, "LOCUTOR", "O operador levanta a primeira alavanca e espera o ronco. O ronco é normal.", 2},
-        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.8f, "LOCUTOR", "A segunda. Acende-se a lâmpada verde: a ordem foi enviada. O operador, contente, não pergunta mais nada.", 0},
-        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.0f, "LOCUTOR", "A terceira. Os anéis deixam o repouso, um de cada vez.", 3},
-        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.0f, "LOCUTOR", "E, por último, a quarta. A partir de agora não convém olhar para o núcleo.", 1},
+        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.4f, "LOCUTOR", "O operador levanta a primeira alavanca e espera o ronco. O ronco é normal.", 0},
+        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.8f, "LOCUTOR", "A segunda. Acende-se a lâmpada verde: a ordem foi enviada. O operador, contente, não pergunta mais nada.", 1},
+        {SH_ALAVANCA, {}, {}, {}, {}, 1, 6.6f, "LOCUTOR", "E a última. Os anéis já deixaram o repouso, um de cada vez. A partir de agora não convém olhar para o núcleo.", 2},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 4.4f, "E PARA DESLIGAR?", "Consulte o manual. A verba deste filme acabou aqui."},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 2.8f, "FIM", "A Estação Aurora agradece a atenção"}}},
     {"Memória do V.A.L.D.I.R., 16/05/1977", E77, 2, {
@@ -84,9 +83,9 @@ void Game::filmFx(FrameFx& fx) const {
 }
 // Mesa de alavancas do filme de treinamento: k é a que sobe agora; as de planos anteriores já estão em cima.
 static void leverBoard(Draw2D& d, float cx, const Film& f, int shot, float t, float amb) {
-    d.rect(cx - 560, 190, cx + 560, 800, vec3{.20f, .20f, .19f} * amb); d.frame(cx - 560, 190, cx + 560, 800, 8, vec3{.62f, .61f, .57f} * amb); for (int k = 0; k < 4; k++) {
-        const float x = cx + (k - 1.5f) * 260; float up = 0; for (int i = 0; i <= shot; i++) if (f.s[i].kind == SH_ALAVANCA && f.s[i].n == k) up = i < shot ? 1.f : sat((t - .9f) / .8f); up = up * up * (3 - 2 * up); d.rect(x - 92, 240, x + 92, 760, vec3{.30f, .30f, .28f} * amb); d.rect(x - 13, 360, x + 13, 660, vec3{.05f, .05f, .05f} * amb);
-        d.dot(x, 300, 26, vec3{.10f, .10f, .10f} * amb); d.dot(x, 300, 20, up > .98f ? vec3{1, 1, .95f} * amb : vec3{.24f, .24f, .22f} * amb); const float y = mixf(630, 390, up); d.line(x, 510, x, y, 22, vec3{.72f, .71f, .66f} * amb); d.dot(x, y, 38, vec3{.08f, .08f, .08f} * amb); d.dot(x, y, 33, vec3{.56f, .55f, .52f} * amb); d.dot(x - 10, y - 10, 9, vec3{.95f, .95f, .90f} * amb); d.rect(x - 86, 690, x + 86, 742, vec3{.90f, .88f, .80f} * amb); d.text(x, 688, 38, LEVER[k], vec3{.06f, .06f, .06f} * amb, 1, 1, true);
+    d.rect(cx - 560, 190, cx + 560, 800, vec3{.20f, .20f, .19f} * amb); d.frame(cx - 560, 190, cx + 560, 800, 8, vec3{.62f, .61f, .57f} * amb); for (int k = 0; k < 3; k++) {
+        const float x = cx + (k - 1) * 330.f; float up = 0; for (int i = 0; i <= shot; i++) if (f.s[i].kind == SH_ALAVANCA && f.s[i].n == k) up = i < shot ? 1.f : sat((t - .9f) / .8f); up = up * up * (3 - 2 * up); d.rect(x - 92, 240, x + 92, 760, vec3{.30f, .30f, .28f} * amb); d.rect(x - 13, 360, x + 13, 660, vec3{.05f, .05f, .05f} * amb);
+        d.dot(x, 300, 26, vec3{.10f, .10f, .10f} * amb); d.dot(x, 300, 20, up > .98f ? vec3{1, 1, .95f} * amb : vec3{.24f, .24f, .22f} * amb); const float y = mixf(630, 390, up); d.line(x, 510, x, y, 22, vec3{.72f, .71f, .66f} * amb); d.dot(x, y, 38, vec3{.08f, .08f, .08f} * amb); d.dot(x, y, 33, vec3{.56f, .55f, .52f} * amb); d.dot(x - 10, y - 10, 9, vec3{.95f, .95f, .90f} * amb); d.rect(x - 86, 690, x + 86, 742, vec3{.90f, .88f, .80f} * amb); d.text(x, 688, 38, RINGN[k], vec3{.06f, .06f, .06f} * amb, 1, 1, true);
     }
 }
 void Game::drawFilm() {

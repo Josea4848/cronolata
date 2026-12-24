@@ -13,7 +13,5 @@ std::vector<std::pair<int, Canvas>> makePictures();  // camada e desenho dos qua
 void paintPortrait(Canvas& c); void paintPhoto(Canvas& c, int k);  // quadros com gente (portraits.cpp)
 // Posições corretas dos três anéis do Cronotron, em horas de relógio (alfa, beta, gama).
 constexpr int RING_SOL[3] = {10, 5, 9};
-constexpr int RING_SPLICE[3] = {4, 2, 8};  // a emenda parafusada de cada anel, em horas a partir da marca luminosa
-constexpr int ZERO_MIN = 52, LEVER_SOL = 2413;  // 23h52, hora oficial; campo, fase, vácuo, bombas
 constexpr int LAB_CODE = 4719;
 constexpr int SAFE_CODE[3] = {17, 42, 8};

@@ -1,6 +1,6 @@
 # Solução completa (conta tudo)
 
-A ordem é livre: cada passo só exige o que está em **precisa de**. O painel de alarmes da sala do Cronotron, em 1977, mostra o que ainda falta: cada lâmpada apagada é um problema resolvido. Seis lâmpadas não estão ligadas em nada e nunca apagam: TEMP. ALTA, HOJE, RUÍDO, CAFÉ FRIO, FUMAÇA e CORRA.
+A ordem é livre: cada passo só exige o que está em **precisa de**. O painel grande da sala do Cronotron, em 1977, desenha o circuito da parada: CÉLULA, CRISTAL, VÁCUO, ANÉIS PARADOS, FREIO e BOTÃO. O que está inteiro acende; o que falta fica apagado.
 
 ## Entrar nas épocas
 
@@ -13,7 +13,7 @@ A ordem é livre: cada passo só exige o que está em **precisa de**. O painel d
 
 5. **Célula nova.** Ligue o quadro de força da oficina em 1957 para soltar a trava. A célula não atravessa o salto: deixe na cápsula do tempo, que é de chumbo, em 1957, pegue em 1977 e encaixe no núcleo.
 6. **Porta blindada (1977).** Só abre por dentro. Entre na sala em 1957, salte para 1977 e puxe a alavanca.
-7. **Fio solto.** O botão vermelho nunca foi ligado. Em 1957, pegue o fio no gaveteiro da oficina e ligue o botão ao borne **verde** (freio dos anéis) nos bastidores da sala do Cronotron. A tabela de cores está na oficina, em 1957. Os outros bornes acionam outra coisa.
+7. **Fio solto.** O botão vermelho nunca foi ligado. Em 1957, pegue o fio no gaveteiro da oficina e ligue o botão ao borne **verde** (freio dos anéis) nos bastidores da sala do Cronotron. A tabela de cores está na oficina, em 1957. Os outros bornes acionam outra coisa. O cabo verde que desce do freio até os bastidores mostra o mesmo. Sem o fio, o botão só faz clique.
 8. **Vácuo.** Nos três manômetros da parede oeste, em 1977, um ponteiro está no vermelho. Gire **só o volante de baixo dele, o C**. O ponteiro sobe e volta: a junta de borracha da bomba C virou farelo, e a plaqueta está comida de ferrugem. São três partes:
    - **Qual junta.** Em 1957 a plaqueta ainda se lê: **J-14**. A lista do Zeca conta que a J-12, das outras duas bombas, "dança dentro".
    - **Requisição (1957).** No guichê ao lado do tubo, na recepção: Junta J-14, entregar na **Oficina**, carimbo **APROVADO**, com o **visto do diretor**. O visto está na mesa do Dr. Ferraz em 1957: ele assina a pilha em branco na segunda-feira (precisa ter entrado na diretoria, passo 10). Não há limite de pedidos.
@@ -29,15 +29,15 @@ A ordem é livre: cada passo só exige o que está em **precisa de**. O painel d
 
 ## A parada
 
-No console, em 1977. Nada aqui diz se está certo antes de o botão vermelho ser apertado.
+Na sala do Cronotron, em 1977. No console, as setas só escolhem o controle; quem aciona é o ENTER, o clique ou o botão A. Errar não desfaz nada. A única coisa que solta os anéis é mexer de novo no volante C, porque sem vácuo o freio perde a força.
 
-13. **Anéis.** Em 1957 a máquina está montada, com os três anéis no repouso, presos pelas travas, e ainda sem a marca luminosa das horas. O que se vê é a **emenda** de cada um, uma luva vermelha parafusada. Em 1977 as emendas são as mesmas: gire os anéis até elas ficarem onde estavam em 1957 (vistas de frente, ALFA às 2 h, BETA às 7 h, GAMA às 5 h). As marcas luminosas param em **ALFA 10 h, BETA 5 h, GAMA 9 h**. A planta no cavalete mostra o mesmo desenho, mas é uma *vista posterior*: está espelhada.
-    Os botões estão acoplados: ALFA leva BETA, BETA leva GAMA, GAMA leva ALFA. Partindo do meio-dia, sempre para a direita: ALFA 3 vezes, BETA 2, GAMA 7.
-14. **Hora do pulso.** O manual pede hora oficial. Os relógios da casa pararam às 23h47, mas todos eram acertados pelo pêndulo da diretoria, e o pêndulo atrasa. Quanto: em 1957 o rádio da recepção pega a Rádio Relógio, e a hora certa do Observatório está sempre **cinco minutos** na frente do relógio da parede. Na memória que o V.A.L.D.I.R. mostra em 2240, na segunda conversa, a diferença entre o relógio dele e o da parede é a mesma. São **23h52**.
-15. **Alavancas.** O filme de treinamento nº 3 (projetor do laboratório, 1977) mostra a partida: BOMBAS, VÁCUO, FASE, CAMPO. O manual diz que a parada é a partida de trás para a frente: **CAMPO, FASE, VÁCUO, BOMBAS**.
-16. **Botão vermelho.** Em qualquer uma das duas mesas de operação. O console só prepara; quem executa é o botão.
+13. **Frear.** Precisa de célula, cristal e vácuo; sem eles os braços do freio saem moles e voltam. Há uma alavanca por anel. O braço de ALFA, o anel de dentro, atravessa os outros dois, e o que ainda estiver girando bate nele. A ordem é de fora para dentro: **GAMA, BETA, ALFA**. O filme de treinamento nº 3 (projetor do laboratório, 1977) mostra a partida, ALFA, BETA, GAMA, e o manual diz que a parada é a partida de trás para a frente.
+14. **O engano.** Com os três parados o painel acende inteiro, mas o botão segura um segundo e a máquina recusa. O manual avisa: "Parado não é repouso". Cada anel parou em uma posição qualquer, e as doze cintas são iguais.
+15. **O risco (1957).** Em 1957 os anéis estão no repouso, presos pelas travas. Na lista do Zeca falta pintar uma marca neles, e as latas de tinta estão abertas no chão, à esquerda da máquina. Pegue o pincel, fique de frente para os anéis e passe a tinta: um risco só, da base até o anel de dentro.
+16. **Juntar o risco (1977).** A tinta continua lá, quebrada em quatro. No console, gire cada anel com os dois botões de seta curva até o risco ficar inteiro outra vez. O repouso é ALFA às 10 h, BETA às 5 h e GAMA às 9 h, mas isso só está no código: no jogo, quem mostra é o risco.
+17. **Botão vermelho.** Em qualquer uma das duas mesas de operação, com o fio do passo 7 no lugar.
 
-Se falhar com tudo encaixado, as alavancas voltam e o painel de alarmes mostra o que estava errado: ANEL (os três juntos), DERIVA (hora) ou ECO (ordem das alavancas).
+O jeito da falha diz o que falta: braço mole é energia, pancada é ordem, recusa depois de um segundo é posição, e clique sem mais nada é o fio.
 
 ## O fim
 

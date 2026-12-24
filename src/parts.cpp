@@ -3,12 +3,10 @@
 #include "props.hpp"
 #include "textures.hpp"
 
-// Um anel do Cronotron, deitado no plano xy e sem a marca da hora: é o que se vê em 1957. Com a marca acesa, é a peça P_RING.
+// Um anel do Cronotron, deitado no plano xy. As doze cintas são iguais de propósito: nada nele diz em que posição está. Com as lentes acesas, é a peça P_RING.
 void Props::ringBody(int k) {
     const vec3 c[3] = {{.86f, .62f, .26f}, {.80f, .42f, .24f}, {.66f, .68f, .68f}}; const float R = 1.35f + k * .50f; mat(c[k], M_BRASS, .22f, 1, 0, .3f); torus({0, 0, 0}, {0, 0, 1}, R, .10f, 72, 14); mat({.20f, .20f, .20f}, M_METAL, .35f, 1);
     for (int i = 0; i < 12; i++) { push(rotZ(-i * PI / 6) * translate({0, R, 0})); rbox({0, 0, 0}, {.11f, .26f, .24f}, .03f, 2); pop(); }
-    // Emenda onde o anel foi fechado: luva pintada de zarcão, dois aros e parafusos dos dois lados. É a única coisa que distingue uma posição da outra
-    push(rotZ(-RING_SPLICE[k] * PI / 6) * translate({0, R, 0})); mat({.60f, .17f, .08f}, M_PAINTMETAL, .5f, 0, 0, .7f); rbox({0, 0, 0}, {.40f, .31f, .29f}, .025f, 2); mat({.16f, .16f, .16f}, M_METAL, .4f, 1); for (int s = -1; s <= 1; s += 2) { rbox({s * .165f, 0, 0}, {.045f, .345f, .325f}, .012f, 2); for (int q = -1; q <= 1; q += 2) for (int x = -1; x <= 1; x += 2) cyl({x * .075f, q * .085f, s * .143f}, {x * .075f, q * .085f, s * .165f}, .026f, .024f, 6); } pop();
 }
 using namespace pal;
 
@@ -80,6 +78,7 @@ MeshB buildPart(Part p) {
     case P_CARD: {  // cartão da perfuradora, no mesmo tamanho e lugar em que aparece desenhado no painel (Game::drawPunch)
         const float q = .48f / 832; auto r = [&](float x0, float y0, float x1, float y1, float t) { b.box({((x0 + x1) / 2 - 416) * q, (407 - (y0 + y1) / 2) * q, 0}, {(x1 - x0) * q, (y1 - y0) * q, t}, 0); }; b.mat({.93f, .86f, .66f}, M_PAINT, .85f, 0, .10f); r(150, 318, 712, 496, .0010f); r(120, 348, 150, 496, .0010f); for (int i = 0; i < 10; i++) r(150 - (i + 1) * 3, 318 + i * 3, 150, 321 + i * 3, .0010f);
         b.mat({.67f, .62f, .48f}, M_PAINT, .85f); for (int k = 0; k < 8; k++) { const float x = 266 + k % 4 * 100, y = 376 + k / 4 * 72; r(x - 13, y - 24, x + 13, y - 22, .0014f); r(x - 13, y + 22, x + 13, y + 24, .0014f); r(x - 13, y - 22, x - 11, y + 22, .0014f); r(x + 11, y - 22, x + 13, y + 22, .0014f); } break; }
+    case P_SHOE: b.brakeShoe(); break; case P_ROD: b.brakeRod(); break; case P_RISCO: b.paintStroke(.11f, .24f); break; case P_RISCOB: b.paintBase(); break; case P_BRUSH: b.paintBrush(); break;
     case P_HOLE: b.mat({.012f, .014f, .014f}, M_PAINT, 1); b.box({0, 0, 0}, {26 * .48f / 832, 48 * .48f / 832, .0018f}, 0); break;
     case P_HANGER:  // ferragem da porta de correr: tiras e roldanas que andam em cima do trilho; -z é o lado da sala
         for (int k = -1; k <= 1; k += 2) { b.steel(); b.box({k * .72f, 2.59f, -.043f}, {.055f, .46f, .010f}, .002f); for (float y : {2.42f, 2.53f}) b.cyl({k * .72f, y, -.048f}, {k * .72f, y, -.060f}, .013f, .012f, 6); b.mat({.16f, .16f, .17f}, M_PAINTMETAL, .4f); b.cyl({k * .72f, 2.785f, -.036f}, {k * .72f, 2.785f, .020f}, .055f, .055f, 22); b.chrome(); b.cyl({k * .72f, 2.785f, -.050f}, {k * .72f, 2.785f, .026f}, .014f, .014f, 10); } break;
@@ -87,7 +86,7 @@ MeshB buildPart(Part p) {
         b.mat({.44f, .46f, .45f}, M_PAINTMETAL, .42f); b.box({0, 1.68f, 0}, {3.74f, 3.36f, .26f}, .02f); b.mat({.50f, .52f, .50f}, M_PAINTMETAL, .4f); b.rbox({0, 1.6f, -.13f}, {2.9f, 2.6f, .14f}, .05f, 3); b.chrome(); b.torus({0, 1.6f, -.26f}, {0, 0, 1}, .42f, .035f, 40, 10); for (int k = 0; k < 5; k++) { float a = k * 2 * PI / 5 + .3f; b.cyl({0, 1.6f, -.24f}, {std::cos(a) * .42f, 1.6f + std::sin(a) * .42f, -.26f}, .02f, .02f, 8); } b.sphere({0, 1.6f, -.24f}, {.10f, .10f, .07f}, 18); b.steel(); for (int x = -1; x <= 1; x += 2) for (int y = 0; y < 4; y++) b.sphere({x * 1.60f, .4f + y * .8f, -.13f}, {.045f, .045f, .03f}, 10);
         b.mat({.16f, .17f, .17f}, M_PAINT, .7f); for (int x = -1; x <= 1; x++) b.box({x * .56f, 1.68f, .130f}, {.012f, 3.30f, .003f}, 0); for (float y : {1.02f, 2.08f}) b.box({0, y, .130f}, {3.36f, .012f, .003f}, 0);
         for (int s = -1; s <= 1; s += 2) { b.mat(mustard, M_PAINTMETAL, .45f); for (int i = -1; i <= 1; i += 2) b.box({i * 1.2f, 1.6f, s > 0 ? .131f : -.21f}, {.16f, 2.5f, s > 0 ? .004f : .06f}, s > 0 ? 0 : .015f); b.mat({1, 1, 1}, M_DECAL, .5f, 0, 0, .5f); const float z = s > 0 ? .1345f : -.206f; b.decal({0, 2.55f, z}, {0, 0, (float)s}, {0, 1, 0}, .55f, .55f, T_RAD); b.decal({0, .55f, z}, {0, 0, (float)s}, {0, 1, 0}, 2.1f, .30f, T_STRIPES, {0, .4f}, {1, .54f}); } break;
-    case P_RING0: case P_RING1: case P_RING2: { int k = p - P_RING0; float R = 1.35f + k * .50f; vec3 e[3] = {{1, .70f, .25f}, {.35f, 1, .85f}, {1, .35f, .55f}}; b.ringBody(k); b.mat(e[k], M_PAINT, .3f, 0, 9.f, 0); b.push(translate({0, R, 0})); std::vector<vec3> t{{-.15f, -.12f, .13f}, {.15f, -.12f, .13f}, {0, .26f, .13f}}; b.quad(t[0], t[1], t[2], t[2]); b.rbox({0, .02f, .10f}, {.16f, .16f, .08f}, .03f, 2); b.pop(); break; }
+    case P_RING0: case P_RING1: case P_RING2: { int k = p - P_RING0; float R = 1.35f + k * .50f; vec3 e[3] = {{1, .70f, .25f}, {.35f, 1, .85f}, {1, .35f, .55f}}; b.ringBody(k); for (int i = 0; i < 12; i++) { b.push(rotZ(-(i + .5f) * PI / 6) * translate({0, R, 0})); b.mat({.10f, .10f, .10f}, M_METAL, .4f, 1); b.cyl({0, 0, .07f}, {0, 0, .106f}, .056f, .056f, 18); b.mat(e[k], M_PAINT, .3f, 0, 7.f, 0); b.sphere({0, 0, .104f}, {.042f, .042f, .020f}, 12); b.pop(); } break; }
     case P_ORB: b.mat({1, 1, 1}, M_CRYSTAL, .3f, 0, 16.f, 0); b.sphere({0, 0, 0}, {.62f, .62f, .62f}, 40); break;
     case P_VBODY: valdirBody(b); break;
     case P_VHEAD: valdirHead(b); break;

@@ -136,8 +136,8 @@ void Build::dressLab() {
 void Build::dressCore() {
     const auto redButton = [&](vec3 p, vec3 z) { if (n77) act(A_SCRAM, 0, p, z, "Apertar botão vermelho"); else gag(G_SCRAM, p, z, "Apertar botão vermelho"); };
     const float em = nice ? 1.f : n77 ? 1.3f : 0, R = PI / 2; g = Rng(9300 + e);
-    // Leste: bastidores e painel de alarmes; oeste: parede de manômetros
-    { const vec3 p{5.12f, 0, -12.7f}; relayRack(p, -R, 3, em, ruin); solid(p, R, {1.82f, 2.1f, .54f}); gag(G_RELES, p + vec3{-.2f, 1.1f, 0}, {.4f, 1.8f, 1.8f}, "Examinar bastidores"); if (stands(1, 6, -13.5f, -11.9f, 3.2f, 8, .5f)) { annunciator({5.85f, 3.08f, -12.7f}, O, n77 || nice ? .25f : 0); gag(G_ANUN, {5.72f, 3.08f, -12.7f}, {.3f, .9f, 1.5f}, "Ler painel de alarmes"); } }
+    // Leste: bastidores; oeste: parede de manômetros
+    { const vec3 p{5.12f, 0, -12.7f}; relayRack(p, -R, 3, em, ruin); solid(p, R, {1.82f, 2.1f, .54f}); gag(G_RELES, p + vec3{-.2f, 1.1f, 0}, {.4f, 1.8f, 1.8f}, "Examinar bastidores"); }
     if (stands(1, -6, -16.4f, -13.4f, 3.8f, 8, .5f)) { gaugeWall({-5.85f, 2.72f, -14.9f}, L, 2.96f, 1.48f, em * .4f); gag(G_MANO, {-5.75f, 2.72f, -14.9f}, {.3f, 1.5f, 3.0f}, "Ler manômetros"); }
     // Mesas de operação: chegaram depois de 1957
     if (!n57) { const vec3 a{-4.25f, 0, -6.95f}, c{4.2f, 0, -7.0f}; controlDesk(a, .30f, em, ruin); solid(a, 0, {1.66f, .85f, .86f}); solid(a + vec3{-.06f, 0, -.22f}, 0, {1.6f, 1.12f, .3f}); redButton(a + vec3{.42f, 1.0f, -.15f}, {.55f, .4f, .5f}); if (!n89) { controlDesk(c, -.30f, em, ruin); solid(c, 0, {1.66f, .85f, .86f}); solid(c + vec3{.06f, 0, -.22f}, 0, {1.6f, 1.12f, .3f}); redButton(c + vec3{.7f, 1.0f, -.05f}, {.4f, .4f, .5f}); } for (int k = -1; k <= 1; k += 2) if (!(n89 && k > 0)) { chair({k * 4.1f, 0, -6.05f}, PI - k * .30f, k < 0 ? red : teal, ruin || (n77 && k > 0)); } }

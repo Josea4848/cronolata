@@ -161,7 +161,7 @@ conferir modo 8
 botao B
 conferir modo 2
 # Arquivo da Lata, filme e mesa de comando
-estado device 1 cart77 2 notes 3 tapes 1 films 1 labOpen 1 ofiOpen 1
+estado device 1 cart77 2 notes 3 tapes 1 films 1 labOpen 1 ofiOpen 1 cell 4 crystal 2 valves 4 junta 5
 camera 1957 0 1.62 2 0 0
 erguer 2
 botao BAIXO BAIXO
@@ -186,11 +186,12 @@ olhar 0 1 -7.6
 botao X
 esperar 1
 conferir modo 6
-botao DIR BAIXO BAIXO BAIXO DIR BAIXO A
-conferir ring0 1
-conferir ring1 1
-conferir clockM 48
-conferir levers 1
+botao DIR DIR BAIXO CIMA ESQ DIR
+conferir cursor 2
+conferir stops 0
+botao A
+esperar 3
+conferir stops 1
 botao B
 conferir modo 2
 # Livro de plantas: LB, RB e o direcional viram a página; B fecha

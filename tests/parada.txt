@@ -1,0 +1,116 @@
+# A parada do Cronotron: a navegação do console e cada erro possível
+novo
+estado device 1 coreOpen 1 labOpen 1 ofiOpen 1 dirOpen 1 jumps 9
+# Sem energia, o braço sai mole e a alavanca volta
+camera 1977 0 1.62 -6.3 0 0
+olhar 0 1 -7.6
+usar Console
+esperar 1
+conferir cursor 0
+conferir luzes 2
+alavancas 3
+conferir stops 0
+estado cell 4 crystal 2 valves 4 junta 5
+conferir luzes 8
+# As setas passam por todos os controles e não mudam valor nenhum
+tecla Right
+conferir cursor 0
+tecla Right
+conferir cursor 1
+tecla Right
+conferir cursor 2
+tecla Right
+conferir cursor 0
+tecla Left
+conferir cursor 2
+tecla Down
+conferir cursor 7
+tecla Right
+conferir cursor 8
+tecla Right
+conferir cursor 3
+tecla Left Left Left
+conferir cursor 6
+tecla Up
+conferir cursor 1
+tecla W A S D W D
+conferir alavanca 0
+conferir stops 0
+conferir ring0 2
+conferir ring1 8
+conferir ring2 3
+# Girar um anel solto não faz nada
+tecla Down Return
+conferir ring0 2
+conferir ring1 8
+conferir ring2 3
+# Fora de ordem, o braço bate no primeiro anel que ainda gira, e só ele recua
+alavancas 2
+conferir stops 0
+alavancas 1
+conferir stops 0
+alavancas 3
+conferir stops 1
+alavancas 1
+conferir stops 1
+alavancas 3
+conferir stops 1
+alavancas 2 1
+conferir stops 3
+conferir luzes 12
+# Depois de parado, a seleção anda e o anel fica onde está
+estado ring0 1 ring1 1 ring2 1
+tecla Down Right Right Left Down Right Left Up
+conferir ring0 1
+conferir ring1 1
+conferir ring2 1
+aneis 10 5 9
+aneis 9 5 9
+tecla Escape
+# Sem o fio, o botão não faz nada; com ele, só o repouso dos três serve
+camera 1977 -3.9 1.62 -5.8 0 0
+olhar -3.65 0.95 -7.1
+usar Apertar bot
+esperar 2
+conferir done 0
+falas
+estado relay 3
+conferir luzes 13
+usar Apertar bot
+# Enquanto a máquina decide, não dá para saltar
+tecla 1
+conferir era 1
+esperar 2
+conferir done 0
+conferir stops 3
+conferir ring0 9
+falas
+# Fechar o vácuo solta os três de uma vez
+camera 1977 -4 1.62 -15.8 0 0
+olhar -5.68 0.88 -15.8
+usar Girar volante C
+conferir stops 0
+conferir luzes 6
+usar Girar volante C
+conferir stops 0
+falas
+# O pincel: pega, devolve, pega de novo, e a pincelada é uma só
+camera 1957 -3.4 1.62 -8.2 0 0
+olhar -4.6 0.15 -8.9
+usar Latas de tinta
+conferir pincel 1
+conferir bolsos 1
+usar Latas de tinta
+conferir pincel 0
+usar Latas de tinta
+camera 1957 0 1.62 -8.6 0 0
+olhar 0 1.2 -12.2
+rotulo Passar o pincel nos anéis
+usar Examinar
+conferir risco 1
+conferir bolsos 0
+rotulo Examinar
+camera 1957 -3.4 1.62 -8.2 0 0
+olhar -4.6 0.15 -8.9
+usar Latas de tinta
+conferir pincel 0

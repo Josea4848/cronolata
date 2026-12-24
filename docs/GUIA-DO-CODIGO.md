@@ -40,7 +40,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Persianas do saguão | `Build::blinds`, em `src/rooms.cpp` |
 | Catracas do Cronotron | lugar em `TRI_X` e `TRI_Z` (`src/toys.hpp`), que valem para o modelo, a colisão e o giro |
 | Madeira | `M_WOOD` nos móveis: só o veio, que acompanha o giro da peça (o ângulo vai em `Vtx::uv`). `M_PLANK` no piso: tábuas com fresta, pela posição no mundo. Desenhados em `src/shaders.hpp` |
-| Anéis do Cronotron | `Props::ringBody` (`src/parts.cpp`) faz o corpo de cada anel. Em 1957 ficam parados, travados e sem a marca das horas (`Build::core`): a marca só existe em `P_RING0` a `P_RING2`, para 1957 não entregar a posição certa |
+| Anéis do Cronotron | `Props::ringBody` (`src/parts.cpp`) faz o corpo de cada anel, com doze cintas iguais. Nada no anel diz qual é a posição certa: isso é o risco de tinta (`P_RISCO`, e `P_RISCOB` na base) que conta |
 | Concreto aparente | material `M_BOARD` (`src/mesh.hpp`), desenhado em `src/shaders.hpp`: tábuas da forma, manchas e, nas ruínas, ferragem à mostra |
 | O que se lê ao examinar um objeto | tabela `GAGS`, em `src/toys.cpp` |
 | Máquinas que ligam | `TOYS`, em `src/toys.hpp`, e `Game::useToy`, `toyStep`, `toyItems`, `toyLights` e `toyParticles`, em `src/toys.cpp` |
@@ -56,8 +56,10 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Porta da diretoria | eixo, altura e cor das dobradiças em `HINGE*` (`src/world.hpp`); a metade fixa está em `src/world.cpp` e a que gira é a peça `P_HINGE` |
 | Cofre | os discos ficam em `State::disco` e são salvos ao sair. Quem gira o terceiro vê uma mancha de ferrugem, deixada pelo ponteiro, no número certo (`ST_SAFE`, em `Game::drawStation`): sem ela, perderia a pista |
 | Regras dos puzzles | `Game::use`, em `src/game.cpp`, e `stationKey`, em `src/ui.cpp`; os do Cronotron em `src/puzzle.cpp` |
-| A parada final | valores certos em `RING_SOL`, `ZERO_MIN` e `LEVER_SOL` (`src/textures.hpp`); a conta está em `Game::pressButton` (`src/puzzle.cpp`) |
-| Lâmpadas do painel de alarmes | `Game::annun` (quais acendem) e `Game::makeLamps`, em `src/puzzle.cpp`; nomes em `T_ANNUN` |
+| A parada final | `src/rings.cpp`: `pullLever` (freio), `turnRing` (posição), `stepRings` (movimento e julgamento) e `pressButton`. A posição certa é `RING_SOL`, em `src/textures.hpp`. `State::stops` conta os anéis parados, de fora para dentro |
+| Mesa de comando | `ctl` (lugar de cada controle), `consoleKey`, `consoleHover` e `consoleBoard`, em `src/rings.cpp`. Seta só muda `cursor`; valor só muda em `ok` |
+| Freio, tinta e fiação | modelos em `src/brakes.cpp`: sapatas, hastes, risco, latas, painel grande, conduíte do botão e cabo verde |
+| Painel do circuito de parada | `Game::circuit` (o que acende), em `src/rings.cpp`; desenho em `Props::stopBoard` e `boardPiece` (`src/brakes.cpp`); placas em `T_ANNUN` |
 | Gaveteiro, bornes e fusíveis | `DRAWERS`, `BORNE`, `SCRAM` e `FUSE_A`, em `src/story.hpp`; telas em `Game::drawNewStation` |
 | Fitas de áudio | falas em `TAPES` (`src/story.hpp`), lugar em `TAPE_AT` (`src/archive.hpp`), tom de voz por personagem em `Game::say` |
 | Filmes | planos em `FILMS` (`src/films.cpp`), lugar em `FILM_AT` (`src/archive.hpp`), película em `uFilm` (`src/shaders.hpp`) |
@@ -75,7 +77,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 | Manual do V.A.L.D.I.R. | texto em `MANUAL_ROBO` (`src/story.hpp`), uma página por item, com a marcação explicada ali. A lista de tarefas sai de `TASK`. Tela em `Game::drawManual`; figuras `T_ROBO_FIG` e `T_ROBO_CAPA`; o livreto no chão é `Props::robotManual`. Todo papel com páginas entra em `Game::bookPages` |
 | Fim do jogo | caminho da câmera na tabela `SAIDA` (`src/films.cpp`): instante, posição e para onde olha. Objetivo na tela em `Game::goal`. Duração dos créditos em `CRED_T` (`src/game.hpp`) e texto em `Game::drawCredits` |
 | Relógios que andam e rádio de 1957 | `CLOCK_AT` em `src/archive.hpp`, `Game::clockMin` e `Game::turnDial` em `src/puzzle.cpp`. O atraso de cinco minutos vale em todo lugar: relógios, rádio e filme |
-| Emenda e repouso dos anéis | `RING_SPLICE` e `RING_SOL` em `src/textures.hpp`. A planta e a máquina de 1957 se desenham sozinhas a partir deles. A soma de `RING_SOL` tem de ser par, senão os botões não chegam lá |
+| Repouso dos anéis | `RING_SOL`, em `src/textures.hpp`. O risco pintado em 1957 se quebra e se junta sozinho a partir dele. `pullLever` nunca deixa um anel parar por sorte na posição certa |
 | Itens nos bolsos | `Game::pockets` (`src/ui.cpp`) monta a lista, para a aba ITENS da Lata (`Game::itm` é a linha escolhida, `Game::wheel` anda por ela) e para a barra embaixo da tela (`Game::itemBar`). Item novo: um nome em `Item` (`src/game.hpp`) e um desenho em `itemIcon` |
 | Legendas e vozes | `Audio::voice` devolve quanto a fala dura e `captionLines` (`src/panel.hpp`) solta as letras nesse tempo. Para calar alguém, use `Game::quiet`, que corta a legenda e a voz juntas. Limpar só `lines` deixa a voz sozinha |
 | Animação do cartucho | tempos `CART_*` em `src/game.hpp`, `Game::insertCart` e `Game::viewModel` em `src/game.cpp`, tela em `Game::drawLata` |
@@ -96,7 +98,7 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
    Se for uma ação nova, acrescente-a ao enum `Act`.
 5. Trate a ação em `Game::use`.
 6. Espalhe as pistas: pelo menos duas, em épocas e formas diferentes (papel, fita, filme, objeto). Nenhuma diz o que fazer.
-7. Se o que falta deve aparecer no painel de alarmes, ligue uma lâmpada em `Game::annun`.
+7. Se a parada passar a depender do puzzle novo, ponha uma peça no painel grande (`BoardPiece`, em `src/world.hpp`) e acenda-a em `Game::circuit`.
 8. Acrescente os passos em `tests/partida.txt`, inclusive a tentativa errada, e rode o teste.
 9. Acrescente os textos novos em `src/lang_en.cpp` e rode `python3 tests/textos.py`.
 10. Atualize `SOLUCAO.md`.
@@ -104,11 +106,11 @@ O que se move (portas, anéis, robô, a Lata) não entra na malha da época. Sã
 Os puzzles seguem quatro regras, tiradas de jogos parecidos:
 
 - **O jogo não avisa.** Não há lista de objetivos (a única exceção é a conversa final, depois da vitória), e nenhum aparelho diz que falta algo. Quem joga vê o sintoma e deduz a causa.
-- **Erro custa pouco.** Fusível queimado se pega outro, fio se muda de borne, alavanca volta. Nada trava a partida.
-- **Resposta em conjunto.** A parada final só é julgada quando o botão é apertado, e o painel diz o tipo do erro (anel, hora ou ordem),
+- **Erro custa pouco.** Fusível queimado se pega outro, fio se muda de borne, braço que apanha volta sozinho. Nada trava a partida.
+- **Resposta em conjunto.** A parada final só é julgada quando o botão é apertado, e cada erro falha de um jeito diferente (braço mole, pancada, recusa ou clique),
   não o valor certo. Assim não vale tentar um controle por vez.
 - **A pista tem motivo para existir.** Ela está ali porque alguém trabalhou naquele lugar, e não para ajudar quem joga. Ninguém escreve a resposta na parede.
-  A posição dos anéis se aprende olhando a máquina montada; o atraso dos relógios, comparando o da parede com a hora do rádio. Antes de pôr uma pista, pergunte por que aquela pessoa a deixaria ali.
+  A posição dos anéis só aparece quando o próprio jogador a marca, em 1957; a ordem das alavancas se vê no braço que bate. Antes de pôr uma pista, pergunte por que aquela pessoa a deixaria ali.
 
 Prefira puzzles em que quem joga **muda o passado e vê o resultado**, como a requisição e o cartão do V.A.L.D.I.R. A resposta errada também muda o mundo, e o mundo
 conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo: o mapa do que depende do quê está em `SOLUCAO.md`.
@@ -373,7 +375,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `conectar`, `desconectar` | liga ou tira o controle virtual |
 | `erguer`, `calibrar`, `baixar` | mexe na Lata; os dois primeiros esperam o cartucho terminar de entrar |
 | `hackear`, `circuito`, `aneis a b c` | resolve o puzzle da tela aberta |
-| `hora m`, `alavancas a b c d` | na mesa de comando: acerta o minuto e baixa as alavancas nessa ordem (1 a 4, da esquerda para a direita) |
+| `alavancas k…`, `aneis a b c` | na mesa de comando, só com as setas e o ENTER: puxa as alavancas nessa ordem (1 ALFA, 2 BETA, 3 GAMA) e gira os anéis já parados até essas posições |
 | `requisicao m s c`, `cartao t s` | preenche e manda a requisição (material, setor e carimbo, pela posição nas listas, a partir de 0); perfura e retira o cartão (tarefa e sala, em número); com mais uma palavra no fim, não espera a animação |
 | `gaveta n`, `borne n` | abre a gaveta n (de 0 a 19) ou liga o fio no borne n (de 1 a 6) |
 | `filme n`, `plano n segundos` | abre um filme e vai direto a um plano, para fotografar |
