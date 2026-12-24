@@ -104,7 +104,6 @@ Tudo na tabela pode ser trocado em Configurações > Controles, menos andar e ol
 | Andar | WASD | analógico esquerdo |
 | Olhar | mouse | analógico direito |
 | Correr | Shift | L3 (vale até soltar o analógico) |
-| Pular | Espaço | A |
 | Usar, pegar, ler | E | X |
 | Erguer a Crono-Lata | Tab | Y |
 | Lanterna | F | R3 |
@@ -223,7 +222,7 @@ Rodam do mesmo jeito, sem `--controle`: `tests/bloco.txt` (bloco de notas), `tes
 `tests/guiche.txt` faz todos os pedidos possíveis no guichê da recepção, testa as juntas erradas e usa os dois painéis com o mouse.
 `tests/final.txt` joga só o fim, com e sem `--controle`: objetivo, conversa, câmera saindo da usina, créditos e volta ao menu.
 `tests/passo.txt`, com `--controle`, confere que o pé de apoio não escorrega e que a perna sempre alcança o chão.
-`tests/carro.txt`, com `--controle`, corre e pula contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
+`tests/carro.txt`, com `--controle`, corre contra o carro da praça, de seis lados e em cada época, e confere que ninguém entra nele.
 
 ```bash
 ./cronolata --som som.wav

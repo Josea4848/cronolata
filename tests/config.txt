@@ -34,24 +34,23 @@ foto cena_padrao
 tecla Escape Down Down Return Q
 conferir modo 5
 conferir aba 3
-tecla Down Down Down Down Down Down Return
+tecla Down Down Down Down Down Return
 foto espera
 tecla G
-conferir tecla6 10
-clicar 1080 592
+conferir tecla5 10
+clicar 1080 500
 tecla Escape
 conferir modo 5
-conferir tecla6 10
+conferir tecla5 10
 # Uma tecla não entra na coluna do controle
-clicar 1420 592
+clicar 1420 500
 tecla K
-conferir botao6 2
+conferir botao5 2
 tecla Escape
 conferir modo 5
 # Abas pelo mouse
 clicar 805 158
 conferir aba 1
-# Sensibilidades: arrastar, 100% no meio, extremos, setas do teclado
 arrastar 1100 245 1200 245 1220 245
 conferir sensmouse 100
 arrastar 1220 303 1400 303 1460 303
@@ -96,8 +95,8 @@ conferir efeitos 90
 arrastar 1100 245 1292 245
 clicar 1425 158
 conferir aba 3
-clicar 600 910
-conferir tecla6 8
+clicar 600 867
+conferir tecla5 8
 tecla Escape
 conferir modo 3
 tecla Escape

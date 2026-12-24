@@ -10,7 +10,7 @@ void Build::board(float k) { mat((n89 ? vec3{.60f, .55f, .48f} : n40 ? vec3{.50f
 void Build::solidRing(vec3 c, float yaw, float len, float wid, float h) {
     const float s = .40f; const int nl = (int)(len / s + .99f), nw = (int)(wid / s + .99f); const vec3 u{std::sin(yaw), 0, std::cos(yaw)}, v{std::cos(yaw), 0, -std::sin(yaw)};
     for (int i = 0; i < nl; i++) for (int j = 0; j < nw; j++) { if (i && j && i < nl - 1 && j < nw - 1) continue; const vec3 p = c + u * ((i / std::max(1.f, nl - 1.f) - .5f) * (len - s)) + v * ((j / std::max(1.f, nw - 1.f) - .5f) * (wid - s)); colC(p + vec3{0, h / 2, 0}, {s, h, s}); }
-    // Miolo: sem ele, quem pula o contorno (ou cai dentro num salto) atravessa a lataria
+    // Miolo: sem ele, quem chega dentro do contorno num salto no tempo atravessa a lataria
     const float S = .9f, m = S * .71f; const int fl = std::max(2, (int)std::ceil((len - 2 * m) / S) + 1), fw = wid > 2 * m + .1f ? (int)std::ceil((wid - 2 * m) / S) + 1 : 1;
     for (int i = 0; i < fl; i++) for (int j = 0; j < fw; j++) colC(c + u * ((i / (fl - 1.f) - .5f) * (len - 2 * m)) + v * (fw > 1 ? (j / (fw - 1.f) - .5f) * (wid - 2 * m) : 0) + vec3{0, h / 2, 0}, {S, h, S});
 }

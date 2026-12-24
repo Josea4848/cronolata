@@ -133,8 +133,8 @@ conta o que deu errado. E deixe pelo menos dois caminhos abertos ao mesmo tempo:
 2. Coloque-o na função da sala, em `src/rooms.cpp`. `keep(id)` decide se ele ainda existe nas ruínas e `tilt(id)` entorta
    quadros; o mesmo `id` dá o mesmo resultado em 2089 e 2240.
 3. Registre a colisão com `solid(...)` e confira que o caminho ficou livre: rode `tests/partida.txt`. As caixas de colisão
-   são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas e preenche o miolo. Abaixo de 1,40 m, o jogador
-   consegue subir com um pulo.
+   são sempre retas: um objeto grande na diagonal precisa de `solidRing(...)`, que segue o contorno com caixas pequenas e preenche o miolo. O jogador
+   sobe sozinho degraus de até 46 cm e não pula.
    Uma caixa só deixaria uma barreira invisível em volta dele. Uma forma curva pede faixas estreitas, como as do balcão da
    recepção, em `src/world.cpp`.
 4. Não ponha luzes novas dentro do prédio: o limite é de 24 por época e 1977 já usa 21. Use brilho
@@ -341,7 +341,7 @@ Termina dizendo quantos comandos deram certo e quantos falharam.
 | `piso ano x z nome` | confere qual piso o jogo reconhece naquele ponto |
 | `raio` | adianta o relógio até o próximo raio forte de 1977 |
 | `corpo ano x z giro distância giro inclinação nome` | fotografa por fora o corpo de quem joga, parado |
-| `vista distância giro inclinação nome` | fotografa por fora o corpo como está naquele instante, andando ou pulando |
+| `vista distância giro inclinação nome` | fotografa por fora o corpo como está naquele instante, andando ou parado |
 | `campo n` | muda o campo de visão |
 | `pes mm` | falha se, desde o último `pes`, o pé de apoio escorregou ou a perna ficou curta mais que isso |
 | `retrato ano x y z distância giro inclinação abertura nome` | fotografa um modelo de perto, sem mão nem interface |

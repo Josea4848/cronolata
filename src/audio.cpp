@@ -75,7 +75,6 @@ void Audio::makeFx() {
     step(S_STEP_GRASS, .40f, .90f, {{62, .30f, .026f}}, {500, .8f, .12f, .020f}, {3600, .55f, .030f, .060f}, {.02f, 5000, .30f, .075f});                                              // grama: roçar agudo, quase sem batida
     step(S_STEP_RUBBLE, .56f, .85f, {{100, .35f, .028f}}, {1200, .7f, .35f, .012f}, {1500, .12f, .010f, .070f}, {.018f, 2300, 1.6f, .085f});                                          // areia e cacos: grãos rangendo
     set(S_LAND, .8f, .35f, [](int) { LP l; return [=](float t, float, uint32_t& s) mutable { return std::sin(2 * PI * 74 * t * (1 - t)) * env(t, .002f, .07f) * 1.4f + l(nrnd(s), 900) * env(t, .002f, .05f); }; });
-    set(S_JUMP, .3f, .22f, [](int) { BP b; return [=](float t, float, uint32_t& s) mutable { return b(nrnd(s), 500 + 1500 * t, .9f) * std::sin(PI * sat(t / .2f)); }; });
     set(S_UI, .28f, .07f, [](int) { return [](float t, float, uint32_t&) { return std::sin(2 * PI * 880 * t) * env(t, .001f, .012f) + .5f * std::sin(2 * PI * 1760 * t) * env(t, .001f, .006f); }; });
     set(S_OK, .45f, .4f, [](int) { return [](float t, float, uint32_t&) { return (t < .09f ? std::sin(2 * PI * 660 * t) : std::sin(2 * PI * 990 * t)) * (t < .09f ? 1 : env(t - .09f, .002f, .10f)) * .6f; }; });
     set(S_ERR, .45f, .36f, [](int) { return [](float t, float, uint32_t&) { float g = std::fmod(t, .17f) < .12f ? 1.f : 0; return (std::sin(2 * PI * 146 * t) > 0 ? .5f : -.5f) * g * (t < .33f); }; });

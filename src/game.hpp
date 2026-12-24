@@ -13,7 +13,7 @@
 #include "toys.hpp"
 #include "world.hpp"
 
-enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_JUMP, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
+enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
     int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2;  // filter: 0 desligado, 1 leve, 2 médio, 3 forte
@@ -48,7 +48,7 @@ struct Game {
     struct EraRt { EraWorld w; EraGpu g; std::string sig; int gen = 0; } er[ERA_N]; GpuMesh part[P_N]; float an[AN_N] = {};
     int loadStage = 0; float loadPct = 0; std::string loadMsg;
     // Jogador
-    vec3 vel; bool ground = true, held[B_N] = {}; float walk = 0, stepPh = 0, gait = 0, spd = 0, airK = 0, airT = 0, hipYaw = 0, hipY = .925f, hipA = 0, legErr = 0, wish = 0, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; Foot foot[2]; vec3 goDir{0, 0, -1}, pel; Cloth cloth[7]; vec3 lampD{0, 0, -1}; float lampK = 0, lampHit = 4, torchA = 0, torchT = 0; bool lampOn = false, lamp = false, turning = false, showBody = false, bodyOk = false, wasAir = false, wasMv = false; int target = -1; int prevRoom = -1;
+    vec3 vel; bool ground = true, held[B_N] = {}, space = false; float walk = 0, stepPh = 0, gait = 0, spd = 0, airK = 0, airT = 0, hipYaw = 0, hipY = .925f, hipA = 0, legErr = 0, wish = 0, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; Foot foot[2]; vec3 goDir{0, 0, -1}, pel; Cloth cloth[7]; vec3 lampD{0, 0, -1}; float lampK = 0, lampHit = 4, torchA = 0, torchT = 0; bool lampOn = false, lamp = false, turning = false, showBody = false, bodyOk = false, wasAir = false, wasMv = false; int target = -1; int prevRoom = -1;
     // Crono-Lata
     bool raised = false; float raise = 0, knob = 0, snowT = 0; float cartT = -1; int cartE = E77;  /* cartucho que está sendo encaixado */ int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1, barDrag = -1; bool entNear = false;  /* ponteiro do mouse na tela da Lata, 640 x 480 */ int lastJump = 0;
     // Interações soltas (src/toys.cpp)

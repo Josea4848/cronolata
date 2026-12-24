@@ -33,7 +33,6 @@ pes 1
 eixo 1 -1 -.4
 botao L3
 esperar .5
-tecla Space
 esperar 1.2
 pes 1
 eixo 1 0 -.5
@@ -52,7 +51,6 @@ eixo 1 -1.00 -0.6
 eixo 0 -0.28 -.02
 eixo 1 -0.21 -0.6
 botao L3
-tecla Space
 eixo 0 -0.48 -.02
 eixo 1 0.88 -0.1
 eixo 0 0.28 -.02
@@ -82,22 +80,18 @@ eixo 1 0.35 -0.9
 eixo 0 0.70 -.02
 eixo 1 -0.02 -0.1
 botao L3
-tecla Space
 eixo 0 -0.18 -.02
 eixo 1 0.30 -0.3
 botao L3
 eixo 0 -0.24 -.02
 eixo 1 0.25 -0.6
-tecla Space
 eixo 0 0.22 -.02
 eixo 1 -0.28 -0.1
 eixo 0 -0.00 -.02
 eixo 1 -0.00 -0.1
 botao L3
-tecla Space
 eixo 0 0.00 -.02
 eixo 1 0.00 -0.6
-tecla Space
 eixo 0 0.12 -.02
 eixo 1 0.33 -0.1
 eixo 2 -0.54 .3
@@ -111,3 +105,11 @@ eixo 2 0.84 .3
 eixo 0 0 -.02
 eixo 1 0 -.6
 pes 1
+# Não há pulo: Espaço, e A no controle, não tiram os pés do chão
+camera 1957 0 1.62 22 0 0
+esperar .5
+conferir altura 0
+tecla Space
+conferir altura 0
+botao A
+conferir altura 0

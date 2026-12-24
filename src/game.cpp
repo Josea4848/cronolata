@@ -7,27 +7,28 @@
 #include <sstream>
 #include "textures.hpp"
 
-const char* const BIND_NAME[B_N] = {"Andar para a frente", "Andar para trás", "Andar para a esquerda", "Andar para a direita", "Correr", "Pular", "Usar / pegar", "Erguer a Crono-Lata", "Lanterna", "Bloco de notas", "Salto rápido: 1957", "Salto rápido: 1977", "Salto rápido: 2089", "Salto rápido: 2240"};
+const char* const BIND_NAME[B_N] = {"Andar para a frente", "Andar para trás", "Andar para a esquerda", "Andar para a direita", "Correr", "Usar / pegar", "Erguer a Crono-Lata", "Lanterna", "Bloco de notas", "Salto rápido: 1957", "Salto rápido: 1977", "Salto rápido: 2089", "Salto rápido: 2240"};
 static const Era QUICK[4] = {E57, E77, E89, E40};
 
 Config::Config() { defaults(); }
-void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_SPACE, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4}; 
-    const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT};
+void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_4}; 
+    const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT};
     for (int i = 0; i < B_N; i++) bind[i] = d[i], joy[i] = j[i]; }
 #define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx)
+static int slot(int i) { return i < B_USE ? i : i + 1; }  // número da ação no arquivo: o 5 era o pulo, que saiu, e as outras continuam com o número que tinham
 #define ST_I(X) X(era) X(device) X(cart77) X(cart40) X(labOpen) X(dirOpen) X(ofiOpen) X(coreOpen) X(muda) X(bed) X(bedEra) X(safeOpen) X(disco) X(seed) X(hacked) X(shield) X(crystal) X(panel) X(cell) X(ring0) X(ring1) X(ring2) X(rings) X(done) X(wire) X(relay) X(fuse) X(fuseIn) X(valves) X(clockM) X(levers) X(alarm) X(pedido) X(visto) X(junta) X(card) X(prog) X(tapes) X(films) X(notes) X(jumps) X(talks) X(hints)
 #define ST_F(X) X(x) X(y) X(z) X(yaw) X(pitch) X(time)
 void Config::load(const std::string& f) { std::ifstream in(f); std::string k; while (in >> k) { int v; if (!(in >> v)) break;
 #define X(n) if (k == #n) n = v;
     CFG(X)
 #undef X
-    if (k.rfind("joy", 0) == 0) { int i = atoi(k.c_str() + 3); if (i >= B_RUN && i < B_N) joy[i] = v; } if (k.rfind("bind", 0) == 0) { int i = atoi(k.c_str() + 4); if (i >= 0 && i < B_N) bind[i] = v; } }
+    for (int i = 0; i < B_N; i++) { if (i >= B_RUN && k == "joy" + std::to_string(slot(i))) joy[i] = v; if (k == "bind" + std::to_string(slot(i))) bind[i] = v; } }
     scale = std::clamp(scale, 50, 150); fov = std::clamp(fov, 55, 105); sens = std::clamp(sens, 10, 400); }
 void Config::save(const std::string& f) const { std::ofstream o(f);
 #define X(n) o << #n << ' ' << n << '\n';
     CFG(X)
 #undef X
-    for (int i = 0; i < B_N; i++) o << "bind" << i << ' ' << bind[i] << "\njoy" << i << ' ' << joy[i] << '\n'; }
+    for (int i = 0; i < B_N; i++) o << "bind" << slot(i) << ' ' << bind[i] << "\njoy" << slot(i) << ' ' << joy[i] << '\n'; }
 std::string bindLabel(int c) {
     if (c >= 1000) { const char* n[] = {"?", "Mouse esq.", "Mouse meio", "Mouse dir.", "Mouse 4", "Mouse 5"}; return n[std::clamp(c - 1000, 0, 5)]; }
     switch (c) { case SDL_SCANCODE_TAB: return "TAB"; case SDL_SCANCODE_SPACE: return "ESPAÇO"; case SDL_SCANCODE_LSHIFT: return "SHIFT"; case SDL_SCANCODE_RSHIFT: return "SHIFT dir."; case SDL_SCANCODE_LCTRL: return "CTRL"; case SDL_SCANCODE_LALT: return "ALT"; case SDL_SCANCODE_RETURN: return "ENTER"; case SDL_SCANCODE_UP: return "↑"; case SDL_SCANCODE_DOWN: return "↓"; case SDL_SCANCODE_LEFT: return "←"; case SDL_SCANCODE_RIGHT: return "→"; default: break; }
@@ -125,7 +126,6 @@ void Game::footfall(float vol) {
 void Game::movePlayer() {
     bool ok = mode == G_PLAY && !calibrating() && endT < 0; float f = 0, r = 0; if (ok) { vec2 j = joyStick(0); f = (float)held[B_FWD] - held[B_BACK] - j.y; r = (float)held[B_RIGHT] - held[B_LEFT] + j.x; } float l = std::sqrt(f * f + r * r); if (l > 1) { f /= l; r /= l; }
     float sp = ((on(B_RUN) || joyRun) && raise < .5f && s.cell != CELL_HAND ? 5.4f : 3.1f) * (raise > .5f ? .65f : 1) * (s.cell == CELL_HAND ? .82f : 1); vec3 fw{std::sin(s.yaw), 0, -std::cos(s.yaw)}, rt{std::cos(s.yaw), 0, std::sin(s.yaw)}; vec3 w = (fw * f + rt * r) * sp; wish = length(w); float k = ground ? 12.f : 3.f; vel.x = damp(vel.x, w.x, k, dt); vel.z = damp(vel.z, w.z, k, dt); vel.y -= 13.5f * dt;
-    if (ok && on(B_JUMP) && ground) { vel.y = 4.7f; ground = false; A.play(S_JUMP, .5f); }
     vec3 p = pos(); auto tryMove = [&](vec3 d) { vec3 q = p + d; if (!blocked(s.era, q)) { p = q; return true; } if (ground || vel.y < .5f) for (float st : {.16f, .3f, .46f}) { vec3 u = q; u.y += st; if (!blocked(s.era, u) && !blocked(s.era, p + vec3{0, st, 0})) { p = u; return true; } } return false; };
     if (!tryMove({vel.x * dt, 0, 0})) vel.x = 0; if (!tryMove({0, 0, vel.z * dt})) vel.z = 0; bool was = ground; float vy = vel.y; float dy = vel.y * dt; ground = false; p.y += dy; if (p.y <= 0) { p.y = 0; ground = true; vel.y = 0; } else if (blocked(s.era, p)) { float hi = p.y - dy, lo = p.y; for (int i = 0; i < 9; i++) { float m = (hi + lo) / 2; vec3 q = p; q.y = m; if (blocked(s.era, q)) lo = m; else hi = m; } p.y = hi; if (dy < 0) ground = true; vel.y = 0; }
     if (!was && ground && vy < -3) { float hit = sat(-vy / 9); A.play(S_LAND, hit * .7f); s.x = p.x; s.z = p.z; footfall(.55f + .5f * hit); landT = hit; } eyeY = damp(eyeY, 1.62f, 14, dt); if (std::fabs(p.y - s.y) > .1f && was && ground) eyeY -= p.y - s.y; 
@@ -322,7 +322,7 @@ void Game::skipCart() { if (cartT < .15f) return; if (cartT < CART_IN) cartClick
 void Game::updateLata() {
     if (cartT >= 0 && mode == G_PLAY) { float o = cartT; cartT += dt; auto at = [&](float t) { return o < t && cartT >= t; }; if (at(CART_PUSH)) A.play(S_SLIDE); if (at(CART_IN)) cartClick(); if (cartT >= CART_END) { cartT = -1; snowT = std::max(snowT, .16f); } }
     raise = clampf(raise + (raised ? 1 : -1) * dt * 4.2f, 0, 1); denyT = std::max(0.f, denyT - dt); snowT = std::max(0.f, snowT - dt); float kt = calibrating() ? wave[0] * 5 : (sel == E57 ? 0 : sel == E77 ? 1 : sel == E89 ? 2 : 3) * .85f - 1.3f; knob = damp(knob, kt, 10, dt);
-    if (calibrating() && cartT < 0 && mode == G_PLAY && raise > .9f) { vec2 j = joyStick(0); auto sh = [&](SDL_GamepadButton b) { return gp && SDL_GetGamepadButton(gp, b) ? 1.f : 0.f; }; float jp = sh(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) - sh(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER); bool ph = calEra() == E40; float in[3] = {(float)held[B_RIGHT] - held[B_LEFT] + j.x, (float)held[B_FWD] - held[B_BACK] - j.y, ph ? (float)held[B_RUN] - held[B_JUMP] + jp : 0.f};
+    if (calibrating() && cartT < 0 && mode == G_PLAY && raise > .9f) { vec2 j = joyStick(0); auto sh = [&](SDL_GamepadButton b) { return gp && SDL_GetGamepadButton(gp, b) ? 1.f : 0.f; }; float jp = sh(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) - sh(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER); bool ph = calEra() == E40; float in[3] = {(float)held[B_RIGHT] - held[B_LEFT] + j.x, (float)held[B_FWD] - held[B_BACK] - j.y, ph ? (float)held[B_RUN] - space + jp : 0.f};
         for (int i = 0; i < 3; i++) { waveHold[i] = std::fabs(in[i]) > .02f ? waveHold[i] + dt : 0; wave[i] = clampf(wave[i] + in[i] * mixf(.05f, .32f, smooth(.18f, .75f, waveHold[i])) * dt, 0, 1); }  // toque curto: ajuste fino
         if (waveDrag >= 0) wave[waveDrag] = sat((lm.x - 194) / 212); vec3 g = waveGoal(); float e = std::max(std::fabs(wave[0] - g.x), std::fabs(wave[1] - g.y)); if (ph) e = std::max(e, std::fabs(wave[2] - g.z)); if (e < WAVE_TOL) { waveOk += dt; if (waveOk > 1.0f) { int era = calEra(); if (era == E77) s.cart77 = 2; else s.cart40 = 2; sel = era; waveOk = 0; waveDrag = -1; lm = {224, 226}; wave[0] = wave[1] = wave[2] = .3f; snowT = .35f; A.play(S_WIN); A.play(S_CHANNEL, .5f); notify(std::string("Nova época: ") + std::to_string(ERA_YEAR[era])); changed(); } } else waveOk = 0; if ((held[B_LEFT] || held[B_RIGHT] || held[B_FWD] || held[B_BACK] || length(j) > .2f || jp != 0) && (int)(time * 14) != (int)((time - dt) * 14)) A.play(S_DIAL, .5f); }
     if (transOld >= 0) { if (transT < TV_CUT && transT + dt >= TV_CUT) R.resetTAA = true; transT += dt; if (transT > TV_END) { transOld = -1; } }

@@ -42,26 +42,26 @@ conferir musica 59
 botao RB
 conferir aba 3
 conferir modo 5
-# Troca: "Usar / pegar" (6) passa para RB no controle; o teclado não muda
-botao BAIXO BAIXO BAIXO BAIXO BAIXO BAIXO DIR
-conferir linha 6
+# Troca: "Usar / pegar" (5) passa para RB no controle; o teclado não muda
+botao BAIXO BAIXO BAIXO BAIXO BAIXO DIR
+conferir linha 5
 botao A
 foto esperando
 botao RB
-conferir botao6 10
-conferir tecla6 8
+conferir botao5 10
+conferir tecla5 8
 foto trocado
 # MENU cancela a troca
 botao A MENU
-conferir botao6 10
+conferir botao5 10
 # Andar é sempre no analógico
-botao CIMA CIMA CIMA CIMA CIMA A
+botao CIMA CIMA CIMA CIMA A
 conferir modo 5
 # Restaurar volta ao padrão
 botao CIMA CIMA CIMA
-conferir linha 14
+conferir linha 13
 botao A
-conferir botao6 2
+conferir botao5 2
 botao B
 conferir modo 1
 # Partida: andar, olhar, correr, usar, pausar e voltar

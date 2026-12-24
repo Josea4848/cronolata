@@ -1,13 +1,11 @@
-# O carro da praça: correr e pular contra ele, de seis lados, em cada época. Rode com --controle.
+# O carro da praça: correr contra ele, de seis lados, em cada época. Rode com --controle.
 novo
 estado device 1 cart77 2 cart40 2
 camera 1957 6.29 1.62 24.51 50 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -15,10 +13,8 @@ longe 8.6 22.6 1.20
 camera 1957 10.83 1.62 20.75 -130 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -26,10 +22,8 @@ longe 8.6 22.6 1.20
 camera 1957 6.05 1.62 19.52 140 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -37,10 +31,8 @@ longe 8.6 22.6 1.20
 camera 1957 11.15 1.62 25.68 -40 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -48,10 +40,8 @@ longe 8.6 22.6 1.20
 camera 1957 4.97 1.62 21.97 100 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -59,10 +49,8 @@ longe 8.6 22.6 1.20
 camera 1957 11.87 1.62 21.84 -103 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -70,10 +58,8 @@ longe 8.6 22.6 1.20
 camera 1977 6.29 1.62 24.51 50 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -81,10 +67,8 @@ longe 8.6 22.6 1.20
 camera 1977 10.83 1.62 20.75 -130 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -92,10 +76,8 @@ longe 8.6 22.6 1.20
 camera 1977 6.05 1.62 19.52 140 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -103,10 +85,8 @@ longe 8.6 22.6 1.20
 camera 1977 11.15 1.62 25.68 -40 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -114,10 +94,8 @@ longe 8.6 22.6 1.20
 camera 1977 4.97 1.62 21.97 100 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -125,10 +103,8 @@ longe 8.6 22.6 1.20
 camera 1977 11.87 1.62 21.84 -103 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -136,10 +112,8 @@ longe 8.6 22.6 1.20
 camera 2089 6.29 1.62 24.51 50 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -147,10 +121,8 @@ longe 8.6 22.6 1.20
 camera 2089 10.83 1.62 20.75 -130 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -158,10 +130,8 @@ longe 8.6 22.6 1.20
 camera 2089 6.05 1.62 19.52 140 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -169,10 +139,8 @@ longe 8.6 22.6 1.20
 camera 2089 11.15 1.62 25.68 -40 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -180,10 +148,8 @@ longe 8.6 22.6 1.20
 camera 2089 4.97 1.62 21.97 100 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -191,10 +157,8 @@ longe 8.6 22.6 1.20
 camera 2089 11.87 1.62 21.84 -103 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -202,10 +166,8 @@ longe 8.6 22.6 1.20
 camera 2240 6.29 1.62 24.51 50 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -213,10 +175,8 @@ longe 8.6 22.6 1.20
 camera 2240 10.83 1.62 20.75 -130 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -224,10 +184,8 @@ longe 8.6 22.6 1.20
 camera 2240 6.05 1.62 19.52 140 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -235,10 +193,8 @@ longe 8.6 22.6 1.20
 camera 2240 11.15 1.62 25.68 -40 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -246,10 +202,8 @@ longe 8.6 22.6 1.20
 camera 2240 4.97 1.62 21.97 100 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -257,10 +211,8 @@ longe 8.6 22.6 1.20
 camera 2240 11.87 1.62 21.84 -103 -10
 eixo 1 -1 -.3
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.4
 longe 8.6 22.6 1.20
-botao A
 eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
@@ -270,6 +222,5 @@ camera 2089 7.32 0 23.40 0 0
 saltar 1977
 esperar .5
 longe 8.6 22.6 1.20
-botao A
 esperar 1
 longe 8.6 22.6 1.20
