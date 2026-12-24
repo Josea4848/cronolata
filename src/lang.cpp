@@ -24,7 +24,7 @@ void watchText(bool on) { watching = on; }
 static bool looksPt(std::string t) {
     static const char* const NAMES[] = {"Valadão", "VALADÃO", "Tião", "TIÃO", "ipê", "IPÊ", "Ipê", "São Paulo", "cachaça", "Embaúba", "Juçara", "Lúcia", "LÚCIA", "Português", "GUARANÁ"}; for (auto* n : NAMES) for (size_t p; (p = t.find(n)) != t.npos;) t.erase(p, std::string_view(n).size());
     static const char* const W[] = {"ã", "õ", "ç", "Ã", "Õ", "Ç", "ê", "Ê", "ú", "Ú", " de ", " da ", " que ", " não ", " uma ", " um ", " com ", " para ", " na ", "Ver ", "Ler ", "Usar ", "Olhar ", "Examinar ", "Abrir ", "Muda "};
-    for (auto* w : W) if (t.find(w) != t.npos) return true; return false;
+    for (auto* w : W) if (t.find(w) != t.npos) return true; return t == "Examinar";
 }
 int missingText() { std::lock_guard<std::mutex> l(mx); for (auto& s : miss) printf("  sem tradução: %s\n", s.c_str()); return (int)miss.size(); }
 

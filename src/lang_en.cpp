@@ -1265,6 +1265,7 @@ const TextPair EN_TEXT[] = {
     {"Ler bilhete da Dra. Íris", "Read Dr. Íris' note"},
     {"Botão (aberto)", "Button (open)"},
     {"Abrir persiana", "Open shutter"},
+    {"Examinar", "Examine"},
     {"Examinar bancada", "Examine bench"},
     {"Folhear livro de plantas", "Leaf through plant book"},
     {"Máquina de guaraná", "Guaraná machine"},

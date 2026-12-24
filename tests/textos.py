@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "src"
-FILES = "story.hpp toys.cpp toys.hpp ui.cpp game.cpp puzzle.cpp rings.cpp read.cpp films.cpp archive.cpp world.cpp rooms.cpp textures.cpp gate.cpp gamepad.cpp panel.hpp portraits.cpp".split()
+FILES = "story.hpp toys.cpp toys.hpp ui.cpp game.cpp puzzle.cpp rings.cpp read.cpp films.cpp archive.cpp world.cpp rooms.cpp textures.cpp gate.cpp gamepad.cpp panel.hpp portraits.cpp build.hpp".split()
 LIT = re.compile(r'"((?:\\.|[^"\\\n])*)"|//[^\n]*|/\*.*?\*/|\'(?:\\.|[^\'\\])\'', re.S)
 
 # The same in both languages, proper names, key names and texts the player never sees.
