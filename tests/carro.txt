@@ -1,4 +1,4 @@
-# O carro da praça: correr contra ele, de seis lados, em cada época. Rode com --controle.
+# The car in the plaza: run into it, from six sides, in every era. Run with --controle.
 novo
 estado device 1 cart77 2 cart40 2
 camera 1957 6.29 1.62 24.51 50 -10
@@ -217,7 +217,7 @@ eixo 1 -1 -.5
 longe 8.6 22.6 1.20
 eixo 1 -1 .5
 longe 8.6 22.6 1.20
-# Encostado na lataria em 2089, onde a corda já não existe, e de volta ao tempo da corda
+# Right against the bodywork in 2089, where the rope no longer exists, and back to the time of the rope
 camera 2089 7.32 0 23.40 0 0
 saltar 1977
 esperar .5

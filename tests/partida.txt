@@ -1,4 +1,4 @@
-# Partida completa: do primeiro passo ao final, com teclas, colisão e mira de verdade.
+# Full playthrough: from the first step to the ending, with real keys, collision and aim.
 novo
 conferir ano 2089
 foto inicio
@@ -14,7 +14,7 @@ conferir device 1
 foto lata_erguida
 baixar
 ir 0 11 0.5
-# A entrada está soterrada em 2089: saltar para 1957
+# The entrance is buried in 2089: jump to 1957
 saltar 1957
 ir 0 2 0.4
 foto saguao_1957
@@ -22,7 +22,7 @@ ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
 usar VALDIR
 falas
-# Cinejornal no saguão
+# Newsreel in the lobby
 ir -13.4 2.6 0.3
 olhar -14.35 1.12 3.45
 usar Ligar projetor
@@ -32,7 +32,7 @@ foto cinejornal
 tecla Escape
 conferir modo 2
 conferir films 1
-# Código do laboratório: visível em 2089
+# Lab code: visible in 2089
 ir -9.8 -2.9 0.3
 saltar 2089
 esperar 2
@@ -56,7 +56,7 @@ foto teclado
 tecla 1 9
 conferir labOpen 1
 esperar 2
-# Laboratório, 1957: caderno, fita e a caixa do circuito 7
+# Lab, 1957: notebook, tape and the circuit 7 box
 ir -9.8 -8.6 0.3
 olhar -9.98 0.98 -9.62
 usar Ler caderno
@@ -69,7 +69,7 @@ ir -13.35 -14.4 0.3
 olhar -13.35 1.52 -15.7
 usar Examinar caixa
 foto fusivel_1957
-# Dentro do laboratório, 2089: cartucho de 1977
+# Inside the lab, 2089: the 1977 cartridge
 ir -11 -8.5 0.4
 foto lab_1957
 saltar 2089
@@ -97,7 +97,7 @@ esperar 0.5
 tecla Return
 foto registro
 tecla Escape Down Return
-# O circuito 7 está queimado: a blindagem não responde
+# Circuit 7 is blown: the shield does not respond
 conferir shield 0
 foto painel_lab
 tecla Escape
@@ -114,7 +114,7 @@ plano 5 3
 foto treinamento
 tecla Escape
 esperar 1
-# Oficina: entrar em 1957, pegar fusível errado e fio, sair em 1977
+# Workshop: enter in 1957, take the wrong fuse and the wire, leave in 1977
 saltar 1957
 esperar 1.5
 ir -12 9 0.5
@@ -159,13 +159,13 @@ olhar -10.45 1.35 6.2
 usar Abrir
 conferir ofiOpen 1
 esperar 2
-# Trinta amperes na caixa de quinze: perde o fusível
+# Thirty amps in a fifteen-amp box: the fuse is lost
 ir -13.35 -14.4 0.3
 olhar -13.35 1.52 -15.7
 usar Caixa de fus
 conferir fuse 0
 conferir fuseIn 0
-# Quadro de força, 1957, e o fusível certo
+# Power board, 1957, and the right fuse
 saltar 1957
 esperar 1.5
 ir -16.6 9.6 0.3
@@ -202,7 +202,7 @@ conferir shield 1
 tecla Escape
 saltar 1957
 esperar 1.5
-# Livro de plantas e muda de ipê
+# Plant book and ipê seedling
 ir 11.8 15.6 0.4
 olhar 11.93 0.97 16.64
 foto livro_na_bancada
@@ -225,7 +225,7 @@ esperar 1.6
 foto ipe_2240
 ir 13.4 -7 0.5
 foto diretoria_2240
-# Pistas do cofre: uma por época, na mesma sala
+# Safe clues: one per era, in the same room
 saltar 1957
 esperar 1
 ir 8.4 -8.6 0.4
@@ -246,7 +246,7 @@ usar Examinar parede
 foto pista_retrato
 saltar 1957
 esperar 1.5
-# Folhas já assinadas pelo diretor, em cima da mesa
+# Forms already signed by the director, on the desk
 olhar 12.08 0.83 -11.1
 usar Ver requisi
 conferir visto 1
@@ -268,7 +268,7 @@ conferir safeOpen 0
 conferir disco 86531
 tecla 1 7 4 2
 foto cofre
-# Sair e voltar: os discos ficam onde foram deixados
+# Leave and come back: the dials stay where they were left
 tecla Escape
 esperar 1
 conferir disco 84217
@@ -288,13 +288,13 @@ olhar 8 1.25 -4.2
 usar Destrancar
 conferir dirOpen 1
 esperar 2
-# Semente no tanque, 1957
+# Seed in the tank, 1957
 ir -14.2 -11.4 0.4
 olhar -15.6 1.2 -12.4
 usar Tanque
 conferir seed 2
 foto tanque_1957
-# Ninguém completou a água depois do acidente: o cristal parou de crescer
+# Nobody topped up the water after the accident: the crystal stopped growing
 saltar 2240
 esperar 1.5
 olhar -15.6 1.2 -12.4
@@ -302,7 +302,7 @@ foto tanque_seco
 usar Tanque
 conferir crystal 0
 falas
-# Cartão novo para o V.A.L.D.I.R., 1957: os números das salas estão na planta do saguão
+# New card for V.A.L.D.I.R., 1957: the room numbers are on the lobby floor plan
 saltar 1957
 esperar 1.5
 ir -8.2 -6.6 0.3
@@ -341,7 +341,7 @@ olhar -15.6 1.2 -12.4
 foto cristal_2240
 usar Tanque
 conferir crystal 1
-# V.A.L.D.I.R., 2240: a primeira conversa entrega o papel, a segunda a memória
+# V.A.L.D.I.R., 2240: the first conversation hands over the paper, the second the memory
 ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
 usar VALDIR
@@ -356,7 +356,7 @@ plano 4 4
 foto memoria
 tecla Escape
 conferir modo 2
-# O fio, em 1957: primeiro no borne errado
+# The wire, in 1957: first on the wrong terminal
 saltar 1957
 esperar 1.5
 ir 3.95 -12.7 0.15
@@ -368,7 +368,7 @@ conferir relay 6
 conferir wire 0
 foto bornes
 tecla Escape
-# Célula: 1957, cápsula de chumbo, 1977
+# Cell: 1957, lead capsule, 1977
 ir -14.6 13.9 0.3
 olhar -14.6 1.1 15.2
 foto baia
@@ -380,7 +380,7 @@ olhar 5.22 0.8 -0.82
 usar Cápsula
 conferir cell 2
 foto capsula_1957
-# A máquina montada em 1957, no repouso, e o que sobrou dela depois
+# The machine assembled in 1957, at rest, and what was left of it later
 ir 3.4 -6.4 0.3
 olhar 4.4 1.3 -7.0
 usar Examinar planta
@@ -401,7 +401,7 @@ esperar 1
 ir 0 -5.6 0.3
 olhar 0 3.35 -12.2
 foto aneis_repouso
-# Requisição da junta: primeiro sem carimbo, depois certa
+# Gasket requisition: first unstamped, then right
 ir -2.95 -2.75 0.2
 olhar -2.965 1.05 -3.58
 usar Preencher
@@ -441,7 +441,7 @@ foto junta
 ir -2 3 0.4
 saltar 1957
 esperar 1
-# Porta blindada: entrar em 1957, abrir por dentro em 1977
+# Blast door: enter in 1957, open from the inside in 1977
 ir 1.6 -6.0 0.3
 saltar 1977
 esperar 1.6
@@ -467,7 +467,7 @@ usar ristal
 conferir crystal 2
 foto soquetes
 conferir luzes 5
-# Vácuo: só o ponteiro do C está no vermelho
+# Vacuum: only the needle on C is in the red
 ir -4.0 -14.0 0.3
 olhar -5.68 0.88 -14.0
 usar Girar volante A
@@ -486,7 +486,7 @@ conferir junta 5
 esperar 3
 foto vacuo
 conferir luzes 8
-# Mesa de comando e botão vermelho no borne errado
+# Command desk and red button on the wrong terminal
 ir -3.9 -5.8 0.3
 olhar -3.65 0.95 -7.1
 usar Apertar bot
@@ -504,7 +504,7 @@ tecla Escape
 ir 1.6 -6.0 0.3
 saltar 1977
 esperar 1.6
-# Console: as setas só andam; ALFA primeiro leva pancada; a ordem certa é de fora para dentro
+# Console: the arrows only move; ALPHA first takes a beating; the right order is from the outside in
 conferir luzes 9
 ir 0 -6.4 0.3
 olhar 0 1 -7.6
@@ -523,7 +523,7 @@ conferir stops 3
 conferir luzes 13
 foto console_parados
 tecla Escape
-# Parado não é repouso: o painel está inteiro aceso, e o botão recusa sem desfazer nada
+# Stopped is not at rest: the whole board is lit, and the button refuses without undoing anything
 ir -3.9 -5.8 0.3
 olhar -3.65 0.95 -7.1
 usar Apertar bot
@@ -534,7 +534,7 @@ conferir stops 3
 foto recusa
 falas
 ir 1.6 -6.0 0.3
-# Em 1957, o risco de tinta nos anéis em repouso
+# In 1957, the stripe of paint on the rings at rest
 saltar 1957
 esperar 1.5
 ir -3.4 -8.4 0.25
@@ -554,7 +554,7 @@ conferir pincel 0
 esperar 2
 foto risco
 falas
-# De volta: girar cada anel até o risco se juntar
+# Back again: turn each ring until the stripe lines up
 ir 1.6 -6.0 0.3
 saltar 1977
 esperar 1.6
@@ -588,7 +588,7 @@ conferir objetivo 0
 foto valdir_final
 falas
 esperar 1
-# A câmera sai da usina e os créditos sobem
+# The camera leaves the plant and the credits roll
 conferir modo 10
 esperar 24
 conferir modo 9

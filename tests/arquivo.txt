@@ -1,4 +1,4 @@
-# Arquivo da Lata, fitas, filmes e os painéis novos com o mouse.
+# The Tin's archive, tapes, films and the newer panels with the mouse.
 novo
 estado device 1 cart77 2 notes 3 tapes 1 films 1 labOpen 1 ofiOpen 1
 camera 1957 0 1.62 2 0 0
@@ -13,7 +13,7 @@ lata 200 117 clique
 conferir modo 7
 tecla Escape
 conferir modo 2
-# Setas escolhem, Enter abre: fita toca com a Lata abaixada, filme abre a tela
+# Arrows choose, Enter opens: a tape plays with the Tin lowered, a film opens the screen
 erguer 2
 tecla Down
 conferir escolha 2
@@ -28,7 +28,7 @@ conferir escolha 3
 tecla Return
 conferir modo 10
 conferir filme 0
-# Um clique a mais ou outra tecla não derruba o filme
+# One click too many, or another key, does not end the film
 clicar 400 300
 tecla W Return Space
 conferir modo 10
@@ -36,12 +36,12 @@ esperar 4
 conferir plano 1
 tecla Escape
 conferir modo 2
-# O filme acaba sozinho e devolve o jogo
+# The film ends by itself and gives the game back
 filme 1
 plano 7 2.7
 esperar .5
 conferir modo 2
-# Gaveteiro com o mouse
+# Drawer cabinet with the mouse
 camera 1957 -7.26 1.62 14.9 180 0
 olhar -7.26 1.82 15.6
 usar Abrir gaveteiro
@@ -55,7 +55,7 @@ clicar 960 480
 conferir fuse 2
 tecla Escape
 conferir modo 2
-# Bornes com o mouse
+# Terminals with the mouse
 camera 1957 3.95 1.62 -12.7 90 0
 olhar 4.8 1.36 -12.7
 usar Mexer nos bornes
@@ -70,7 +70,7 @@ clicar 1225 456
 conferir relay 5
 tecla Escape
 conferir modo 2
-# Mesa de comando com o mouse
+# Command desk with the mouse
 camera 1977 0 1.62 -6.3 0 0
 olhar 0 1 -7.6
 usar Console
@@ -97,7 +97,7 @@ conferir ring0 2
 foto mesa
 tecla Escape
 conferir modo 2
-# Saves de outras versões: a parada recomeça com os anéis soltos, e o resto fica
+# Saves from other versions: the shutdown starts over with the rings loose, and the rest stays
 gravado era 1 device 1 cart77 2 cart40 2 coreOpen 1 ring0 4 ring1 2 ring2 5 rings 1 notes 2047 x 0 y 0 z 1
 continuar
 conferir ring0 2

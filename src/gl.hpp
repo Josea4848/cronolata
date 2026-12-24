@@ -1,4 +1,4 @@
-// Carregador de OpenGL 4.5 via SDL, só com as funções usadas.
+// OpenGL 4.5 loader through SDL, with only the functions used.
 #pragma once
 #include <GL/glcorearb.h>
 #define GL_FUNCS(X) \
@@ -34,4 +34,4 @@
 #define X(t, n) extern t n;
 GL_FUNCS(X)
 #undef X
-bool loadGL();  // falso se faltar alguma função
+bool loadGL();  // false if any function is missing

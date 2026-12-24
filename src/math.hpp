@@ -1,4 +1,4 @@
-// Matemática mínima: vetores, matrizes 4x4 (coluna-maior), ruído e aleatório.
+// Minimal math: vectors, 4x4 matrices (column-major), noise and random numbers.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -77,7 +77,7 @@ inline mat4 basis(vec3 x, vec3 y, vec3 z, vec3 t) {
     r.m[8] = z.x; r.m[9] = z.y; r.m[10] = z.z; r.m[12] = t.x; r.m[13] = t.y; r.m[14] = t.z;
     return r;
 }
-// Vista: câmera olha para -Z.
+// View: the camera looks towards -Z.
 inline mat4 lookDir(vec3 eye, vec3 dir, vec3 up) {
     vec3 f = normalize(dir), s = normalize(cross(f, up)), u = cross(s, f);
     mat4 r;
@@ -86,13 +86,13 @@ inline mat4 lookDir(vec3 eye, vec3 dir, vec3 up) {
     r.at(2, 0) = -f.x; r.at(2, 1) = -f.y; r.at(2, 2) = -f.z; r.at(2, 3) = dot(f, eye);
     return r;
 }
-// Perspectiva com Z invertido e plano distante infinito (profundidade 1 = perto, 0 = infinito).
+// Perspective with reversed Z and an infinite far plane (depth 1 = near, 0 = infinity).
 inline mat4 perspRevInf(float fovy, float aspect, float n) {
     mat4 r; float f = 1.0f / std::tan(fovy / 2);
     r.m[0] = f / aspect; r.m[5] = f; r.m[10] = 0; r.m[11] = -1; r.m[14] = n; r.m[15] = 0;
     return r;
 }
-// Perspectiva e ortográfica comuns, profundidade 0..1 (mapas de sombra).
+// Ordinary perspective and orthographic projections, depth 0..1 (shadow maps).
 inline mat4 persp01(float fovy, float aspect, float n, float f) {
     mat4 r; float t = 1.0f / std::tan(fovy / 2);
     r.m[0] = t / aspect; r.m[5] = t; r.m[10] = f / (n - f); r.m[11] = -1; r.m[14] = n * f / (n - f); r.m[15] = 0;
@@ -132,7 +132,7 @@ struct AABB {
     vec3 center() const { return (lo + hi) * 0.5f; }
     bool contains(vec3 p) const { return p.x > lo.x && p.y > lo.y && p.z > lo.z && p.x < hi.x && p.y < hi.y && p.z < hi.z; }
 };
-// Distância de entrada do raio na caixa, ou -1.
+// Entry distance of the ray into the box, or -1.
 inline float rayBox(vec3 o, vec3 d, const AABB& b) {
     float t0 = 0, t1 = 1e9f;
     for (int i = 0; i < 3; i++) {
@@ -146,7 +146,7 @@ inline float rayBox(vec3 o, vec3 d, const AABB& b) {
     return t0;
 }
 
-// Gerador determinístico: a mesma época sempre nasce igual.
+// Deterministic generator: the same era is always born the same.
 struct Rng {
     uint32_t s;
     explicit Rng(uint32_t seed = 1) : s(seed * 2654435761u + 12345u) { next(); }

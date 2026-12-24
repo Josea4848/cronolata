@@ -1,0 +1,451 @@
+# Code guide
+
+To play, see the [README](../README.md). This guide is for anyone who is going to work on the game.
+
+Comments and documents are in English. Three things are still in Portuguese, because the program depends on them: the text of the game inside the code
+(it is the key to the translation, see [Languages](#languages)), some names in the code and in the saved game, and the commands of the
+[automatic player](#automatic-player).
+
+## The central idea
+
+The scenery of each era is computed from scratch from two things: the era and the `State`.
+
+```
+buildEra(era, State) -> mesh, collision, lights, interactions, screens, particles
+```
+
+The `State` (in `src/world.hpp`) is everything the player has already changed, and it is all that goes into the save.
+That is why an action in 1957 shows up in 2240 with no special code: the builder of 2240 looks at
+`s.bed` and `s.bedEra` (which seedling is in the garden bed, and since when) and decides whether there is an ipê.
+
+The path of an action:
+
+1. `Game::findTarget` finds the interaction under the aim.
+2. `Game::use` changes the `State` and calls `changed()`.
+3. `changed()` compares the `signature()` of each era, rebuilds only the ones that changed, and saves.
+4. The indirect light of the rebuilt era is recomputed in the background.
+
+What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those are parts from
+`src/parts.cpp`, placed every frame in `Game::dynList`.
+
+## Where to change things
+
+| I want to change | Place |
+|---|---|
+| Texts, notes, speech | `src/story.hpp` |
+| Plant book | text in `N_LIVRO` (`src/story.hpp`), one line per species: `name\|text\|handwritten note`. Page in `Game::drawBook` and turning in `Game::turnPage` (`src/ui.cpp`). Drawings in `herb` (`src/textures.cpp`), in the same order, four per texture (`T_HERBAL`, `T_HERB2` to `T_HERB4`). If you add a double page, change `BOOK_PAGES` |
+| Texts of the panels and readers | `src/ui.cpp` |
+| Translations | `src/lang_en.cpp`; see [Languages](#languages) |
+| Walls, doors and puzzle pieces | the function of each room, in `src/world.cpp` |
+| Furniture and clutter of the rooms | `Build::furnish`, in `src/world.cpp`; the models are in `src/props.cpp` and `src/decor.cpp` |
+| Objects of each room | `Build::dress`, in `src/rooms.cpp` (place and era); the models are in `src/interior.cpp` and `src/benches.cpp` |
+| Gatehouse, garage and the car in the plaza | `Build::gatehouse`, `Build::garage` and `Build::carShow`, in `src/gate.cpp`; texts `K_GUARITA`, `K_GARAGEM*` and `K_CARRO*`, in `src/story.hpp` |
+| Partition between the reception and the plant's areas | `Build::controlled`, with `screenWall` (a stretch) and `screenGate` (an opening), in `src/rooms.cpp`. Two stretches go up to the wall and enclose the entrance to the Cronotron: without them, it can be reached without passing the turnstile |
+| Lobby blinds | `Build::blinds`, in `src/rooms.cpp` |
+| Cronotron turnstiles | position in `TRI_X` and `TRI_Z` (`src/toys.hpp`), used by the model, the collision and the spin |
+| Wood | `M_WOOD` on furniture: only the grain, which follows the rotation of the piece (the angle goes in `Vtx::uv`). `M_PLANK` on the floor: boards with gaps, by position in the world. Drawn in `src/shaders.hpp` |
+| Cronotron rings | `Props::ringBody` (`src/parts.cpp`) makes the body of each ring, with twelve identical cuffs. Nothing on the ring tells which position is right: the stripe of paint does (`P_RISCO`, and `P_RISCOB` on the base) |
+| Exposed concrete | material `M_BOARD` (`src/mesh.hpp`), drawn in `src/shaders.hpp`: formwork boards, stains and, in the ruins, exposed rebar |
+| What is read when examining an object | table `GAGS`, in `src/toys.cpp` |
+| Machines that turn on | `TOYS`, in `src/toys.hpp`, and `Game::useToy`, `toyStep`, `toyItems`, `toyLights` and `toyParticles`, in `src/toys.cpp` |
+| Terrain, road and forest | `landY`, `roadZ` and `Build::ground`, in `src/world.cpp` |
+| Garden | `BEDS` (garden beds) and `Build::garden`, in `src/world.cpp`; the plants are in `src/garden.cpp` |
+| Director's office | `Build::diretoria` (walls, ceiling, wallpaper) and `Build::furnish` (furniture), in `src/world.cpp`; the models are in `src/office.cpp` |
+| The Station's big sign and font | `src/aurora.cpp` |
+| Room signs | `Build::signAt`, in `src/world.cpp` |
+| Image filter | table `LV` in `Renderer::finish` (`src/render.cpp`) and `uFilt` in `FS_FINAL` (`src/shaders.hpp`) |
+| Sky, sun, fog and color of an era | `eraLook`, in `src/world.cpp` |
+| Posters and signs | `src/textures.cpp` |
+| Pictures with people | `paintPortrait` (Dr. Ferraz's portrait) and `paintPhoto` (the four photos), in `src/portraits.cpp`. A person is a `Man`: place, where the body and the head turn, where each wrist is, and the smile. `man`, `valdir` and `rocket` are the models; `shoot` lights the scene; it then becomes brush strokes or sepia paper. The portrait's frame is `Props::giltFrame` |
+| Door of the director's office | axis, height and color of the hinges in `HINGE*` (`src/world.hpp`); the fixed half is in `src/world.cpp` and the turning one is the part `P_HINGE` |
+| Safe | the dials are in `State::disco` and are saved on leaving. Whoever turns the third one sees a rust stain, left by the pointer, on the right number (`ST_SAFE`, in `Game::drawStation`): without it, the clue would be lost |
+| Puzzle rules | `Game::use`, in `src/game.cpp`, and `stationKey`, in `src/ui.cpp`; the Cronotron ones in `src/puzzle.cpp` |
+| The final shutdown | `src/rings.cpp`: `pullLever` (brake), `turnRing` (position), `stepRings` (movement and verdict) and `pressButton`. The right position is `RING_SOL`, in `src/textures.hpp`. `State::stops` counts the stopped rings, from the outside in |
+| Command desk | `ctl` (place of each control), `consoleKey`, `consoleHover` and `consoleBoard`, in `src/rings.cpp`. An arrow only changes `cursor`; a value only changes in `ok` |
+| Brake, paint and wiring | models in `src/brakes.cpp`: shoes, rods, stripe, cans, big board, button conduit and green cable |
+| Shutdown circuit board | `Game::circuit` (what lights up), in `src/rings.cpp`; drawing in `Props::stopBoard` and `boardPiece` (`src/brakes.cpp`); plates in `T_ANNUN` |
+| Drawer cabinet, terminals and fuses | `DRAWERS`, `BORNE`, `SCRAM` and `FUSE_A`, in `src/story.hpp`; screens in `Game::drawNewStation` |
+| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), tone of voice per character in `Game::say` |
+| Films | shots in `FILMS` (`src/films.cpp`), place in `FILM_AT` (`src/archive.hpp`), film look in `uFilm` (`src/shaders.hpp`) |
+| The Tin's archive | `Game::archive` and `Game::openEntry`, in `src/films.cpp` |
+| V.A.L.D.I.R.'s conversation | `VALDIR_SAY`, in `src/story.hpp`. These are stories, never advice |
+| Sounds, ambiences and music | `src/audio.cpp` |
+| Keys, buttons and default values | `Config`, in `src/game.hpp`, and `Config::defaults`, in `src/game.cpp` |
+| Controller | `src/gamepad.cpp` |
+| The player's body, stride and shadow | `src/body.cpp` |
+| Hands and the way of holding each object | `src/hands.cpp` |
+| Blast door lever | box in `Props::doorLever`, arm in `P_LEVER`; `Game::animate` lowers the arm (`AN_LEVER`) and only then releases the door (`AN_BLAST`) |
+| Doors | position of each one in `Game::dynList` (`src/game.cpp`). None goes into the wall: the blast door and the sliding ones run in front of it (rails in `Build::core` and `Build::slideTrack`), the rolling ones disappear into their box (`Build::rollBox`, one slat per part, `P_SLAT`) and the director's one swings on the inner face. For a new leaf, add up half a wall (0.15 m), the jamb (0.035 m) and the handle before choosing the plane |
+| Material requisition | lists `MATERIAL`, `SETOR` and `CARIMBO`, and the format of `State::pedido`, in `src/story.hpp`; screen in `Game::drawForm`, replies in `Game::reply`, gasket in `Game::usePump` (`src/puzzle.cpp`); counter in `Props::formDesk` (`src/archive.cpp`) |
+| V.A.L.D.I.R.'s cards | tasks in `TASK`, rooms in `ROOMS` and rule in `cardOk`, all in `src/story.hpp`; screen in `Game::drawPunch`; the card coming out is `Game::punchStep` (timing and sounds) plus the part `P_CARD` in `Game::puzzleItems`; handing it over is in `Game::talkValdir`. The effect of each card is read from `State::prog` (tank: `State::wet`; car: `Build::carShow`) |
+| V.A.L.D.I.R.'s manual | text in `MANUAL_ROBO` (`src/story.hpp`), one page per item, with the markup explained there. The task list comes from `TASK`. Screen in `Game::drawManual`; figures `T_ROBO_FIG` and `T_ROBO_CAPA`; the booklet on the floor is `Props::robotManual`. Every paper with pages goes into `Game::bookPages` |
+| End of the game | path of the camera in the table `SAIDA` (`src/films.cpp`): moment, position and where it looks. Objective on screen in `Game::goal`. Length of the credits in `CRED_T` (`src/game.hpp`) and text in `Game::drawCredits` |
+| Running clocks and the radio of 1957 | `CLOCK_AT` in `src/archive.hpp`, `Game::clockMin` and `Game::turnDial` in `src/puzzle.cpp`. The five-minute delay applies everywhere: clocks, radio and film |
+| Rest position of the rings | `RING_SOL`, in `src/textures.hpp`. The stripe painted in 1957 breaks and joins by itself from it. `pullLever` never lets a ring stop in the right position by luck |
+| Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab (`Game::itm` is the chosen row, `Game::wheel` moves through it) and for the bar at the bottom of the screen (`Game::itemBar`). A new item needs a name in `Item` (`src/game.hpp`) and a drawing in `itemIcon` |
+| Captions and voices | `Audio::voice` returns how long the speech lasts, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
+| Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
+| Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
+| The ipê's hole in 2240 | `Build::breach`, in `src/world.cpp` |
+| Garden bed and seedlings | `State::plant` in `src/world.hpp` (what each seedling becomes in each era), `Game::useBed` in `src/game.cpp` (planting, swapping, pulling out), `Build::bedPlant` in `src/world.cpp` (the grown plants) and texts `BED_*` in `src/story.hpp` |
+| Greenhouse bench | the seedlings of 1957 are `Props::seedling`, those of the other eras are `Props::potted`, in `src/garden.cpp`; `Game::dynList` places the pots and removes the plant that was taken |
+| Handwritten scribbles on the walls | `hand`, in `src/textures.cpp` |
+
+## Adding a puzzle
+
+1. Create the field in `State`, with a comment saying what each value means.
+2. Include the field in the list `ST_I` (integers) or `ST_F` (decimals), in `src/game.cpp`. That is the list
+   the save writes and reads.
+3. In `Game::signature`, include the field in the eras whose scenery depends on it. If it is missing
+   here, the scenery is not rebuilt and the change does not appear.
+4. In `src/world.cpp`, draw the result and register the interaction with `act(...)`.
+   If it is a new action, add it to the enum `Act`.
+5. Handle the action in `Game::use`.
+6. Spread the clues: at least two, in different eras and forms (paper, tape, film, object). None of them says what to do.
+7. If the shutdown comes to depend on the new puzzle, put a part on the big board (`BoardPiece`, in `src/world.hpp`) and light it in `Game::circuit`.
+8. Add the steps to `tests/partida.txt`, including the wrong attempt, and run the test.
+9. Add the new texts to `src/lang_en.cpp` and run `python3 tests/textos.py`.
+10. Update `SOLUTION.md`.
+
+The puzzles follow four rules, taken from similar games:
+
+- **The game does not tell.** There is no list of objectives (the only exception is the final conversation, after the victory), and no device says that something is missing. The player sees the symptom and works out the cause.
+- **Mistakes are cheap.** A blown fuse can be replaced, a wire can change terminals, an arm that takes a blow goes back by itself. Nothing locks the game.
+- **The answer is judged as a whole.** The final shutdown is only judged when the button is pressed, and each mistake fails in its own way (limp arm, blow, refusal or click).
+  That tells what kind of mistake it was, not the right value, so trying one control at a time does not work.
+- **A clue has a reason to exist.** It is there because someone worked in that place, not to help the player. Nobody writes the answer on the wall.
+  The position of the rings only appears when the player marks it, in 1957; the order of the levers is seen in the arm that takes the blow. Before placing a clue, ask why that person would leave it there.
+
+Prefer puzzles in which the player **changes the past and sees the result**, like the requisition and V.A.L.D.I.R.'s card. The wrong answer also changes the world, and the world
+tells what went wrong. And keep at least two paths open at the same time: the map of what depends on what is in `SOLUTION.md`.
+
+## Adding a paper to read
+
+1. Put the name in `Note_` and the text in `NOTES`, in `src/story.hpp`, always at the end: the save stores the
+   position. `s.notes` holds up to 31 papers.
+2. Place it in the room with `note(...)` or, if it has a model of its own, with `act(A_NOTE, id, ...)`. The ones from the story are all
+   in `Build::archive` (`src/archive.cpp`).
+3. A paper tells what someone saw or thought. It does not give the player instructions.
+
+## Adding a tape or a film
+
+- **Tape:** name in `Tape_` and speech in `TAPES` (`src/story.hpp`, up to eight lines per tape), place in `TAPE_AT` (`src/archive.hpp`). The recorder,
+  the reels and the entry in the Tin's archive come by themselves.
+- **Film:** name in `Film_` and a list of shots in `FILMS` (`src/films.cpp`). Each shot says where the camera starts, where it ends, where
+  it looks, how long it lasts and its caption. The shot must last longer than the speech (up to 3.3 s). Only Esc, B or the right button close the film. The shots are filmed in the era's own scenery, in whatever state the game is in. To
+  choose the framing, use `filme`, `plano` and `foto` in the automatic player.
+
+## Adding an object to a room
+
+1. Write the model as a method of `Props`: origin on the floor, front facing +z.
+2. Place it in the function of the room, in `src/rooms.cpp`. `keep(id)` decides whether it still exists in the ruins and `tilt(id)` makes
+   pictures crooked; the same `id` gives the same result in 2089 and 2240.
+3. Register the collision with `solid(...)` and check that the way is clear: run `tests/partida.txt`. The player
+   climbs steps of up to 46 cm without doing anything, and does not jump. The shape of the object decides what to use:
+   - Collision boxes are always axis-aligned, so a single box around a large diagonal object would leave an invisible barrier around it. Use `solidRing(...)`, which follows the outline with small boxes and fills the core.
+   - A curved shape needs narrow strips, like those of the reception counter, in `src/world.cpp`.
+   - A round object uses `colR(base, radius, height)`, like the reactor: the player touches the disc and slides along the curve. Check it with `rodear`, in `tests/colisao.txt`.
+4. Do not put new lights inside the building: the limit is 24 per era and 1977 already uses 21. Use the object's own
+   glow (`emis`), which goes into the indirect light.
+
+In the ruins, `stands()` tells whether the wall still exists at that point, and `roofed()`, whether there is still a ceiling. Ask both
+before hanging anything, or the object will float in 2089 and 2240.
+
+### Making the object respond
+
+- **Examine only:** create a `G_` in `src/toys.hpp`, a row in `GAGS` with the lines for each era, and call `gag(...)`
+  where the object is placed. The lines take turns with each use. Do not put puzzle answers in them.
+- **Turning on and off:** create a `TOY_`, call `toy(...)` and handle on and off in `Game::useToy`. The part that spins or
+  comes down is a `P_` part from `src/parts.cpp`, placed in `Game::toyItems`.
+
+The state of the machines does not go into the save. Under the aim, they lose to the puzzle interactions.
+Then run `tests/salas.txt`: it fails if any object cannot be aimed at or has no line.
+
+## Adding an option
+
+1. Create the field in `Config` (`src/game.hpp`) and include it in the list `CFG`, in `src/game.cpp`.
+2. In `src/ui.cpp`, add the option to `SetId`, `FIELD` and `SET_NAME`, in the same position, and
+   put it on a tab of `SET_TAB`.
+3. Handle the change in `Game::adjust` and, if the value is not On/Off, in `Game::setValue`.
+
+Volumes and sensitivities are bars that can be dragged: `isBar` says which options use the bar, and `Game::dragBar`
+changes the value during the drag. With the arrows, the volume moves one by one; with the D-pad
+held on a bar (`Game::onBar`), it repeats faster. "Back" is not part of the tab's list:
+`Game::drawBack` draws it in the same place on all four.
+
+The change applies at once, but what saves it is the answer to the question on leaving. When the screen opens, `cfg0` keeps a copy; `leaveCfg` compares the two
+and, if they differ, asks; `revertCfg` undoes. An option that needs more than `applyGfx` and `applySound` to take effect must also be handled
+in `revertCfg`. Use `storeCfg` instead of `cfg.save`: inside the screen it writes nothing. Closing the window without answering keeps what was saved.
+
+## Asking before doing
+
+`askOpen(ASK_...)` opens a box on top of the menu; `askText` gives the title, the notice and the two buttons, and `askPick` does what was chosen, in
+`src/ui.cpp`. A new question needs a value in the enum in `src/game.hpp` and a case in each of the two. The answer marked at first is always the one that
+loses nothing. ESC closes the question without answering (`askPick(-1)`), and `setMode` closes it too. In the scripts, use `conferir pergunta` and `conferir resposta` (0 yes, 1 no). `conferir salvo_sombra 2` reads the
+value that is in the settings file; the name after `salvo_` is the same as in the other uses of `conferir`.
+
+## Languages
+
+The Portuguese text, written where it is used, is also the key to the translation. `src/lang_en.cpp` is a list of pairs:
+the text in the code and the English one. Whatever draws or measures letters (`Canvas::text`, `Draw2D::text`, `textWidth`, `wrapText` and the big sign)
+already translates by itself.
+
+**New or changed text:** write it in Portuguese in the code, put the pair in `src/lang_en.cpp` and run `python3 tests/textos.py`. It
+reports text without a pair, unused pairs, repeated pairs, and a different number of `{}`, of `|` or of lines.
+
+- A sentence with parts that vary uses `trf("Plantar muda de {}", {name})`. The parts are translated too. If the order changes in the other
+  language, the translation uses `{1}`, `{2}`. Do not join pieces of a sentence with `+`: word order changes from one language to another.
+- The labels of the interactions stay in Portuguese inside. `usar` and `rotulo` look for them that way, in any language.
+- What the player wrote goes inside a `KeepText`, which turns translation off.
+- On posters and signs, a longer translation is squeezed until it fits the width of the original. That applies to title letters
+  (`fontDisp`). For small ones, prefer a shorter translation.
+- Passwords, numbers and symbols are the same in both languages, so that a puzzle does not change its answer. The words of the Valadão Panel are
+  always the English ones, with seven letters.
+- Proper names stay: Aurora, Valadão, Tião, V.A.L.D.I.R.
+
+**The world speaks English.** What is written on an object uses `WORLD_LANG`, whatever the language of the menus. Whatever draws an object opens a
+scope: `InTongue` for textures and meshes (`makeTextures`, `buildEra`, `buildPart`), `WorldText` for papers, panels, the Tin's screen and the title cards
+of the films. Key hints and notices, even when drawn on top of a panel, are the game speaking: they go inside an `InTongue mine(lang)`. That is why
+changing the language (`Game::setLang`) rebuilds no texture and no era.
+
+**Read** (`src/read.cpp`). `Game::readable` says what there is to read: paper, panel, the Tin's screen or sign. The text is not written twice:
+`readFill` draws the same object again in the game's language, with a `TextLog` open, which records each text and where it ended up. `rowsOf` joins whatever
+is at the same height into one line. Papers and books use the text of the note directly.
+
+- A new sign or poster already works if it is a `decal` with `M_DECAL`: `MeshB::decal` stores its place in `EraWorld::signs`, and only those
+  with words stay. A lone number does not count, so that Read does not give away a password scratched on the wall.
+- For a set of plates that is read all at once, add a `Sign` the size of the set, as in `Props::stopBoard`.
+- On a new device, draw hints and notices only when `logging()` is false, or they will show up in the box.
+
+**New language:** add it to `Lang` and `LANG_NAME` (`src/lang.hpp`), create the table next to `src/lang_en.cpp` and choose it in
+`find` (`src/lang.cpp`). The embedded fonts only have the letters of Portuguese and English: other accents and the Russian alphabet need another
+run of `tools/bake_font.cpp`.
+
+## Input
+
+Keyboard and mouse arrive through `Game::key` and `Game::mouseButton`; the controller, through `Game::joyEvent`.
+An action with a key of its own is a `Bind`: it has a key in `Config::bind` and a button in `Config::joy`.
+
+- In menus and devices the controller becomes keys: the D-pad is the arrows, A is Enter, B is Esc.
+  So a new screen that works with arrows, Enter and Esc already works with the controller.
+- `joyOn` tells which one was used last. Hints on screen use `keyName(B_...)` for actions and
+  `hintText("[SETAS] ... [ENTER] ...")` for screens, and both change the text by themselves.
+- The buttons follow the brand of the controller, in `joyLabel`: drawings for Xbox and unknown brands, names for
+  PlayStation and Switch. D-pad and sticks are drawn for all of them.
+- A drawn button is one more letter in the text: `icon(IC_A) + " saltar"`. The drawing is in `Draw2D::button`
+  (`src/icons.cpp`). On the Tin's screen it takes the color of the text. `keyTag` adds brackets only when it is a name.
+
+## Adding an era
+
+The game has four eras to visit and a fifth one, `EFIM`, which is the repaired future.
+The right shutdown leads to `EFIM`. There the game follows a single order: objective on screen, conversation with V.A.L.D.I.R., the film `FM_SAIDA`, credits over the last view, and menu. After that, "Continue" returns to the lobby of `EFIM`, before the conversation.
+
+1. `src/world.hpp`: enum `Era` and the table `ERA_YEAR`.
+2. `src/world.cpp`: a case in `eraLook` and the differences in scenery in `buildEra`.
+3. `src/ui.cpp`: `ERA_SUB`, the order in `ORD`, the texts of `RECEP` and the loops that today count
+   up to 4 on the Tin's screen, which has room for four years.
+4. `src/game.hpp` and `src/game.cpp`: the quick jump key (`B_E1` to `B_E4`), when the era
+   becomes available and, if it needs a cartridge, the calibration in `waveGoal`.
+5. `src/audio.hpp` and `src/audio.cpp`: a track in the enum `Track` and an ambience. The arrays
+   `amb` and `la` have five fixed positions.
+
+On loading, `Game::load` checks whether the player was left inside an object that has moved since the save and, if so, uses the nearest free spot in the same room.
+
+The save stores the era as a number. Putting the new one in the middle of the enum changes the meaning of old saves.
+
+## Graphics
+
+| Stage | What it does |
+|---|---|
+| Indirect light (`src/bake.cpp`) | traces rays on the CPU and stores the light in a grid of probes |
+| Geometry and shadows | sun with a map of up to 4096, lamps with cube shadows |
+| Lighting | materials, screen-space reflections, volumetric fog |
+| Finishing | temporal anti-aliasing, bloom, automatic exposure, color of the era |
+| Jump | analog TV channel change, with VHS tape glitches |
+
+The jump is the function `channel`, in `src/game.cpp`. It takes the time since the start and returns four
+strengths: `stat` (static), `sync` (tilted, torn picture), `roll` (rolling frame) and `tape` (late
+color, ghost and VHS bands). The drawing is in `FS_FINAL`. The era changes at `TV_CUT`, hidden
+by the static, so the static must be at its maximum at that moment. The sound is `S_CHANNEL`.
+
+The options for shadows, reflections, fog and occlusion come in through `Renderer::setQuality`.
+
+### Shadow burned onto the wall
+
+The shadow of 2089, in the Cronotron room, is not a decal: a decal has a hard edge and sits behind or in front of the paint.
+`Look::burn` stores its center and the layer `T_BURN`, and the geometry shader (`FS_GEO`) darkens the wall itself, stripe,
+plaster and all. In `burnFigure`, in `src/textures.cpp`, alpha is how much it darkens, penumbra included, and red
+is the faded glow around it. Only the wall whose `x` matches the center, within 3 cm, receives the shadow.
+
+### Device panels
+
+Dials, lights, switches and reels are parts, not drawings. In `src/decor.cpp`: `gauge` makes a dial, `pilot` a
+pilot light, `dialPanel` the panel with six dials and `brainPanel` the front of the Brain 57 computer. Only the scale and the name come from
+a texture (`T_DIALS`, with nine scales, and `T_COMPUTER`). A glow `em` of 0 turns the lights off, and `old` removes dials,
+glass and reels in the ruins.
+
+### The player's body
+
+It is in `src/body.cpp` and has two parts:
+
+- `Game::stepBody` takes care of the stride. The supporting foot stays fixed to the ground of the world (`Foot`) and the other one goes to the next
+  foothold. `stride` gives the length of the step for each speed. Whatever moves the character all at once must set
+  `bodyOk = false`, so the feet go along.
+- `Game::poseBody` dresses the body. The boots are ready-made parts (`buildBoot`). Jacket, trousers and sleeves are cloth
+  rebuilt every frame by `Sew` and uploaded by `GpuMesh::stream`. Jacket and trousers are only rebuilt when the player looks
+  down.
+
+The arm is a single curve (`Arm`), from the shoulder to the wrist. It ends on the axis of the hand, so the sleeve never comes apart from the glove.
+Looking ahead, the elbow follows the camera. Looking down, it goes back to the body (`carry`),
+except with the Tin raised or while the cartridge goes in. In any case, the wrist bends at most about 40 degrees.
+The field of view flattens the hand (`viewBasis`), and the sleeve gets the same flattening (`Sew::squash`).
+
+The hands are in `src/hands.cpp`. Each pose (`HandPose`) is a distance field turned into a mesh when the game opens.
+The fingers close until they touch the object. For a new pose, describe in `grasp` the object (`solid`), the position of the wrist
+(`at`) and where the thumb rests (`thumb`). The thumb phalanges are oval (`oval`), with the nail facing away from the object. Whatever draws the hand multiplies the object's matrix by `handAt(pose)`.
+
+The body sits behind the eyes (`bodyBack`), a little more when the field of view is wider. The head only exists for the
+outside photos of the command `vista`.
+
+The player's shadow uses no map. `Game::poseBody` builds the body with up to 20 capsules, and `bodyVis`, in `FS_LIGHT`,
+tests each point against them in the direction of the light. It applies to the sun and to the five lamps that light the body the most.
+`DynItem::own` marks what belongs to the player: 1 for the legs, which only receive shadow from the torso up, and 2 for the
+hands and the Tin, which receive none.
+
+### Special lights
+
+- **Sirens** (`Build::siren`): `cosO` below -1.2 tells `lightAtt` that the light shines all around and is stronger
+  where the reflector points. The spinning dome is `P_BEACON`. The cage is `P_GUARD`, with no shadow, so it doesn't streak the walls.
+- **Flashlight** (`Light::lamp`): `lampBeam` draws the beam, with a strong core and a soft edge. `Renderer::lampShadow` redoes its
+  shadow map every frame, only while it is on. `Game::lampStep` raises the hand, presses the button and only then
+  turns it on. It also makes the beam lag behind the gaze and measures the distance to the target, to weaken it up close.
+  `Game::lampLights` puts a weak light at the point hit, which plays the part of bounced light.
+
+The image filter is in `FS_FINAL`, after the color correction. Blocks and lines always have a whole
+number of pixels, so they don't form waves on the screen. `FrameFx::fine` goes to 1 when there is something to read, and removes
+the blocks and the dithering.
+
+All the shaders are in `src/shaders.hpp`. An error in them appears in the terminal when the game opens.
+
+## Performance
+
+The target is to stay under 5.5 ms per frame at 1920x1080, the time of a 180 Hz monitor.
+
+- `MeshData::split` divides the era into pieces, larger ones far from the Station, and `Renderer::drawChunks` only
+  draws those that appear on screen.
+- The lamps' shadows are only redone near what has moved (`EraGpu::moved`).
+- When the state changes, the era is rebuilt in another thread (`Game::make`) and uploaded to the GPU in parts
+  (`Game::pumpBuild`). The indirect light uses fewer threads during play (`gentle`).
+- `Renderer::pace` keeps the GPU from piling up frames, and `Pace` (`src/pace.hpp`) smooths the time between them.
+  Without this the game stutters when the FPS is not limited, even with a high average.
+
+To measure, use `perfil`, `cadencia`, `percurso` and `refazer` in the automatic player.
+
+## Style
+
+1950s retrofuturism: simple, rounded shapes, enamel-sign colors, wear
+according to the era. It does not aim for photorealism.
+
+- **A green screen belongs only to the Chrono-Tin.** It draws on `d0`, with `Draw2D::term` on, and it is the only one
+  that goes through the tube filter in `src/shaders.hpp`.
+- The devices of the Station are drawn in `Game::drawStation`, with paper, enamel and brass.
+  `Game::drawFaces` paints the same panels idle, for whoever looks from afar, whenever the state changes.
+- A new device needs an `ST_`, a texture `T_I_` and a row in `drawFaces`.
+- Curved surfaces, like the bodywork of the car, use `Props::skin`: a function that returns the point
+  for each (u, v). If the piece comes out black, its side is inverted: change `flip`.
+- Trunks, branches and roots use `MeshB::limb`, a continuous tapering tube. Stacked cylinders leave gaps at the joints.
+- After changing a model, photograph it up close with the command `retrato` of the automatic player.
+
+## Sound
+
+There are no audio files. `makeFx`, `makeAmb` and `makeTracks` generate everything when the game opens. Each effect
+has four variations, so that steps in a row don't sound the same.
+
+The footstep follows the exact floor under the foot: `floorAt`, at the end of `src/world.cpp`, returns linoleum, tile,
+wood, carpet, metal, concrete, stone, soil or grass, and says whether there is rubble or leaves on top.
+`Game::footfall` plays the sound. `Game::stepPh` counts the steps and drives the sound, the camera sway and the feet,
+so all three go together. Whoever changes a floor in `buildEra` must change `floorAt` too.
+
+The step on tile has a generator of its own, `tileStep`: filtered noise, with no pitched note, with heel, rolling sole, toe
+and the room's short echo. `TILE_SHOES` holds four options and `TILE_PICK` says which one the game uses; `./cronolata --passos FOLDER`
+writes all four for comparison.
+
+After changing sounds, run `./cronolata --som som.wav`. The command warns if anything came out silent
+or clipped, and writes a sample to listen to.
+
+## Automatic player
+
+`--teste SCRIPT` plays with no window and no sound. It walks with the movement keys, goes around the real collision and aims
+before using, so it catches locked doors, objects out of reach and puzzles with no way out.
+At the end it says how many commands worked and how many failed.
+
+The commands are Portuguese words; the first column shows them as they are typed.
+
+| Command | Effect |
+|---|---|
+| `novo`, `continuar` | starts or loads the game |
+| `ir x z tolerance` | walks to the point |
+| `barrado x z` | walks straight for three seconds and fails if it reaches the point |
+| `longe x z r` | fails if the player is less than `r` meters from the point |
+| `rodear x z radius` | walks into a round object from 32 sides, head-on and at an angle; fails if the player stops before touching it or gets inside |
+| `segurar button seconds` | with `--controle`, holds a button down |
+| `olhar x y z` | aims at a point |
+| `usar text` | uses the interaction whose label contains the text |
+| `rotulo text` | fails if the label under the aim does not contain the text |
+| `mexer year` | aims at and uses every object that can be examined or turned on in that era; fails if any does not respond |
+| `saltar year`, `saltar_nao year` | jumps, or checks that the jump is refused |
+| `tecla A B ...` | presses keys |
+| `clicar x y` | clicks on a point of the screen, 1080 high |
+| `modo name` | opens `menu`, `pausa`, `config`, `teclas`, `bloco`, `creditos` or `play` |
+| `botao A B ...` | presses controller buttons: `A B X Y LB RB LT RT L3 R3 VIEW MENU CIMA BAIXO ESQ DIR` (the last four are up, down, left and right) |
+| `eixo number value seconds` | holds a stick (0 and 1 left, 2 and 3 right); with negative seconds, it does not release it |
+| `conectar`, `desconectar` | connects or removes the virtual controller |
+| `erguer`, `calibrar`, `baixar` | raises, calibrates and lowers the Tin; the first two wait for the cartridge to finish going in |
+| `hackear`, `circuito`, `aneis a b c` | solves the puzzle of the open screen |
+| `alavancas k…`, `aneis a b c` | at the command desk, only with the arrows and ENTER: pulls the levers in that order (1 ALPHA, 2 BETA, 3 GAMMA) and turns the stopped rings to those positions |
+| `requisicao m s c`, `cartao t s` | fills in and sends the requisition (item, department and stamp, by their position in the lists, from 0); punches and takes the card (task and room, as numbers); with one more word at the end, it does not wait for the animation |
+| `gaveta n`, `borne n` | opens drawer n (0 to 19) or connects the wire to terminal n (1 to 6) |
+| `filme n`, `plano n seconds` | opens a film and goes straight to a shot, to photograph it |
+| `mirar year` | lists the interactions of that era that have no spot from which they can be used |
+| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `perfurando` tells whether the card is still coming out; `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
+| `estado field value ...` | forces a state, to test a section |
+| `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
+| `foto name` | saves an image in the output folder |
+| `piso year x z name` | checks which floor the game recognizes at that point |
+| `raio` | moves the clock forward to the next strong lightning of 1977 |
+| `corpo year x z turn distance turn tilt name` | photographs the player's body from outside, standing still |
+| `vista distance turn tilt name` | photographs the body from outside as it is at that moment, walking or not |
+| `idioma en`, `idioma pt` | changes the language; `conferir idioma n` tells which one is in use (0 Portuguese, 1 English) |
+| `trecho text` | fails if Read is not open with that text; `leitura` prints everything it shows. `conferir lendo` and `conferir placa` tell whether it is open and whether there is a sign at the center of the screen |
+| `campo n` | changes the field of view |
+| `pes mm` | fails if, since the last `pes`, the supporting foot slipped or the leg fell short by more than that |
+| `retrato year x y z distance turn tilt fov name` | photographs a model up close, with no hand or interface |
+| `lata x y [clique]` | moves the mouse pointer to a point of the Tin's screen (640 x 480); `arrastar x y` instead of `clique` holds and drags |
+| `lata ondas` | calibrates by dragging the bars with the mouse |
+| `filtro n` | changes the image filter, from 0 to 3 |
+| `medir` | measures the time per frame |
+| `perfil` | measures each stage of the drawing |
+| `cadencia n` | measures the interval between n frames, as the player feels it |
+| `percurso x z x z ...` | walks straight through the points and reports the worst frame and where it happened |
+| `refazer year` | rebuilds an era in the background and measures the worst frame |
+| `mapa year` | lists the collision boxes (`C`) and the interactions (`A`) of the era |
+
+With `--controle`, SDL creates a virtual controller, and the automatic player walks, aims the Tin, solves the
+panels and jumps with it. `tecla` with arrows, Enter, Esc and numbers also becomes a button.
+
+The scripts run in Portuguese. With `--idioma en` at the end, they run in English, and the test fails if untranslated text appears.
+
+The test uses the output folder for its saves, so it does not touch the player's own game.
+
+## Fonts
+
+`src/font_data.inc` is generated by `tools/bake_font.cpp` from three fonts:
+
+| Font | Function | Where it appears |
+|---|---|---|
+| JetBrains Mono Bold | `fontMono` | only on the Chrono-Tin's screen |
+| Noto Sans Black | `fontDisp` | titles and signs |
+| Noto Sans Medium | `fontUi` | menus, captions, papers and panels |
+
+A letter missing from a font, such as the arrows, comes from JetBrains Mono.
+The license is in [licencas/OFL-fontes.txt](../licencas/OFL-fontes.txt).

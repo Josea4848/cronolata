@@ -1,4 +1,4 @@
-// Construtor de uma época: as salas em world.cpp, a mobília e a tralha em rooms.cpp.
+// Builder of an era: the rooms in world.cpp, the furniture and clutter in rooms.cpp.
 #pragma once
 #include <set>
 #include "aurora.hpp"
@@ -11,13 +11,13 @@ struct Open { float a0, a1, y0, y1; bool raw = false; };
 struct Style { Mat low, high, trim; float dado; };
 
 struct Build : Props {
-    uint32_t archGone = 0;  // arcos da estufa que caíram
+    uint32_t archGone = 0;  // greenhouse arches that fell
     EraWorld& o; Era e; const State& s; bool n57, n77, n89, n40, fim, ruin, nice; float dmg;
     Build(EraWorld& O, Era E, const State& S) : o(O), e(E), s(S), n57(E == E57), n77(E == E77), n89(E == E89), n40(E == E40), fim(E == EFIM), ruin(E == E89 || E == E40), nice(E == E57 || E == EFIM), dmg(E == E89 ? .34f : E == E40 ? .42f : 0) { g = Rng(100 + E); }
 
     void col(vec3 a, vec3 b) { AABB x; x.grow(a); x.grow(b); o.col.push_back(x); }
     void colC(vec3 c, vec3 sz) { col(c - sz * .5f, c + sz * .5f); }
-    // Objeto redondo, com a base em c: o disco barra quem anda, e três caixas que cabem dentro dele servem à mira e à lanterna.
+    // Round object, with its base at c: the disc stops the player, and three boxes that fit inside it serve the aim and the flashlight.
     void colR(vec3 c, float r, float h) { o.rounds.push_back({{c.x, c.z}, r, c.y, c.y + h}); for (vec2 k : {vec2{.68f, .68f}, vec2{.41f, .87f}, vec2{.87f, .41f}}) colC(c + vec3{0, h / 2, 0}, {k.x * r * 2, h, k.y * r * 2}); }
     void act(Act a, int arg, vec3 c, vec3 sz, const std::string& l) { AABB x; x.grow(c - sz * .5f); x.grow(c + sz * .5f); o.acts.push_back({a, arg, x, l}); }
     void look(int id, vec3 c, vec3 sz, const std::string& l = "Examinar") { act(A_LOOK, id, c, sz, l); }
@@ -67,12 +67,12 @@ struct Build : Props {
         mat({1, 1, 1}, M_DECAL, .55f, 0, 0, wearK); decal(c + n * .012f, n, {0, 1, 0}, w, w * 1.18f, layer); if (!ask) return; bool X = std::fabs(n.z) > .5f;
         look(layer == T_P_ATOMO ? K_P_ATOMO : layer == T_P_AMANHA ? K_P_AMANHA : layer == T_P_SEGURA ? K_P_SEGURA : layer == T_P_HORA ? K_P_HORA : layer == T_P_AREIA ? K_P_AREIA : layer == T_P_FESTA ? K_P_FESTA : K_P_GUARANA, c + n * .04f, X ? vec3{w, w * 1.18f, .1f} : vec3{.1f, w * 1.18f, w}, "Examinar cartaz");
     }
-    void signAt(vec3 c, vec3 n, float w, int layer);  // placa da sala, no material do lugar
-    void letters(const std::string& t, float h, vec3 face, vec3 glow, float emis, uint32_t lost = 0, float track = .24f, bool atoms = false);  // letreiro em caixa com neon, no plano xy local, centrado; lost: bit por letra que caiu
-    void medal(vec3 c, vec3 n, float r, vec3 up = {0, 1, 0}) { vec3 x = normalize(cross(up, n)); mat({.13f, .30f, .30f}, M_PAINTMETAL, .5f); cyl(c, c + n * .05f, r * .985f, r * .985f, 40); mat(ruin ? vec3{.45f, .30f, .20f} : vec3{.85f, .68f, .32f}, M_BRASS, .3f, 1); torus(c + n * .045f, n, r, r * .035f, 44, 8); mat(vec3{1, 1, 1} * (ruin ? .72f : 1.f), M_DECAL, .4f, 0, 0, ruin ? 1.f : .5f); decal(c + n * .054f, n, up, r * 2, r * 2, T_EMBLEM); (void)x; }  // o emblema do saguão, em medalhão
+    void signAt(vec3 c, vec3 n, float w, int layer);  // room sign, in the material of the place
+    void letters(const std::string& t, float h, vec3 face, vec3 glow, float emis, uint32_t lost = 0, float track = .24f, bool atoms = false);  // boxed sign with neon, in the local xy plane, centered; lost: one bit per letter that fell
+    void medal(vec3 c, vec3 n, float r, vec3 up = {0, 1, 0}) { vec3 x = normalize(cross(up, n)); mat({.13f, .30f, .30f}, M_PAINTMETAL, .5f); cyl(c, c + n * .05f, r * .985f, r * .985f, 40); mat(ruin ? vec3{.45f, .30f, .20f} : vec3{.85f, .68f, .32f}, M_BRASS, .3f, 1); torus(c + n * .045f, n, r, r * .035f, 44, 8); mat(vec3{1, 1, 1} * (ruin ? .72f : 1.f), M_DECAL, .4f, 0, 0, ruin ? 1.f : .5f); decal(c + n * .054f, n, up, r * 2, r * 2, T_EMBLEM); (void)x; }  // the lobby emblem, as a medallion
     void note(int id, vec3 p, vec3 n, vec3 up, const std::string& l) { mat(vec3{.42f, .28f, .16f}, M_WOOD, .6f, 0, 0, .4f); vec3 r = normalize(cross(up, n)); push(basis(r, cross(n, r), n, p)); box({0, 0, .006f}, {.25f, .33f, .012f}, .004f); chrome(); box({0, .15f, .018f}, {.10f, .035f, .02f}, .006f); pop(); mat({1, 1, 1}, M_DECAL, .8f, 0, 0, .25f); decal(p + n * .0145f - cross(n, r) * .012f, n, up, .21f, .27f, T_PAPER); vec3 q = p + n * .05f; act(A_NOTE, id, q, {.42f, .42f, .42f}, l); }
-    // Acabamento e tralha das salas (rooms.cpp).
-    void archive();  // papéis, fitas, filmes e aparelhos dos puzzles (src/archive.cpp)
+    // Finishing and clutter of the rooms (rooms.cpp).
+    void archive();  // papers, tapes, films and puzzle devices (src/archive.cpp)
     bool keep(int id, float p = .6f) const; void solid(vec3 p, float yaw, vec3 sz); void gag(int id, vec3 c, vec3 sz, const std::string& l); void toy(int t, int dead, vec3 c, vec3 sz, const std::string& l); bool stands(int ax, float c, float a0, float a1, float y, float h, float amt) const; bool roofed(float x, float z) const; void warn(vec3 p, vec3 n, float w, int k);
     void board(float k = 1); void solidRing(vec3 c, float yaw, float len, float wid, float h); void grille2(vec3 a, vec3 b, float h, float step, float lost); void gatehouse(); void garage(); void carShow(); void dress(); void screenWall(vec3 a, vec3 b, int id); void screenGate(float x0, float x1, float z, int sign); void controlled(); void blinds(float x, float n, float z0, float z1, float y0, float y1, int id); void dressHall(); void dressLab(); void dressCore(); void dressOfi(); void dressEst(); void dressDir();
     void ground(); void garden(); void exterior(); void furnish(); void hall(); void lab(); void core(); void diretoria(); void siren(vec3 l, vec3 mount, float r, vec3 c, vec3 lo, vec3 hi); void bedPlant(vec3 p); void breach(std::vector<Open>* cut); void wallpaper(int ax, float c, float n, float a0, float a1, float y0, float y1, float tile, const std::vector<Open>& op); void oficina(); void estufa();

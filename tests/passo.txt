@@ -1,4 +1,4 @@
-# Passada: o pé de apoio não escorrega e a perna sempre alcança o chão (tolerância de 1 mm). Rode com --controle.
+# Stride: the supporting foot does not slip and the leg always reaches the ground (1 mm tolerance). Run with --controle.
 novo
 estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1 bed 1
 camera 1957 0 1.62 30 90 0
@@ -105,7 +105,7 @@ eixo 2 0.84 .3
 eixo 0 0 -.02
 eixo 1 0 -.6
 pes 1
-# Não há pulo: Espaço, e A no controle, não tiram os pés do chão
+# There is no jump: Space, and A on the controller, do not lift the feet off the ground
 camera 1957 0 1.62 22 0 0
 esperar .5
 conferir altura 0

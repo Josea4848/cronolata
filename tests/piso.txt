@@ -1,4 +1,4 @@
-# O som de cada piso: o que está sob o pé em cada ponto (ano x z piso).
+# The sound of each floor: what is under the foot at each point (year x z floor).
 novo
 piso 1957 0 0 borracha
 piso 1957 0 4.75 tapete

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Confere a tradução: todo texto do jogo tem par em src/lang_en.cpp, e nenhum par sobrou ou se repete.
+"""Checks the translation: every text in the game has a pair in src/lang_en.cpp, and no pair is left over or repeated.
 
-Uso: python3 tests/textos.py   (sai com 1 se faltar alguma coisa)
+Usage: python3 tests/textos.py   (exits with 1 if anything is missing)
 """
 import re
 import sys
@@ -11,13 +11,13 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 FILES = "story.hpp toys.cpp toys.hpp ui.cpp game.cpp puzzle.cpp rings.cpp read.cpp films.cpp archive.cpp world.cpp rooms.cpp textures.cpp gate.cpp gamepad.cpp panel.hpp portraits.cpp".split()
 LIT = re.compile(r'"((?:\\.|[^"\\\n])*)"|//[^\n]*|/\*.*?\*/|\'(?:\\.|[^\'\\])\'', re.S)
 
-# Iguais nos dois idiomas, nomes próprios, nomes de tecla e textos que o jogador não vê.
+# The same in both languages, proper names, key names and texts the player never sees.
 SAME = set("""kV|MW|bar|Hz|mm|28 mm|config.txt|CRONOLATA|- Í.|notas.txt| FPS|BETA|joy|bind|\\njoy|Mouse 4|Mouse 5|TAB|SHIFT|CTRL|ALT|ENTER|save.txt|valves|stops|sapling|FORMULA
 tela da Lata|sombras|interface|Guarapari, Espírito Santo · 1953|Au|MENU|DIPLOMA|Dr. FERRAZ|SERRA · 1957|Dr. A. FERRAZ|Í. Valadão, 1957|CIRC. 7|Cr$ 3,00|Fig. 1
 7 cronotron|Lab. Í. Valadão|LAB|DIR|EXT|ZL|ZR|SHARE|OPTIONS|[ENTER]|[ESC]|[BACKSPACE]|A. Ferraz|CAFÉ|AURORA|ESTAÇÃO|STATION|CRONOTRON|ÍRIS|TIÃO|FERRAZ|JURANDIR|NEIDE
 DR. FERRAZ|Bzzt...|MATERIAL|AMPLITUDE|OPERATOR|ÍRIS V.|A. FERRAZ|CÉLIA|NAIR|OTÁVIO|BIBI|RUI|DALVA|PEDRO|IVONE|ZECA|LÚCIA|VALDIR|ipê|manacá|Ipê|Manacá|Zeca
 Pegar muda de |DR. ANSELMO FERRAZ""".replace("\n", "|").split("|"))
-# As horas por extenso têm uma função para cada idioma.
+# Spelled-out times have one function per language.
 CLOCK = re.compile(r"static std::string spoken(En)?\(int m\) \{.*?\n\}", re.S)
 
 

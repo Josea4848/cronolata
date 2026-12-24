@@ -1,5 +1,5 @@
-// Botões do controle desenhados no meio do texto. Cada um é uma letra da área de uso privado do Unicode,
-// então qualquer dica escrita com icon(IC_A) sai com o botão, e a largura do texto já conta com ele.
+// Controller buttons drawn in the middle of text. Each one is a letter in Unicode's private use area,
+// so any hint written with icon(IC_A) comes out with the button, and the text width already accounts for it.
 #include <cmath>
 #include "render.hpp"
 
@@ -7,11 +7,11 @@ std::string icon(int k) { const uint32_t u = 0xE000 + k; return {(char)(0xE0 | u
 int iconOf(uint32_t u) { return u >= 0xE000 && u < 0xE000u + IC_N ? (int)(u - 0xE000) : -1; }
 float iconWidth(int k) { return k == IC_LB || k == IC_RB ? 1.62f : k == IC_LT || k == IC_RT ? 1.46f : 1.24f; }
 
-// x é a esquerda do ícone e cy o meio das maiúsculas. Na tela da Lata (term) tudo sai na cor do texto, porque o fósforo é de uma cor só.
+// x is the left of the icon and cy the middle of the capitals. On the Tin's screen (term) everything takes the text color, because the phosphor has a single color.
 void Draw2D::button(float x, float cy, float s, int k, vec3 c, float a) {
     const vec3 ink = term ? vec3{.008f, .030f, .014f} : vec3{.045f, .055f, .060f}, pale = term ? c : vec3{.93f, .90f, .80f}, dim = term ? c * .35f : vec3{.36f, .38f, .37f}, hot = term ? c : vec3{1, .76f, .26f};
     const float W = iconWidth(k) * s, cx = x + W / 2, R = .56f * s;
-    // Cantos de cima e de baixo com raios próprios, sem sobrepor pedaços: transparente, a emenda apareceria.
+    // Top and bottom corners with radii of their own, without overlapping pieces: when transparent, the seam would show.
     auto slab = [&](float hw, float y0, float y1, float rt, float rb, vec3 q) {
         const float x0 = cx - hw, x1 = cx + hw; quad(x0, y0, x0 + rt, y0 + rt, {-1, -1}, {0, 0}, q, a, 4); quad(x1 - rt, y0, x1, y0 + rt, {0, -1}, {1, 0}, q, a, 4); rect(x0 + rt, y0, x1 - rt, y0 + rt, q, a);
         rect(x0, y0 + rt, x1, y1 - rb, q, a); quad(x0, y1 - rb, x0 + rb, y1, {-1, 0}, {0, 1}, q, a, 4); quad(x1 - rb, y1 - rb, x1, y1, {0, 0}, {1, 1}, q, a, 4); rect(x0 + rb, y1 - rb, x1 - rb, y1, q, a); };
@@ -25,7 +25,7 @@ void Draw2D::button(float x, float cy, float s, int k, vec3 c, float a) {
     case IC_MENU: dot(cx, cy, R * .90f, pale, a); for (int i = -1; i < 2; i++) rect(cx - .25f * s, cy + i * .17f * s - w / 2, cx + .25f * s, cy + i * .17f * s + w / 2, ink, a); break;
     case IC_L3: case IC_R3: dot(cx, cy, R * .90f, pale, a); word(k == IC_L3 ? "L3" : "R3", .56f, ink); break;
     case IC_L: case IC_R: circle(cx, cy, R * .80f, .07f * s, pale, a, 32); word(k == IC_L ? "L" : "R", .66f, pale); break;
-    default: {  // direcional: os braços que valem ficam acesos
+    default: {  // D-pad: the arms that count are lit
         const float b = .13f * s, l = .43f * s; const bool all = k == IC_PAD; auto on = [&](int d) { return all || k == d || (k == IC_PADV && (d == IC_UP || d == IC_DOWN)) || (k == IC_PADH && (d == IC_LEFT || d == IC_RIGHT)) ? (all ? pale : hot) : dim; };
         rect(cx - b, cy - l, cx + b, cy - b, on(IC_UP), a); rect(cx - b, cy + b, cx + b, cy + l, on(IC_DOWN), a); rect(cx - l, cy - b, cx - b, cy + b, on(IC_LEFT), a); rect(cx + b, cy - b, cx + l, cy + b, on(IC_RIGHT), a); rect(cx - b, cy - b, cx + b, cy + b, all ? pale : dim, a); } }
 }

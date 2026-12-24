@@ -1,4 +1,4 @@
-# Troca de idioma no meio do jogo: menus, dicas e o Ler mudam na hora; o mundo fica sempre em inglês, e o que foi escrito no bloco não muda.
+# Language change in the middle of the game: menus, hints and Read change at once; the world is always in English, and what was written on the notepad does not change.
 novo
 estado device 1 cart77 2 notes 3 labOpen 1 dirOpen 1 ofiOpen 1 muda 1
 camera 1957 0 1.62 17 0 6
@@ -10,7 +10,7 @@ idioma en
 conferir idioma 1
 esperar 2
 foto fachada_en
-# O bloco guarda as palavras do jeito que foram digitadas, mesmo as que o jogo sabe traduzir (letra com acento conta duas)
+# The notepad keeps the words exactly as typed, even those the game can translate (an accented letter counts as two)
 modo bloco
 esperar 0.5
 digitar LABORATÓRIO
@@ -18,7 +18,7 @@ conferir letras 12
 foto bloco_en
 tecla Escape
 conferir modo 2
-# De volta ao português, sem reiniciar
+# Back to Portuguese, without restarting
 idioma pt
 conferir idioma 0
 esperar 2

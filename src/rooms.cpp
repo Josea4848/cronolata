@@ -1,37 +1,37 @@
-// A usina por dentro: acabamento, instrumentos e tralha de cada sala, por cima da mobília de world.cpp.
-// Vale a mesma regra: o que existe em 1957 fica no lugar em 1977, some ou apodrece em 2089 e 2240 e volta quando a linha do tempo é consertada.
+// The plant from the inside: finishing, instruments and clutter of each room, on top of the furniture in world.cpp.
+// The same rule applies: what exists in 1957 stays in place in 1977, disappears or rots in 2089 and 2240, and comes back when the timeline is repaired.
 #include "build.hpp"
 #include "toys.hpp"
 
-static const vec3 N{0, 0, -1}, S{0, 0, 1}, L{1, 0, 0}, O{-1, 0, 0};  // para onde a peça de parede olha
+static const vec3 N{0, 0, -1}, S{0, 0, 1}, L{1, 0, 0}, O{-1, 0, 0};  // where the wall piece faces
 
-// ---- Apoio ----
+// ---- Helpers ----
 bool Build::keep(int id, float p) const { return !ruin || hash21(id, 171) < (n40 ? p * .8f : p); }
 void Build::solid(vec3 p, float yaw, vec3 sz) { const bool q = std::fabs(std::sin(yaw)) > .7f; colC(p + vec3{0, sz.y / 2, 0}, q ? vec3{sz.z, sz.y, sz.x} : sz); }
 void Build::gag(int id, vec3 c, vec3 sz, const std::string& l) { act(A_GAG, id, c, sz, l); }
 void Build::toy(int t, int dead, vec3 c, vec3 sz, const std::string& l) { if (nice || (n77 && TOYS[t].in77)) act(A_TOY, t, c, sz, TOYS[t].on); else act(A_GAG, dead, c, sz, l); }
-// Até onde a parede arruinada ainda está de pé no trecho pedido (mesma conta de wall()).
+// How far up the ruined wall still stands along the given stretch (same math as wall()).
 bool Build::stands(int ax, float c, float a0, float a1, float y, float h, float amt) const {
     if (s.ipe() && n40 && ax == 0 && c == -4 && a1 > 11.4f && a0 < 15.4f) return false; const float D = dmg * amt; if (D <= 0) return true;
     for (float a = a0; a <= a1 + .29f; a += .3f) { const float mid = std::min(a, a1), n = vnoise(mid * .45f + c * 1.7f, ax * 9.1f + 3) * .7f + vnoise(mid * 1.9f, c + ax * 5) * .3f; if (h * (1 - D * smooth(.40f, .76f, n)) - .24f < y) return false; } return true;
 }
-// Ainda há teto sobre este ponto? As mesmas falhas de cada roof().
+// Is there still a ceiling above this point? The same gaps as in each roof().
 bool Build::roofed(float x, float z) const {
     if (z > -4 && z < 6) { if (x > -11.2f && x < 11.2f && z > -.8f && z < 2.8f) return false; if (n89) return vnoise(x * .22f + 3, z * .3f + 8) < .58f; if (n40) return vnoise(x * .2f + 3, z * .28f + 8) < .46f && length(vec2{x - 10.8f, z + 2.6f}) > 3.f; if (s.ipe() && (n77 || fim)) return length(vec2{x - 10.8f, z + 2.4f}) > 2.4f; return true; }
     if (z < -4 && std::fabs(x) < 6) return length(vec2{x, z + 12.2f}) > (ruin ? 5.9f : 3.2f); if (!ruin) return true; const float k = x < 0 && z < 0 ? vnoise(x * .3f + 31, z * .3f + 5) : x > 0 && z < 0 ? vnoise(x * .3f + 60, z * .3f + 15) : vnoise(x * .3f + 11, z * .3f + 25); return k < (n89 ? .60f : .52f);
 }
-// Percorre de a até b em passos e chama f só nos trechos em que ok(ponto) vale: dutos e canos que o tempo derrubou.
+// Goes from a to b in steps and calls f only on the stretches where ok(point) holds: ducts and pipes that time brought down.
 template <class F, class T> static void run(vec3 a, vec3 b, float step, T ok, F f) {
     const float len = length(b - a); const int n = std::max(1, (int)std::lround(len / step)); int from = -1; for (int i = 0; i <= n; i++) { const bool good = i < n && ok(mix(a, b, (i + .5f) / n)); if (good && from < 0) from = i; if (!good && from >= 0) { f(mix(a, b, (float)from / n), mix(a, b, (float)i / n)); from = -1; } }
 }
-// Friso de madeira ou gesso ao longo de uma parede do saguão, saltando o que caiu.
+// Wood or plaster molding along a lobby wall, skipping what has fallen.
 static void frieze(Build& b, int ax, float c, vec3 n, float a0, float a1, float y, float h, float amt, vec3 size, Mat m) {
     const vec3 p0 = ax == 0 ? vec3{a0, y, c} : vec3{c, y, a0}, p1 = ax == 0 ? vec3{a1, y, c} : vec3{c, y, a1}; const float wallC = c - (ax == 0 ? n.z : n.x) * .15f;
     run(p0, p1, .6f, [&](vec3 q) { const float a = ax == 0 ? q.x : q.z; return b.stands(ax, wallC, a - .3f, a + .3f, y + size.y, h, amt); }, [&](vec3 u, vec3 v) { b.m = m; const vec3 e = v - u; b.box((u + v) * .5f + n * (size.z / 2), ax == 0 ? vec3{std::fabs(e.x), size.y, size.z} : vec3{size.z, size.y, std::fabs(e.z)}, .008f); });
 }
 void Build::warn(vec3 p, vec3 n, float w, int k) { mat(vec3{.30f, .30f, .28f}, M_PAINTMETAL, .5f); push(onWall(p, n)); box({0, 0, .008f}, {w + .02f, w + .02f, .016f}, .003f); art({0, 0, .017f}, w, w, T_WARN, 0, {(k % 2) * .5f, (k / 2) * .5f}, {(k % 2) * .5f + .5f, (k / 2) * .5f + .5f}, ruin ? 1.f : .4f); pop(); }
 
-// Divisória da área controlada, de a até b sobre um eixo: lambri embaixo, vidro em cima. Nas ruínas, cada módulo sobra ou não.
+// Partition of the controlled area, from a to b along an axis: wainscot below, glass above. In the ruins, each module is left or not.
 void Build::screenWall(vec3 a, vec3 b, int id) {
     const vec3 d = b - a; const float L = length(d), yaw = std::atan2(-d.z, d.x); const int n = std::max(1, (int)(L / .95f + .5f)); const float w = L / n; const vec3 wd{.44f, .26f, .15f};
     auto there = [&](int i) { return i >= 0 && i < n && (!ruin || hash21(id * 3 + i, 71) < (n89 ? .62f : .46f)); };
@@ -42,13 +42,13 @@ void Build::screenWall(vec3 a, vec3 b, int id) {
         const vec3 c = a + d * ((i + .5f) / n); solid(c, yaw, {w, ruin ? 1.04f : 2.0f, .10f}); }
     pop();
 }
-// Passagem da divisória, sempre aberta: batente baixo, plaquinha no vidro ao lado e duas meias-portas encostadas para dentro (-z).
+// Opening in the partition, always open: low jamb, small plate on the glass beside it and two half-doors folded inwards (-z).
 void Build::screenGate(float x0, float x1, float z, int sign) {
     const vec3 wd{.44f, .26f, .15f}; const bool up = !ruin; for (float x : {x0, x1}) { const float h = up ? 2.08f : n89 ? 1.9f : 1.2f; mat(wd, M_WOOD, .4f); box({x, h / 2, z}, {.09f, h, .11f}, .008f); solid({x, 0, z}, 0, {.09f, h, .11f}); mat(brass, M_BRASS, .3f, 1); box({x, .06f, z}, {.10f, .12f, .12f}, .004f); }
-    if (up) { mat(wd, M_WOOD, .4f); box({(x0 + x1) / 2, 2.05f, z}, {x1 - x0 + .09f, .06f, .10f}, .006f); push(translate({x0 - .30f, 1.26f, z + .008f})); mat(brass, M_BRASS, .35f, 1); box({0, 0, 0}, {.38f, .10f, .010f}, .002f); art({0, 0, .0062f}, .372f, .093f, T_ACESSO, 0, {0, sign * .25f}, {1, sign * .25f + .25f}, .3f); pop(); }  // baixa, para as placas das salas aparecerem por cima
+    if (up) { mat(wd, M_WOOD, .4f); box({(x0 + x1) / 2, 2.05f, z}, {x1 - x0 + .09f, .06f, .10f}, .006f); push(translate({x0 - .30f, 1.26f, z + .008f})); mat(brass, M_BRASS, .35f, 1); box({0, 0, 0}, {.38f, .10f, .010f}, .002f); art({0, 0, .0062f}, .372f, .093f, T_ACESSO, 0, {0, sign * .25f}, {1, sign * .25f + .25f}, .3f); pop(); }  // low, so the room signs show above it
     for (int k = -1; k <= 1; k += 2) { if (ruin && (n40 || k > 0)) continue; const float x = k < 0 ? x0 + .06f : x1 - .06f; push(translate({x, 0, z - .05f}) * rotY(k * (n77 ? .16f : .05f) + (n89 ? .35f : 0))); mat(wd, M_WOOD, .4f); box({0, .58f, -.40f}, {.035f, .86f, .78f}, .008f); mat(brass, M_BRASS, .3f, 1); for (float y : {.30f, .86f}) cyl({0, y - .05f, 0}, {0, y + .05f, 0}, .018f, .018f, 8); box({0, .84f, -.68f}, {.042f, .22f, .12f}, .004f); pop(); solid({x, 0, z - .45f}, 0, {.08f, 1.0f, .82f}); }
 }
-// Persiana de lâminas no vão da janela, semiaberta; n é o lado de dentro. Em 1977 uma folha perdeu o cordão; nas ruínas sobram lâminas soltas.
+// Slatted blind in the window opening, half open; n is the inner side. In 1977 one panel lost its cord; in the ruins a few loose slats are left.
 void Build::blinds(float x, float n, float z0, float z1, float y0, float y1, int id) {
     const vec3 beige{.84f, .75f, .58f}; const float pitch = .088f, W = (z1 - z0) / 2; const int N = (int)((y1 - y0 - .14f) / pitch);
     for (int p = 0; p < 2; p++) {
@@ -58,27 +58,27 @@ void Build::blinds(float x, float n, float z0, float z1, float y0, float y1, int
         if (!ruin) { const float h = N * pitch; mat(beige * .74f, M_FABRIC, .9f); if (!skew) for (float t : {-.40f, 0.f, .40f}) for (int s2 = -1; s2 <= 1; s2 += 2) box({t * w, -.05f - h / 2, s2 * .042f}, {.024f, h, .002f}, 0); mat(cream, M_PAINT, .7f); const float cx = w / 2 - .10f; for (int k = 0; k < 2; k++) { const float l = skew ? 1.9f + k * .5f : 1.15f + k * .06f; cyl({cx + k * .03f, -.03f, .055f}, {cx + k * .03f, -l, .058f}, .0025f, .0025f, 4, false); lathe({cx + k * .03f, -l - .05f, .058f}, {{0, 0}, {.012f, .004f}, {.007f, .05f}, {0, .05f}}, 8); } }
         pop(); }
 }
-// Quem vem da rua fica na recepção; Cronotron, laboratório e diretoria ficam para trás desta linha.
+// Whoever comes from the street stays in the reception; Cronotron, lab and director's office are behind this line.
 void Build::controlled() {
     const float z = TRI_Z; screenWall({-14.5f, 0, -3.85f}, {-14.5f, 0, z}, 11); screenWall({-14.5f, 0, z}, {-12.94f, 0, z}, 21); screenGate(-12.9f, -11.1f, z, 1); screenWall({-11.06f, 0, z}, {-6.62f, 0, z}, 31); screenWall({-6.62f, 0, z}, {-6.62f, 0, -.72f}, 41);
     screenWall({-3.32f, 0, -.72f}, {-3.32f, 0, z}, 51); screenWall({-3.32f, 0, z}, {-1.90f, 0, z}, 61); screenWall({1.90f, 0, z}, {7.06f, 0, z}, 71); screenWall({-3.32f, 0, z}, {-3.32f, 0, -3.85f}, 101); screenWall({3.50f, 0, z}, {3.50f, 0, -3.85f}, 111); screenGate(7.1f, 8.9f, z, 1); if (!(n40 && s.ipe())) screenWall({9.2f, 0, z}, {9.2f, 0, -3.85f}, 91); if (!ruin) screenWall({8.94f, 0, z}, {9.2f, 0, z}, 95);
 }
 
-// ---- Portaria e saguão ----
+// ---- Entrance and lobby ----
 void Build::dressHall() {
     const float em = nice ? 1.f : 0, R = PI / 2; const vec3 lack{.44f, .26f, .15f}; const bool tree40 = n40 && s.ipe(); g = Rng(9100 + e);
-    // Acabamento: friso no alto, arandelas, grades de ventilação, alto-falantes
+    // Finishing: molding at the top, wall lamps, ventilation grilles, loudspeakers
     { const Mat wd = mk(lack, M_WOOD, .4f), br = mk(brass, M_BRASS, .3f, 1); struct Seg { float a, b; }; for (Seg q : {Seg{-17.8f, -1.75f}, Seg{1.75f, 17.8f}}) { frieze(*this, 0, -3.85f, S, q.a, q.b, 4.80f, 5.5f, .4f, {0, .14f, .05f}, wd); frieze(*this, 0, -3.85f, S, q.a, q.b, 4.70f, 5.5f, .4f, {0, .025f, .07f}, br); } for (Seg q : {Seg{-17.8f, -6.f}, Seg{6.f, 17.8f}}) { frieze(*this, 0, 5.85f, N, q.a, q.b, 4.80f, 5.5f, .5f, {0, .14f, .05f}, wd); frieze(*this, 0, 5.85f, N, q.a, q.b, 4.70f, 5.5f, .5f, {0, .025f, .07f}, br); } }
     for (float x : {-14.2f, -7.5f, 5.0f, 9.7f, 13.1f}) if (stands(0, -4, x - .2f, x + .2f, 3.7f, 5.5f, .5f) && keep((int)(x * 3) + 60, .5f)) sconce({x, 3.30f, -3.85f}, S, em * 5); for (float x : {-15.9f, -7.6f, 7.65f, 14.1f}) if (stands(0, 6, x - .2f, x + .2f, 3.7f, 5.5f, .5f) && keep((int)(x * 3) + 60, .5f)) sconce({x, 3.40f, 5.85f}, N, em * 5);
     for (float x : {-16.2f, 6.05f}) if (stands(0, -4, x - .5f, x + .5f, 4.4f, 5.5f, .5f)) grille({x, 4.15f, -3.85f}, S, .90f, .42f); for (float x : {-10.0f, 9.95f}) if (stands(0, 6, x - .5f, x + .5f, 4.4f, 5.5f, .5f)) grille({x, 4.10f, 5.85f}, N, .90f, .42f); if (stands(0, -4, -5.6f, -5.0f, 4.1f, 8, .35f)) horn({-5.3f, 3.85f, -3.85f}, S); if (stands(0, -4, 6.6f, 7.0f, 4.1f, 5.5f, .4f)) horn({6.75f, 3.95f, -3.85f}, S);
-    // Biombos de cobogó separando a espera e a exposição do movimento da entrada
+    // Cobogó screens separating the waiting area and the exhibition from the bustle of the entrance
     for (int k = -1; k <= 1; k += 2) { const float cb = .22f; const std::vector<int> rows = cobogo({k * 9.f, 0, 3.0f}, R, 10, 11, cb, k < 0 ? vec3{.80f, .74f, .60f} : vec3{.62f, .74f, .68f}, n89 ? .42f : n40 ? .55f : 0); for (int i = 0; i < 10; i++) { const float h = .12f + rows[i] * cb; colC({k * 9.f, h / 2, 3.0f - (i - 4.5f) * cb}, {.20f, h, cb + .05f}); } }
-    // Cadeiras de espera encostadas nos biombos
+    // Waiting chairs against the screens
     if (keep(20, .8f)) { seatRow({-9.60f, 0, 3.0f}, -R, 3, {.80f, .42f, .16f}); solid({-9.60f, 0, 3.0f}, R, {1.75f, .8f, .52f}); plantPot({-9.62f, 0, 1.68f}, 1.0f, T_LEAF, {.45f, .80f, .36f}, ruin); colC({-9.62f, .3f, 1.68f}, {.34f, .6f, .34f}); } if (keep(21, .8f)) { seatRow({9.60f, 0, 2.90f}, R, 3, {.16f, .40f, .40f}); solid({9.60f, 0, 2.90f}, R, {1.75f, .8f, .52f}); }
-    // Faixas de orientação pintadas no piso, uma cor para cada sala; nas ruínas sobram pedaços
+    // Guide stripes painted on the floor, one color for each room; in the ruins only pieces are left
     { auto stripe = [&](vec3 c, std::initializer_list<vec2> pts) { const vec2* q = pts.begin(); const float w = .045f; for (size_t i = 0; i + 1 < pts.size(); i++) { const vec2 a = q[i], b2 = q[i + 1]; const bool ax = std::fabs(b2.x - a.x) > std::fabs(b2.y - a.y); const float lo = ax ? std::min(a.x, b2.x) : std::min(a.y, b2.y), hi = ax ? std::max(a.x, b2.x) : std::max(a.y, b2.y); const int n = ruin ? std::max(1, (int)((hi - lo) / .45f)) : 1; for (int k = 0; k < n; k++) { const float u = mixf(lo, hi, (float)k / n) - (k ? 0 : w), v = mixf(lo, hi, (k + 1.f) / n) + (k + 1 < n ? 0 : w); if (ruin && vnoise(u * .9f + a.y * 3, a.x + c.x * 9) < (n40 ? .60f : .46f)) continue; mat(c, M_PAINT, .45f, 0, 0, n57 || fim ? .5f : 1.f); if (ax) quad({u, .006f, a.y + w}, {v, .006f, a.y + w}, {v, .006f, a.y - w}, {u, .006f, a.y - w}); else quad({a.x - w, .006f, v}, {a.x + w, .006f, v}, {a.x + w, .006f, u}, {a.x - w, .006f, u}); } } };
         stripe({.86f, .62f, .16f}, {{-2.3f, .82f}, {-11.75f, .82f}, {-11.75f, -3.75f}}); stripe({.74f, .22f, .13f}, {{-2.3f, .98f}, {-12.25f, .98f}, {-12.25f, 5.75f}}); stripe({.30f, .20f, .15f}, {{2.3f, -.34f}, {8.0f, -.34f}, {8.0f, -3.75f}}); stripe({.24f, .52f, .20f}, {{2.3f, -.18f}, {11.75f, -.18f}, {11.75f, 5.75f}}); }
-    // Atrás do balcão: ripado, mesa telefônica, crachás, escaninhos, dosímetros
+    // Behind the counter: slats, telephone switchboard, badges, pigeonholes, dosimeters
     slats({-6.35f, .10f, -3.85f}, {-1.98f, .10f, -3.85f}, S, 2.82f, {.52f, .32f, .18f}, ruin ? .28f : 0);
     { const vec3 p{-5.72f, 0, -3.46f}; if (keep(1, .9f)) { switchboard(p, 0, n77 ? 1.6f : em); solid(p, 0, {1.02f, 1.35f, .56f}); gag(G_PABX, p + vec3{0, .95f, .1f}, {1.0f, .8f, .6f}, "Mexer na mesa telefônica"); if (!ruin) stool(p + vec3{.05f, 0, .70f}, red); } }
     badgeBoard({-5.72f, 1.92f, -3.79f}, S, .92f, ruin); gag(G_CRACHA, {-5.72f, 1.92f, -3.75f}, {.92f, .92f, .10f}, "Ver crachás"); if (keep(2, .8f)) pigeonholes({-4.42f, 1.72f, -3.79f}, S, 1.18f, .82f, n77 || ruin), n77 && s.pedido ? (void)0 : gag(G_ESCAN, {-4.42f, 1.72f, -3.62f}, {1.18f, .82f, .3f}, "Ver correspondência");
@@ -87,19 +87,19 @@ void Build::dressHall() {
     { const vec3 p{-2.46f, 0, -3.60f}; const float top = 4.0f; pneumatic(p, 0, stands(0, -4, -2.8f, -2.2f, top, 8, .35f) ? top : 1.5f, !ruin); solid(p, 0, {.44f, 1.0f, .36f}); gag(G_TUBO, p + vec3{0, .95f, .1f}, {.44f, .9f, .4f}, "Usar o correio pneumático");
         auto ok = [&](vec3 q) { return stands(0, -4, q.x - .5f, q.x + .5f, 4.3f, q.x < -6 ? 5.5f : 8.f, .5f); }; auto pipe = [&](vec3 a, vec3 b2) { mat(brass, M_BRASS, .25f, 1); cyl(a, b2, .055f, .055f, 12); for (float t = .4f; t < length(b2 - a); t += 1.6f) { const vec3 q = a + normalize(b2 - a) * t; steel(); torus(q, {1, 0, 0}, .060f, .012f, 12, 5); box(q + vec3{0, 0, -.09f}, {.03f, .03f, .15f}, 0); } }; if (ok({-2.5f, 0, 0})) { mat(brass, M_BRASS, .25f, 1); for (int k = 0; k < 2; k++) { const float x = p.x + (k ? .10f : -.10f), y = top + (k ? .20f : .06f); tube({{x, top - .02f, -3.64f}, {x, y - .03f, -3.64f}, {x - .05f, y, -3.66f}, {x - .24f, y, -3.68f}}, .055f, 12); } }
         run({-2.68f, top + .06f, -3.68f}, {-13.6f, top + .06f, -3.68f}, 1.0f, ok, pipe); run({-2.48f, top + .20f, -3.68f}, {-17.7f, top + .20f, -3.68f}, 1.0f, ok, pipe); }
-    // Balcão: livro de visitas, carimbos, bandeja, fone
+    // Counter: guest book, stamps, tray, handset
     { const mat4 T0 = translate(vec3{-5.2f, 0, -1.1f}) * rotY(.25f); auto on = [&](float a, float r, float y) { return xpoint(T0, {std::sin(a) * r, y, std::cos(a) * r}); }; if (!ruin) { const vec3 b = on(-.02f, 1.49f, 1.083f); openBook(b, .25f + PI - .10f + PI, .17f, {.42f, .10f, .08f}, 0); gag(G_LIVRO, b + vec3{0, .05f, 0}, {.42f, .16f, .30f}, "Assinar livro de visitas"); const vec3 st = on(-.95f, 1.49f, 1.083f); stamps(st, .4f); gag(G_CARIMBO, st + vec3{0, .08f, 0}, {.24f, .22f, .24f}, "Carimbar alguma coisa"); letterTray(on(.98f, 1.12f, .74f), .25f + .98f, n77 ? 12 : 6); mug(on(.34f, 1.0f, .74f), teal, 2.f); gag(G_SINO, on(-.243f, 1.443f, 1.12f), {.18f, .16f, .18f}, "Tocar campainha"); gag(G_MAQ, on(-.72f, 1.08f, .86f), {.44f, .3f, .4f}, "Datilografar"); } else if (n89) { papers({-3.4f, 0, -3.0f}, 12, .8f); } }
-    // Controle de acesso: catracas (os braços são P_TRIPOD), corrimão e medidor de mãos e pés
+    // Access control: turnstiles (the arms are P_TRIPOD), handrail and hand and foot monitor
     for (int k = -1; k <= 1; k += 2) { const vec3 p{k * TRI_X, 0, TRI_Z}; const bool fallen = n89 && k > 0; if (fallen) { push(translate(p + vec3{.10f, .13f, .10f}) * rotY(.4f) * rotZ(-1.45f)); turnstile({0, 0, 0}, 0); pop(); solid(p + vec3{.58f, 0, .1f}, 0, {.95f, .28f, .74f}); } else { turnstile(p, k < 0 ? 0 : PI); solid(p, 0, {.27f, 1.0f, .76f}); guardRail(p + vec3{k * .16f, 0, 0}, p + vec3{k * 1.26f, 0, 0}); solid(p + vec3{k * .71f, 0, 0}, 0, {1.10f, 1.0f, .08f}); } gag(G_CATRACA, p + vec3{0, .8f, 0}, {.5f, .5f, .8f}, "Girar catraca"); }
     controlled(); blinds(-18, 1, -1.44f, 3.44f, 1.2f, 4.16f, 0); blinds(18, -1, -1.44f, 3.44f, 1.2f, 4.16f, 1);
     { const vec3 p{3.02f, 0, -3.42f}; handFoot(p, 0, n77 ? 1 : em); solid(p, 0, {.78f, .13f, .9f}); solid(p + vec3{0, 0, -.14f}, 0, {.70f, 2.0f, .36f}); gag(G_MAOS, p + vec3{0, 1.35f, .1f}, {.7f, 1.0f, .4f}, "Medir mãos e pés"); }
-    // Ala da espera: televisor, ventilador, revistas, cinzeiro, tapete
+    // Waiting wing: television, fan, magazines, ashtray, rug
     { const ToySpot& t = TOYS[TOY_TV]; tvSet(t.p, t.yaw, ruin); solid(t.p, 0, {.86f, 1.12f, .86f}); toy(TOY_TV, G_TV, t.p + vec3{.05f, .8f, .05f}, {.9f, .8f, .9f}, "Olhar televisão"); const ToySpot& f = TOYS[TOY_FAN]; if (!n89) { fanBody(f.p, f.yaw); solid(f.p, 0, {.34f, 1.3f, .34f}); toy(TOY_FAN, G_VENT, f.p + vec3{0, 1.1f, 0}, {.5f, .8f, .5f}, "Olhar ventilador"); } else { push(translate(f.p + vec3{0, .16f, 0}) * rotY(1.2f) * rotZ(PI / 2 - .1f)); fanBody({0, 0, 0}, 0); pop(); gag(G_VENT, f.p + vec3{0, .3f, 0}, {.9f, .6f, .9f}, "Olhar ventilador"); } }
     if (!ruin) { mat({1, 1, 1}, M_DECAL, .95f, 0, 0, n77 ? .9f : .4f); quad({-17.1f, .008f, 2.35f}, {-13.2f, .008f, 2.35f}, {-13.2f, .008f, -.35f}, {-17.1f, .008f, -.35f}, {T_RUG2 * 2.f, 0}, {T_RUG2 * 2.f + 1, 1}); } if (keep(10)) { magRack({-16.55f, 0, -3.62f}, 0); solid({-16.55f, 0, -3.62f}, 0, {.76f, 1.2f, .36f}); gag(G_REVISTA, {-16.55f, .7f, -3.5f}, {.74f, 1.1f, .3f}, "Folhear revista"); } if (keep(11)) ashStand({-14.65f, 0, 2.28f}), colC({-14.65f, .3f, 2.28f}, {.2f, .6f, .2f});
-    // Ponto dos funcionários, ao lado da oficina; quadro de dias sem acidentes sobre o banco
+    // Staff time clock, next to the workshop; board of days without accidents above the bench
     if (stands(0, 6, -10.9f, -9.5f, 2.2f, 5.5f, .5f)) { punchClock({-10.52f, 1.48f, 5.85f}, N, ruin ? 23 : -1, 47); gag(G_PONTO, {-10.52f, 1.5f, 5.76f}, {.40f, .6f, .3f}, "Bater o ponto"); if (!n89) cardRack({-9.86f, 1.52f, 5.85f}, N); }
     if (stands(0, 6, -8.8f, -6.4f, 2.9f, 5.5f, .5f)) { mat({.24f, .28f, .27f}, M_PAINTMETAL, .45f); push(onWall({-7.6f, 2.32f, 5.85f}, N) * rotZ(ruin ? .07f : 0)); box({0, 0, .02f}, {2.06f, 1.04f, .04f}, .008f); art({0, 0, .0415f}, 1.98f, .96f, T_DAYS, 0, {0, n57 || fim ? 0.f : .5f}, {1, n57 || fim ? .5f : 1.f}, ruin ? 1.f : .4f); pop(); gag(G_DIAS, {-7.6f, 2.32f, 5.80f}, {2.0f, 1.0f, .12f}, "Examinar placar"); }
-    // Cabine telefônica e vitrines da exposição
+    // Telephone booth and display cases of the exhibition
     { const vec3 p{9.98f, 0, 5.38f}; phoneBooth(p, PI, ruin || n77, nice ? 3.f : n77 ? 1.2f : 0); solid(p + vec3{0, 0, .40f}, 0, {.96f, 2.2f, .12f}); for (int k = -1; k <= 1; k += 2) solid(p + vec3{k * .46f, 0, 0}, 0, {.07f, 2.2f, .90f}); solid(p + vec3{0, 0, .24f}, 0, {.5f, 1.8f, .2f}); gag(G_FONE, p + vec3{0, 1.25f, .22f}, {.7f, .9f, .4f}, n77 ? "Pegar o fone" : "Usar telefone"); }
     if (!tree40) { const vec3 p{13.12f, 0, -3.58f}; showcase(p, 0, 1.50f, 0, ruin, em * 4); solid(p, 0, {1.5f, 1.95f, .5f}); gag(G_VITRINE, p + vec3{0, 1.2f, .1f}, {1.5f, 1.4f, .5f}, "Ver vitrine"); } { const vec3 p{13.95f, 0, 5.58f}; showcase(p, PI, 1.36f, 1, ruin, em * 4); solid(p, 0, {1.36f, 1.95f, .5f}); gag(G_CAPAC, p + vec3{0, 1.2f, -.1f}, {1.36f, 1.4f, .5f}, "Ver capacetes"); }
     if (!ruin) { if (!(fim && s.ipe())) atomMobile({14.4f, 5.44f, 1.0f}, 1.72f, 1.0f, em * 2); } else if (n89) { push(translate({12.7f, .55f, 2.9f}) * rotY(.5f) * rotZ(1.12f)); atomMobile({0, 0, 0}, 0, .95f, 0); pop(); colC({12.7f, .4f, 2.9f}, {1.2f, .8f, 1.2f}); gag(G_ATOMO, {12.7f, .6f, 2.9f}, {1.6f, 1.1f, 1.6f}, "Examinar escultura"); }
@@ -108,42 +108,42 @@ void Build::dressHall() {
     for (float x : {-17.0f, -8.6f, 2.0f, 15.0f}) if (stands(0, -4, x - .1f, x + .1f, 1, 5.5f, .5f)) wiring({x, .42f, -3.85f}, S, 1); for (float x : {-2.18f, 2.18f}) wiring({x, 1.35f, 5.85f}, N, 0);
 }
 
-// ---- Laboratório ----
+// ---- Lab ----
 void Build::dressLab() {
     const float em = nice ? 1.f : n77 ? .5f : 0, R = PI / 2; g = Rng(9200 + e);
-    // Segunda ilha, com os aparelhos
+    // Second island, with the instruments
     const vec3 b{-10.4f, 0, -12.6f}; push(translate(b) * rotZ(n40 ? -.02f : 0)); mat({.80f, .80f, .74f}, M_PAINT, .2f); box({0, .90f, 0}, {3.3f, .06f, .96f}, .012f); mat({.42f, .60f, .56f}, M_PAINTMETAL, .45f); box({0, .47f, 0}, {3.1f, .80f, .80f}, .015f); mat({.12f, .13f, .13f}, M_PAINT, .6f); box({0, .04f, 0}, {3.0f, .08f, .74f}, 0); for (int k = 0; k < 6; k++) for (int sd = -1; sd <= 1; sd += 2) { mat({.46f, .65f, .61f}, M_PAINTMETAL, .42f); box({-1.29f + k * .516f, .47f, sd * .402f}, {.48f, .72f, .012f}, .003f); chrome(); box({-1.29f + k * .516f, .74f, sd * .418f}, {.16f, .016f, .02f}, .003f); } pop(); colC(b + vec3{0, .46f, 0}, {3.3f, .94f, .96f});
     const float y = .93f; auto at = [&](float x, float z) { return vec3{x, y, z}; };
     if (!n89) { distiller(at(-11.50f, -12.78f), 0); gag(G_DESTIL, at(-11.5f, -12.75f) + vec3{0, .35f, 0}, {.7f, .7f, .3f}, "Examinar destilador"); } else { flask(at(-11.6f, -12.6f), .22f, {.5f, .4f, .2f}, 0, 0); }
     { const ToySpot& t = TOYS[TOY_BURNER]; if (keep(1, .8f)) ringStand(t.p, t.yaw, {.25f, .75f, .85f}); toy(TOY_BURNER, G_BICO, t.p + vec3{0, .25f, 0}, {.30f, .5f, .34f}, "Olhar bico de Bunsen"); const ToySpot& c = TOYS[TOY_CENTRI]; centrifuge(c.p, c.yaw); toy(TOY_CENTRI, G_CENTRI, c.p + vec3{0, .2f, 0}, {.44f, .5f, .44f}, "Olhar centrífuga"); }
     if (keep(2, .8f)) { balance(at(-9.62f, -12.78f), 0); gag(G_BALANCA, at(-9.62f, -12.78f) + vec3{0, .22f, 0}, {.44f, .46f, .28f}, "Usar balança"); } chartRecorder(at(-9.10f, -12.74f), -.12f, n77 ? 1.f : em); gag(G_FITA, at(-9.10f, -12.7f) + vec3{0, .17f, 0}, {.44f, .36f, .36f}, "Ler registrador"); if (!ruin) { clipboard(at(-11.95f, -12.35f), .25f); testTubes(at(-9.62f, -12.32f), .1f, 7); } if (keep(3)) stool({-11.2f, 0, -11.68f}, teal); if (keep(4)) stool({-9.5f, 0, -13.55f}, red);
-    // Ilha antiga e bancada: o que sobra em cima
+    // Old island and bench: what is left on top
     if (keep(5)) { geiger(at(-11.75f, -10.12f), .5f); gag(G_GEIGER, at(-11.75f, -10.12f) + vec3{0, .1f, 0}, {.34f, .24f, .34f}, "Usar contador Geiger"); } if (!ruin) { bottles(at(-10.2f, -10.24f), 0, 5, 7); clipboard(at(-9.5f, -9.36f), -.3f); tongs(at(-10.6f, -9.38f), R + .1f, .62f); testTubes({-10.05f, .90f, -15.68f}, 0, 8); mug({-11.0f, .90f, -15.2f}, cream, 1); } bottles({-9.3f, .90f, -15.68f}, 0, ruin ? 2 : 5, 23);
-    // Trabalho perigoso: caixa de luvas, castelo de chumbo, nitrogênio, chuveiro
+    // Dangerous work: glove box, lead castle, nitrogen, shower
     { const vec3 p{-7.90f, 0, -4.68f}; gloveBox(p, PI, ruin, em * 4); solid(p, 0, {1.56f, 1.62f, .72f}); gag(G_LUVAS, p + vec3{0, 1.2f, -.35f}, {1.4f, .9f, .4f}, "Usar caixa de luvas"); }
     leadCastle({-17.45f, .87f, -9.2f}, R, em); gag(G_CHUMBO, {-17.45f, 1.0f, -9.2f}, {.34f, .3f, .4f}, "Espiar castelo de chumbo"); if (keep(6, .9f)) { dewar({-16.95f, 0, -10.55f}); colC({-16.95f, .35f, -10.55f}, {.36f, .7f, .36f}); gag(G_NITRO, {-16.95f, .5f, -10.55f}, {.4f, .5f, .4f}, "Examinar garrafão"); }
     { const ToySpot& t = TOYS[TOY_SHOWER]; safetyShower(t.p, t.yaw); colC(t.p + vec3{0, 1, -.04f}, {.28f, 2, .28f}); toy(TOY_SHOWER, G_CHUV, t.p + vec3{0, 1.5f, -.2f}, {.36f, .8f, .5f}, "Puxar chuveiro de emergência"); if (!n89) { mat({1, 1, 1}, M_DECAL, .7f); const float x0 = t.p.x - .58f, x1 = t.p.x + .58f, z0 = -4.16f, z1 = -5.40f, w = .09f, y = .006f; quad({x0, y, z1 + w}, {x1, y, z1 + w}, {x1, y, z1}, {x0, y, z1}, {T_STRIPES * 2.f, .4f}, {T_STRIPES * 2.f + 1, .5f}); for (float x : {x0, x1 - w}) quad({x, y, z1 + w}, {x, y, z0}, {x + w, y, z0}, {x + w, y, z1 + w}, {T_STRIPES * 2.f, .4f}, {T_STRIPES * 2.f + 1, .5f}); } }
-    // Paredes: jalecos, avisos, geladeira
+    // Walls: lab coats, notices, fridge
     coats({-17.15f, 1.78f, -4.15f}, N, 3, nice ? 3 : n77 ? 2 : n89 ? 1 : 0); gag(G_JALECO, {-17.15f, 1.3f, -4.3f}, {1.0f, 1.1f, .3f}, "Mexer nos jalecos"); { const vec3 p{-6.50f, 0, -11.42f}; fridge(p, -R, {.78f, .86f, .80f}, ruin); solid(p, R, {.72f, 1.6f, .66f}); gag(G_GELAD, p + vec3{-.2f, .9f, 0}, {.5f, 1.5f, .72f}, "Abrir geladeira"); }
-    if (stands(0, -4, -15.9f, -15.2f, 2.3f, 4, .5f)) { warn({-15.42f, 2.02f, -4.15f}, N, .44f, 2); wiring({-15.80f, 1.32f, -4.15f}, N, 0, ruin ? 0 : 3.9f); }  // longe do vão por onde corre a porta
+    if (stands(0, -4, -15.9f, -15.2f, 2.3f, 4, .5f)) { warn({-15.42f, 2.02f, -4.15f}, N, .44f, 2); wiring({-15.80f, 1.32f, -4.15f}, N, 0, ruin ? 0 : 3.9f); }  // away from the gap in which the door runs
     for (float x : {-12.0f, -9.0f}) wiring({x, 1.10f, -15.85f}, S, 1);
     { const auto up = [&](vec3 q) { return roofed(q.x, q.z); }; run({-16.9f, 3.42f, -15.2f}, {-16.9f, 3.42f, -4.5f}, 1.2f, up, [&](vec3 a, vec3 b2) { duct(a, b2, .50f, .36f, {.66f, .70f, .68f}, .30f); }); run({-7.2f, 3.55f, -15.0f}, {-7.2f, 3.55f, -4.4f}, 1.2f, up, [&](vec3 a, vec3 b2) { cableTray(a, b2, .28f, 4); }); if (n89) { push(translate({-16.6f, .30f, -6.6f}) * rotY(.35f) * rotX(.10f)); duct({0, 0, -.9f}, {0, 0, .9f}, .50f, .36f, {.50f, .42f, .34f}); pop(); } }
     for (float x : {-14.f, -9.5f}) if (roofed(x, -13.2f) && !(n77 && x > -10)) fluor({x, 3.98f, -13.6f}, 1.7f, true, nice ? 5.f : 0, .42f); if (roofed(-12, -6.9f)) fluor({-14.6f, 3.98f, -6.6f}, 1.7f, true, nice ? 5.f : 0, .42f);
     if (!n40) { mat({1, 1, 1}, M_DECAL, .7f, 0, 0, .9f); for (int i = 0; i < 24; i++) { const float a = i * PI / 12, r = 1.42f; push(translate(vec3{POS_VAT.x + std::cos(a) * r, .007f, POS_VAT.z + std::sin(a) * r}) * rotY(-a - PI / 2)); quad({-.19f, 0, .05f}, {.19f, 0, .05f}, {.19f, 0, -.05f}, {-.19f, 0, -.05f}, {T_STRIPES * 2.f + .3f, .4f}, {T_STRIPES * 2.f + .6f, .48f}); pop(); } }
 }
 
-// ---- Sala do Cronotron ----
+// ---- Cronotron room ----
 void Build::dressCore() {
     const auto redButton = [&](vec3 p, vec3 z) { if (n77) act(A_SCRAM, 0, p, z, "Apertar botão vermelho"); else gag(G_SCRAM, p, z, "Apertar botão vermelho"); };
     const float em = nice ? 1.f : n77 ? 1.3f : 0, R = PI / 2; g = Rng(9300 + e);
-    // Leste: bastidores; oeste: parede de manômetros
+    // East: racks; west: wall of gauges
     { const vec3 p{5.12f, 0, -12.7f}; relayRack(p, -R, 3, em, ruin); solid(p, R, {1.82f, 2.1f, .54f}); gag(G_RELES, p + vec3{-.2f, 1.1f, 0}, {.4f, 1.8f, 1.8f}, "Examinar bastidores"); }
     if (stands(1, -6, -16.4f, -13.4f, 3.8f, 8, .5f)) { gaugeWall({-5.85f, 2.72f, -14.9f}, L, 2.96f, 1.48f, em * .4f); gag(G_MANO, {-5.75f, 2.72f, -14.9f}, {.3f, 1.5f, 3.0f}, "Ler manômetros"); }
-    // Mesas de operação: chegaram depois de 1957
+    // Operation desks: they arrived after 1957
     if (!n57) { const vec3 a{-4.25f, 0, -6.95f}, c{4.2f, 0, -7.0f}; controlDesk(a, .30f, em, ruin); solid(a, 0, {1.66f, .85f, .86f}); solid(a + vec3{-.06f, 0, -.22f}, 0, {1.6f, 1.12f, .3f}); redButton(a + vec3{.42f, 1.0f, -.15f}, {.55f, .4f, .5f}); if (!n89) { controlDesk(c, -.30f, em, ruin); solid(c, 0, {1.66f, .85f, .86f}); solid(c + vec3{.06f, 0, -.22f}, 0, {1.6f, 1.12f, .3f}); redButton(c + vec3{.7f, 1.0f, -.05f}, {.4f, .4f, .5f}); } for (int k = -1; k <= 1; k += 2) if (!(n89 && k > 0)) { chair({k * 4.1f, 0, -6.05f}, PI - k * .30f, k < 0 ? red : teal, ruin || (n77 && k > 0)); } }
-    // Vestiário de salto
+    // Jump changing room
     for (int k = 0; k < 2; k++) { const vec3 p{5.12f, 0, -5.16f - k * .86f}; suitLocker(p, -R, !(n77 && k == 0) && !n40, ruin, em); solid(p, R, {.82f, 2.18f, .62f}); gag(G_TRAJE, p + vec3{-.2f, 1.2f, 0}, {.4f, 1.8f, .8f}, "Examinar roupa de salto"); } if (stands(0, -4, 3.0f, 3.9f, 2.4f, 8, .35f)) { helmetRack({3.45f, 1.98f, -4.15f}, N, 2, nice ? 2 : 1); gag(G_CAPACORE, {3.45f, 2.12f, -4.35f}, {.8f, .4f, .4f}, "Examinar capacetes"); } if (stands(0, -4, -3.4f, -2.6f, 2.6f, 8, .35f)) warn({-2.95f, 2.02f, -4.15f}, N, .50f, 0);
-    // No alto: passarela, dutos, leitos de cabo, alto-falantes
+    // Up high: catwalk, ducts, cable trays, loudspeakers
     if (stands(0, -18, -5.6f, 5.6f, 3.6f, 8, .5f)) { catwalk({-5.7f, 3.35f, -17.32f}, {5.7f, 3.35f, -17.32f}, .92f, ruin ? .44f : 2, ruin ? .72f : 2); } { const float y0 = 3.35f; steel(); if (!n57) for (int k = -1; k <= 1; k += 2) cyl({5.35f + k * .19f, 0, -16.75f}, {5.35f + k * .19f, y0 + 1, -16.75f}, .020f, .020f, 7); if (!n57) for (float h = .28f; h < y0; h += .29f) cyl({5.16f, h, -16.75f}, {5.54f, h, -16.75f}, .013f, .013f, 6, false); }
     { const auto up = [&](vec3 q) { return roofed(q.x, q.z); }; for (int k = -1; k <= 1; k += 2) { run({k * 4.7f, 7.05f, -17.4f}, {k * 4.7f, 7.05f, -4.5f}, 1.4f, up, [&](vec3 a, vec3 b) { duct(a, b, .70f, .52f, {.52f, .56f, .54f}, .66f); }); run({k * 5.55f, 4.62f, -17.4f}, {k * 5.55f, 4.62f, -4.4f}, 1.3f, [&](vec3 q) { return stands(1, k * 6.f, q.z - .6f, q.z + .6f, 5.0f, 8, .5f); }, [&](vec3 a, vec3 b) { cableTray(a, b, .42f, 6); }); if (stands(0, -4, k * 4.6f - .3f, k * 4.6f + .3f, 4.8f, 8, .35f)) horn({k * 4.6f, 4.5f, -4.15f}, N); } }
     for (float z : {-6.9f, -11.6f}) if (stands(1, -6, z - .2f, z + .2f, 2.2f, 8, .5f) && !(n40 && z > -11)) wiring({-5.85f, 1.6f, z}, L, 2, 4.5f); if (nice) for (int k = -1; k <= 1; k += 2) fluor({k * 3.9f, 5.9f, -5.6f}, 1.6f, true, 4.f, 1.0f);
@@ -151,41 +151,41 @@ void Build::dressCore() {
     if (n77) { papers({4.0f, 0, -5.4f}, 8, .6f); helmet({-2.7f, 0, -5.3f}, 1.2f, mustard, false); mug({-4.7f, .765f, -6.65f}, cream, .4f); } else if (fim) mug({-4.7f, .765f, -6.65f}, teal, .4f);
 }
 
-// ---- Oficina ----
+// ---- Workshop ----
 void Build::dressOfi() {
     const float em = nice ? 1.f : 0, R = PI / 2; g = Rng(9400 + e);
-    // Bancada: morsa, esmeril, almotolia
+    // Bench: vise, grinder, oil can
     if (keep(1, .9f)) { vise({-6.86f, .92f, 12.42f}, -R); gag(G_MORSA, {-6.9f, 1.05f, 12.42f}, {.4f, .3f, .36f}, "Girar a morsa"); } { const ToySpot& t = TOYS[TOY_GRINDER]; grinder(t.p, t.yaw); toy(TOY_GRINDER, G_ESMERIL, t.p + vec3{-.02f, .16f, 0}, {.36f, .36f, .44f}, "Olhar esmeril"); } if (keep(2)) oilCan({-6.45f, .92f, 8.62f}, 1.2f); if (keep(3)) thermos({-6.40f, .92f, 12.02f}, teal); paintCans({-6.75f, .29f, 9.1f}, 3); motor({-6.65f, .29f, 10.35f}, 1.4f, .85f, {.30f, .42f, .40f});
     { const ToySpot& t = TOYS[TOY_LATHE]; metalLathe(t.p, t.yaw); solid(t.p - vec3{.05f, 0, 0}, 0, {2.0f, 1.2f, .5f}); toy(TOY_LATHE, G_TORNO, t.p + vec3{0, .95f, -.05f}, {1.9f, .6f, .6f}, "Olhar torno"); }
-    // Ponte rolante sobre o gerador; a talha é peça móvel
+    // Overhead crane above the generator; the hoist is a moving part
     craneRail({-15.2f, 4.12f, 12}, {-7.2f, 4.12f, 12}, .56f); toy(TOY_HOIST, G_TALHA, {-10.72f, 1.95f, 12.72f}, {.5f, .5f, .5f}, "Olhar talha"); { const vec3 c{-10.72f, 2.0f, 12.72f}; mat(red, M_PAINTMETAL, .4f); box({c.x, 4.315f, 12.47f}, {.05f, .03f, .56f}, .004f); steel(); cyl({c.x, 4.33f, c.z}, {c.x, 4.23f, c.z}, .022f, .018f, 10); mat(vec3{.10f, .09f, .085f}, M_PAINT, .6f); cyl({c.x, 4.26f, c.z}, {c.x, 2.10f, c.z}, .012f, .012f, 8, false); cyl({c.x, 2.12f, c.z}, {c.x, 2.20f, c.z}, .022f, .014f, 10); mat(mustard, M_PAINT, .4f); rbox(c, {.09f, .26f, .07f}, .02f, 2); mat(red, M_PAINT, .3f); cyl(c + vec3{0, .05f, .03f}, c + vec3{0, .05f, .05f}, .018f, .018f, 10); mat({.1f, .3f, .15f}, M_PAINT, .3f); cyl(c + vec3{0, -.05f, .03f}, c + vec3{0, -.05f, .05f}, .018f, .018f, 10); }
-    // Vestiário dos mecânicos
+    // Mechanics' changing room
     { const vec3 p{-9.55f, 0, 6.42f}; lockers(p, 0, 3, n77 || n89 ? 1 : 2, {.40f, .52f, .56f}); solid(p, 0, {1.1f, 1.9f, .5f}); gag(G_ARMARIO, p + vec3{0, 1.0f, .15f}, {1.1f, 1.7f, .4f}, "Mexer nos armários"); if (!ruin) paintCans({-9.86f, 1.88f, 6.38f}, 2); }
     if (stands(0, 16, -7.95f, -6.6f, 2.2f, 4.5f, .4f)) { if (n57 || n77 || n89) { const vec3 p{-7.26f, 1.82f, 15.85f}; push(onWall(p, N)); mat(n89 ? vec3{.34f, .27f, .20f} : vec3{.30f, .40f, .34f}, M_PAINTMETAL, n89 ? .7f : .45f); box({0, 0, .08f}, {.94f, .72f, .16f}, .008f); chrome(); for (int k = -1; k <= 1; k += 2) box({k * .455f, 0, .162f}, {.014f, .68f, .008f}, .002f); pop(); screen(p + N * .1615f, N, {0, 1, 0}, .86f, .645f, ST_DRAWERS, T_I_DRAWERS, n57 ? .34f : n77 ? .20f : .10f); station(ST_DRAWERS, p + N * .165f, N, {0, 1, 0}, .86f, .645f); act(A_STATION, ST_DRAWERS, p + N * .22f, {1.0f, .74f, .24f}, "Abrir gaveteiro"); } else { partsBins({-7.26f, 1.86f, 15.85f}, N, 8, 7, 19); gag(G_GAVETA, {-7.26f, 1.86f, 15.72f}, {1.0f, .65f, .3f}, "Procurar nas gavetas"); } }
     if (keep(4, .8f)) { const vec3 p{-12.35f, 0, 14.45f}; welder(p, PI + .4f); solid(p, 0, {.62f, .9f, .72f}); gag(G_SOLDA, p + vec3{0, .55f, 0}, {.6f, .9f, .7f}, "Examinar máquina de solda"); } { const vec3 p{-11.15f, 0, 15.52f}; compressor(p, PI); solid(p, 0, {1.24f, .95f, .44f}); gag(G_COMPR, p + vec3{0, .5f, -.1f}, {1.2f, .8f, .44f}, "Examinar compressor"); }
     if (!n89) { pallet({-17.05f, 0, 13.55f}, .06f, n57 || n77 ? 1 : fim ? 2 : 0); solid({-17.05f, 0, 13.55f}, 0, {1.1f, n40 ? .15f : .95f, 1.05f}); gag(G_ESTRADO, {-17.05f, .5f, 13.55f}, {1.1f, 1.0f, 1.1f}, "Examinar estrado"); } sawhorses({-15.0f, 0, 7.85f}, 0); solid({-15.0f, 0, 7.90f}, 0, {1.95f, .85f, .72f}); if (!ruin) broom({-15.95f, 0, 6.15f}, S);
     if (keep(5)) { clayFilter({-9.95f, 1.27f, 15.6f}, PI); gag(G_FILTRO, {-9.95f, 1.5f, 15.55f}, {.34f, .52f, .34f}, "Beber água do filtro"); } if (!ruin) { mug({-9.62f, 1.27f, 15.5f}, red, .5f); toolbox({-9.1f, 1.27f, 15.62f}, .1f, {.24f, .40f, .44f}, false); toolbox({-10.4f, 0, 13.35f}, .7f, red, true); }
     if (!n40) { for (int k = 0; k < 7; k++) stain({-13.4f + hash21(k, 3) * 6.2f, .005f, 8.6f + hash21(k, 4) * 6.4f}, .09f + .17f * hash21(k, 5), k + 3); }
-    // Ar, cabos, luz
+    // Air, cables, light
     { const auto up = [&](vec3 q) { return roofed(q.x, q.z); }; run({-17.45f, 3.72f, 10.4f}, {-17.45f, 3.72f, 15.6f}, 1.2f, up, [&](vec3 a, vec3 b) { cableTray(a, b, .36f, 6); }); run({-17.6f, 3.72f, 6.75f}, {-6.6f, 3.72f, 6.75f}, 1.3f, up, [&](vec3 a, vec3 b) { duct(a, b, .54f, .40f, {.60f, .62f, .58f}, .52f); }); if (roofed(-7.3f, 10.6f)) fluor({-7.3f, 4.5f, 10.6f}, 1.8f, false, em * 5, 1.15f); }
     if (stands(0, 6, -16.6f, -15.8f, 3.2f, 4.5f, .5f)) { warn({-16.5f, 2.0f, 6.15f}, S, .46f, 3); grille({-16.4f, 2.85f, 6.15f}, S, .62f, .52f); } wiring({-10.92f, 1.95f, 6.15f}, S, 2, 3.4f); for (float z : {8.9f, 12.2f}) wiring({-6.15f, 1.08f, z}, O, 1);
 }
 
-// ---- Estufa ----
+// ---- Greenhouse ----
 void Build::dressEst() {
     const float R = PI / 2; g = Rng(9500 + e);
     { const vec3 p{8.22f, 0, 6.52f}; pottingBench(p, 0, 1.72f, n89 || n77); solid(p, 0, {1.72f, 1.3f, .62f}); gag(G_VASOS, p + vec3{0, .95f, .1f}, {1.7f, .7f, .6f}, "Mexer na bancada de vasos"); } { const vec3 p{14.0f, 0, 6.38f}; seedCabinet(p, 0, 1.20f, n89 ? 8 : 15); solid(p, 0, {1.24f, 1.07f, .42f}); gag(G_SEMENTE, p + vec3{0, .6f, .1f}, {1.2f, 1.0f, .4f}, "Abrir gaveteiro de sementes"); if (keep(1)) cloche(p + vec3{-.38f, 1.07f, 0}, .85f, !n89); if (!ruin) bookPile(p + vec3{.34f, 1.07f, 0}, 3, 5); }
     { const vec3 p{7.75f, 0, 17.35f}; propagator(p, PI, 2.0f, ruin, !n89); solid(p, 0, {2.0f, .95f, .62f}); gag(G_ESTUFIM, p + vec3{0, .8f, -.1f}, {2.0f, .5f, .6f}, "Olhar estufim"); } if (stands(0, 6, 15.8f, 17.2f, 2.0f, 5.5f, .5f)) { gardenTools({16.35f, 1.86f, 6.15f}, S); gag(G_CHAPEU, {16.9f, 1.75f, 6.25f}, {.7f, .5f, .3f}, "Experimentar o chapéu"); }
     thermometer({10.62f, 1.95f, 6.15f}, S); gag(G_TERMO, {10.62f, 1.95f, 6.20f}, {.2f, .54f, .12f}, "Ler termômetro");
-    // Irrigação: registro ao lado da porta, tubo e chuveirinhos sobre os canteiros
+    // Irrigation: valve next to the door, pipe and sprinklers over the beds
     { const ToySpot& t = TOYS[TOY_RAIN]; mat({.36f, .52f, .48f}, M_PAINTMETAL, .45f); tube({{10.55f, .05f, 6.20f}, {10.55f, 3.05f, 6.20f}, {10.45f, 3.15f, 6.24f}, {9.1f, 3.15f, 6.24f}, {9.0f, 3.15f, 6.30f}}, .024f, 7); tube({{10.55f, 3.05f, 6.20f}, {10.65f, 3.15f, 6.24f}, {14.9f, 3.15f, 6.24f}, {15.0f, 3.15f, 6.30f}}, .024f, 7); mat(red, M_PAINTMETAL, .35f); torus(t.p + vec3{0, 0, .14f}, {0, 0, 1}, .075f, .011f, 20, 6); for (int k = 0; k < 2; k++) { push(translate(t.p + vec3{0, 0, .14f}) * rotZ(k * R)); box({0, 0, 0}, {.14f, .010f, .010f}, 0); pop(); } mat(brass, M_BRASS, .3f, 1); cyl(t.p + vec3{0, 0, .03f}, t.p + vec3{0, 0, .15f}, .022f, .014f, 10); toy(TOY_RAIN, G_IRRIG, t.p + vec3{0, 0, .1f}, {.26f, .28f, .26f}, "Girar registro");
         for (float x : {9.0f, 15.0f}) { sprinklers({x, 3.15f, 6.30f}, {x, 3.15f, n89 && x > 12 ? 11.6f : 17.8f}, .22f); steel(); for (float z = 8; z < 17; z += 4) if (!(archGone >> (int)((z - 6) / 2 + .5f) & 1)) cyl({x, 3.15f, z}, {x, 5.19f, z}, .006f, .006f, 4, false); } }
-    // Nos canteiros: plaquinhas, redomas, caixa de jataí
+    // In the beds: small plates, bell jars, jataí bee box
     if (!n40) { labels({10.12f, .42f, 9.1f}, {10.12f, .42f, 15.1f}, 7, 3); labels({13.90f, .42f, 9.1f}, {13.90f, .42f, 15.1f}, 7, 9); if (!n89) for (int k = 0; k < 3; k++) cloche({k % 2 ? 13.95f : 10.05f, .44f, 9.6f + k * 2.2f}, .95f, true); }
     beeBox({15.95f, .40f, 14.7f}, -R - .3f); gag(G_ABELHA, {15.95f, 1.5f, 14.7f}, {.5f, .8f, .5f}, "Olhar caixa de jataí"); if (n57 || fim) { toolbox({13.35f, 0, 15.9f}, .3f, {.32f, .46f, .30f}, true); potStack({7.0f, 0, 16.3f}, 7); } stool({12.0f, 0, 15.95f}, teal);
 }
 
-// ---- Diretoria ----
+// ---- Director's office ----
 void Build::dressDir() {
     const vec3 d{12, 0, -10.9f}; const float R = PI / 2; g = Rng(9600 + e); if (n40) return;
     if (!ruin) { cradle(TOYS[TOY_CRADLE].p, TOYS[TOY_CRADLE].yaw); toy(TOY_CRADLE, G_BERCO, TOYS[TOY_CRADLE].p + vec3{0, .09f, 0}, {.24f, .2f, .18f}, ""); intercom(d + vec3{1.05f, .80f, -.36f}, PI, n77 ? 0 : 1); gag(G_INTERCOM, d + vec3{1.05f, .87f, -.36f}, {.28f, .16f, .2f}, "Apertar interfone"); cigarBox({15.32f, .45f, -5.72f}, .3f); gag(G_CHARUTO, {15.32f, .52f, -5.72f}, {.3f, .2f, .24f}, "Abrir caixa de charutos"); const vec3 c{6.66f, 0, -8.42f}; drinksCart(c, R); solid(c, R, {.72f, .85f, .44f}); gag(G_BEBIDA, c + vec3{0, .8f, 0}, {.44f, .4f, .7f}, "Examinar bebidas"); }

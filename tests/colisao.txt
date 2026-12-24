@@ -1,4 +1,4 @@
-# Objetos redondos (reator, tanque do laboratório e estátua do foguete): o jogador só para ao encostar e desliza pela curva, sem barreira invisível nas diagonais.
+# Round objects (reactor, lab tank and rocket statue): the player only stops on contact and slides along the curve, with no invisible barrier on the diagonals.
 novo
 estado device 1 cart77 2 cart40 2 notes 3 coreOpen 1 labOpen 1 ofiOpen 1
 camera 1957 0 1.62 -6 0 0

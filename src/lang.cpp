@@ -20,7 +20,7 @@ KeepText::~KeepText() { keep--; }
 
 static bool watching = false; static std::mutex mx; static std::set<std::string> miss;
 void watchText(bool on) { watching = on; }
-// Um texto montado chega aqui já traduzido, e não está na tabela. Só interessa o que ainda tem cara de português.
+// Text put together from pieces gets here already translated, and is not in the table. Only what still looks like Portuguese matters.
 static bool looksPt(std::string t) {
     static const char* const NAMES[] = {"Valadão", "VALADÃO", "Tião", "TIÃO", "ipê", "IPÊ", "Ipê", "São Paulo", "cachaça", "Embaúba", "Juçara", "Lúcia", "LÚCIA", "Português", "GUARANÁ"}; for (auto* n : NAMES) for (size_t p; (p = t.find(n)) != t.npos;) t.erase(p, std::string_view(n).size());
     static const char* const W[] = {"ã", "õ", "ç", "Ã", "Õ", "Ç", "ê", "Ê", "ú", "Ú", " de ", " da ", " que ", " não ", " uma ", " um ", " com ", " para ", " na ", "Ver ", "Ler ", "Usar ", "Olhar ", "Examinar ", "Abrir ", "Muda "};

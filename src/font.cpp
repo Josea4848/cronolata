@@ -62,7 +62,7 @@ void Canvas::put(int x, int y, vec3 c, float a, bool alphaOnly) {
 void Canvas::fill(vec3 c, float a) {
     for (int i = 0; i < w * h; i++) { for (int k = 0; k < 3; k++) px[i * 4 + k] = (unsigned char)(sat(comp(c, k)) * 255); px[i * 4 + 3] = (unsigned char)(a * 255); }
 }
-// Pinta tudo que tiver distância negativa segundo d(x, y).
+// Paints everything with a negative distance according to d(x, y).
 template <class F> static void sdf(Canvas& c, float x0, float y0, float x1, float y1, vec3 col, float a, F d) {
     for (int y = std::max(0, (int)y0 - 1); y <= std::min(c.h - 1, (int)y1 + 1); y++)
         for (int x = std::max(0, (int)x0 - 1); x <= std::min(c.w - 1, (int)x1 + 1); x++) {
@@ -121,7 +121,7 @@ void Canvas::rays(float x, float y, int n, float r, vec3 c, float a, float phase
     }
 }
 void Canvas::text(const Font& face, float x, float top, float size, const char* s, vec3 c, int align, float squeeze, float a) { const char* pt = s; s = tr(s);
-    if (s != pt && &face == &fontDisp()) { const KeepText raw; const float a = textWidth(face, pt, size), b = textWidth(face, s, size); if (b > a) squeeze *= std::max(.62f, a / b); }  // a tradução cabe no lugar que o texto original tinha
+    if (s != pt && &face == &fontDisp()) { const KeepText raw; const float a = textWidth(face, pt, size), b = textWidth(face, s, size); if (b > a) squeeze *= std::max(.62f, a / b); }  // the translation fits in the space the original text had
     if (align) x -= textWidth(face, s, size) * squeeze * (align == 1 ? 0.5f : 1.f);
     if (logging()) logText(x + textWidth(face, s, size) * squeeze / 2, top, size, s);
     while (uint32_t u = utf8next(s)) {

@@ -31,7 +31,7 @@ bool GpuMesh::send(const MeshData& d, size_t& sent, size_t budget) {
     auto part = [&](GLuint buf, size_t base, size_t off, size_t n, const void* src) { if (!budget || sent < base || sent >= base + n) return; size_t o = sent - base, k = std::min(n - o, budget); glNamedBufferSubData(buf, off + o, k, (const char*)src + o); sent += k; budget -= k; };
     part(vb, 0, 0, a, d.v.data()); part(ib, a, 0, b, d.i.data()); part(ib, a + b, b, c, d.glass.data()); return sent >= a + b + c;
 }
-// Planos do volume de visão, a partir da matriz (perspectiva ou ortogonal).
+// Planes of the view volume, from the matrix (perspective or orthographic).
 static void planesOf(const mat4& M, vec4* p) { for (int k = 0; k < 4; k++) { int r = k / 2; float s = k & 1 ? -1.f : 1.f; p[k] = {M.m[3] + s * M.m[r], M.m[7] + s * M.m[4 + r], M.m[11] + s * M.m[8 + r], M.m[15] + s * M.m[12 + r]}; } p[4] = {M.m[3], M.m[7], M.m[11], M.m[15]}; }
 static bool seen(const vec4* p, vec3 c, vec3 h) { for (int k = 0; k < 5; k++) if (p[k].x * c.x + p[k].y * c.y + p[k].z * c.z + p[k].w + std::fabs(p[k].x) * h.x + std::fabs(p[k].y) * h.y + std::fabs(p[k].z) * h.z < 0) return false; return true; }
 static float boxDist2(const AABB& b, vec3 p) { vec3 q = vmax(vmax(b.lo - p, p - b.hi), {0, 0, 0}); return dot(q, q); }
@@ -40,7 +40,7 @@ void Renderer::drawChunks(const GpuMesh& m, const vec4* pl, vec3 eye, float radi
     std::sort(vis.begin(), vis.end(), [](auto& a, auto& b) { return a.first < b.first; }); mdN.clear(); mdO.clear(); for (auto& v : vis) { mdN.push_back(v.second->count); mdO.push_back((const void*)(size_t)(v.second->first * 4)); } glBindVertexArray(m.vao); glMultiDrawElements(GL_TRIANGLES, mdN.data(), GL_UNSIGNED_INT, mdO.data(), (GLsizei)mdN.size());
 }
 void Renderer::pace() { GLsync f = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0); if (fence) { glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, 100000000); glDeleteSync(fence); } fence = f; }
-// Quatro cópias em memória mapeada, em rodízio: a placa lê uma enquanto o quadro novo é escrito em outra (há no máximo dois quadros na fila, ver Renderer::pace).
+// Four copies in mapped memory, in rotation: the GPU reads one while the new frame is written to another (at most two frames are queued, see Renderer::pace).
 void GpuMesh::stream(const MeshData& d) {
     const GLsizeiptr n = (GLsizeiptr)(d.v.size() * sizeof(Vtx)); if (!vao) { upload(d); glDeleteBuffers(1, &vb); glCreateBuffers(1, &vb); const GLbitfield f = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT; glNamedBufferStorage(vb, n * 4, nullptr, f); map = (char*)glMapNamedBufferRange(vb, 0, n * 4, f); }
     turn = (turn + 1) % 4; if (map) std::memcpy(map + n * turn, d.v.data(), (size_t)n); glVertexArrayVertexBuffer(vao, 0, vb, n * turn, sizeof(Vtx));
@@ -60,7 +60,7 @@ static GLuint fboOf(std::initializer_list<GLuint> cols, GLuint depth = 0) {
     return f;
 }
 
-// Ruído 3D repetível: r = fbm largo, g = fbm fino, b = células (Worley), a = valor.
+// Repeatable 3D noise: r = wide fbm, g = fine fbm, b = cells (Worley), a = value.
 static GLuint makeNoise() {
     const int N = 96; std::vector<unsigned char> px(N * N * N * 4);
     auto h3 = [](int x, int y, int z, int per, int s) { x = ((x % per) + per) % per; y = ((y % per) + per) % per; z = ((z % per) + per) % per; uint32_t h = x * 374761393u + y * 668265263u + z * 2147483647u + s * 1274126177u; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; return (h & 0xFFFF) / 65535.f; };
@@ -168,11 +168,11 @@ void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, con
     if (main) { int j = frame % 8 + 1; P.m[8] += (hal(j, 2) - 0.5f) * 2 / r.w; P.m[9] += (hal(j, 3) - 0.5f) * 2 / r.h; } VP = P * V; invVP = inverse(VP); (void)VP0;
     struct GL_ { vec4 pr, col, dir, lo, hi; }; struct { GL_ L[24]; vec4 cnt; } u{}; int n = 0, si = 0;
     vec4 pl[5]; planesOf(VP, pl); auto add = [&](const Light& l, bool sh, float mine = 0) { int idx = sh && l.shadow ? si++ : -1; vec3 lo = vmax(l.pos - vec3{l.radius, l.radius, l.radius}, l.lo), hi = vmin(l.pos + vec3{l.radius, l.radius, l.radius}, l.hi); if (n >= 24 || l.gain <= 0.001f || !seen(pl, (lo + hi) * .5f, (hi - lo) * .5f)) return; vec3 c = l.color * l.gain; u.L[n++] = {{l.pos.x, l.pos.y, l.pos.z, l.radius}, {c.x, c.y, c.z, l.lamp ? 2.f : mine}, {l.dir.x, l.dir.y, l.dir.z, l.cosO}, {l.lo.x, l.lo.y, l.lo.z, (float)idx}, {l.hi.x, l.hi.y, l.hi.z, l.cosI}}; };
-    // Só fazem sombra do corpo as cinco luzes que mais o iluminam: as outras não mudariam nada que se veja.
+    // Only the five lights that light the body the most cast its shadow: the others would change nothing visible.
     std::vector<std::pair<float, const Light*>> top; if (main && bodyN) { vec3 b{bodyS.x, bodyS.y, bodyS.z}; for (auto& l : e.lights) { float D = length(l.pos - b), w = std::max(0.f, 1 - std::pow(D / (l.radius + 2), 4.f)); float g = dot(l.color, vec3{.3f, .5f, .2f}) * l.gain * w * w / (D * D + .3f); if (g > .01f) top.push_back({g, &l}); } std::sort(top.begin(), top.end(), [](auto& x, auto& y) { return x.first > y.first; }); if (top.size() > 5) top.resize(5); while (!top.empty() && top.back().first < top[0].first * .06f) top.pop_back(); }
     for (auto& l : e.lights) { bool in = false; for (auto& t : top) in |= t.second == &l; add(l, true, in ? 0.f : 1.f); } for (auto& l : extra) add(l, false, 1); u.cnt.x = (float)n; glNamedBufferSubData(ubo, 0, sizeof u, &u);
     bindEra(e); glBindTextureUnit(1, texArr); glBindTextureUnit(2, scr0); glBindTextureUnit(3, scr1);
-    // Geometria
+    // Geometry
     glBindFramebuffer(GL_FRAMEBUFFER, r.fG); glViewport(0, 0, r.w, r.h); glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE); glDepthFunc(GL_GREATER); glClearDepth(0); glClear(GL_DEPTH_BUFFER_BIT); glDisable(GL_BLEND);
     Shader& g = sGeo; g.use(); g.i("uNoise", 8); g.i("uTex", 1); g.i("uScr0", 2); g.i("uScr1", 3); g.m4("uVP", VP); g.f("uTime", time); g.v3("uDust", k.dust); g.i("uActive", activeScreen); g.f("uWind", k.wind); g.v4("uBurn", k.burn);
     auto draw = [&](const GpuMesh& m, const mat4& M, vec4 age, float em, float local, int own) { g.f("uOwn", (float)own); g.m4("uM", M); g.v4("uAge", age); g.f("uEmis", em); g.f("uLocal", local); glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.nOpaque, GL_UNSIGNED_INT, nullptr); };
@@ -181,12 +181,12 @@ void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, con
     glBindTextureUnit(4, r.g0); glBindTextureUnit(5, r.g1); glBindTextureUnit(6, r.g2); glBindTextureUnit(7, r.d);
     if (main) { sAO.use(); sAO.i("uG1", 5); sAO.i("uK", aoN); sAO.i("uD", 7); sAO.m4("uVP", VP); sAO.m4("uInvVP", invVP); sAO.f("uNear", nearZ); sAO.f("uFrame", (float)(frame % 512)); glBindFramebuffer(GL_FRAMEBUFFER, r.fA); glViewport(0, 0, (r.w + 1) / 2, (r.h + 1) / 2); full(); glViewport(0, 0, r.w, r.h);
         sAOB.use(); glBindTextureUnit(14, r.ao); sAOB.i("uAO", 14); sAOB.i("uD", 7); sAOB.f("uNear", nearZ); glBindFramebuffer(GL_FRAMEBUFFER, r.fA2); full(); mark("oclusão"); }
-    // Iluminação
+    // Lighting
     glDepthMask(GL_FALSE); glBindFramebuffer(GL_FRAMEBUFFER, r.fH); glNamedFramebufferTexture(r.fH, GL_DEPTH_ATTACHMENT, 0, 0); Shader& l = sLight; l.use(); sceneUniforms(l, e, cam); l.i("uG0", 4); l.i("uG1", 5); l.i("uG2", 6); l.i("uD", 7); glBindTextureUnit(14, r.ao2); l.i("uAO", 14); glBindTextureUnit(15, hist[histI]); l.i("uHist", 15); l.i("uSSR", ssr && main && !resetTAA); l.i("uBodyN", main ? bodyN : 0); if (main && bodyN) { l.v4n("uBodyA", bodyA, bodyN); l.v4n("uBodyB", bodyB, bodyN); l.v4("uBodyS", bodyS); l.f("uBodyK", bodyK); } full(); mark("luz");
-    if (main) { // névoa em meia resolução
+    if (main) { // fog at half resolution
         glBindFramebuffer(GL_FRAMEBUFFER, r.fF); glViewport(0, 0, (r.w + 1) / 2, (r.h + 1) / 2); sFog.use(); sceneUniforms(sFog, e, cam); sFog.i("uD", 7); sFog.i("uK", fogN); sFog.v4("uFog", k.fog); sFog.v3("uFogCol", k.fogCol); full();
         glBindFramebuffer(GL_FRAMEBUFFER, r.fH); glViewport(0, 0, r.w, r.h); glEnable(GL_BLEND); glBlendFuncSeparate(GL_ONE, GL_SRC_ALPHA, GL_ZERO, GL_ONE); sFogA.use(); glBindTextureUnit(15, r.fog); sFogA.i("uFogT", 15); sFogA.i("uD", 7); sFogA.f("uNear", nearZ); full(); glDisable(GL_BLEND); mark("névoa"); }
-    // Vidro e partículas
+    // Glass and particles
     glEnable(GL_BLEND); glNamedFramebufferTexture(r.fH, GL_DEPTH_ATTACHMENT, r.d, 0); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_GREATER); Shader& q = sGlass; q.use(); sceneUniforms(q, e, cam); q.v3("uDust", k.dust); q.f("uWind", 0); glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
     auto drawG = [&](const GpuMesh& m, const mat4& M, vec4 age, float em) { if (!m.nGlass) return; q.m4("uM", M); q.v4("uAge", age); q.f("uEmis", em); glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.nGlass, GL_UNSIGNED_INT, (void*)(size_t)(m.nOpaque * 4)); };
     drawG(e.mesh, mat4(), k.age, 1); for (auto& d : dyn) drawG(*d.mesh, d.M, d.age, d.emis);
@@ -215,7 +215,7 @@ void Draw2D::line(float x0, float y0, float x1, float y1, float w, vec3 c, float
 }
 void Draw2D::circle(float x, float y, float r, float w, vec3 c, float a, int seg) { for (int i = 0; i < seg; i++) { float t0 = 2 * PI * i / seg, t1 = 2 * PI * (i + 1) / seg; line(x + r * std::cos(t0), y + r * std::sin(t0), x + r * std::cos(t1), y + r * std::sin(t1), w, c, a); } }
 float Draw2D::text(float x, float y, float size, const std::string& str, vec3 c, int align, float a, bool dsp) {
-    const Font& face = dsp ? fontDisp() : term ? fontMono() : fontUi(); const std::string say = tr(str); const char* s = say.c_str(); const float mid = y + size * .70f; if (align) x -= textWidth(face, s, size) * (align == 1 ? 0.5f : 1); if (logging()) logText(x + textWidth(face, s, size) / 2, y, size, say); y -= size * (dsp ? .06f : term ? .13f : .087f);  // centraliza as maiúsculas na linha
+    const Font& face = dsp ? fontDisp() : term ? fontMono() : fontUi(); const std::string say = tr(str); const char* s = say.c_str(); const float mid = y + size * .70f; if (align) x -= textWidth(face, s, size) * (align == 1 ? 0.5f : 1); if (logging()) logText(x + textWidth(face, s, size) / 2, y, size, say); y -= size * (dsp ? .06f : term ? .13f : .087f);  // centers the capitals on the line
     while (uint32_t u = utf8next(s)) { if (int b = iconOf(u); b >= 0) { button(x, mid, size, b, c, a); x += iconWidth(b) * size; continue; } int g; const Font& f = pickFont(face, u, g); float k = size / f.px; if (u != ' ') { float gx = (float)(g % f.cols * f.cw), gy = (float)(g / f.cols * f.ch), X = x - f.pad * k, Y = y + (face.base / (float)face.px - f.base / (float)f.px) * size; quad(X, Y, X + f.cw * k, Y + f.ch * k, {gx / f.w, gy / f.h}, {(gx + f.cw) / f.w, (gy + f.ch) / f.h}, c, a, &f == &fontDisp() ? 2 : &f == &fontMono() ? 1 : 6); } x += f.adv[g] * k; }
     return x;
 }

@@ -1,4 +1,4 @@
-# O fim do jogo: objetivo na tela, conversa com o V.A.L.D.I.R., câmera saindo da usina, créditos e menu
+# The end of the game: objective on screen, conversation with V.A.L.D.I.R., camera leaving the plant, credits and menu
 novo
 estado device 1 done 1 stops 3 ring0 10 ring1 5 ring2 9 coreOpen 1 labOpen 1 dirOpen 1 ofiOpen 1 cell 3 crystal 2 jumps 9
 conferir objetivo 0
@@ -6,7 +6,7 @@ camera 1 0 0 -5.7 180 0
 esperar 1
 conferir objetivo 1
 foto objetivo
-# Sair para o menu antes da conversa não perde o objetivo
+# Leaving to the menu before the conversation does not lose the objective
 tecla Escape
 conferir modo 3
 tecla Down Down Down Return
@@ -15,7 +15,7 @@ tecla Return
 conferir modo 2
 conferir era 4
 conferir objetivo 1
-# Sair no meio da conversa também não: ela recomeça
+# Leaving in the middle of the conversation doesn't either: it starts over
 ir 2.4 0.4 0.3
 olhar 3.4 1.1 1.6
 usar VALDIR
@@ -30,7 +30,7 @@ conferir modo 1
 tecla Return
 conferir modo 2
 conferir objetivo 1
-# Conversa inteira. Falar de novo no meio não a repete
+# Whole conversation. Talking again in the middle does not repeat it
 usar VALDIR
 esperar 2
 tecla E
@@ -41,7 +41,7 @@ esperar 8
 foto lobby
 esperar 8
 foto fachada
-# Outra tecla não interrompe; Esc pula para os créditos, e de lá para o menu
+# Other keys do not interrupt; Esc skips to the credits, and from there to the menu
 tecla Space
 conferir modo 10
 tecla Escape
@@ -50,7 +50,7 @@ esperar 2
 foto creditos
 tecla Escape
 conferir modo 1
-# Continuar volta ao saguão. Desta vez, até o fim sem pular nada
+# Continue returns to the lobby. This time, to the end without skipping anything
 tecla Return
 conferir modo 2
 conferir era 4
@@ -63,7 +63,7 @@ esperar 3
 conferir modo 9
 esperar 44
 conferir modo 1
-# Os créditos do menu não têm a câmera e também voltam ao menu
+# The credits from the menu have no camera and also return to the menu
 modo creditos
 conferir filme -1
 esperar 1

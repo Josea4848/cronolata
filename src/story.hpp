@@ -1,4 +1,4 @@
-// Todo o texto do jogo.
+// All the text of the game.
 #pragma once
 #include <string>
 #include "world.hpp"
@@ -103,7 +103,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "Uma junta de borracha entre dois flanges, com plaqueta. Ainda tem cheiro de pneu novo.",
     "Dois flanges soldados pela ferrugem. Da borracha, nem o cheiro.",
 };
-enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_PEND, N_LIVRO, N_BORNES, N_JORNAL, N_MANUAL, N_CADERNO, N_MINIST, N_COMISSAO, N_CAPELA, N_CARTA, N_RESPOSTA, N_ROBO, N_NOTES };  // a ordem é gravada no jogo salvo: papel novo entra no fim
+enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ, N_CRONO, N_VALDIR40, N_PEND, N_LIVRO, N_BORNES, N_JORNAL, N_MANUAL, N_CADERNO, N_MINIST, N_COMISSAO, N_CAPELA, N_CARTA, N_RESPOSTA, N_ROBO, N_NOTES };  // the order is written to the saved game: a new paper goes at the end
 struct NoteText { const char* title; const char* body; };
 static const NoteText NOTES[N_NOTES] = {
     {"Bilhete do Tião (2089)", "Se você achou esta lata: não é biscoito. É a máquina da doutora Íris. Ela salta no TEMPO, mas não no ESPAÇO: você sai no mesmo lugar, em outro ano.\nEu tentei consertar o Clarão e não deu. Tenta você. - Tião"},
@@ -116,8 +116,8 @@ static const NoteText NOTES[N_NOTES] = {
     {"Placa do Cronotron (1957)", "CRONOTRON AURORA. Três anéis concêntricos, ALFA, BETA e GAMA, sustentam a fase do núcleo. ALFA por dentro, GAMA por fora.\nEm repouso, a máquina não gasta nada, não faz nada e não corre risco nenhum. (A diretoria pede que esta linha seja retirada.)"},
     {"Memória do V.A.L.D.I.R. (2240)", "Dia 103.369 de espera. Reguei o carro. Conversei com as plantas. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo."},
     {"Pendências para amanhã (1957)", "Zeca, montagem.\n[x] Pintar a base\n[x] Trocar a junta da bomba C. Ela é maior que as outras duas, a J-12 dança dentro\n[x] Subir os anéis, deixar no repouso e travar\n[  ] Pintar uma marca nos anéis. São doze cintas iguais em cada um, alguém ainda vai se perder\n[  ] Pôr nome nos bornes do bastidor. Por ora só têm cor. A tabela ficou na oficina.\n[  ] Botão vermelho das mesas: a ponta já sai no bastidor, falta emendar. Acabou o fio. O Dr. Ferraz disse que pode ficar para depois da festa.\n[  ] Achar meu alicate"},
-    // Livro: nome e texto de cada planta, em linhas alternadas; a última linha é o rabisco a lápis na margem
-    // Uma planta por linha: nome|texto|bilhete à mão (pode faltar). Quatro por folha dupla, em ordem alfabética, como os desenhos T_HERBAL e T_HERB2 a 4.
+    // Book: name and text of each plant, on alternating lines; the last line is the pencil scribble in the margin
+    // One plant per line: name|text|handwritten note (may be missing). Four per double page, in alphabetical order, like the drawings T_HERBAL and T_HERB2 to 4.
     {"Plantas da Serra", "Araucária|Copa em forma de taça, lá no alto. Há pé macho e pé fêmea: sem os dois por perto, não tem pinhão. Gosta de frio.|Sombra ela dá. Pinha na cabeça também. - J.\nBromélia|Mora no galho das outras sem roubar nada. Guarda água da chuva no miolo das folhas.|Na da janela mora uma perereca. Regar com licença. - J.\nCambuci|O fruto é verde, azedo e tem forma de disco voador. A flor é branca. Boa para quintal e para cachaça.|\nComigo-ninguém-pode|Folha linda, seiva tóxica. Longe de crianças, cachorros e diretores curiosos. Raiz curta.|O Dr. Ferraz perguntou se dá chá. - Í.\nEmbaúba|O tronco é oco e mora formiga dentro. Cresce depressa: onde a mata caiu, é das primeiras a voltar.|Encostei uma vez. Uma. - J.\nFigueira-mata-pau|Nasce no alto de outra árvore, desce a raiz até o chão e abraça a dona da casa. No fim, sobra só o abraço.|Igual a certas comissões. - Í.\nIpê-amarelo|Cresce devagar e vive séculos. A raiz engrossa sem pressa nenhuma e não aceita desvio. Plante em campo aberto.|Minha tia plantou um na porta de casa. Hoje ela mora em outra. - Í.\nJabuticabeira|A fruta nasce grudada no tronco. Quem planta a semente espera muitos anos pela primeira. Gosta de água.|Plantei a minha em 1951. Sigo esperando. - J.\nJequitibá-rosa|Das maiores árvores desta mata: passa dos quarenta metros. Antes de plantar, pense onde vai pôr a sombra.|\nJuçara|Palmeira de um tronco só. Tirou o palmito, acabou a palmeira. O fruto roxo é do sabiá e do tucano.|Quem cortar uma vai se ver comigo. - J.\nManacá-da-serra|A flor abre branca, fica rosa e termina roxa. Porte médio. Fica bem em jardim pequeno.|Três cores no mesmo pé, e sem reunião. - Í.\nOrquídea|Vive nos galhos, com a raiz no ar. Não é parasita: só gosta da vista. Floresce uma vez por ano.|\nQuaresmeira|Flor roxa, na época da Quaresma. Copa redonda e raiz comportada: vai bem em calçada.|Confundem com o manacá. Todo ano. - J.\nSamambaia|Gosta de sombra e de umidade. Raiz rasa: passa a vida inteira em um vaso e não reclama.|A da recepção sou eu que rego. - J.\nSamambaiaçu|Samambaia com tronco. Cresce muito devagar. Do tronco dela se faz vaso de xaxim, o que é uma judiação.|\nTaquara|Bambu da serra. Passa uns trinta anos sem flor; quando floresce, morre e cobre o chão de semente.|Se florir, guardar o milho. Vem rato. - J."},
     {"Bornes do bastidor (1957)", "Cópia única. Não tirar da oficina. - Zeca\nAMARELO: sirene geral\nPRETO: cafeteira da diretoria\nVERDE: freio dos anéis\nAZUL: campainha do almoço\nBRANCO: luz da sala\nVERMELHO: bomba do espelho-d'água\nObs.: o Dr. Ferraz perguntou por que o vermelho não é o importante. Porque acabou o vermelho grosso."},
     {"Gazeta da Serra, 18 de maio de 1977", "LUZ VERDE NA SERRA DA AURORA\nMoradores de três municípios viram a noite de segunda-feira virar dia. Vidros quebraram a doze quilômetros.\nOs sismógrafos da capital registraram um único tremor, pouco antes da meia-noite.\nUm antigo vigia da estação garante que foi às 23h47: é onde parou o relógio que ele achou no entulho. \"Os da casa sempre andaram todos juntos\", diz ele. O Observatório Nacional preferiu não comentar."},
@@ -127,12 +127,12 @@ static const NoteText NOTES[N_NOTES] = {
     {"Relatório da comissão (1977, com tarjas)", "1. A célula em uso era a original. Constam onze pedidos de troca, todos devolvidos por ██████ com o despacho \"aguarda verba\".\n2. O operador confiou na lâmpada verde do vácuo. A lâmpada mostra a ordem dada à válvula. Ninguém olhou se a válvula obedeceu.\n3. O botão de emergência foi apertado onze vezes. Não estava ligado a ██████.\n4. O paradeiro da Dra. ██████ é desconhecido.\nCONCLUSÃO: ninguém teve culpa, e a culpa foi do ██████."},
     {"Recorte de jornal, 1931", "IPÊ DERRUBA CAPELA. Caiu na terça-feira a parede do altar da capela de Santa Rita, de pedra, com meio metro de grossura.\nO engenheiro culpou a chuva. O padre mostrou o ipê que o primeiro vigário plantou ao lado, há mais de duzentos anos.\nNinguém se feriu. O ipê passa bem."},
     {"Carta do Tião para a Dra. Íris", "Doutora, a lata me trouxe longe demais. Voltei e tentei onze vezes. A célula morreu na minha mão no primeiro salto. O botão não estava ligado em nada, e fio que é bom, em 77, não havia. No fim a senhora sumiu, e eu também não estou grande coisa.\nVou deixar a lata ligada perto da portaria, apitando. Alguém há de ter ouvido bom.\nO seu biscoito acabou. Desculpe. - Tião"},
-    {"Resposta do almoxarifado (1977)", ""},  // o texto depende do que foi pedido: Game::reply, em src/puzzle.cpp
-    {"Manual do V.A.L.D.I.R. (1957)", ""},  // o texto está em MANUAL_ROBO
+    {"Resposta do almoxarifado (1977)", ""},  // the text depends on what was requested: Game::reply, in src/puzzle.cpp
+    {"Manual do V.A.L.D.I.R. (1957)", ""},  // the text is in MANUAL_ROBO
 };
 
-// ---------------------------------------------------------------- Gravações
-// Tocam na Lata enquanto se anda. Regra: quem fala conta o que viu, nunca o que fazer.
+// ---------------------------------------------------------------- Recordings
+// They play on the Tin while the player walks. Rule: whoever speaks tells what they saw, never what to do.
 enum Tape_ { TP_IRIS54, TP_OFICINA, TP_FERRAZ, TP_2312, TP_2331, TP_JURANDIR, TP_NEIDE, TP_VALDIR, TP_N };
 struct TapeLine { const char *who, *text; };
 struct TapeText { const char* title; TapeLine l[8]; };
@@ -147,8 +147,8 @@ static const TapeText TAPES[TP_N] = {
     {"V.A.L.D.I.R., dia 74.000", {{"V.A.L.D.I.R.", "Dia setenta e quatro mil. Hoje caiu a última porta do saguão. A visita já não precisa nem bater."}, {"V.A.L.D.I.R.", "Contei os azulejos do laboratório. Contei de novo, de trás para a frente. Deu o mesmo número. Foi um bom dia."}, {"V.A.L.D.I.R.", "Treinei a frase. São três palavras. Está ficando boa."}}},
 };
 
-// ---------------------------------------------------------------- Gaveteiro da oficina (4 colunas por 5 linhas)
-enum Film_ { FM_CINE, FM_TREINO, FM_VALDIR, FM_N, FM_SAIDA = FM_N };  /* a saída, no fim do jogo, não entra no arquivo da Lata */  // roteiro e planos em src/films.cpp
+// ---------------------------------------------------------------- Workshop drawer cabinet (4 columns by 5 rows)
+enum Film_ { FM_CINE, FM_TREINO, FM_VALDIR, FM_N, FM_SAIDA = FM_N };  /* the way out, at the end of the game, does not go into the Tin's archive */  // script and shots in src/films.cpp
 enum Drawer_ { DW_FUSE = 4, DW_WIRE = 8, DW_GUARDA = 16, DW_N = 20 };
 struct DrawerText { const char *name, *y57, *y77; };
 static const DrawerText DRAWERS[DW_N] = {
@@ -175,23 +175,23 @@ static const DrawerText DRAWERS[DW_N] = {
 };
 static const int FUSE_A[3] = {5, 15, 30};
 static const char* const BORNE[6] = {"AMARELO", "PRETO", "VERDE", "AZUL", "BRANCO", "VERMELHO"};
-// O que o botão vermelho faz em 1977 quando está ligado no borne errado (e no certo, com a manobra errada)
+// What the red button does in 1977 when it is wired to the wrong terminal (and to the right one, with the wrong maneuver)
 static const char* const SCRAM[6] = {"A sirene, que já estava tocando, passa a tocar com convicção.", "Lá na diretoria, uma cafeteira de 1957 começa a passar café.", "", "Toca a campainha do almoço. Ninguém desce.", "As luzes da sala piscam, pedem desculpas e voltam.", "Lá fora, em plena tempestade, liga a bomba do espelho-d'água."};
 
-// ---------------------------------------------------------------- V.A.L.D.I.R.: conversa, não conselho. Uma fala por vez, em volta.
+// ---------------------------------------------------------------- V.A.L.D.I.R.: conversation, not advice. One line at a time, round and round.
 static const char* const VALDIR_SAY[4][6] = {
     {"Meu relógio interno discorda dos relógios da parede. Reclamei na manutenção. Concluíram que o errado sou eu.", "Toda manhã alguém me põe um cartão furado, e eu cumpro. O de hoje é regar o pátio. No pátio só tem o carro. Reguei o carro.", "O Dr. Ferraz pediu que eu aprendesse a aplaudir. Já sei aplaudir. Só não achei a hora.", "A Dra. Íris vive de café e biscoito. Nunca vejo a lata chegar. Só vejo ela já em cima da mesa.", "O seu Jurandir diz que sou como as plantas dele: fico parado e presto atenção.", "O Zeca diz que amanhã pinta os anéis. Ele diz isso desde abril."},
     {"O Dr. Ferraz saiu para tomar um ar às 23h18. Já deve ter tomado bastante.", "Faz tempo que ninguém troca o meu cartão. Continuo cumprindo o último, sem reclamar. Aliás, onde se reclama?", "O painel grande da sala do Cronotron é obra do Zeca. Vidro, lâmpada e boa vontade. Só acende o que está inteiro.", "A Dra. Íris desceu e pediu que eu não fosse atrás. Foi a pior ordem que já me deram.", "Estou gravando tudo com o meu olho bom. Um dia alguém vai querer ver.", "Os relógios da parede dizem uma coisa e eu digo outra. Hoje isso está me incomodando mais do que de costume."},
     {"Bzzt... gravei tudo... mas não consigo... mostrar... falta... sol...", "Bzzt... o Tião... passou aqui... várias vezes... sempre... mais velho...", "Bzzt... ainda cumpro... o cartão... de manhã... cedinho...", "Bzzt... esta noite... ventou... dentro de mim...", "Bzzt... ainda sei... a frase...", "Bzzt..."},
     {"Agora o sol bate aqui o dia inteiro. Bateria cheia. Cento e cinquenta anos atrás eu teria dado um olho por isso. Dei, aliás.", "O último cartão que me puseram foi em 1957. Diz \"todo dia\". Não diz até quando.", "Os vaga-lumes acendem às seis e onze. São mais pontuais do que qualquer relógio que já houve aqui.", "Ninguém me perguntou nada em duzentos anos. Fiquei com muita resposta guardada.", "Os sapos do cofre têm nome. O maior é o Doutor.", "Se você encontrar a Dra. Íris, diga que eu não fui atrás. Diga também que me arrependi."}};
 
-// ---------------------------------------------------------------- Canteiro e mudas (índices: Muda e época)
+// ---------------------------------------------------------------- Garden bed and seedlings (indices: Muda and era)
 static const char* const MUDA_NAME[MU_N] = {"", "ipê", "samambaia", "manacá", "comigo-ninguém-pode"};
-static const int BENCH[4] = {MU_DUMB, MU_FERN, MU_IPE, MU_MANACA};  // ordem dos vasos na bancada da estufa
+static const int BENCH[4] = {MU_DUMB, MU_FERN, MU_IPE, MU_MANACA};  // order of the pots on the greenhouse bench
 static const char* const MUDA_TAKE[MU_N] = {"", "Uma etiqueta de barbante: \"ipê-amarelo\". Por enquanto cabe no bolso.", "Uma etiqueta de barbante: \"samambaia\". Leve, macia e sem ambição nenhuma.", "Uma etiqueta de barbante: \"manacá-da-serra\". Já tem flor de três cores.", "Uma etiqueta de barbante: \"comigo-ninguém-pode\". Melhor lavar as mãos depois."};
 static const char* const BED_EMPTY[4] = {"Canteiro novo, terra adubada. Ainda não escolheram o que plantar.", "Vinte anos e ninguém escolheu. Terra seca e uma bituca.", "O canteiro do saguão, só poeira. Ninguém nunca plantou nada aqui.", "O canteiro do saguão. O mato entrou pelo teto, mas aqui ninguém plantou nada."};
 static const char* const BED_PUT[4] = {"Plantado. Ficou bonito. Agora é ver o que o tempo faz.", "Plantado, com o alarme tocando e vinte anos de atraso.", "Terra seca e nenhuma chuva à vista. Plantado mesmo assim.", "Plantado. Agora é só esperar uns trezentos anos."};
-// Plantado em 1957, visto em 1977, 2089 e 2240
+// Planted in 1957, seen in 1977, 2089 and 2240
 static const char* const BED_GROWN[MU_N][3] = {{"", "", ""}, {"", "", ""},
     {"Samambaias enormes e felizes.", "O Clarão secou as samambaias.", "As samambaias voltaram e tomaram o canteiro. Mais do que isso, não quiseram."},
     {"Um manacá florido: branco, rosa e roxo no mesmo galho.", "Um manacá seco.", "O manacá rebrotou e floresce todo ano, do tamanho exato do canteiro."},
@@ -200,25 +200,25 @@ static const char* const BED_LATE77 = "Um graveto queimado. A muda foi plantada 
 static const char* const BED_TOUGH77 = "A comigo-ninguém-pode sobreviveu ao acidente. Ninguém se surpreendeu.";
 static const char* const BED_LATE89 = "Um graveto seco. A terra de 2089 não segura muda nenhuma.";
 
-// ---------------------------------------------------------------- Requisição de material: pedida em 1957, respondida até 1977
+// ---------------------------------------------------------------- Material requisition: sent in 1957, answered by 1977
 static const char* const MATERIAL[6] = {"Junta J-10", "Junta J-12", "Junta J-14", "Junta J-16", "Café em pó, 1 kg", "Clipes, 1 caixa"};
 static const char* const SETOR[5] = {"Recepção", "Laboratório", "Oficina", "Diretoria", "Estufa"};
 static const char* const CARIMBO[4] = {"", "APROVADO", "URGENTE", "VOLTE AMANHÃ"};
-// s.pedido: 0 nada; senão 1 + material + setor * 8 + carimbo * 64, mais os bits abaixo
+// s.pedido: 0 nothing; otherwise 1 + item + department * 8 + stamp * 64, plus the bits below
 enum { PED_VISTO = 256, PED_PEGO = 512, SET_OFICINA = 2, CAR_APROVADO = 1 };
 inline int pedMat(int p) { return (p - 1) % 8; }
 inline int pedSet(int p) { return (p - 1) / 8 % 8; }
 inline int pedCar(int p) { return (p - 1) / 64 % 4; }
-inline bool pedOk(int p) { return p && pedMat(p) < 4 && pedSet(p) == SET_OFICINA && pedCar(p) == CAR_APROVADO && ((p - 1) & PED_VISTO); }  // a encomenda chegou à oficina
+inline bool pedOk(int p) { return p && pedMat(p) < 4 && pedSet(p) == SET_OFICINA && pedCar(p) == CAR_APROVADO && ((p - 1) & PED_VISTO); }  // the parcel reached the workshop
 inline bool pedPego(int p) { return p && ((p - 1) & PED_PEGO); }
 
-// ---------------------------------------------------------------- Cartões do V.A.L.D.I.R.: uma fileira de furos para a tarefa, outra para a sala (8 4 2 1)
-static const char* const TASK[8][2] = {{"", ""}, {"Encerar", "Encerei"}, {"Arejar", "Arejei"}, {"Vigiar", "Vigiei"}, {"Espanar", "Espanei"}, {"Varrer", "Varri"}, {"Regar", "Reguei"}, {"Enfeitar", "Enfeitei"}};  // o número é o do manual; Regar tem de continuar 6 (State::wet e jogos salvos)
-static const char* const ROOMS[8] = {"", "o saguão", "o laboratório", "a oficina", "a diretoria", "a estufa", "o pátio", "a sala do Cronotron"};  // os números são os da planta na parede do saguão (T_PLANTA)
+// ---------------------------------------------------------------- V.A.L.D.I.R.'s cards: one row of holes for the task, another for the room (8 4 2 1)
+static const char* const TASK[8][2] = {{"", ""}, {"Encerar", "Encerei"}, {"Arejar", "Arejei"}, {"Vigiar", "Vigiei"}, {"Espanar", "Espanei"}, {"Varrer", "Varri"}, {"Regar", "Reguei"}, {"Enfeitar", "Enfeitei"}};  // the number is the one in the manual; Water has to stay 6 (State::wet and saved games)
+static const char* const ROOMS[8] = {"", "o saguão", "o laboratório", "a oficina", "a diretoria", "a estufa", "o pátio", "a sala do Cronotron"};  // the numbers are those of the floor plan on the lobby wall (T_PLANTA)
 inline const char* taskSay(int code) { const int t = code >> 4; return t >= 1 && t <= 7 ? TASK[t][0] : nullptr; }
 inline const char* taskDid(int code) { return TASK[code >> 4 & 7][1]; }
 inline bool cardOk(int code) { const int r = code & 15; return taskSay(code) && r >= 1 && r <= 7; }
-// Manual do V.A.L.D.I.R., uma página por texto. Começo da linha: '#' título, '!' figura (R robô, C cartão, T lista de TASK), '~' a lápis, "n|" item numerado.
+// V.A.L.D.I.R.'s manual, one page per text. Start of the line: '#' title, '!' figure (R robot, C card, T list of TASK), '~' in pencil, "n|" numbered item.
 static const char* const MANUAL_ROBO[4] = {
     "#1. Apresentação\nParabéns. A sua repartição acaba de receber um V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção. A jardinagem veio depois e não coube no nome.\nPesa 140 quilos e anda a passo de visita. Carrega ao sol, de preferência perto de uma janela. Com a bateria cheia, não precisa de mais nada. Nem de companhia, embora prefira.\nConversa com qualquer pessoa. Nos primeiros dias fala pouco. Aproveite.\nTem relógio próprio e não deixa ninguém acertar.\n~Quem deixou isto no chão da oficina de novo? - Neide",
     "#2. Conheça o seu V.A.L.D.I.R.\n!R\n1|Antena. Não pendurar chapéu.\n2|Olhos. Enxergam no escuro e gravam o que veem.\n3|Braços. Levantam trinta quilos ou um regador cheio.\n4|Leitor de cartões. Manter longe de café.\n5|Rodas. Não sobe escada. Já foi avisado e tenta assim mesmo.",

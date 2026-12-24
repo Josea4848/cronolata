@@ -1,4 +1,4 @@
-# Bloco de notas: aviso, abrir de um bilhete, escrever, desenhar, trocar de folha e reabrir.
+# Notepad: notice, opening it from a note, writing, drawing, changing sheets and reopening.
 novo
 ir 2.1 25.1 0.3
 olhar 2.62 0.02 25.2

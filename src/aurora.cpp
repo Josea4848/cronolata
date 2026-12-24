@@ -9,11 +9,11 @@ Stroke operator+(Stroke a, const Stroke& b) { a.insert(a.end(), b.begin(), b.end
 struct Glyph { std::vector<Stroke> s; float w; };
 Glyph glyph(uint32_t u, bool atoms) {
     switch (u) {
-        case 'A': return {{{{0, 0}, {.42f, 1}, {.84f, 0}}, {{-.10f, .26f}, {.72f, .26f}}}, .84f};  // travessão baixo que avança para a esquerda
+        case 'A': return {{{{0, 0}, {.42f, 1}, {.84f, 0}}, {{-.10f, .26f}, {.72f, .26f}}}, .84f};  // low dash that runs on to the left
         case 'B': return {{Stroke{{0, 0}, {0, 1}, {.30f, 1}} + arc(.30f, .77f, .24f, .23f, 90, -90) + Stroke{{0, .54f}}, Stroke{{.30f, .54f}} + arc(.34f, .27f, .28f, .27f, 90, -90) + Stroke{{0, 0}}}, .62f};
         case 'C': case 0xC7: { Glyph g{{arc(.5f, .5f, .5f, .5f, 48, 312)}, .86f}; if (u == 0xC7) g.s.push_back({{.52f, 0}, {.58f, -.12f}, {.44f, -.24f}}); return g; }
         case 'D': return {{Stroke{{0, 0}, {0, 1}, {.30f, 1}} + arc(.30f, .5f, .48f, .5f, 90, -90) + Stroke{{0, 0}}}, .78f};
-        case 'E': return {{Stroke{{.62f, 1}} + arc(.34f, .66f, .34f, .34f, 90, 180) + arc(.34f, .34f, .34f, .34f, 180, 270) + Stroke{{.62f, 0}}, {{0, .52f}, {.54f, .52f}}}, .62f};  // costas redondas
+        case 'E': return {{Stroke{{.62f, 1}} + arc(.34f, .66f, .34f, .34f, 90, 180) + arc(.34f, .34f, .34f, .34f, 180, 270) + Stroke{{.62f, 0}}, {{0, .52f}, {.54f, .52f}}}, .62f};  // round back
         case 'F': return {{Stroke{{.62f, 1}} + arc(.34f, .66f, .34f, .34f, 90, 180) + Stroke{{0, 0}}, {{0, .52f}, {.50f, .52f}}}, .58f};
         case 'G': return {{arc(.5f, .5f, .5f, .5f, 48, 360) + Stroke{{.56f, .5f}}}, 1};
         case 'H': return {{{{0, 0}, {0, 1}}, {{.72f, 0}, {.72f, 1}}, {{0, .42f}, {.72f, .42f}}}, .72f};
@@ -52,7 +52,7 @@ Glyph glyph(uint32_t u, bool atoms) {
         default: return {{}, .34f};
     }
 }
-uint32_t base(uint32_t u, int& acc) {  // acc: 1 agudo, 2 circunflexo, 3 til, 4 grave
+uint32_t base(uint32_t u, int& acc) {  // acc: 1 acute, 2 circumflex, 3 tilde, 4 grave
     switch (u) { case 0xC1: acc = 1; return 'A'; case 0xC2: acc = 2; return 'A'; case 0xC3: acc = 3; return 'A'; case 0xC0: acc = 4; return 'A'; case 0xC9: acc = 1; return 'E'; case 0xCA: acc = 2; return 'E'; case 0xCD: acc = 1; return 'I'; case 0xD3: acc = 1; return 'O'; case 0xD4: acc = 2; return 'O'; case 0xD5: acc = 3; return 'O'; case 0xDA: acc = 1; return 'U'; default: return u; }
 }
 }

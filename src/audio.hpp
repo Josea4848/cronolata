@@ -1,4 +1,4 @@
-// Som 100% sintetizado: efeitos, ambientes por época e trilha com um mesmo tema em cinco arranjos.
+// 100% synthesized sound: effects, one ambience per era and a score with a single theme in five arrangements.
 #pragma once
 #include <SDL3/SDL.h>
 #include <atomic>
@@ -15,20 +15,20 @@ enum Track { M_NONE_, M_MENU, M_57, M_77, M_89, M_40, M_END, M_COUNT };
 
 struct Audio {
     float master = 0.8f, music = 0.6f, sfx = 0.9f;
-    bool init();        // falso se não houver saída de som (o jogo segue mudo)
+    bool init();        // false if there is no sound output (the game goes on, silent)
     void quit();
     void play(Sfx id, float vol = 1, float pitch = 1, float pan = 0);
-    void step(Sfx base, float vol, Sfx over = S_N, float overVol = 0);  // passo com variação; over: o que cobre o piso (areia, musgo)
-    float voice(int syllables, float pitch);        // fala em sílabas; devolve quantos segundos ela dura
-    void hush(std::initializer_list<Sfx> what = {S_VOICE});  // cala em poucos milésimos o que ainda estiver soando ou na fila
-    void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // chama a cada quadro
-    bool tileSamples(const char* dir);              // as opções de passo na cerâmica, uma por arquivo WAV
-    bool report(const char* wav);                   // sem tocar nada: mede tudo e grava uma demonstração em WAV
+    void step(Sfx base, float vol, Sfx over = S_N, float overVol = 0);  // step with variation; over: what covers the floor (sand, moss)
+    float voice(int syllables, float pitch);        // speech in syllables; returns how many seconds it lasts
+    void hush(std::initializer_list<Sfx> what = {S_VOICE});  // silences, in a few milliseconds, whatever is still playing or queued
+    void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // call every frame
+    bool tileSamples(const char* dir);              // the options for the step on tile, one per WAV file
+    bool report(const char* wav);                   // without playing anything: measures everything and writes a demo to a WAV file
     bool ready() const { return tracksReady; }
 
   private:
     struct Buf { std::vector<short> d; int ch = 1; };
-    struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; float g = 1, out = 0; };  // out: quanto g cai por amostra ao ser calado
+    struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; float g = 1, out = 0; };  // out: how much g drops per sample once silenced
     struct Loop { const Buf* b = nullptr; double pos = 0; float vol = 0, target = 0, lp = 1, zl = 0, zr = 0; };
     static constexpr int SR = 32000, VAR = 4;
     Buf fx[S_N][VAR], amb[5], tr[M_COUNT], hum; Voice v[40]; Loop la[5], lm[M_COUNT], lh; float insideNow = 0; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, stop{false};

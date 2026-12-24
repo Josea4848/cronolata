@@ -1,4 +1,4 @@
-// Jogador automático: lê um roteiro e joga de verdade (teclas, colisão e mira), sem janela.
+// Automatic player: reads a script and really plays (keys, collision and aim), with no window.
 #pragma once
 #include <string>
-struct Game; int runBot(Game& g, const std::string& script, const std::string& out, bool joy = false);  // joy: liga um controle virtual do SDL
+struct Game; int runBot(Game& g, const std::string& script, const std::string& out, bool joy = false);  // joy: connects an SDL virtual controller

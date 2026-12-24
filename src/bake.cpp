@@ -1,4 +1,4 @@
-// Luz indireta: traça raios em CPU contra a malha da época e guarda SH-L1 numa grade de sondas.
+// Indirect light: traces rays on the CPU against the era's mesh and stores SH-L1 in a grid of probes.
 #include "render.hpp"
 #ifdef __linux__
 #include <sys/resource.h>
@@ -8,7 +8,7 @@
 
 namespace {
 struct Tri { vec3 a, e1, e2, n, alb, emi; };
-struct Node { vec3 lo, hi; int l, n; };  // n > 0: folha (l = início); senão filhos em l e l+1
+struct Node { vec3 lo, hi; int l, n; };  // n > 0: leaf (l = start); otherwise children at l and l+1
 
 struct BVH {
     std::vector<Tri> t; std::vector<Node> nd;
@@ -22,7 +22,7 @@ struct BVH {
             nd[j.node].lo = b.lo; nd[j.node].hi = b.hi; int n = j.e - j.s;
             if (n <= 4) { nd[j.node].l = j.s; nd[j.node].n = n; continue; }
             vec3 ex = cb.hi - cb.lo; int ax = ex.x > ex.y ? (ex.x > ex.z ? 0 : 2) : (ex.y > ex.z ? 1 : 2); int mid = (j.s + j.e) / 2;
-            if (n > 12 && comp(ex, ax) > 1e-6f) {  // SAH com 12 faixas
+            if (n > 12 && comp(ex, ax) > 1e-6f) {  // SAH with 12 bins
                 const int B = 12; AABB bb[B]; int cnt[B] = {}; float k0 = comp(cb.lo, ax), k1 = B * 0.9999f / comp(ex, ax); auto bin = [&](int i) { return std::clamp((int)((comp(c[i], ax) - k0) * k1), 0, B - 1); };
                 for (int i = j.s; i < j.e; i++) { int q = bin(id[i]); cnt[q]++; const Tri& T = t[id[i]]; bb[q].grow(T.a); bb[q].grow(T.a + T.e1); bb[q].grow(T.a + T.e2); }
                 auto area = [](const AABB& a) { vec3 d = a.hi - a.lo; return d.x < 0 ? 0 : d.x * d.y + d.y * d.z + d.z * d.x; }; float best = 1e30f; int bs = -1;
@@ -34,7 +34,7 @@ struct BVH {
         }
         std::vector<Tri> t2(t.size()); for (size_t i = 0; i < t.size(); i++) t2[i] = t[id[i]]; t.swap(t2);
     }
-    // Devolve o índice do triângulo atingido (ou -1); com any=true para no primeiro.
+    // Returns the index of the triangle hit (or -1); with any=true it stops at the first one.
     int hit(vec3 o, vec3 d, float& tm, bool any) const {
         vec3 inv{1 / (std::fabs(d.x) < 1e-9f ? 1e-9f : d.x), 1 / (std::fabs(d.y) < 1e-9f ? 1e-9f : d.y), 1 / (std::fabs(d.z) < 1e-9f ? 1e-9f : d.z)}; int st[64], sp = 0, r = -1; st[sp++] = 0;
         auto box = [&](const Node& n) { float a = (n.lo.x - o.x) * inv.x, b = (n.hi.x - o.x) * inv.x, t0 = std::min(a, b), t1 = std::max(a, b); a = (n.lo.y - o.y) * inv.y; b = (n.hi.y - o.y) * inv.y; t0 = std::max(t0, std::min(a, b)); t1 = std::min(t1, std::max(a, b)); a = (n.lo.z - o.z) * inv.z; b = (n.hi.z - o.z) * inv.z; t0 = std::max(t0, std::min(a, b)); t1 = std::min(t1, std::max(a, b)); return t1 >= std::max(t0, 0.f) && t0 < tm ? t0 : 1e30f; };
@@ -50,7 +50,7 @@ vec3 skyCol(const Look& k, vec3 d) {
     if (d.y < 0) return mix(k.hor * 0.6f, k.gnd, sat(-d.y * 6)); vec3 c = mix(k.hor, k.zen, std::pow(d.y, 0.45f)); float s = std::max(dot(d, k.sunDir), 0.f); c += k.sunCol * (0.035f * std::pow(s, 6.f)); c = mix(c, (k.sunCol * 0.22f + k.zen * 0.6f) * 0.9f, k.sky.x * 0.4f);
     if (k.sky.z > 0.5f && k.sky.z < 1.5f) c += vec3{0.10f, 0.12f, 0.16f} * d.y; return c;
 }
-// Mesmas salas do shader (giRoom): a luz de fora não vaza para dentro.
+// Same rooms as the shader (giRoom): outdoor light does not leak inside.
 vec3 room(vec3 P, vec3 n, vec3 q) {
     vec3 r = P + n * 0.12f; auto cl = [&](vec3 a, vec3 b) { return vmin(vmax(q, a), b); }; if (r.y < 0 || std::fabs(r.x) > 18) return q;
     if (r.z > -4 && r.z < 6) return r.y < 5.5f ? cl({-17, .55f, -3.5f}, {17, 4.95f, 5.5f}) : q;
@@ -61,7 +61,7 @@ vec3 room(vec3 P, vec3 n, vec3 q) {
 
 static void lowPriority() {
 #ifdef __linux__
-    setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), 15);  // no Linux vale só para esta thread
+    setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), 15);  // on Linux this applies to this thread only
 #endif
 }
 GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel, const std::atomic<bool>* gentle) {
@@ -95,7 +95,7 @@ GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& l
             put(g.r, c0.x, cx.x, cy.x, cz.x); put(g.g, c0.y, cx.y, cy.y, cz.y); put(g.b, c0.z, cx.z, cy.z, cz.z); } } };
         int use = gentle && *gentle ? std::max(1, nth / 3) : nth; std::vector<std::thread> th; for (int k = 0; k < use; k++) th.emplace_back([&] { lowPriority(); work(); }); for (auto& t : th) t.join();
         if (cancel && *cancel) return g;
-        // Sondas dentro de paredes herdam a média das vizinhas válidas.
+        // Probes inside walls inherit the average of their valid neighbors.
         std::vector<uint8_t> bd = bad; for (int it = 0; it < 3; it++) { auto nb = bd; for (int z = 0; z < g.nz; z++) for (int y = 0; y < g.ny; y++) for (int x = 0; x < g.nx; x++) { int i = (z * g.ny + y) * g.nx + x; if (!bd[i]) continue; float a[12] = {}; int n = 0; for (int k = 0; k < 6; k++) { int X = x + (k == 0) - (k == 1), Y = y + (k == 2) - (k == 3), Z = z + (k == 4) - (k == 5); if (X < 0 || Y < 0 || Z < 0 || X >= g.nx || Y >= g.ny || Z >= g.nz) continue; int j = (Z * g.ny + Y) * g.nx + X; if (bd[j]) continue; n++; for (int q = 0; q < 4; q++) { a[q] += g.r[j * 4 + q]; a[4 + q] += g.g[j * 4 + q]; a[8 + q] += g.b[j * 4 + q]; } } if (!n) continue; nb[i] = 0; for (int q = 0; q < 4; q++) { g.r[i * 4 + q] = a[q] / n; g.g[i * 4 + q] = a[4 + q] / n; g.b[i * 4 + q] = a[8 + q] / n; } } bd = nb; }
         prev = g;
     }

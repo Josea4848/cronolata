@@ -1,4 +1,4 @@
-// Telas: a Crono-Lata, os terminais do cenário, menus, papéis, bloco de notas e créditos.
+// Screens: the Chrono-Tin, the terminals in the scenery, menus, papers, notepad and credits.
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -13,17 +13,17 @@ const Era ORD[4] = {E57, E77, E89, E40};
 int ordOf(int e) { for (int i = 0; i < 4; i++) if (ORD[i] == e) return i; return 0; }
 }  // namespace
 
-// ---------------------------------------------------------------- Crono-Lata (640 x 480)
+// ---------------------------------------------------------------- Chrono-Tin (640 x 480)
 static void tileGlyph(Draw2D& d, float x, float y, float s, int bits, vec3 c, float w) { float m = s / 2; d.dot(x + m, y + m, w * .8f, c); if (bits & 1) d.rect(x + m - w / 2, y, x + m + w / 2, y + m, c); if (bits & 2) d.rect(x + m, y + m - w / 2, x + s, y + m + w / 2, c); if (bits & 4) d.rect(x + m - w / 2, y + m, x + m + w / 2, y + s, c); if (bits & 8) d.rect(x, y + m - w / 2, x + m, y + m + w / 2, c); }
 void Game::drawLata() {
-    const WorldText world; const auto tip = [&](float x, float y, float sz, const std::string& t, vec3 c, int al = 0) { if (logging()) return; const InTongue mine(lang); d0.text(x, y, sz, t, c, al); };  // ensina a mexer: é o jogo falando, não a tela
+    const WorldText world; const auto tip = [&](float x, float y, float sz, const std::string& t, vec3 c, int al = 0) { if (logging()) return; const InTongue mine(lang); d0.text(x, y, sz, t, c, al); };  // teaches the controls: it is the game speaking, not the screen
     d0.term = true;
     Draw2D& d = d0; d.v.clear(); d.rect(0, 0, 640, 480, {.008f, .030f, .014f}); auto snow = [&](float a) { d.quad(0, 0, 640, 480, {0, 0}, {1, 1}, G * .9f, a, 5); }; const bool pt = pointing() && !joyOn; auto over = [&](float x0, float y0, float x1, float y1) { return pt && lm.x >= x0 && lm.x < x1 && lm.y >= y0 && lm.y < y1; };
     auto arrow = [&] { if (!pt) return; for (int k = 0; k < 2; k++) { float w = k ? 5.f : 12.f; vec3 c = k ? vec3{.90f, 1, .92f} : vec3{0, .02f, .005f}; vec2 a = lm, b = lm + vec2{0, 27}, e = lm + vec2{19, 19}; d.line(a.x, a.y, b.x, b.y, w, c); d.line(a.x, a.y, e.x, e.y, w, c); d.line(b.x, b.y, e.x, e.y, w, c); d.line(a.x + 5, a.y + 12, a.x + 11, a.y + 17, w * 1.6f, c); } };
-    if (raise < .45f) {  // de lado, só o essencial em letras grandes
+    if (raise < .45f) {  // from the side, only the essentials in large letters
         d.text(320, 40, 64, "CRONO-LATA", G, 1, .9f); d.frame(24, 24, 616, 456, 5, GD); d.text(320, 130, 210, num(ERA_YEAR[s.era]), G, 1); d.text(320, 370, 50, s.cell == CELL_HAND ? "MASSA INSTÁVEL" : s.cart77 == 1 || s.cart40 == 1 ? "CARTUCHO NOVO" : "FASE ESTÁVEL", s.cell == CELL_HAND || s.cart77 == 1 || s.cart40 == 1 ? AM : GD, 1); if (snowT > 0 || transOld >= 0) snow(sat(snowT * 4 + (transOld >= 0 ? .9f : 0))); return;
     }
-    if (cartT >= 0) {  // durante o encaixe
+    if (cartT >= 0) {  // during the insertion
         const bool in = cartT >= CART_IN; const int y = ERA_YEAR[cartE]; if (!in) { d.text(320, 30, 40, "CARTUCHO À VISTA", G, 1); d.rect(20, 92, 620, 95, GD); for (int i = 0; i < 4; i++) { float f = time * 1.6f - i * .25f; f -= std::floor(f); float x = 470 - i * 92.f; vec3 c = G * (.25f + .75f * f); d.line(x, 160, x - 52, 212, 12, c); d.line(x - 52, 212, x, 264, 12, c); } d.text(320, 316, 32, "ENCAIXE DO LADO DIREITO", G, 1); d.text(320, 384, 26, "Não assopre os contatos.", GD, 1); }
         else { float f = sat((cartT - CART_IN - .22f) / (CART_END - CART_IN - .32f)); d.text(320, 30, 40, "LENDO CARTUCHO", G, 1); d.rect(20, 92, 620, 95, GD); d.text(320, 128, 150, f < .72f ? num(1000 + (int)(hash21((int)(time * 24), 5) * 1999)) : num(y), f < .72f ? GD : G, 1); d.frame(60, 330, 580, 376, 4, GD); d.rect(68, 338, 68 + 504 * f, 368, G); d.text(320, 400, 26, f < .72f ? "Procurando o ano..." : "Fora de fase. Calibrar.", f < .72f ? GD : AM, 1); }
         if (snowT > 0) snow(sat(snowT * 4)); return;
@@ -54,7 +54,7 @@ void Game::drawLata() {
     if (denyT > 0 && !logging()) { const InTongue mine(lang); d.rect(40, 180, 600, 300, {.03f, .02f, .004f}); d.frame(40, 180, 600, 300, 4, AM); auto w = wrapText(denyMsg, 32); float y = 240 - w.size() * 17.f; for (auto& l : w) { d.text(320, y, 26, l, AM, 1); y += 34; } }
     arrow(); if (transOld >= 0) snow(sat(1.2f - transT)); else if (snowT > 0 && page != 0) snow(sat(snowT * 4));
 }
-// O que está nos bolsos: nome e uma linha de descrição.
+// What is in the pockets: name and one line of description.
 std::vector<Game::Pocket> Game::pockets() const {
     static const char* const MT[MU_N] = {"", "Ipê", "Samambaia", "Manacá", "Comigo-ning."};
     std::vector<Pocket> v; if (s.muda) v.push_back({trf("Muda de {}", {MUDA_NAME[s.muda]}), "Raiz embrulhada em pano úmido.", IT_MUDA, s.muda, MT[s.muda]}); if (s.seed == 1) v.push_back({"Semente de cristal", "Menor que uma unha. Vibra.", IT_SEED, 0, "Semente"}); if (s.cell == CELL_HAND) v.push_back({"Célula de fusão", "Massa instável. Salto bloqueado.", IT_CELL, 0, "Célula"});
@@ -62,7 +62,7 @@ std::vector<Game::Pocket> Game::pockets() const {
     if (s.visto) v.push_back({"Requisições assinadas", "Em branco, com o visto do Dr. Ferraz.", IT_VISTO, 0, "Vistos"}); if (s.junta >= 1 && s.junta <= 4) v.push_back({MATERIAL[s.junta - 1], "Anel de borracha. Cheira a depósito.", IT_JUNTA, s.junta, std::string(MATERIAL[s.junta - 1]).substr(6)}); if (s.card) v.push_back({"Cartão perfurado", "Tarefa e sala, em furos.", IT_CARD, s.card - 1, "Cartão"}); if (s.pincel) v.push_back({"Pincel com tinta", "Tinta luminosa. Seca depressa, some devagar.", IT_BRUSH, 0, "Pincel"}); return v;
 }
 void Game::setPage(int p) { p = (p + 4) % 4; if (p == page) return; page = p; snowT = .16f; A.play(S_STATIC); }
-void Game::lataPress() {  // clique com o ponteiro na tela da Lata
+void Game::lataPress() {  // click with the pointer on the Tin's screen
     if (cartT >= 0) { skipCart(); return; } if (calibrating()) { for (int i = 0; i < (calEra() == E40 ? 3 : 2); i++) if (std::fabs(lm.y - (326 + i * 40)) < 19 && lm.x > 178 && lm.x < 446) { waveDrag = i; A.play(S_DIAL, .5f); } return; }
     if (lm.y < 58) { setPage((int)clampf((lm.x - 16) / 153, 0, 3)); return; }
     if (page == 0) { int i = (int)((lm.y - 69) / 62); if (lm.x > 440 && lm.y >= 69 && i < 4) { if (ORD[i] == sel) tryJump(sel); else { sel = ORD[i]; snowT = .32f; A.play(S_DIAL); A.play(S_STATIC, .7f); } } else if (lm.x < 440 && lm.y < 390) tryJump(sel); return; }
@@ -70,15 +70,15 @@ void Game::lataPress() {  // clique com o ponteiro na tela da Lata
     if (page == 2 && lm.x < 612 && lm.y >= 68) { const int n = (int)archive().size(), from = std::clamp(arq - 5, 0, std::max(0, n - 11)), i = from + (int)((lm.y - 68) / 33); if (i < std::min(n, from + 11)) { if (i == arq) openEntry(i); else { arq = i; A.play(S_KEY, .6f); } } }
 }
 
-// ---------------------------------------------------------------- Aparelhos da estação (832 x 624)
-// Papel, esmalte e latão. Tela verde é só na Crono-Lata.
+// ---------------------------------------------------------------- Devices of the station (832 x 624)
+// Paper, enamel and brass. A green screen belongs only to the Chrono-Tin.
 struct Page { const char* title; const char* body; };
 static const Page RECEP[ERA_N][3] = {
     {{"PROGRAMAÇÃO DE AMANHÃ", "17 DE MAIO DE 1957, INAUGURAÇÃO\n10h  Discurso do Dr. Ferraz\n11h  Continuação do discurso\n12h  Almoço (o discurso segue)\n15h  Desfile do V.A.L.D.I.R.\n16h  Plantio simbólico no saguão. Falta escolher a planta."}, {"ACHADOS E PERDIDOS", "1 guarda-chuva\n1 dentadura\n1 lata de biscoito verde, com antena. Ninguém reclamou.\nObs.: a lata sumiu da caixa sozinha. Duas vezes."}, {"RAMAIS", "Laboratório  14   Dra. Íris Valadão\nOficina      21   Tião\nDiretoria    01   Dr. Ferraz (não atende)\nEstufa       08   seu Jurandir\nV.A.L.D.I.R. --   é só falar com ele"}},
     {{"ALERTA GERAL", "PERDA DE CONTENÇÃO, NÍVEL 5.\nPersianas e portas fechadas conforme a norma 12.\nSaída pela estufa. Não corram.\nEstá bem, corram."}, {"ÚLTIMO ACESSO", "23h12  FERRAZ, A.    ligou o Cronotron\n23h13  FERRAZ, A.    saiu para tomar um ar\n23h31  VALADÃO, I.   gravou um registro\n23h40  SOUZA, S.     pegou uma lata de biscoito\n23h47  --"}, {"MANUTENÇÃO", "Norma 12: porta de contenção obedece só a comando interno.\nTroca da célula CF-1: 11º pedido. Devolvido pela diretoria.\nFusíveis: acabaram em março. Aguarda verba.\nQueixa do V.A.L.D.I.R. sobre os relógios da casa: arquivada."}},
     {{"", ""}, {"", ""}, {"", ""}}, {{"", ""}, {"", ""}, {"", ""}},
     {{"VISITANTES HOJE", "312 pessoas. 1 lata de biscoito verde, com antena."}, {"HISTÓRICO", "1957  Inauguração.\n1977  Nada aconteceu.\n2017  Dra. Íris recebe o prêmio que era dela.\n2057  Abertura da cápsula do tempo.\n2089  Hoje. Dia bonito."}, {"RAMAIS", "Laboratório  14\nOficina      21\nEstufa       08\nV.A.L.D.I.R. --   é só falar com ele"}}};
-// Texto corrido. Linha com dois ou mais espaços seguidos vira tabela, com as colunas alinhadas.
+// Running text. A line with two or more spaces in a row becomes a table, with its columns aligned.
 static float pageText(Draw2D& d, float x, float y, float sz, float lh, float width, const std::string& body, vec3 c) {
     std::vector<std::vector<std::string>> rows; std::stringstream ss(tr(body)); std::string l; std::vector<float> col;
     while (std::getline(ss, l)) { std::vector<std::string> r; size_t p = 0; while (p < l.size()) { size_t q = l.find("  ", p); r.push_back(l.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) break; p = l.find_first_not_of(' ', q); } if (r.empty()) r.push_back(""); rows.push_back(r); }
@@ -86,7 +86,7 @@ static float pageText(Draw2D& d, float x, float y, float sz, float lh, float wid
     for (auto& r : rows) { float X = x; for (size_t i = 0; i < r.size(); i++) { if (i + 1 == r.size()) { for (auto& q : wrapText(fontUi(), r[i], sz, width - (X - x))) { d.text(X, y, sz, q, c); y += lh; } } else { d.text(X, y, sz, r[i], IK2); X += col[i]; } } y += 6; }
     return y;
 }
-void Game::drawStation(int st, bool live) {  // live = false: o painel parado, visto de longe
+void Game::drawStation(int st, bool live) {  // live = false: the idle panel, seen from afar
     const WorldText world; Draw2D& d = d1; d.v.clear(); int cur = live ? cursor : -1; bool say = live && stMsgT > 0 && !logging(), bad = say && stMsg[0] == '!'; std::string m = !say ? "" : bad ? stMsg.substr(1) : stMsg;
     auto reader = [&](const std::string& title, const std::string& sub, vec3 band) { d.rect(0, 0, 832, 624, PAP); d.frame(14, 14, 818, 610, 3, band); d.rect(14, 14, 818, 86, band); d.text(44, 25, 38, title, PAP, 0, 1, true); if (!sub.empty()) d.text(44, 102, 26, sub, IK2); };
     auto foot = [&](const std::string& t, vec3 c) { if (!live || logging()) return; const InTongue mine(lang); d.text(416, 572, 21, hintText(t), c, 1); };
@@ -95,7 +95,7 @@ void Game::drawStation(int st, bool live) {  // live = false: o painel parado, v
     auto page_ = [&](const std::string& t, const std::string& b, vec3 band) { reader(t, "", band); pageText(d, 44, 112, 27, 37, 744, b, IK); foot("[ESC] voltar", IK2); };
     const char* PICK = "[SETAS] escolher · [ENTER] abrir · [ESC] sair";
     switch (st) {
-    case ST_KEYPAD: {  // placa de esmalte, algarismos em tambores e dez teclas
+    case ST_KEYPAD: {  // enamel plate, digits on drums and ten keys
         board(d, EN_TEAL); d.rect(52, 30, 780, 100, EN_RED); d.text(416, 36, 50, "LABORATÓRIO", PAP, 1, 1, true); d.text(416, 108, 26, "Acesso restrito: digite o código", PAP, 1);
         for (int i = 0; i < 4; i++) { float x = 218 + i * 102.f; bool on = live && i == (int)typed.size(), has = live && i < (int)typed.size(); d.rect(x - 6, 154, x + 90, 270, on ? SEL : BR2); d.rect(x, 160, x + 84, 264, BAK); d.rect(x, 160, x + 84, 176, {0, 0, 0}, .4f); d.rect(x, 248, x + 84, 264, {0, 0, 0}, .4f); if (has) d.text(x + 42, 149, 88, std::string(1, typed[i]), PAP, 1, 1, true); else if (on && std::fmod(time, .8f) < .4f) d.rect(x + 22, 236, x + 62, 242, SEL); d.rect(x, 210.5f, x + 84, 213.5f, {0, 0, 0}, .6f); }
         for (int i = 0; i < 10; i++) { float x = 176 + i % 5 * 120.f, y = 336 + i / 5 * 104.f; d.dot(x, y + 7, 46, {.02f, .12f, .12f}); d.dot(x, y, 44, PAP2); d.dot(x, y - 1, 40, i == cur ? SEL : PAP); if (i == cur) d.circle(x, y, 47, 5, SEL); d.text(x, y - 36, 50, num((i + 1) % 10), IK, 1, 1, true); }
@@ -104,7 +104,7 @@ void Game::drawStation(int st, bool live) {  // live = false: o painel parado, v
         if (!live) goto parado;
         if (!s.hacked) {
             reader("PAINEL VALADÃO: BLOQUEADO", "", EN_TEAL); d.text(44, 128, 25, "Tentativas", IK); for (int i = 0; i < 4; i++) { d.dot(204 + i * 38.f, 146, 13, EN_RED); if (i >= tries) d.dot(204 + i * 38.f, 146, 10, PAP); }
-            auto word = [&](float x, float y, float sz, float cw, const std::string& w, vec3 c) { for (size_t i = 0; i < w.size(); i++) d.text(x + cw * (i + .5f), y, sz, std::string(1, w[i]), c, 1); };  // letras em casas iguais, fáceis de comparar
+            auto word = [&](float x, float y, float sz, float cw, const std::string& w, vec3 c) { for (size_t i = 0; i < w.size(); i++) d.text(x + cw * (i + .5f), y, sz, std::string(1, w[i]), c, 1); };  // letters in equal cells, easy to compare
             for (int i = 0; i < (int)words.size(); i++) { float x = 50 + (i % 2) * 250.f, y = 180 + (i / 2) * 66.f; bool on = i == cur, us = false; for (auto& q : tried) us |= q.first == i; d.rect(x - 8, y - 6, x + 214, y + 48, on ? SEL : PAP2 * (us ? 1.f : 1.10f), on ? 1 : .55f); word(x, y, 33, 29.4f, words[i], us ? IK2 : IK); if (us) d.rect(x + 2, y + 22, x + 204, y + 25, EN_RED, .8f); }
             d.rect(552, 176, 554, 540, PAP2); float y = 180; for (auto& q : tried) { word(570, y, 26, 24, words[q.first], IK); d.text(574, y + 32, 22, trf("{} de 7 no lugar", {num(q.second)}), EN_RED); y += 74; } msg(506, EN_TEAL); foot("[SETAS] escolher · [ENTER] testar · [ESC] sair", IK2);
         } else if (tpage == 1) page_("REGISTRO DA DRA. ÍRIS, 23h31", NOTES[N_IRISLOG].body, EN_TEAL);
@@ -113,25 +113,25 @@ void Game::drawStation(int st, bool live) {  // live = false: o painel parado, v
         break;
     case ST_RECEP: if (!live) goto parado; if (tpage > 0) page_(RECEP[s.era][tpage - 1].title, RECEP[s.era][tpage - 1].body, EN_RED); else { reader("ESTAÇÃO AURORA", trf("Recepção · {}", {num(ERA_YEAR[s.era])}), EN_RED); menu({RECEP[s.era][0].title, RECEP[s.era][1].title, RECEP[s.era][2].title, "Sair"}, 170); foot(PICK, IK2); } break;
     case ST_DIR: if (!live) goto parado; if (tpage == 1) page_("LEMBRETE PARTICULAR", NOTES[N_FERRAZ].body, BR2); else if (tpage == 2) page_("RASCUNHO DO DISCURSO", "Senhoras e senhores, eu inventei o futuro.\n(pausa para aplausos)\nA Dra. Valadão também ajudou.\n(riscar esta linha)", BR2); else { reader("DR. ANSELMO FERRAZ, DIRETOR", "Se você não é o Dr. Ferraz, finja surpresa.", BR2); menu({"Lembrete particular", "Rascunho do discurso", "Sair"}, 170); foot(PICK, IK2); } break;
-    case ST_PANEL: {  // quadro de barras de cobre
+    case ST_PANEL: {  // board of copper bars
         bool a, b; auto on = panel.flow(a, b); const vec3 OFF{.36f, .22f, .13f}, HOT{1, .55f, .12f}, CORE{1, .90f, .55f}; board(d, {.76f, .71f, .58f}); d.rect(52, 24, 780, 76, EN_RED); d.text(416, 24, 36, "QUADRO DE FORÇA", PAP, 1, 1, true);
         const float S = 98, X0 = 171, Y0 = 130; float yi = Y0 + S * 1.5f; d.rect(X0 - 8, Y0 - 8, X0 + 5 * S + 8, Y0 + 4 * S + 8, BAK); d.rect(60, yi - 8, X0, yi + 8, HOT); d.rect(60, yi - 3, X0, yi + 3, CORE); d.text(108, yi - 48, 25, "REDE", IK, 1);
         for (int y = 0; y < 4; y++) for (int x = 0; x < 5; x++) { float px = X0 + x * S, py = Y0 + y * S; bool q = on[y * 5 + x]; d.rect(px + 2, py + 2, px + S - 2, py + S - 2, {.21f, .23f, .22f}); for (int k = 0; k < 4; k++) d.dot(px + (k & 1 ? S - 12 : 12), py + (k & 2 ? S - 12 : 12), 4, BR2); tileGlyph(d, px, py, S, panel.bits(x, y), q ? HOT : OFF, 18); if (q) tileGlyph(d, px, py, S, panel.bits(x, y), CORE, 6); if (live && x == panel.cx && y == panel.cy) d.frame(px, py, px + S, py + S, 6, PAP); }
         for (int k = 0; k < 2; k++) { bool q = k ? b : a; float y = Y0 + S * (k ? 3.5f : .5f), x = X0 + 5 * S; d.rect(x, y - 8, x + 26, y + 8, q ? HOT : OFF); d.dot(x + 54, y, 33, BR2); d.dot(x + 54, y, 28, q ? vec3{1, .80f, .28f} : vec3{.24f, .10f, .07f}); if (q) d.dot(x + 50, y - 6, 12, {1, .96f, .80f}); d.text(x + 54, y + (k ? -66 : 36), 22, k ? "LUZ" : "TRAVA", IK, 1); }
         if (say) msg(530, EN_TEAL); foot("[SETAS] mover · [ENTER] girar · [ESC] sair", IK); break; }
-    case ST_SAFE: {  // três discos numerados
+    case ST_SAFE: {  // three numbered dials
         board(d, {.11f, .19f, .17f}); d.rect(126, 26, 706, 92, BR2); d.rect(130, 30, 702, 88, BR); d.text(416, 34, 36, "COFRE FERRAZ & FERRAZ", IK, 1, 1, true);
-        for (int i = 0; i < 3; i++) { float x = 208 + i * 208.f, y = 284; bool on = i == cur; d.dot(x, y, 96, on ? SEL : BR2); d.dot(x, y, 87, BAK); if (i == 2 && safe[2] != SAFE_CODE[2]) for (int n = 0; n < 15; n++) { const float h1 = hash21(n, 31), h2 = hash21(n, 57), h3 = hash21(n, 83), a = (SAFE_CODE[2] - safe[2]) * 2 * PI / 100 + (h1 - .5f) * .20f * (1.2f - h2), r = 60 + 30 * h2; d.dot(x + std::sin(a) * r, y - std::cos(a) * r, 2.5f + 5.5f * h3, vec3{.52f, .27f, .11f} * (.75f + .5f * h1), .34f); }  /* ferrugem que o ponteiro largou no metal, de tanto ficar parado: sem ela, quem mexe no terceiro disco perde o número */ for (int t = 0; t < 50; t++) { float a = (t * 2 - safe[i]) * 2 * PI / 100, r = t % 5 ? 77.f : 70.f; d.line(x + std::sin(a) * r, y - std::cos(a) * r, x + std::sin(a) * 84, y - std::cos(a) * 84, 2.4f, PAP); if (t % 5 == 0) d.text(x + std::sin(a) * 57, y - std::cos(a) * 57 - 12, 17, num(t * 2), PAP, 1); } d.rect(x - 3.5f, y - 100, x + 3.5f, y - 72, EN_RED * 1.25f); d.dot(x, y, 42, BR2); d.dot(x, y, 38, PAP); d.text(x, y - 33, 46, num(safe[i], 2), IK, 1, 1, true); if (on) { d.text(x, 142, 32, "▲", SEL, 1); d.text(x, 388, 32, "▼", SEL, 1); } }
+        for (int i = 0; i < 3; i++) { float x = 208 + i * 208.f, y = 284; bool on = i == cur; d.dot(x, y, 96, on ? SEL : BR2); d.dot(x, y, 87, BAK); if (i == 2 && safe[2] != SAFE_CODE[2]) for (int n = 0; n < 15; n++) { const float h1 = hash21(n, 31), h2 = hash21(n, 57), h3 = hash21(n, 83), a = (SAFE_CODE[2] - safe[2]) * 2 * PI / 100 + (h1 - .5f) * .20f * (1.2f - h2), r = 60 + 30 * h2; d.dot(x + std::sin(a) * r, y - std::cos(a) * r, 2.5f + 5.5f * h3, vec3{.52f, .27f, .11f} * (.75f + .5f * h1), .34f); }  /* rust the pointer left on the metal from standing still for so long: without it, whoever moves the third dial loses the number */ for (int t = 0; t < 50; t++) { float a = (t * 2 - safe[i]) * 2 * PI / 100, r = t % 5 ? 77.f : 70.f; d.line(x + std::sin(a) * r, y - std::cos(a) * r, x + std::sin(a) * 84, y - std::cos(a) * 84, 2.4f, PAP); if (t % 5 == 0) d.text(x + std::sin(a) * 57, y - std::cos(a) * 57 - 12, 17, num(t * 2), PAP, 1); } d.rect(x - 3.5f, y - 100, x + 3.5f, y - 72, EN_RED * 1.25f); d.dot(x, y, 42, BR2); d.dot(x, y, 38, PAP); d.text(x, y - 33, 46, num(safe[i], 2), IK, 1, 1, true); if (on) { d.text(x, 142, 32, "▲", SEL, 1); d.text(x, 388, 32, "▼", SEL, 1); } }
         msg(466, EN_TEAL); foot("[SETAS] ou números · [ENTER] abrir · [ESC] sair", PAP); break; }
-    default: if (drawNewStation(st, live)) break; parado: {  // folha de rosto dos leitores
+    default: if (drawNewStation(st, live)) break; parado: {  // cover page of the readers
         reader("ESTAÇÃO AURORA", "", EN_TEAL); for (int i = 0; i < 3; i++) oval(d, 416, 300, 168, 58, i * PI / 3 + PI / 6, 7, i == 1 ? EN_RED : EN_TEAL); d.dot(416, 300, 26, EN_RED); if (!logging()) { const InTongue mine(lang); d.text(416, 494, 40, keyTag(B_USE) + tr(" Ligar"), IK, 1); } break; }
     }
 }
-void Game::drawFaces() {  // repinta os painéis parados com o estado atual
+void Game::drawFaces() {  // repaints the idle panels with the current state
     facesDirty = false; const int f[][2] = {{-1, T_I_TERM}, {ST_KEYPAD, T_I_KEYPAD}, {ST_PANEL, T_I_PANEL}, {ST_SAFE, T_I_SAFE}, {ST_CONSOLE, T_I_CONSOLE}, {ST_DRAWERS, T_I_DRAWERS}, {ST_RELAY, T_I_RELAY}, {ST_FORM, T_I_FORM}, {ST_PUNCH, T_I_PUNCH}}; for (auto& q : f) { drawStation(q[0], false); R.drawFace(d1, q[1]); } R.faceMips();
 }
 void Game::stationKey(SDL_Scancode k, bool rep) {
-    if (punchT >= 0) { if (!rep && punchT > .15f && (k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_KP_ENTER || k == SDL_SCANCODE_SPACE || k == SDL_SCANCODE_E)) punchDone(); return; }  // pula a saída do cartão
+    if (punchT >= 0) { if (!rep && punchT > .15f && (k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_KP_ENTER || k == SDL_SCANCODE_SPACE || k == SDL_SCANCODE_E)) punchDone(); return; }  // skips the card coming out
     auto up = k == SDL_SCANCODE_UP || k == SDL_SCANCODE_W, dn = k == SDL_SCANCODE_DOWN || k == SDL_SCANCODE_S, lf = k == SDL_SCANCODE_LEFT || k == SDL_SCANCODE_A, rt = k == SDL_SCANCODE_RIGHT || k == SDL_SCANCODE_D, ok = k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_KP_ENTER || k == SDL_SCANCODE_SPACE || (k == SDL_SCANCODE_E && station != ST_KEYPAD); if (ok && rep) return; int dg = k >= SDL_SCANCODE_1 && k <= SDL_SCANCODE_9 ? k - SDL_SCANCODE_1 + 1 : k == SDL_SCANCODE_0 || k == SDL_SCANCODE_KP_0 ? 0 : k >= SDL_SCANCODE_KP_1 && k <= SDL_SCANCODE_KP_9 ? k - SDL_SCANCODE_KP_1 + 1 : -1; auto say_ = [&](const std::string& m) { stMsg = m; stMsgT = 2.6f; }; auto leave = [&] { setMode(G_PLAY); A.play(S_LOWER, .4f); };
     if (k == SDL_SCANCODE_ESCAPE) { if (station == ST_DRAWERS && tpage == 1) { tpage = 0; cursor = DW_FUSE; A.play(S_DRAWER); } else if (tpage > 0 && station != ST_DRAWERS) { tpage = 0; A.play(S_KEY); } else leave(); return; } auto mv = [&](int n) { int o = cursor; if (up) cursor = (cursor + n - 1) % n; if (dn) cursor = (cursor + 1) % n; if (o != cursor) A.play(S_KEY, .7f); };
     switch (station) {
@@ -152,21 +152,21 @@ int Game::menuEra() const { return ((const int[4]){E89, E57, E77, E40})[(int)(ti
 Camera Game::menuCam() const {
     float t = std::fmod(time, 14.f) / 14; Camera c; c.fov = rad(58); vec3 a, b, l0, l1; switch (menuEra()) { case E89: a = {-3.4f, 1.7f, 22.5f}; b = {-1.6f, 1.8f, 20.5f}; l0 = {2.6f, 3.0f, 6}; l1 = {2.2f, 3.1f, 6}; break; case E57: a = {-3.0f, 1.7f, 5.2f}; b = {-1.4f, 1.75f, 5.0f}; l0 = {3.0f, 1.9f, -2}; l1 = {4.0f, 1.8f, -2.2f}; break; case E77: a = {3.6f, 1.6f, -6.3f}; b = {1.2f, 1.5f, -6.2f}; l0 = {-1, 3.2f, -13}; l1 = {-.5f, 3.4f, -13}; break; default: a = {-6.5f, 1.5f, 24}; b = {-3.5f, 2.4f, 22}; l0 = {2, 3.6f, 6}; l1 = {2, 4.2f, 6}; } float k = t * t * (3 - 2 * t); c.pos = mix(a, b, k); c.dir = normalize(mix(l0, l1, k) - c.pos); return c;
 }
-void Game::setMode(Mode m) { facesDirty = true; reading = false; if (mode == G_STATION && station == ST_SAFE && m != G_STATION) save();  /* os discos ficam onde foram deixados */ if (mode == G_PLAY && m != G_PLAY && m != G_CREDITS) A.hush();  /* a legenda some, a voz também */ if (barDrag >= 0) { barDrag = -1; storeCfg(); } if (m == G_PAUSE || m == G_MENU) menuI = 0; bool cfgNow = mode == G_SETTINGS || mode == G_BINDS; if ((m == G_SETTINGS || m == G_BINDS) && !cfgNow) { back = mode; tab = 0; cfg0 = cfg; } if (m == G_PAD) padTip = -1; if (mode == G_PAPER && m == G_PLAY && padTip >= 0) padTip = 9; if (m == G_BINDS) tab = 3; else if (m == G_SETTINGS && tab > 2) tab = 0; if (m == G_SETTINGS || m == G_BINDS) menuI = 0; if (m == G_MENU) { if (outside()) film = -1, R.resetTAA = true; credT = 0; time = 0; s.done ? (void)0 : save(); } if (mode == G_PAD && m != G_PAD) { drawing = false; savePad(); } mode = m; mouseFree = m != G_PLAY; waitBind = -1; ask = ASK_NONE; for (bool& h : held) h = false; space = false; joyClear(); hoverOn = false; if (m == G_PAD && joyOn) mouse = {R.viewW() / 2, 540}; }
+void Game::setMode(Mode m) { facesDirty = true; reading = false; if (mode == G_STATION && station == ST_SAFE && m != G_STATION) save();  /* the dials stay where they were left */ if (mode == G_PLAY && m != G_PLAY && m != G_CREDITS) A.hush();  /* the caption disappears, and so does the voice */ if (barDrag >= 0) { barDrag = -1; storeCfg(); } if (m == G_PAUSE || m == G_MENU) menuI = 0; bool cfgNow = mode == G_SETTINGS || mode == G_BINDS; if ((m == G_SETTINGS || m == G_BINDS) && !cfgNow) { back = mode; tab = 0; cfg0 = cfg; } if (m == G_PAD) padTip = -1; if (mode == G_PAPER && m == G_PLAY && padTip >= 0) padTip = 9; if (m == G_BINDS) tab = 3; else if (m == G_SETTINGS && tab > 2) tab = 0; if (m == G_SETTINGS || m == G_BINDS) menuI = 0; if (m == G_MENU) { if (outside()) film = -1, R.resetTAA = true; credT = 0; time = 0; s.done ? (void)0 : save(); } if (mode == G_PAD && m != G_PAD) { drawing = false; savePad(); } mode = m; mouseFree = m != G_PLAY; waitBind = -1; ask = ASK_NONE; for (bool& h : held) h = false; space = false; joyClear(); hoverOn = false; if (m == G_PAD && joyOn) mouse = {R.viewW() / 2, 540}; }
 std::vector<std::string> Game::menuItems() const { if (mode == G_PAUSE) return {"Voltar ao jogo", "Bloco de notas", "Configurações", "Menu principal", "Sair do jogo"}; std::vector<std::string> v; if (hasSave()) v.push_back("Continuar"); v.push_back("Novo jogo"); v.push_back("Configurações"); v.push_back("Créditos"); v.push_back("Sair do jogo"); return v; }
 void Game::menuPick(int i) {
     auto it = menuItems(); if (i < 0 || i >= (int)it.size()) return; const std::string& n = it[i]; A.play(S_OK, .5f); if (n == "Voltar ao jogo") setMode(G_PLAY); else if (n == "Bloco de notas") setMode(G_PAD); else if (n == "Configurações") setMode(G_SETTINGS); else if (n == "Menu principal") { save(); setMode(G_MENU); } else if (n == "Sair do jogo") askOpen(ASK_QUIT); else if (n == "Continuar") { if (load()) { R.resetTAA = true; raised = false; setMode(G_PLAY); } } else if (n == "Créditos") { credT = 0; setMode(G_CREDITS); } else if (hasSave()) askOpen(ASK_NEW); else newGame();
 }
-// Pergunta: um quadro por cima da tela, com duas respostas. Começa marcada a que não faz perder nada, e ESC fecha a pergunta sem responder.
+// Question: a box on top of the screen, with two answers. The one that loses nothing starts out marked, and ESC closes the question without answering.
 struct AskText { const char *title, *body, *yes, *no; };
 static AskText askText(int what, bool playing) {
     if (what == Game::ASK_NEW) return {"Começar um novo jogo?", "O jogo salvo será apagado.", "Começar", "Cancelar"}; if (what == Game::ASK_CFG) return {"Salvar as configurações?", "Elas já estão valendo. Descartar volta ao que era antes.", "Salvar", "Descartar"};
     return {"Sair do jogo?", playing ? "O jogo é salvo antes de sair." : "", "Sair", "Cancelar"};
 }
-static const float ASK_W = 480, ASK_BW = 190, ASK_BH = 58;  // meia largura do quadro; largura e altura dos botões
+static const float ASK_W = 480, ASK_BW = 190, ASK_BH = 58;  // half width of the box; width and height of the buttons
 static float askY(int what, bool playing) { return *askText(what, playing).body ? 596.f : 560.f; }
 void Game::askOpen(int what) { ask = what; askI = what != ASK_CFG; hoverOn = false; }
-void Game::askPick(int i) {  // 0 sim, 1 não, -1 fecha a pergunta e fica onde estava
+void Game::askPick(int i) {  // 0 yes, 1 no, -1 closes the question and stays where it was
     const int what = ask; ask = ASK_NONE; hoverOn = false; A.play(i ? S_KEY : S_OK, .5f); if (i < 0) return;
     if (what == ASK_CFG) { if (i) revertCfg(); setMode(back); if (!i) storeCfg(); } else if (i) return; else if (what == ASK_QUIT) { if (mode == G_PAUSE) save(); quit = true; } else newGame();
 }
@@ -180,14 +180,14 @@ void Game::drawAsk() {
     d.rect(0, 0, R.viewW(), 1080, {.01f, .015f, .02f}, .58f); d.rect(c - ASK_W, 410, c + ASK_W, y + ASK_BH + 42, {.03f, .04f, .045f}, .97f); d.rect(c - ASK_W, 410, c + ASK_W, 416, GOLD); d.text(c, 446, 46, t.title, CR, 1, 1, true); if (*t.body) d.text(c, 520, 30, t.body, CR, 1, .85f);
     for (int i = 0; i < 2; i++) { const float x = c + (i ? 20 : -20 - ASK_BW); const bool on = i == askI; d.rect(x, y, x + ASK_BW, y + ASK_BH, on ? GOLD : CR, on ? 1.f : .12f); d.text(x + ASK_BW / 2, y + 9, 30, i ? t.no : t.yes, on ? INK : CR, 1, 1, true); }
 }
-// Configurações: abas VÍDEO, JOGO e SOM; a quarta, CONTROLES, é o modo G_BINDS.
+// Settings: VIDEO, GAME and SOUND tabs; the fourth, CONTROLS, is the G_BINDS mode.
 enum SetId { C_FULL, C_VSYNC, C_FPSMAX, C_SCALE, C_SHADOW, C_REFL, C_LIGHT, C_FILTER, C_FOV, C_SHOWFPS, C_SENS, C_SENSJOY, C_INVY, C_BOB, C_SHAKE, C_RUMBLE, C_MASTER, C_MUSIC, C_SFX, C_LANG, C_DEFAULT, C_BACK };
 static int Config::* const FIELD[C_DEFAULT] = {&Config::full, &Config::vsync, &Config::fpsMax, &Config::scale, &Config::shadow, &Config::refl, &Config::light, &Config::filter, &Config::fov, &Config::showFps, &Config::sens, &Config::sensJoy, &Config::invY, &Config::bob, &Config::shake, &Config::rumble, &Config::vMaster, &Config::vMusic, &Config::vSfx, &Config::lang};
 static const char* const SET_NAME[] = {"Tela cheia", "Sincronia vertical (VSync)", "FPS máximo", "Escala de resolução", "Sombras", "Reflexos", "Névoa e oclusão", "Filtro de imagem", "Campo de visão", "Mostrar FPS", "Sensibilidade do mouse", "Sensibilidade do controle", "Inverter eixo vertical", "Balanço ao andar", "Tremor da tela", "Vibração do controle", "Volume geral", "Volume da música", "Volume dos efeitos", "Idioma", "Restaurar padrão desta aba", "Voltar"};
 static const std::vector<int> SET_TAB[3] = {{C_FULL, C_VSYNC, C_FPSMAX, C_SCALE, C_SHADOW, C_REFL, C_LIGHT, C_FILTER, C_FOV, C_SHOWFPS, C_DEFAULT, C_BACK}, {C_LANG, C_SENS, C_SENSJOY, C_INVY, C_BOB, C_SHAKE, C_RUMBLE, C_DEFAULT, C_BACK}, {C_MASTER, C_MUSIC, C_SFX, C_DEFAULT, C_BACK}};
-static const float SET_Y = 216, SET_H = 58, BIND_Y = 246, BIND_H = 46, CFG_W = 620, BACK_Y = 956, BACK_H = 50, BACK_W = 170;  // linhas, meia largura e o botão Voltar, que é de todas as abas
+static const float SET_Y = 216, SET_H = 58, BIND_Y = 246, BIND_H = 46, CFG_W = 620, BACK_Y = 956, BACK_H = 50, BACK_W = 170;  // rows, half width and the Back button, shared by all the tabs
 static bool isBar(int id);
-// Toda mudança vale na hora, para se ver o efeito, mas só vai para o arquivo quando quem joga confirma ao sair da tela.
+// Every change applies at once, so its effect can be seen, but it only goes to the file when the player confirms on leaving the screen.
 void Game::storeCfg() { if (mode != G_SETTINGS && mode != G_BINDS) cfg.save(pref + "config.txt"); }
 void Game::leaveCfg() { if (cfg == cfg0) setMode(back); else askOpen(ASK_CFG); }
 void Game::revertCfg() { if (cfg.full != cfg0.full || cfg.vsync != cfg0.vsync) applyWindow = true; const bool size = cfg.scale != cfg0.scale; if (cfg.lang != cfg0.lang) setLang(cfg0.lang); cfg = cfg0; if (size) resize(W, H); applyGfx(); applySound(); facesDirty = true; }
@@ -198,11 +198,11 @@ void Game::adjust(int id, int dir) {
     case C_DEFAULT: { Config c; for (int f : SET_TAB[tab]) if (f < C_LANG) cfg.*FIELD[f] = c.*FIELD[f]; if (tab == 0) applyWindow = true; break; } case C_BACK: leaveCfg(); return; default: break; }
     if (id == C_SCALE || id == C_DEFAULT) resize(W, H); applyGfx(); applySound(); storeCfg();
 }
-// Volumes e sensibilidades: barra que se arrasta com o mouse. Vale na hora e grava ao soltar.
-static const float VOL_X0 = 600, VOL_X1 = 120;  // começo e fim da barra, contados da borda direita
+// Volumes and sensitivities: a bar dragged with the mouse. It applies at once.
+static const float VOL_X0 = 600, VOL_X1 = 120;  // start and end of the bar, counted from the right edge
 static bool isSens(int id) { return id == C_SENS || id == C_SENSJOY; }
 static bool isBar(int id) { return isSens(id) || id == C_MASTER || id == C_MUSIC || id == C_SFX; }
-static float barPos(int id, int v) { return !isSens(id) ? v / 100.f : v <= 100 ? (v - 10) / 180.f : .5f + (v - 100) / 600.f; }  // sensibilidade: 10% a 400%, com 100% no meio
+static float barPos(int id, int v) { return !isSens(id) ? v / 100.f : v <= 100 ? (v - 10) / 180.f : .5f + (v - 100) / 600.f; }  // sensitivity: 10% to 400%, with 100% in the middle
 static int barValue(int id, float t) { return !isSens(id) ? (int)std::lround(t * 100) : (int)std::lround((t < .5f ? 10 + t * 180 : 100 + (t - .5f) * 600) / 5) * 5; }
 void Game::applySound() { A.master = cfg.vMaster / 100.f; A.music = cfg.vMusic / 100.f; A.sfx = cfg.vSfx / 100.f; }
 void Game::dragBar() { float x1 = R.viewW() / 2 + CFG_W; cfg.*FIELD[barDrag] = barValue(barDrag, sat((mouse.x - (x1 - VOL_X0)) / (VOL_X0 - VOL_X1))); applySound(); }
@@ -252,25 +252,25 @@ void Game::drawBinds() {
     }
     d.text(vw / 2, 1024, 24, waitBind >= 0 ? (bindCol ? joyLabel(SDL_GAMEPAD_BUTTON_START, gp) + tr(" ou ESC cancela.") : std::string("ESC cancela.")) : trf("Escolha a ação e aperte a tecla ou o botão novo. Vermelho: repetido. {} olha, {} pausa.", {icon(IC_R), joyLabel(SDL_GAMEPAD_BUTTON_START, gp)}), CR, 1, .7f);
 }
-// Livro de plantas: página dupla, duas plantas por página, em ordem alfabética.
+// Plant book: double page, two plants per page, in alphabetical order.
 static const int BOOK_PAGES = 4;
-int Game::bookPages() const { return noteOpen == N_LIVRO ? BOOK_PAGES : noteOpen == N_ROBO ? 2 : 0; }  // folhas duplas; 0 para papel solto
+int Game::bookPages() const { return noteOpen == N_LIVRO ? BOOK_PAGES : noteOpen == N_ROBO ? 2 : 0; }  // double pages; 0 for a loose paper
 static float bookHalf(float vw) { return std::min(720.f, vw / 2 - 40); }
 static const float BOOK_Y0 = 92, BOOK_Y1 = 932; static const vec3 BOOK_PAPER{.93f, .88f, .74f};
-static void bookBack(Draw2D& d, float vw, vec3 cover, int sheet) {  // capa, folhas e manchas
+static void bookBack(Draw2D& d, float vw, vec3 cover, int sheet) {  // cover, pages and stains
     const float pw = bookHalf(vw), cx = vw / 2, y0 = BOOK_Y0, y1 = BOOK_Y1; const vec3 page = BOOK_PAPER;
     d.rect(0, 0, vw, 1080, {.02f, .03f, .035f}, .5f); d.rect(cx - pw - 4, y0 + 4, cx + pw + 32, y1 + 32, {0, 0, 0}, .4f); d.rect(cx - pw - 18, y0 - 14, cx + pw + 18, y1 + 14, cover); for (int i = 3; i >= 0; i--) d.rect(cx - pw - i * 3, y0, cx + pw + i * 3, y1 + i * 2, page * (1 - i * .07f)); for (int i = 0; i < 26; i++) d.dot(cx + (hash21(i, 5 + sheet) * 2 - 1) * (pw - 50), y0 + 50 + hash21(i + 50, 5 + sheet) * (y1 - y0 - 100), 8 + 40 * hash21(i, 9), {.66f, .52f, .32f}, .05f);
     d.gradX(cx - 90, y0, cx, y1, {.30f, .20f, .10f}, 0, .42f); d.gradX(cx, y0, cx + 90, y1, {.30f, .20f, .10f}, .42f, 0);
 }
-static void bookTurn(Draw2D& d, float vw, float t, int dir) {  // a folha virando
+static void bookTurn(Draw2D& d, float vw, float t, int dir) {  // the page turning
     const float pw = bookHalf(vw), cx = vw / 2, y0 = BOOK_Y0, y1 = BOOK_Y1; const vec3 page = BOOK_PAPER;
     if (t > 0) { const float a = std::cos((1 - t) * PI) * dir, x = cx + a * pw; d.rect(std::min(cx, x), y0, std::max(cx, x), y1, page * (.80f + .16f * std::fabs(a))); d.gradX(std::min(cx, x), y0, std::max(cx, x), y1, {.30f, .20f, .10f}, a > 0 ? .45f : .10f, a > 0 ? .10f : .45f); }
 }
-void Game::paperFoot(float y, const std::string& t) {  // o botão Ler e, ao lado, as outras teclas
+void Game::paperFoot(float y, const std::string& t) {  // the Read button and, beside it, the other keys
     if (reading) return; const InTongue mine(lang); const float w = textWidth(fontUi(), t.c_str(), 26), b = textWidth(fontUi(), (keyTag(B_READ) + " " + tr("Ler")).c_str(), 26) + 36, x = R.viewW() / 2 - (w + b + 34) / 2; readButton(hud, x, y); hud.text(x + b + 34, y + 4, 26, t, CR);
 }
 std::string Game::bookHint() const { const InTongue mine(lang); return (joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, gp) + " " + joyLabel(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, gp) : std::string("[←] [→]")) + tr(" virar a página   ") + keyTag(B_USE) + tr(" fechar   ") + keyTag(B_PAD) + tr(" anotar no bloco"); }
-// Manual do V.A.L.D.I.R.: a marcação das páginas está explicada em MANUAL_ROBO (src/story.hpp).
+// V.A.L.D.I.R.'s manual: the page markup is explained at MANUAL_ROBO (src/story.hpp).
 void Game::drawManual() {
     const WorldText world;
     Draw2D& d = hud; const float vw = R.viewW(), pw = bookHalf(vw), cx = vw / 2, y0 = BOOK_Y0, y1 = BOOK_Y1; const vec3 teal{.10f, .32f, .31f}, red{.55f, .16f, .10f}, soft{.36f, .30f, .20f}; bookBack(d, vw, teal, bookPage + 20);
@@ -279,7 +279,7 @@ void Game::drawManual() {
         for (std::string l; std::getline(ss, l);) {
             if (l[0] == '#') { d.text(x, y, 34, l.substr(1), teal, 0, 1, true); d.rect(x, y + 50, x + w, y + 53, red); y += 72; continue; }
             if (l == "!R") { const float q = 330; d.image(x + w / 2 - q / 2, y, x + w / 2 + q / 2, y + q, T_ROBO_FIG); d.frame(x + w / 2 - q / 2, y, x + w / 2 + q / 2, y + q, 2, soft, .7f); y += q + 18; continue; }
-            if (l == "!C") {  // cartão em branco com as duas fileiras nomeadas
+            if (l == "!C") {  // blank card with its two rows named
                 const float cw = 330, ch = 104, x0 = x + 14, yc = y + 8; const vec3 C{.97f, .93f, .80f}; d.rect(x0 + 18, yc, x0 + cw, yc + ch, C); d.rect(x0, yc + 18, x0 + 18, yc + ch, C); for (int i = 0; i < 9; i++) d.rect(x0 + 18 - (i + 1) * 2.f, yc + i * 2.f, x0 + 18, yc + i * 2.f + 2, C); d.line(x0 + 18, yc, x0 + cw, yc, 2, soft); d.line(x0 + cw, yc, x0 + cw, yc + ch, 2, soft); d.line(x0 + cw, yc + ch, x0, yc + ch, 2, soft); d.line(x0, yc + ch, x0, yc + 18, 2, soft); d.line(x0, yc + 18, x0 + 18, yc, 2, soft);
                 for (int j = 0; j < 2; j++) { const float hy = yc + 32 + j * 42; for (int i = 0; i < 4; i++) { const float hx = x0 + 86 + i * 58; d.frame(hx - 8, hy - 14, hx + 8, hy + 14, 2, soft); } d.line(x0 + cw + 8, hy, x0 + cw + 50, hy, 2.5f, red); d.dot(x0 + cw + 8, hy, 5, red); d.text(x0 + cw + 60, hy - 18, 28, j ? "Sala" : "Tarefa", red); } y += ch + 34; continue;
             }
@@ -299,14 +299,14 @@ void Game::drawBook() {
     const int b = bookPage * 4; d.text(cx - pw + 50, y0 + 30, 34, NOTES[N_LIVRO].title, red); d.text(cx + pw - 50, y0 + 36, 24, bookPage ? trf("{} a {}", {L[b][0], L[b + 3][0]}) : "Este livro é do seu Jurandir. Devolver à estufa.", {.36f, .30f, .20f}, 2); for (int k = 0; k < 2; k++) { d.rect(cx + (k ? 50 : 50 - pw), y0 + 82, cx + (k ? pw - 50 : -50), y0 + 85, {.55f, .16f, .10f}); d.text(cx + (k ? pw - 50 : 50 - pw), y1 - 42, 24, num(bookPage * 2 + k + 1), {.36f, .30f, .20f}, k ? 2 : 0); }
     for (int i = 0; i < 4 && b + i < (int)L.size(); i++) {
         const auto& q = L[b + i]; const float x = cx + (i < 2 ? 40 - pw : 50), im = pw - 474, tx = x + im + 20; float y = y0 + 108 + (i % 2) * 356; d.image(x, y, x + im, y + im, tex[bookPage], {(i % 2) * .5f, (i / 2) * .5f}, {(i % 2) * .5f + .5f, (i / 2) * .5f + .5f}); d.text(tx, y + 6, 31, q[0], green); y += 54;
-        for (auto& w : wrapText(fontUi(), q[1], 26, 364)) { d.text(tx, y, 26, w, INK); y += 34; } y += 10; for (auto& w : wrapText(fontUi(), q[2], 25, 340)) { d.text(tx + 16, y, 25, w, q[2].find("- Í.") != std::string::npos ? blue : pencil); y += 31; }  // Íris escreve de caneta azul; Jurandir, a lápis
+        for (auto& w : wrapText(fontUi(), q[1], 26, 364)) { d.text(tx, y, 26, w, INK); y += 34; } y += 10; for (auto& w : wrapText(fontUi(), q[2], 25, 340)) { d.text(tx + 16, y, 25, w, q[2].find("- Í.") != std::string::npos ? blue : pencil); y += 31; }  // Íris writes in blue pen; Jurandir, in pencil
     }
     bookTurn(d, vw, bookT, bookDir); paperFoot(y1 + 34, bookHint());
 }
 void Game::drawPaper() {
     if (noteOpen < 0) return; if (noteOpen == N_LIVRO) { drawBook(); return; } if (noteOpen == N_ROBO) { drawManual(); return; } const WorldText world; Draw2D& d = hud; float vw = R.viewW(), w = 860; d.rect(0, 0, vw, 1080, {.02f, .03f, .035f}, .5f); auto L = std::vector<std::string>(); std::stringstream ss(tr(noteBody(noteOpen))); std::string l; while (std::getline(ss, l)) { for (auto& q : wrapText(fontUi(), l, 27, w - 120)) L.push_back(q); L.push_back(""); } float h = 190; for (auto& q : L) h += q.empty() ? 14 : 36; h = std::max(560.f, h); float x = vw / 2 - w / 2, y = 540 - h / 2; d.rect(x + 14, y + 16, x + w + 14, y + h + 16, {0, 0, 0}, .4f); d.rect(x, y, x + w, y + h, {.90f, .83f, .66f}); for (int i = 0; i < 22; i++) { float a = hash21(i, noteOpen), b = hash21(i + 50, noteOpen); d.dot(x + a * w, y + b * h, 8 + 40 * hash21(i, 9), {.66f, .52f, .32f}, .05f); } d.rect(x + 60, y + 92, x + w - 60, y + 95, {.55f, .16f, .10f}); d.text(x + 60, y + 40, 34, NOTES[noteOpen].title, {.42f, .10f, .07f}); y += 116; for (auto& q : L) { if (q.empty()) { y += 14; continue; } d.text(x + 60, y, 27, q, INK); y += 36; } const InTongue mine(lang); paperFoot(540 + h / 2 + 22, trf("[{}] guardar   [{}] anotar no bloco", {keyName(B_USE), keyName(B_PAD)}));
 }
-// Bloco de notas: digitar e desenhar na mesma folha de 900 x 900.
+// Notepad: typing and drawing on the same 900 x 900 sheet.
 static const float PADW = 900, PADH = 900;
 void Game::drawPad() {
     Draw2D& d = hud; float vw = R.viewW(), x = vw / 2 - PADW / 2, y = 80; d.rect(0, 0, vw, 1080, {.02f, .03f, .035f}, .5f); d.rect(x + 14, y + 16, x + PADW + 14, y + PADH + 16, {0, 0, 0}, .4f); d.rect(x, y, x + PADW, y + PADH, {.95f, .92f, .80f}); d.rect(x, y, x + PADW, y + 50, {.44f, .12f, .09f}); for (int i = 0; i < 18; i++) d.dot(x + 25 + i * 50.f, y + 25, 9, {.05f, .05f, .05f}); for (int i = 0; i < 22; i++) d.rect(x, y + 98 + i * 36.f, x + PADW, y + 99.5f + i * 36.f, {.45f, .62f, .72f}, .45f); d.rect(x + 70, y + 50, x + 72, y + PADH, {.80f, .30f, .28f}, .5f);
@@ -322,11 +322,11 @@ void Game::drawCredits() {
 }
 void Game::drawLoading() { Draw2D& d = hud; float vw = R.viewW(); d.v.clear(); d.text(vw / 2, 380, 130, "CRONOLATA", CR, 1, 1, true); d.frame(vw / 2 - 400, 600, vw / 2 + 400, 640, 4, TEAL); d.rect(vw / 2 - 392, 608, vw / 2 - 392 + 784 * sat(loadPct), 632, GOLD); d.text(vw / 2, 664, 30, loadMsg.empty() ? "Aquecendo as válvulas" : loadMsg, CR, 1, .8f); }
 
-// ---- Barra de itens: o que está nos bolsos, sempre à vista embaixo da tela ----
+// ---- Item bar: what is in the pockets, always in sight at the bottom of the screen ----
 void Game::stepItems(float d) {
-    int m = 0; for (auto& p : pockets()) m |= 1 << p.kind; for (int k = 0; k < IT_N; k++) { gotT[k] = std::max(0.f, gotT[k] - d); if (had >= 0 && m >> k & 1 && !(had >> k & 1)) gotT[k] = 2.4f; } had = m;  // o que acabou de entrar no bolso pisca
+    int m = 0; for (auto& p : pockets()) m |= 1 << p.kind; for (int k = 0; k < IT_N; k++) { gotT[k] = std::max(0.f, gotT[k] - d); if (had >= 0 && m >> k & 1 && !(had >> k & 1)) gotT[k] = 2.4f; } had = m;  // what has just gone into the pocket blinks
 }
-static void itemIcon(Draw2D& d, float x, float y, int kind, int arg, float a) {  // desenho de uns 56 x 52
+static void itemIcon(Draw2D& d, float x, float y, int kind, int arg, float a) {  // drawing of about 56 x 52
     const vec3 PAPR{.93f, .88f, .74f}, INK{.20f, .17f, .15f}, BRS{.82f, .60f, .24f}, BRD{.44f, .30f, .12f}; auto leaf = [&](float x0, float y0, float x1, float y1, float w, vec3 c) { for (int i = 0; i < 8; i++) { const float t = (i + .5f) / 8; d.dot(mixf(x0, x1, t), mixf(y0, y1, t), w * std::sin(t * PI) + 1, c, a); } };
     switch (kind) {
     case IT_MUDA: {
@@ -346,9 +346,9 @@ static void itemIcon(Draw2D& d, float x, float y, int kind, int arg, float a) { 
     case IT_CARD: { const vec3 C{.93f, .86f, .66f}; d.rect(x - 19, y - 17, x + 27, y + 17, C, a); d.rect(x - 27, y - 9, x - 19, y + 17, C, a); for (int i = 0; i < 4; i++) d.rect(x - 19 - i * 2.f - 2, y - 17 + i * 2.f, x - 19 - i * 2.f, y - 9, C, a); for (int k = 0; k < 8; k++) { const float hx = x - 15 + k % 4 * 10.f, hy = y - 7 + k / 4 * 14.f; if (arg >> (7 - k) & 1) d.rect(hx - 2.5f, hy - 5, hx + 2.5f, hy + 5, {.05f, .06f, .06f}, a); else d.rect(hx - 2.5f, hy - 5, hx + 2.5f, hy + 5, C * .82f, a); } break; }
     default: break; }
 }
-// Desenha a barra e devolve quanto as legendas precisam subir para não ficar por cima dela.
+// Draws the bar and returns how far up the captions must go so as not to cover it.
 float Game::itemBar(bool draw) {
-    const auto I = pockets(); if (I.empty() || mode != G_PLAY || raise > .5f || calibrating() || cartT >= 0) return 0; if (!draw) return 100; Draw2D& d = hud; const float a = 1 - raise * 2, vw = R.viewW(), S = 88, st = 96, w = I.size() * st - 8; float x = vw / 2 - w / 2; if (s.device) x = std::max(x, vw * .40f); x = std::min(x, vw - 16 - w); const float y = 1080 - 14 - S;  // com a Lata na mão, a fileira comprida anda para a direita dela
+    const auto I = pockets(); if (I.empty() || mode != G_PLAY || raise > .5f || calibrating() || cartT >= 0) return 0; if (!draw) return 100; Draw2D& d = hud; const float a = 1 - raise * 2, vw = R.viewW(), S = 88, st = 96, w = I.size() * st - 8; float x = vw / 2 - w / 2; if (s.device) x = std::max(x, vw * .40f); x = std::min(x, vw - 16 - w); const float y = 1080 - 14 - S;  // with the Tin in hand, a long row moves to its right
     for (auto& p : I) { const float g = sat(gotT[p.kind]) * (.65f + .35f * std::sin(gotT[p.kind] * 9)); d.rect(x, y, x + S, y + S, {.02f, .03f, .035f}, .40f * a); d.frame(x, y, x + S, y + S, 2, mix(CR, GOLD, g), (.30f + .70f * g) * a); itemIcon(d, x + S / 2, y + 35, p.kind, p.arg, a); const float f = std::min(17.f, 17 * (S - 6) / std::max(1.f, textWidth(fontUi(), p.tag.c_str(), 17))); d.text(x + S / 2, y + S - 23 + (17 - f) * .5f, f, p.tag, CR, 1, .92f * a); x += st; }
     return 100;
 }
@@ -356,11 +356,11 @@ void Game::drawHud() {
     Draw2D& d = hud; d.v.clear(); readBtn = {}; if (freeCam) return; float vw = R.viewW(), cx = vw / 2; if (mode == G_MENU || mode == G_PAUSE) { drawMenu(); if (ask) drawAsk(); } else if (mode == G_SETTINGS || mode == G_BINDS) { mode == G_SETTINGS ? drawSettings() : drawBinds(); if (ask) drawAsk(); } else if (mode == G_PAPER) drawPaper(); else if (mode == G_PAD) drawPad(); else if (mode == G_CREDITS) drawCredits(); else if (mode == G_FILM) { drawFilm(); return; }
     if (cfg.showFps) d.text(vw - 20, 14, 26, num((int)(fps + .5f)) + " FPS", GOLD, 2); if (endT >= 0) return;
     if (mode == G_PLAY) {
-        if (goal() && hintT <= 0 && raise < .5f) { const std::string t = "Converse com o V.A.L.D.I.R."; const float w = std::max(150.f, textWidth(fontUi(), t.c_str(), 30)); d.rect(40, 40, 40 + w + 48, 134, {.02f, .03f, .035f}, .62f); d.rect(40, 40, 46, 134, GOLD); d.text(66, 48, 22, "OBJETIVO", GOLD); d.text(66, 80, 30, t, CR); }  // o único do jogo
+        if (goal() && hintT <= 0 && raise < .5f) { const std::string t = "Converse com o V.A.L.D.I.R."; const float w = std::max(150.f, textWidth(fontUi(), t.c_str(), 30)); d.rect(40, 40, 40 + w + 48, 134, {.02f, .03f, .035f}, .62f); d.rect(40, 40, 46, 134, GOLD); d.text(66, 48, 22, "OBJETIVO", GOLD); d.text(66, 80, 30, t, CR); }  // the only one in the game
         const bool bye = s.era == EFIM && !goal(); if (!calibrating() && raise < .5f && !bye) { d.dot(cx, 540, target != -1 ? 5 : 3.2f, {0, 0, 0}, .45f); d.dot(cx, 540, target != -1 ? 3.8f : 2.2f, target != -1 ? GOLD : CR, .95f); } const std::string l = targetLabel(); if ((!l.empty() || sign >= 0) && raise < .5f && !reading) { std::string t = l.empty() ? "" : keyTag(B_USE) + " " + tr(l); if (sign >= 0) t += (t.empty() ? "" : "    ") + keyTag(B_READ) + " " + tr("Ler"); float w = textWidth(fontUi(), t.c_str(), 30); d.rect(cx - w / 2 - 18, 590, cx + w / 2 + 18, 636, {.02f, .03f, .035f}, .62f); d.text(cx, 594, 30, t, CR, 1); }
         const float lift = itemBar(true); std::string tip; if (!s.device) { if (s.time < 14) tip = joyOn ? trf("{} anda · {} olha · {} corre · {} lanterna", {icon(IC_L), icon(IC_R), keyName(B_RUN), keyName(B_LIGHT)}) : trf("{} andar · Mouse olhar · {} correr · {} lanterna", {bindLabel(cfg.bind[B_FWD]) + bindLabel(cfg.bind[B_LEFT]) + bindLabel(cfg.bind[B_BACK]) + bindLabel(cfg.bind[B_RIGHT]), bindLabel(cfg.bind[B_RUN]), bindLabel(cfg.bind[B_LIGHT])}); } else if (s.jumps == 0) tip = raised && joyOn ? trf("{} escolhe a época · {} salta", {icon(IC_PADV), joyLabel(SDL_GAMEPAD_BUTTON_SOUTH, gp)}) : raised ? "Mova o mouse para apontar na tela da Lata · Clique na imagem para saltar" : trf("{} ergue a Crono-Lata", {keyName(B_LATA)}); else if (calibrating()) tip = ""; else if ((s.cart77 == 1 || s.cart40 == 1) && !raised) tip = trf("{} ergue a Lata para calibrar o cartucho novo", {keyName(B_LATA)}); else if (raised && s.jumps < 6) tip = joyOn ? trf("{} e {} mudam de página · Com a Lata abaixada, {} salta direto", {joyLabel(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, gp), joyLabel(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, gp), icon(IC_PAD)}) : "O mouse aponta na tela: páginas, épocas e a imagem para saltar · Teclas 1 a 4 saltam direto"; if (padTip > 0 && raise < .5f) tip = trf("{} abre o bloco de notas: escreva e desenhe suas pistas", {keyName(B_PAD)}); if (!tip.empty() && (raise < .5f || toastT <= 0)) { float w = textWidth(fontUi(), tip.c_str(), 26), ty = raise < .5f ? 1020 - lift : 24, tx = s.device && raise < .5f ? cx + 250 : cx; d.rect(tx - w / 2 - 16, ty - 6, tx + w / 2 + 16, ty + 36, {.02f, .03f, .035f}, .5f); d.text(tx, ty, 26, tip, CR, 1, .9f); }
     }
-    if (transOld >= 0 && transT > .30f && mode != G_MENU) {  // número do canal, como a TV mostra ao trocar
+    if (transOld >= 0 && transT > .30f && mode != G_MENU) {  // channel number, as a TV shows it when changing
         float a = sat((1.05f - transT) * 5), j = (hash21((int)(time * 30), 7) - .5f) * 7 * a; std::string y = num(ERA_YEAR[s.era]); const float X = vw - 90; for (int k = 0; k < 3; k++) { vec2 o = k == 0 ? vec2{5, 5} : k == 1 ? vec2{-4, 0} : vec2{}; vec3 col = k == 0 ? vec3{.02f, .02f, .02f} : k == 1 ? vec3{.85f, .16f, .14f} : CR; d.text(X + o.x + j, 52 + o.y, 34, "CANAL", col, 2, a * (k == 1 ? .6f * a * a : 1), true); d.text(X + o.x + j, 80 + o.y, 120, y, col, 2, a * (k == 1 ? .6f * a * a : 1), true); } }
     if (toastT > 0 && mode != G_PAD && mode != G_PAUSE && mode != G_SETTINGS && mode != G_BINDS && mode != G_CREDITS && mode != G_MENU) { float a = sat(toastT * 2) * sat((3.6f - toastT) * 5), w = textWidth(fontUi(), toast.c_str(), 36), Y = mode == G_STATION || raise > .5f ? -84 : 0; d.rect(cx - w / 2 - 40, 110 + Y, cx + w / 2 + 40, 172 + Y, {.02f, .03f, .035f}, .7f * a); d.rect(cx - w / 2 - 40, 168 + Y, cx + w / 2 + 40, 172 + Y, GOLD, a); d.text(cx, 118 + Y, 36, toast, GOLD, 1, a); }
     if (mode == G_STATION && station == ST_CONSOLE && zoom > .9f) consoleHud(d, vw);
@@ -369,11 +369,11 @@ void Game::drawHud() {
     if (reading) drawRead();
 }
 
-// ---------------------------------------------------------------- Entrada
+// ---------------------------------------------------------------- Input
 static bool stationUV(const Game& g, float mx, float my, vec2& uv) {
     if (g.station < 0 || g.zoom < .95f) return false; Camera c = g.camera(); vec3 r = normalize(cross(c.dir, c.up)), u = cross(r, c.dir); float t = std::tan(c.fov / 2), vw = g.R.viewW(); vec3 d = normalize(c.dir + r * ((mx / vw * 2 - 1) * t * vw / 1080) + u * ((1 - my / 1080 * 2) * t)); for (auto& s : g.er[g.s.era].w.stations) if (s.id == g.station) { float k = dot(d, s.n); if (std::fabs(k) < 1e-4f) return false; vec3 p = c.pos + d * (dot(s.c - c.pos, s.n) / k) - s.c; vec3 sr = normalize(cross(s.up, s.n)); uv = {dot(p, sr) / s.w + .5f, .5f - dot(p, s.up) / s.h}; return uv.x >= 0 && uv.y >= 0 && uv.x <= 1 && uv.y <= 1; } return false;
 }
-static bool stationHover(Game& g, bool click) {  // devolve true se o clique tem alvo
+static bool stationHover(Game& g, bool click) {  // returns true if the click has a target
     if (g.station == ST_CONSOLE) return g.zoom > .9f && g.consoleHover(g.mouse.x, g.mouse.y); vec2 q; if (!stationUV(g, g.mouse.x, g.mouse.y, q)) return false; float x = q.x * 832, y = q.y * 624; auto rows = [&](int n) { int i = (int)((y - 166) / 54); if (y >= 166 && i < n && x > 50 && x < 782) { g.cursor = i; return true; } return false; };
     switch (g.station) { case ST_KEYPAD: for (int i = 0; i < 10; i++) if (length(vec2{x - (176 + i % 5 * 120), y - (336 + i / 5 * 104)}) < 46) { if (click) g.stationKey((SDL_Scancode)(SDL_SCANCODE_1 + i), false); return false; } return false; case ST_LAB: if (!g.s.hacked) { int i = (int)((y - 176) / 66), c = x < 290 ? 0 : 1; if (y >= 176 && i < 5 && x > 40 && x < 540) { g.cursor = i * 2 + c; return true; } return false; } return g.tpage ? true : rows(4); case ST_RECEP: return g.tpage ? true : rows(4); case ST_DIR: return g.tpage ? true : rows(3); case ST_PANEL: { int i = (int)((x - 171) / 98), j = (int)((y - 130) / 98); if (x >= 171 && y >= 130 && i < 5 && j < 4) { g.panel.cx = i; g.panel.cy = j; return true; } return false; } case ST_SAFE: { int i = (int)((x - 120) / 208); if (x >= 120 && i < 3 && y > 140 && y < 420) { if (click) { if (g.cursor != i) g.typed.clear(); g.cursor = i; g.stationKey(y < 280 ? SDL_SCANCODE_UP : SDL_SCANCODE_DOWN, false); } } return false; }
         case ST_FORM: { const int i = y < 176 ? -1 : (int)((y - 176) / 78); if (i < 0 || i > 3 || x < 40 || x > 792) { if (y > 500 && y < 556 && x > 236 && x < 596) { g.cursor = 3; return true; } return false; } if (i == 3) return false; if (!click) { g.cursor = i; return false; } g.cursor = i; g.stationKey(x < 530 ? SDL_SCANCODE_LEFT : SDL_SCANCODE_RIGHT, false); return false; }
@@ -384,7 +384,7 @@ void Game::key(SDL_Scancode k, bool down, bool rep) {
     if (mode == G_LOADING) return; if (down && waitBind >= 0) { if (bindCol == 1 && k != SDL_SCANCODE_ESCAPE) return; if (k != SDL_SCANCODE_ESCAPE) cfg.bind[waitBind] = k; facesDirty = true; waitBind = -1; storeCfg(); A.play(S_OK, .5f); return; } for (int i = 0; i < B_N; i++) if (cfg.bind[i] == (int)k) held[i] = down && mode == G_PLAY && !reading; if (k == SDL_SCANCODE_SPACE) space = down && mode == G_PLAY && !reading; if (!down) return; if (k == SDL_SCANCODE_F11 && !rep) { adjust(C_FULL, 1); return; }
     if (reading) { readKey(k, rep); return; } if (!rep && cfg.bind[B_READ] == (int)k && readToggle()) return;
     switch (mode) {
-    case G_MENU: case G_PAUSE: case G_SETTINGS: case G_BINDS: if (!(rep && ask)) menuKey(k); return;  /* tecla segurada não responde a pergunta */  case G_STATION: stationKey(k, rep); return; case G_CREDITS: if (!rep) setMode(G_MENU); return;
+    case G_MENU: case G_PAUSE: case G_SETTINGS: case G_BINDS: if (!(rep && ask)) menuKey(k); return;  /* a held key does not answer the question */  case G_STATION: stationKey(k, rep); return; case G_CREDITS: if (!rep) setMode(G_MENU); return;
     case G_FILM: if (rep) return; if (filmLeave(k)) endFilm(); else filmTip = 3; return;
     case G_PAPER: if (bookPages()) { const int q = k == SDL_SCANCODE_RIGHT || k == SDL_SCANCODE_D || k == SDL_SCANCODE_PAGEDOWN ? 1 : k == SDL_SCANCODE_LEFT || k == SDL_SCANCODE_A || k == SDL_SCANCODE_PAGEUP ? -1 : 0; if (q) { if (bookT <= .5f) turnPage(q); return; } } if (!rep) { A.play(S_PAGE, .6f); if (cfg.bind[B_PAD] == (int)k) { padMute = .15f; setMode(G_PAD); } else setMode(G_PLAY); } return;
     case G_PAD: { auto& P = pad[padPage]; bool ctrl = SDL_GetModState() & SDL_KMOD_CTRL; if (k == SDL_SCANCODE_ESCAPE) { A.play(S_PAGE, .6f); setMode(G_PLAY); } else if (k == SDL_SCANCODE_BACKSPACE && !P.text.empty()) { while (!P.text.empty() && ((unsigned char)P.text.back() & 0xC0) == 0x80) P.text.pop_back(); if (!P.text.empty()) P.text.pop_back(); A.play(S_KEY, .4f); } else if (k == SDL_SCANCODE_RETURN) P.text += '\n'; else if (ctrl && k == SDL_SCANCODE_Z) { if (!P.st.empty()) P.st.pop_back(); } else if (k == SDL_SCANCODE_PAGEDOWN || k == SDL_SCANCODE_PAGEUP) wheel(k == SDL_SCANCODE_PAGEUP ? 1.f : -1.f); return; }
@@ -404,7 +404,7 @@ void Game::mouseMove(float dx, float dy, float x, float y) {
     hoverOn = true;
     mouse = {x / std::max(W, 1) * R.viewW(), y / std::max(H, 1) * 1080};
     if (barDrag >= 0) { dragBar(); return; } if (reading) return;
-    if (pointing()) { float k = .66f * 1080 / std::max(H, 1) * clampf(cfg.sens / 100.f, .4f, 2.5f); vec2 q = lm + vec2{dx, dy} * k; lm = {clampf(q.x, 0, 632), clampf(q.y, 0, 470)}; dx = (q.x - lm.x) / k; dy = (q.y - lm.y) / k; }  // na borda da tela, volta a virar a cabeça
+    if (pointing()) { float k = .66f * 1080 / std::max(H, 1) * clampf(cfg.sens / 100.f, .4f, 2.5f); vec2 q = lm + vec2{dx, dy} * k; lm = {clampf(q.x, 0, 632), clampf(q.y, 0, 470)}; dx = (q.x - lm.x) / k; dy = (q.y - lm.y) / k; }  // at the edge of the screen, it turns the head again
     if (mode == G_PLAY && !calibrating() && endT < 0) { float k = cfg.sens / 100.f * .0021f * (raise > .5f ? .6f : 1); s.yaw = wrapPi(s.yaw + dx * k); s.pitch = clampf(s.pitch - dy * k * (cfg.invY ? -1 : 1), -1.52f, 1.52f); } if (mode == G_STATION) stationHover(*this, false);
     if (mode == G_PAD) { vec2 p{mouse.x - (R.viewW() / 2 - PADW / 2), mouse.y - 80}; auto& P = pad[padPage]; if (drawing && !P.st.empty()) { auto& q = P.st.back().p; p = {clampf(p.x, 0, PADW), clampf(p.y, 52, PADH)}; if (q.empty() || length(q.back() - p) > 3) { q.push_back(p); if (q.size() % 9 == 0) A.play(S_PENCIL); } } else if (held[B_RUN]) { for (size_t i = 0; i < P.st.size();) { bool hit = false; for (auto& v : P.st[i].p) hit |= length(v - p) < 22; if (hit) P.st.erase(P.st.begin() + i); else i++; } } }
 }

@@ -1,4 +1,4 @@
-# Outra ordem de jogo: 2240 antes de 1977, e os erros de cada puzzle do meio
+# Another order of play: 2240 before 1977, and the mistakes of each middle puzzle
 novo
 ir 2.1 25.1 0.3
 olhar 2.4 0.14 24.2
@@ -13,7 +13,7 @@ esperar 1
 tecla 4 7 1 9
 conferir labOpen 1
 esperar 2
-# O gaveteiro resiste até 2089, com o bilhete na bancada
+# The drawer cabinet lasts until 2089, with the note on the bench
 ir -12 9 0.5
 ir -7.9 10.8 0.3
 saltar 2089
@@ -23,7 +23,7 @@ usar bilhete da Dra
 tecla Escape
 ir -7.7 14.6 0.3
 foto gaveteiro_2089
-# Os dois cartuchos de uma vez: o de 1977 fica sem calibrar, o de 2240 entra por cima
+# Both cartridges at once: the 1977 one is left uncalibrated, the 2240 one goes in on top
 saltar 1957
 esperar 1.5
 ir -8.4 -7.2 0.3
@@ -51,7 +51,7 @@ conferir cart77 2
 conferir cart40 2
 saltar 1957
 esperar 1
-# Rádio da recepção: quatro posições, só a primeira é a estação da casa
+# Lobby radio: four positions, only the first is the house station
 ir -3.5 1.0 0.3
 olhar -4.12 1.25 -0.09
 usar Rádio
@@ -62,7 +62,7 @@ usar Rádio
 falas
 usar Rádio
 falas
-# Cartões do V.A.L.D.I.R.: varrer a diretoria não rega nada
+# V.A.L.D.I.R.'s cards: sweeping the director's office waters nothing
 ir -8.2 -6.6 0.3
 olhar -6.72 1.0 -6.6
 usar Usar perfuradora
@@ -88,7 +88,7 @@ tecla Escape
 ir 5.6 20.2 0.4
 olhar 7.6 0.9 21.4
 foto carro_sem_flores
-# Regar o tanque antes de a semente existir também vale: a ordem não importa
+# Watering the tank before the seed exists also counts: the order does not matter
 estado prog 98 bed 1 bedEra 0 muda 0
 saltar 1957
 esperar 1
@@ -99,7 +99,7 @@ ir -14.2 -11.4 0.4
 olhar -15.6 1.2 -12.4
 usar Tanque
 conferir crystal 1
-# Vácuo sem a junta, e jogo salvo no meio: tudo volta como estava
+# Vacuum without the gasket, and a game saved in the middle: everything comes back as it was
 estado junta 2 card 99 visto 1 pedido 338
 continuar
 conferir junta 2

@@ -1,4 +1,4 @@
-# Interações soltas das salas: tudo o que dá para mexer tem de poder ser mirado e responder, em todas as épocas.
+# Loose interactions of the rooms: everything that can be used must be possible to aim at and must respond, in every era.
 novo
 estado device 1 cart77 2 cart40 2 labOpen 1 dirOpen 1 ofiOpen 1 coreOpen 1 jumps 9 panel 1
 mexer 1957
@@ -6,7 +6,7 @@ mexer 1977
 mexer 2089
 mexer 2240
 mexer 1
-# O rótulo acompanha a máquina, e o chuveiro fecha sozinho
+# The label follows the machine, and the shower turns itself off
 camera 1957 -14.75 0 -6.1 0 -4
 olhar -14.75 1.5 -4.5
 rotulo Puxar chuveiro de emergência
@@ -15,11 +15,11 @@ esperar 1
 rotulo Soltar chuveiro
 esperar 15
 rotulo Puxar chuveiro de emergência
-# Passar encostado gira a catraca, sem prender quem passa
+# Brushing past spins the turnstile, without trapping the player
 camera 1957 0 0 0.4 0 0
 ir 0 -3.2 0.3
 ir 0 0.6 0.3
-# O balcão da recepção é curvo: dá para encostar nas duas pontas, pela frente, e no terminal, por trás
+# The reception counter is curved: it can be touched at both ends, from the front, and at the terminal, from behind
 camera 1957 -2.6 0 1.8 0 0
 ir -3.7 0.42 0.12
 ir -6.55 0.62 0.12
@@ -39,12 +39,12 @@ usar Usar leitor da recepção
 esperar 1
 tecla Escape
 conferir modo 2
-# A divisória da recepção deixa passar para o laboratório e para a diretoria
+# The reception partition lets the player through to the lab and to the director's office
 camera 1957 -12 0 1 0 0
 ir -12 -3 0.3
 ir 8 -3 0.3
 ir 8 1 0.3
-# Rente aos dois lados do carro em exposição, onde havia uma barreira invisível
+# Right along both sides of the car on display, where there used to be an invisible barrier
 camera 1957 5.2 0 21 0 0
 ir 10.4 20.9 0.3
 ir 12.2 22.6 0.3
@@ -52,14 +52,14 @@ ir 8 25.6 0.3
 ir 5.2 21 0.3
 camera 2089 5.2 0 21 0 0
 ir 10.4 20.9 0.3
-# A garagem se vê pela grade, mas não se entra
+# The garage can be seen through the bars, but not entered
 camera 1957 12.9 0 24.2 90 0
 olhar 14 1.3 24.2
 rotulo Olhar pela grade
 camera 2240 12.9 0 24.2 90 0
 olhar 14 1.3 24.2
 rotulo Olhar pela grade
-# O cano vermelho da oficina barra a passagem; o nicho da célula continua alcançável dando a volta pelo gerador
+# The red pipe in the workshop blocks the way; the cell niche can still be reached by going round the generator
 camera 1957 -14.6 0 10.6 180 0
 barrado -14.6 13.6
 ir -14.6 13.9 0.3
@@ -72,19 +72,19 @@ ir -14.6 13.9 0.3
 camera 2240 -14.6 0 10.6 180 0
 barrado -14.6 13.6
 ir -14.6 13.9 0.3
-# Os canos baixos da sala do Cronotron também barram
+# The low pipes in the Cronotron room also block the way
 camera 1977 4.6 0 -9 90 0
 barrado 5.6 -9
 camera 1957 -4.6 0 -9 -90 0
 barrado -5.6 -9
-# Jogo salvo no lugar onde hoje há um objeto: quem carrega não fica preso
+# Game saved where an object stands today: loading it does not trap the player
 gravado era 0 device 1 cart77 2 cart40 2 x 5.22 y 0 z -0.82
 continuar
 ir 0 3 0.4
 gravado era 1 device 1 cart77 2 cart40 2 ofiOpen 1 x -14.6 y 0 z 12
 continuar
 ir -14.6 10 0.4
-# A folha do tanque, pendurada na parede ao lado dele
+# The tank's sheet, hanging on the wall beside it
 estado device 1 cart77 2 cart40 2 labOpen 1
 camera 1957 -12.5 0 -6 0 0
 ir -16.6 -14.7 0.3

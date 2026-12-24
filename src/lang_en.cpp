@@ -1,9 +1,9 @@
-// Inglês. Cada par é {texto do código, tradução}. O texto em português é a chave: mudou lá, muda aqui (tests/textos.py confere).
-// Em {}, {1}, {2}... entra a parte que varia. Texto que é igual nos dois idiomas fica de fora.
+// English. Each pair is {text in the code, translation}. The Portuguese text is the key: if it changes there, it changes here (tests/textos.py checks).
+// {}, {1}, {2}... take the part that varies. Text that is the same in both languages is left out.
 #include "lang.hpp"
 
 const TextPair EN_TEXT[] = {
-    // História: papéis, fitas, gavetas, falas do robô, manual
+    // Story: papers, tapes, drawers, robot lines, manual
     {"Ford Átomo 57, em exposição: bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.", "Ford Atom 57, on display: acrylic bubble top and zero seat belts. The reactor sits under the children's seat."},
     {"Vinte anos parado na base, de tanque cheio. Esta noite o mostrador do reator está subindo sozinho.", "Twenty years parked on its stand with a full tank. Tonight the reactor gauge is climbing all by itself."},
     {"Só lataria. O contador Geiger faz um barulho que lembra pipoca.", "Just bodywork. The Geiger counter makes a noise like popcorn."},
@@ -341,7 +341,7 @@ const TextPair EN_TEXT[] = {
     {"#2. Conheça o seu V.A.L.D.I.R.\n!R\n1|Antena. Não pendurar chapéu.\n2|Olhos. Enxergam no escuro e gravam o que veem.\n3|Braços. Levantam trinta quilos ou um regador cheio.\n4|Leitor de cartões. Manter longe de café.\n5|Rodas. Não sobe escada. Já foi avisado e tenta assim mesmo.", "#2. Meet your V.A.L.D.I.R.\n!R\n1|Antenna. Do not hang hats.\n2|Eyes. They see in the dark and record what they see.\n3|Arms. They lift thirty kilos or a full watering can.\n4|Card reader. Keep away from coffee.\n5|Wheels. It can't climb stairs. It has been told, and tries anyway."},
     {"#3. O cartão de ordens\nO V.A.L.D.I.R. cumpre um cartão por vez, todo dia, até receber outro. Não pergunta por quê.\n!C\nCada fileira é um número em código binário. Casa furada vale um, casa inteira vale zero. Lê-se da esquerda para a direita.\nO cartão se fura na perfuradora do laboratório e se entrega a ele em mãos.", "#3. The order card\nV.A.L.D.I.R. carries out one card at a time, every day, until it gets another. It doesn't ask why.\n!C\nEach row is a number in binary code. A punched slot is worth one, an unpunched slot is worth zero. Read from left to right.\nThe card is punched on the card punch in the laboratory and handed to it in person."},
     {"#4. Tarefas e salas\n!T\nPara a sala, use o número da planta da casa, que está na parede do saguão.\nCartão com número que não existe não estraga o aparelho. Ele guarda de lembrança.\n~A 7 ele faz sem cartão, todo fim de ano. Ninguém pediu. - Zeca", "#4. Tasks and rooms\n!T\nFor the room, use its number on the floor plan of the house, which is on the lobby wall.\nA card with a number that doesn't exist won't damage the unit. It keeps it as a souvenir.\n~It does number 7 without a card, at the end of every year. Nobody asked. - Zeca"},
-    // Objetos do cenário
+    // Objects of the scenery
     {"Sinal de linha. A telefonista foi ao baile, então quem atende é o silêncio.", "Dial tone. The operator went to the dance, so it's silence that answers."},
     {"Você disca zero. Toca lá na portaria, onde não há ninguém para ouvir.", "You dial zero. It rings over at the gatehouse, where there is nobody to hear it."},
     {"ALTO-FALANTE", "LOUDSPEAKER"},
@@ -627,7 +627,7 @@ const TextPair EN_TEXT[] = {
     {"Clic, clic, clic. É a coisa mais produtiva desta sala.", "Clack, clack, clack. It's the most productive thing in this room."},
     {"Clic, clic. O tremor empurra de volta.", "Clack, clack. The tremor pushes back."},
     {"Clic, clic, clic. O tempo, bem-comportado.", "Clack, clack, clack. Time, on its best behavior."},
-    // Aparelhos que ligam e desligam
+    // Devices that turn on and off
     {"Ligar televisão", "Turn on television"},
     {"Desligar televisão", "Turn off television"},
     {"Ligar ventilador", "Turn on fan"},
@@ -648,7 +648,7 @@ const TextPair EN_TEXT[] = {
     {"Fechar irrigação", "Close sprinklers"},
     {"Soltar a esfera", "Release a ball"},
     {"Parar as esferas", "Stop the balls"},
-    // Telas, menus e a Lata
+    // Screens, menus and the Tin
     {"véspera da inauguração", "eve of the inauguration"},
     {"dia do acidente, 23h47", "accident day, 23:47"},
     {"depois do Clarão", "after the Flash"},
@@ -936,7 +936,7 @@ const TextPair EN_TEXT[] = {
     {"GAMA", "GAMMA"},
     {"Crono-Lata", "Chrono-Tin"},
     {"Uma lata de biscoito com tela, antena e válvula. Está morna. Está apitando para VOCÊ.", "A cookie tin with a screen, an antenna and a vacuum tube. It's warm. It's beeping for YOU."},
-    // Regras, avisos e falas
+    // Rules, notices and lines
     {"Andar para a frente", "Move forward"},
     {"Andar para trás", "Move back"},
     {"Andar para a esquerda", "Move left"},
@@ -1075,7 +1075,7 @@ const TextPair EN_TEXT[] = {
     {"Silêncio.", "Silence."},
     {"2089, de novo. Só que desta vez a estação continua de pé.", "2089, again. Except this time the station is still standing."},
     {"Tem música no saguão. Alguém deixou a luz acesa para você.", "There's music in the lobby. Someone left the light on for you."},
-    // Painéis e puzzles
+    // Panels and puzzles
     {"O fusível novo está firme no lugar.", "The new fuse sits firmly in place."},
     {"Encaixou. O vidro continua claro.", "It fits. The glass stays clear."},
     {"O de 5 amperes pisca uma vez e fica preto na sua mão.", "The 5 amp one blinks once and goes black in your hand."},
@@ -1139,7 +1139,7 @@ const TextPair EN_TEXT[] = {
     {"Só o carretel. O fio está com você, ou onde você o deixou.", "Just the spool. The wire is with you, or wherever you left it."},
     {"Dois metros de fio vermelho, grosso. Era o fim do carretel.", "Two meters of thick red wire. It was the end of the spool."},
     {"Cartucho temporal: 2240", "Time cartridge: 2240"},
-    // Fitas e filmes
+    // Tapes and films
     {"Fita: {}", "Tape: {}"},
     {"Cinejornal Aurora nº 1 (1957)", "Aurora Newsreel no. 1 (1957)"},
     {"CINEJORNAL AURORA", "AURORA NEWSREEL"},
@@ -1173,7 +1173,7 @@ const TextPair EN_TEXT[] = {
     {"OLHO 1", "EYE 1"},
     {" sair", " exit"},
     {"[ESC] sair", "[ESC] exit"},
-    // O que a mira oferece: papéis e máquinas
+    // What the aim offers: papers and machines
     {"Ouvir gravação", "Play recording"},
     {"Ligar projetor", "Turn on projector"},
     {"Olhar projetor", "Look at projector"},
@@ -1205,7 +1205,7 @@ const TextPair EN_TEXT[] = {
     {"Junta da bomba C", "Pump C gasket"},
     {"Ver junta", "Look at gasket"},
     {"Ver manômetros", "Look at pressure gauges"},
-    // O que a mira oferece: a casa
+    // What the aim offers: the building
     {"Ler bilhete", "Read note"},
     {"Ler placa", "Read plaque"},
     {"Examinar placa", "Examine plaque"},
@@ -1279,7 +1279,7 @@ const TextPair EN_TEXT[] = {
     {"Examinar organograma", "Examine organization chart"},
     {"Ver fotos", "Look at photos"},
     {"Examinar lustre", "Examine chandelier"},
-    // O que a mira oferece: as salas
+    // What the aim offers: the rooms
     {"Mexer na mesa telefônica", "Fiddle with the switchboard"},
     {"Ver crachás", "Look at badges"},
     {"Beber água do filtro", "Drink from the clay filter"},
@@ -1342,7 +1342,7 @@ const TextPair EN_TEXT[] = {
     {"Jogar xadrez", "Play chess"},
     {"Mexer nos guarda-chuvas", "Go through umbrellas"},
     {"Ver pilha de livros", "Look at stack of books"},
-    // Placas, cartazes e impressos
+    // Signs, posters and printed matter
     {"ÁTOMO AMIGO", "FRIENDLY ATOM"},
     {"Luz, calor e progresso no seu lar", "Light, heat and progress in your home"},
     {"O AMANHÃ", "TOMORROW"},
@@ -1459,10 +1459,10 @@ const TextPair EN_TEXT[] = {
     {"gás inflamável", "flammable gas"},
     {"ao sair desta sala", "when leaving this room"},
     {"uso obrigatório", "required at all times"},
-    // Portaria
+    // Gatehouse
     {"Ler livro de visitas", "Read visitors' book"},
     {"Olhar pela grade", "Look through the gate"},
-    // Controle
+    // Controller
     {"Xis", "Cross"},
     {"Círculo", "Circle"},
     {"Quadrado", "Square"},
@@ -1474,10 +1474,10 @@ const TextPair EN_TEXT[] = {
     {"[SETAS] ou números", "[ARROWS] or numbers"},
     {" girar", " rotate"},
     {"[SETAS]", "[ARROWS]"},
-    // Abertura
+    // Opening
     {"Preciso de OpenGL 4.5. ", "OpenGL 4.5 is required. "},
-    // Alavancas
-    // Montados fora destas listas
+    // Levers
+    // Put together outside these lists
     {"Pegar muda de ipê", "Take ipê seedling"},
     {"Pegar muda de samambaia", "Take fern seedling"},
     {"Pegar muda de manacá", "Take manacá seedling"},
@@ -1487,7 +1487,7 @@ const TextPair EN_TEXT[] = {
     {"h", ":"},
     {"{} a {}", "{} to {}"},
     {"nº 0412", "no. 0412"},
-    // Parada do Cronotron
+    // Cronotron shutdown
     {"Clique. Desta vez, silêncio.", "Click. This time, silence."},
     {"Clique. Nada.", "Click. Nothing."},
     {"Os três anéis já subiram e descansam nas travas amarelas. Cada um tem doze cintas, todas iguais.", "The three rings have already been raised and are resting on the yellow locks. Each one has twelve cuffs, all alike."},

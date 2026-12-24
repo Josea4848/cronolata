@@ -1,6 +1,6 @@
-// Quadros com gente: o retrato a óleo do Dr. Ferraz e as quatro fotografias da diretoria.
-// As figuras são volumes (funções de distância) iluminados aqui mesmo, no processador. Depois viram pinceladas ou papel fotográfico.
-// Medidas em "cabeças": o crânio tem raio 1. Cada pessoa olha para +z, com a origem no meio da cabeça.
+// Pictures with people: the oil portrait of Dr. Ferraz and the four photographs in the director's office.
+// The figures are volumes (distance functions) lit right here, on the CPU. They then become brush strokes or photographic paper.
+// Measured in "heads": the skull has radius 1. Each person looks towards +z, with the origin at the middle of the head.
 #include "textures.hpp"
 #include <atomic>
 #include <thread>
@@ -17,31 +17,31 @@ inline float box(vec3 p, vec3 b, float r) { const vec3 q{std::fabs(p.x) - b.x + 
 inline float ringZ(vec3 p, float R, float r) { return length(vec2{std::hypot(p.x, p.y) - R, p.z}) - r; }
 inline float ringY(vec3 p, float R, float r) { return length(vec2{std::hypot(p.x, p.z) - R, p.y}) - r; }
 inline float tubeY(vec3 p, float R, float h, float r) { const vec2 q{std::hypot(p.x, p.z) - R + r, std::fabs(p.y) - h + r}; return length(vec2{std::max(q.x, 0.f), std::max(q.y, 0.f)}) + std::min(std::max(q.x, q.y), 0.f) - r; }
-inline vec3 turnY(vec3 p, float a) { const float c = std::cos(a), s = std::sin(a); return {c * p.x - s * p.z, p.y, s * p.x + c * p.z}; }  // do mundo para quem está virado de a (positivo: para +x)
+inline vec3 turnY(vec3 p, float a) { const float c = std::cos(a), s = std::sin(a); return {c * p.x - s * p.z, p.y, s * p.x + c * p.z}; }  // from the world to someone turned by a (positive: towards +x)
 inline vec3 turnX(vec3 p, float a) { const float c = std::cos(a), s = std::sin(a); return {p.x, c * p.y - s * p.z, s * p.y + c * p.z}; }
 inline vec3 turnZ(vec3 p, float a) { const float c = std::cos(a), s = std::sin(a); return {c * p.x + s * p.y, -s * p.x + c * p.y, p.z}; }
 
 const vec3 EYE_AT{.31f, -.06f, .72f}, NECK{0, -1.15f, -.2f};
 enum Grip { OPEN, POINT, FIST };
-struct Arm { vec3 to, pole, palm; int grip = OPEN; bool on = true; };  // to: punho; pole: para onde o cotovelo aponta; palm: lado da palma. Tudo no espaço da pessoa
+struct Arm { vec3 to, pole, palm; int grip = OPEN; bool on = true; };  // to: wrist; pole: where the elbow points; palm: the palm's side. All in the person's space
 struct Man { vec3 at; float yaw = 0, hy = 0, hp = 0, hr = 0; Arm a[2]; bool bow = false, medals = false; float smile = 0; };
 
-// Cabeça: caveira, queixo, maçãs, nariz, orelhas; depois olhos, pálpebras, cabelo, bigode e óculos.
+// Head: skull, chin, cheekbones, nose, ears; then eyes, eyelids, hair, mustache and glasses.
 void head(vec3 p, Hit& h, float smile) {
     if (const float far = length(p - vec3{0, -.15f, 0}) - 1.75f; far > .35f) { h.add(far, SKIN, p); return; }
     const vec3 q{std::fabs(p.x), p.y, p.z};
     float d = ell(p - vec3{0, .26f, -.12f}, {.80f, .86f, .98f}); d = smin(d, ell(p - vec3{0, -.42f, .12f}, {.64f, .80f, .70f}), .30f); d = smin(d, cap(q, {.10f, -1.05f, .56f}, {.46f, -.86f, .14f}, .20f, .17f), .22f);
-    d = smin(d, length(q - vec3{.37f, -.36f, .50f}) - .235f, .22f); d = smin(d, length(q - vec3{.40f, -.84f, .28f}) - .22f, .22f);  // maçãs e bochechas caídas
+    d = smin(d, length(q - vec3{.37f, -.36f, .50f}) - .235f, .22f); d = smin(d, length(q - vec3{.40f, -.84f, .28f}) - .22f, .22f);  // cheekbones and sagging cheeks
     d = smin(d, cap(q, {0, .15f, .80f}, {.46f, .15f, .60f}, .115f, .10f), .15f); d = smax(d, -(length(q - vec3{.31f, -.07f, 1.01f}) - .20f), .15f);
     d = smin(d, cap(p, {0, .06f, .86f}, {0, -.31f, 1.15f}, .075f, .135f), .10f); d = smin(d, length(p - vec3{0, -.35f, 1.16f}) - .145f, .06f); d = smin(d, length(q - vec3{.14f, -.39f, 1.01f}) - .095f, .06f);
-    d = smax(d, -cap(q, {.21f, -.36f, 1.00f}, {.39f, -.74f, .80f}, .012f, .022f), .07f);  // vinco do nariz à boca
-    d = smax(d, -cap(q, {0, .42f, 1.02f}, {.40f, .43f, .86f}, .008f, .008f), .05f); d = smax(d, -cap(q, {0, .56f, .98f}, {.34f, .56f, .85f}, .006f, .006f), .05f);  // rugas da testa
+    d = smax(d, -cap(q, {.21f, -.36f, 1.00f}, {.39f, -.74f, .80f}, .012f, .022f), .07f);  // crease from nose to mouth
+    d = smax(d, -cap(q, {0, .42f, 1.02f}, {.40f, .43f, .86f}, .008f, .008f), .05f); d = smax(d, -cap(q, {0, .56f, .98f}, {.34f, .56f, .85f}, .006f, .006f), .05f);  // forehead wrinkles
     { const float u = smile * .07f; d = smin(d, ell(p - vec3{0, -.79f - u * .3f, .82f}, {.19f, .05f, .085f}), .05f); d = smax(d, -cap(q, {0, -.725f - u * .5f, .93f}, {.22f, -.735f + u, .80f}, .016f, .010f), .035f); }
     { vec3 e = q - vec3{.83f, -.10f, -.06f}; e = turnY(e, .35f); float k = ell(e, {.085f, .27f, .18f}); k = smax(k, -ell(e - vec3{.09f, .02f, .03f}, {.07f, .17f, .10f}), .05f); d = smin(d, k, .06f); }
     d = smin(d, cap(p, {0, -.90f, -.20f}, {0, -2.0f, -.28f}, .43f, .48f), .10f); h.add(d, SKIN, p);
     const vec3 e = q - EYE_AT; const float r = length(e), arc = e.x * e.x * 1.6f; h.add(r - .170f, EYE, p); h.add(smax(r - .196f, .050f - e.y - arc, .02f), SKIN, p); h.add(smax(r - .192f, .088f + e.y - arc * .6f, .02f), SKIN, p);
     h.add(cap(q, {.13f, .135f + smile * .05f, 1.005f}, {.54f, .235f - smile * .05f, .73f}, .068f, .034f), BROW, p);
-    {   // cabelo penteado para trás, com entradas; as costeletas descem na frente da orelha
+    {   // hair combed back, with a receding hairline; the sideburns come down in front of the ear
         float c = ell(p - vec3{0, .28f, -.14f}, {.865f, .935f, 1.03f}); const float front = (p.y - .30f) * .42f + p.z * .92f - .56f + .34f * smooth(.10f, .42f, q.x) * smooth(.78f, .46f, q.x), low = -(p.y + .42f) * .92f + p.z * .35f; c = smax(c, front, .10f); c = smax(c, low, .08f); c = smax(c, -(ell(q - vec3{.86f, -.08f, -.02f}, {.24f, .30f, .20f})), .05f);
         h.add(c + .004f * std::sin(std::atan2(p.x, p.y + .2f) * 46), HAIR, p); h.add(cap(q, {.755f, .10f, .20f}, {.70f, -.34f, .26f}, .075f, .05f), HAIR, p); }
     { float m = cap(q, {.05f, -.535f, 1.02f}, {.24f, -.60f, .95f}, .095f, .085f); m = smin(m, cap(q, {.24f, -.60f, .95f}, {.42f, -.69f + smile * .04f, .78f}, .085f, .022f), .05f); h.add(m + .008f * std::sin(q.x * 60 + p.y * 12), STACHE, p); }
@@ -49,7 +49,7 @@ void head(vec3 p, Hit& h, float smile) {
 }
 void hand(vec3 p, vec3 w, vec3 dir, vec3 palm, int grip, float side, Hit& h) {
     const float far = length(p - w) - 1.15f; if (far > .3f) { h.add(far, SKIN, p); return; }
-    const vec3 n = normalize(palm - dir * dot(palm, dir)), s = cross(dir, n) * side; const vec3 q = p - w, l{dot(q, s), dot(q, n), dot(q, dir)};  // l: lado do polegar, palma, comprimento
+    const vec3 n = normalize(palm - dir * dot(palm, dir)), s = cross(dir, n) * side; const vec3 q = p - w, l{dot(q, s), dot(q, n), dot(q, dir)};  // l: thumb side, palm, length
     float d = box(l - vec3{0, 0, .34f}, {.24f, .10f, .30f}, .09f); d = smin(d, cap(l, {0, 0, -.1f}, {0, 0, .15f}, .19f, .18f), .10f);
     for (int k = 0; k < 4; k++) { const float x = .175f - k * .117f, len = k == 1 ? .44f : k == 2 ? .42f : k ? .33f : .39f, cu = grip == OPEN ? .28f + k * .06f : grip == POINT && k == 0 ? .04f : 1.45f; const vec3 a{x, 0, .60f}, b = a + vec3{0, std::sin(cu), std::cos(cu)} * (len * .55f), c = b + vec3{0, std::sin(cu * 1.9f), std::cos(cu * 1.9f)} * (len * .5f); d = smin(d, std::min(cap(l, a, b, .068f, .062f), cap(l, b, c, .062f, .048f)), .025f); }
     { const vec3 a{.20f, .04f, .16f}, b = grip == OPEN ? vec3{.42f, .10f, .40f} : vec3{.27f, .22f, .42f}, c = grip == OPEN ? vec3{.46f, .16f, .62f} : vec3{.08f, .28f, .56f}; d = smin(d, std::min(cap(l, a, b, .095f, .072f), cap(l, b, c, .072f, .052f)), .05f); }
@@ -64,7 +64,7 @@ void arm(vec3 p, const Arm& a, float side, Hit& h) {
 void body(vec3 p, const Man& m, Hit& h) {
     const float far = cap(p, {0, -3.2f, 0}, {0, -9, 0}, 2.35f, 2.2f); if (far > .5f) { h.add(far, SUIT, p); return; }
     const vec3 q{std::fabs(p.x), p.y, p.z}; float d = cap(q, {0, -2.72f, -.25f}, {1.46f, -3.0f, -.25f}, .60f, .50f); d = smin(d, cap(q, {.2f, -1.85f, -.38f}, {1.32f, -2.68f, -.32f}, .40f, .34f), .3f); d = smin(d, ell(p - vec3{0, -4.0f, -.08f}, {1.72f, 1.9f, 1.14f}), .5f); d = smin(d, ell(p - vec3{0, -5.7f, .12f}, {1.66f, 1.8f, 1.28f}), .5f); d = smin(d, ell(p - vec3{0, -7.5f, .02f}, {1.74f, 1.9f, 1.18f}), .6f);
-    int k = SUIT; if (p.z > 0) {  // peito: camisa e gravata dentro do V, lapelas por fora
+    int k = SUIT; if (p.z > 0) {  // chest: shirt and tie inside the V, lapels outside it
         const float v = (p.y + 4.75f) * .275f, lap = v + .46f * smooth(-4.75f, -3.3f, p.y) * (p.y > -2.75f ? sat((-1.75f - p.y) * 1.1f) : 1.f);
         if (q.x < v && p.y < -1.5f) { k = SHIRT; d += .075f; const float tw = p.y > -2.14f ? .14f + (p.y + 2.14f) * .20f : .095f + (-2.14f - p.y) * .085f; if (!m.bow && p.y < -1.72f && q.x < tw) { k = TIE; d -= .085f * std::sqrt(std::max(0.f, 1 - q.x * q.x / (tw * tw))) + (p.y > -2.14f ? .09f : 0); } else if (m.bow && std::fabs(p.x) < .035f && std::fabs(std::fmod(p.y + 20, .55f) - .27f) < .035f) { k = BUTTON; d -= .03f; } }
         else if (q.x < lap && p.y > -4.75f) { k = LAPEL; d -= .055f; if (std::fabs(p.y + 2.72f - (q.x - 1.0f) * .35f) < .030f && q.x > v + .17f) d += .05f; }
@@ -80,7 +80,7 @@ void man(vec3 w, const Man& m, Hit& h) {
     head(turnZ(turnX(turnY(p - NECK, m.hy), m.hp), m.hr) + NECK, h, m.smile); body(p, m, h); arm(p, m.a[0], 1, h); arm(p, m.a[1], -1, h);
 }
 
-// V.A.L.D.I.R., nas proporções do modelo do jogo.
+// V.A.L.D.I.R., with the proportions of the game model.
 void valdir(vec3 w, vec3 at, float yaw, float hy, float hp, Hit& h) {
     const vec3 p = turnY(w - at, yaw); const float far = cap(p, {0, 0, 0}, {0, -9, 0}, 3.9f, 3.9f); if (far > .5f) { h.add(far, SHELL, p); return; }
     { const vec3 q = turnX(turnY(p - vec3{0, -1.6f, 0}, hy), hp) - vec3{0, 1.6f, 0}, s{std::fabs(q.x), q.y, q.z}; float d = tubeY(q - vec3{0, -.45f, 0}, 1.80f, 1.05f, .50f); d = smin(d, ell(q - vec3{0, .42f, 0}, {1.72f, 1.15f, 1.72f}), .3f); h.add(d, SHELL, q); h.add(ringY(q - vec3{0, .42f, 0}, 1.80f, .07f), BELT, q);
@@ -96,7 +96,7 @@ void rocket(vec3 w, vec3 at, Hit& h) {
     for (int k = 0; k < 3; k++) { const vec3 q = turnY(p, k * 2 * PI / 3 + .55f); const float in = std::max(q.x - (2.75f - (q.y + 1.5f) * .46f), std::max(-q.x + .3f, std::max(q.y - 3.0f + q.x * .3f, -q.y - 1.7f + (2.6f - q.x) * .55f))); h.add(std::max(in, std::fabs(q.z) - .11f) * .85f, FIN, p); }
 }
 
-struct Cam { vec3 at, to; float half; };  // half: metade da altura do quadro, em cabeças, na distância de to
+struct Cam { vec3 at, to; float half; };  // half: half the height of the picture, in heads, at the distance of to
 struct Img { int w, h; std::vector<vec3> c; vec3& at(int x, int y) { return c[y * w + x]; } vec3 get(float x, float y) const { x = clampf(x, 0, w - 1.001f); y = clampf(y, 0, h - 1.001f); const int i = (int)x, j = (int)y; const float u = x - i, v = y - j; return mix(mix(c[j * w + i], c[j * w + i + 1], u), mix(c[(j + 1) * w + i], c[(j + 1) * w + i + 1], u), v); } };
 struct Lamp { vec3 dir, col; bool shadow; };
 
@@ -114,11 +114,11 @@ vec3 albedo(const Hit& h, float& gloss, float& spec, vec3& glow, vec3 gaze) {
     case BALL: spec = .4f; gloss = 50; return {.50f, .05f, .03f}; case CLOTH: gloss = 20; spec = .16f; return {.60f, .10f, .07f}; case HULL: gloss = 34; spec = .30f; return vec3{.74f, .71f, .62f}; case FIN: gloss = 30; spec = .2f; return {.42f, .06f, .04f}; case STONE: return vec3{.44f, .42f, .37f} * (.85f + .3f * vnoise(l.x * 3 + 20, l.y * 3 + l.z * 2 + 30)); case WALL: return {.40f, .33f, .24f}; default: return {.5f, .5f, .5f};
     }
 }
-// Um raio por ponto (quatro nas bordas da figura), duas ou três luzes, sombra suave e oclusão. bg pinta o que fica atrás.
+// One ray per point (four at the edges of the figure), two or three lights, soft shadow and occlusion. bg paints what lies behind.
 template <class Map, class Bg> Img shoot(int W, int H, float aspect, Cam cam, const std::vector<Lamp>& L, vec3 amb, vec3 gaze, Map map, Bg bg) {
     Img o{W, H, std::vector<vec3>(W * H)}; const vec3 f = normalize(cam.to - cam.at), r = normalize(cross(f, {0, 1, 0})), u = cross(r, f); const float dist = length(cam.to - cam.at), tn = cam.half / dist;
     auto at = [&](vec3 p) { Hit h; map(p, h); return h; };
-    // Antes, um raio grosso por bloco de 8 x 8 pontos: diz a partir de onde vale a pena procurar a figura, ou que ali só há fundo
+    // First, one coarse ray per 8 x 8 block of points: it tells from where it is worth looking for the figure, or that there is only background there
     const int B = 8, BW = (W + B - 1) / B, BH = (H + B - 1) / B; std::vector<float> start(BW * BH, 1e9f); const float cone = B * 1.4143f * tn / H * 1.35f;
     auto rows = [&](int n, auto fn) { std::vector<std::thread> th; std::atomic<int> nx{0}; const int k = std::clamp((int)std::thread::hardware_concurrency() / 2, 1, 6); for (int i = 0; i < k; i++) th.emplace_back([&] { for (int y; (y = nx++) < n;) fn(y); }); for (auto& t : th) t.join(); };
     rows(BH, [&](int y) { for (int x = 0; x < BW; x++) { const vec3 d = normalize(f + r * (((x + .5f) * B / W * 2 - 1) * tn * aspect) + u * ((1 - (y + .5f) * B / H * 2) * tn)); float t = dist - 7.5f; for (int i = 0; i < 90 && t < dist + 14; i++) { const float g = at(cam.at + d * t).d - t * cone; if (g < .02f) { start[y * BW + x] = t; break; } t += g * .85f; } } });
@@ -138,7 +138,7 @@ float lum(vec3 c) { return dot(c, {.3f, .59f, .11f}); }
 Img blur(const Img& a, int r) { if (r < 1) return a; Img b = a, o = a; for (int p = 0; p < 2; p++) { const Img& s = p ? b : a; Img& d = p ? o : b; for (int y = 0; y < a.h; y++) for (int x = 0; x < a.w; x++) { vec3 k{0, 0, 0}; float w = 0; for (int i = -r; i <= r; i++) { const int X = p ? x : std::clamp(x + i, 0, a.w - 1), Y = p ? std::clamp(y + i, 0, a.h - 1) : y; const float g = std::exp(-2.f * i * i / (r * r)); k += s.c[Y * a.w + X] * g; w += g; } d.c[y * a.w + x] = k / w; } } return o; }
 }  // namespace
 
-// Retrato a óleo: a cena iluminada é repintada com pinceladas cada vez menores, no sentido das formas.
+// Oil portrait: the lit scene is repainted with smaller and smaller brush strokes, following the shapes.
 void paintPortrait(Canvas& c) {
     const int N = c.w; Man m; m.yaw = -.42f; m.hy = .30f; m.hp = -.03f; m.medals = true; m.a[0] = {{1.9f, -8, .2f}, {.4f, 0, -1}, {-1, 0, 0}}; m.a[1] = {{-1.9f, -8, .2f}, {-.4f, 0, -1}, {1, 0, 0}};
     auto map = [&](vec3 p, Hit& h) { man(p, m, h); };
@@ -153,40 +153,40 @@ void paintPortrait(Canvas& c) {
     c.text(fontUi(), 470, 462, 20, "A. Ferraz", {.62f, .42f, .14f}, 2, .9f, .8f);
 }
 
-// As quatro fotos: 0 a fita, 1 o cumprimento, 2 a aula do robô, 3 o foguete.
+// The four photos: 0 the ribbon, 1 the handshake, 2 the robot's class, 3 the rocket.
 void paintPhoto(Canvas& c, int k) {
     const int N = c.w, R = 380, Q = 300; const vec3 CHALK{.86f, .86f, .82f};
     auto place = [](const Man& m, vec3 w) { return turnY(w - m.at, m.yaw); }; auto side = [](const Man& m, vec3 d) { return turnY(d, m.yaw); };
     const Arm restL{{2.05f, -7.5f, .35f}, {.6f, 0, -1}, {-1, 0, 0}};
     Canvas b(Q, Q); int soft = 0; Man m[2]; int n = 1; Cam cam{{0, -2.6f, 26}, {0, -3.2f, 0}, 5.6f}; vec3 tip{0, 0, 0}, grip{0, 0, 0};
-    if (k == 0) {  // a fachada no dia da inauguração, com bandeirinhas e gente de chapéu
+    if (k == 0) {  // the façade on opening day, with bunting and people in hats
         b.fill({.52f, .50f, .46f}); b.rect(0, 0, Q, 44, {.70f, .68f, .63f}, 1, 0); for (int i = 0; i < 6; i++) { const float x = 18 + i * 56.f; b.rect(x, 44, x + 20, Q, {.74f, .72f, .67f}, 1, 0); b.rect(x + 15, 44, x + 20, Q, {.40f, .38f, .35f}, .7f, 0); } b.rect(128, 78, 224, Q, {.13f, .13f, .12f}, 1, 0); b.rect(172, 78, 178, Q, {.55f, .53f, .49f}, 1, 0);
         for (int s = 0; s < 2; s++) for (int i = 0; i < 15; i++) { const float x = i * 21.f, y = 20 + s * 30 + 18 * std::sin(x / Q * PI); b.poly({{x, y}, {x + 17, y + 1}, {x + 8, y + 22}}, (i + s) % 3 == 0 ? vec3{.86f, .84f, .78f} : (i + s) % 3 == 1 ? vec3{.24f, .23f, .22f} : vec3{.46f, .44f, .41f}, 1); }
         for (int i = 0; i < 9; i++) { const float x = 12 + i * 35.f, y = 190 + (i * 37 % 23); b.ellipse(x, y + 90, 26, 70, 0, 0, {.17f, .17f, .16f}, 1); b.ellipse(x, y, 12, 15, 0, 0, {.62f, .58f, .52f}, 1); b.ellipse(x, y - 9, 19, 4, 0, 0, {.22f, .21f, .20f}, 1); b.rect(x - 11, y - 22, x + 11, y - 8, {.24f, .23f, .22f}, 1, 3); } soft = 3;
         m[0].at = {-1.5f, 0, 0}; m[0].yaw = .30f; m[0].hy = -.16f; m[0].smile = 1; m[0].medals = true; grip = {-1.75f, -4.85f, 3.75f}; m[0].a[1] = {place(m[0], grip), {-1, -.7f, -.2f}, side(m[0], {0, -.3f, -1}), FIST}; m[0].a[0] = {place(m[0], {2.5f, -4.65f, 2.7f}), {1, -.8f, -.2f}, side(m[0], {0, 1, .2f}), FIST};
-    } else if (k == 1) {  // o próprio, em dobro
+    } else if (k == 1) {  // the man himself, doubled
         b.fill({.36f, .34f, .31f}); for (int x = 0; x < Q; x++) { const float f = .5f + .5f * std::sin(x * .16f + 2 * std::sin(x * .021f)); b.rect(x, 0, x + 1.f, Q, vec3{1, .97f, .92f} * (.20f + .26f * f), 1, 0); } b.rect(0, 238, Q, 246, {.62f, .60f, .55f}, 1, 0); b.rect(0, 246, Q, Q, {.24f, .22f, .20f}, 1, 0); soft = 2;
         n = 2; m[0].at = {-3.05f, 0, 0}; m[0].yaw = .92f; m[0].hy = -.52f; m[0].smile = 1; m[0].medals = true; m[1].at = {3.05f, -.05f, -.1f}; m[1].yaw = -.92f; m[1].hy = .50f; m[1].smile = 1; m[1].bow = true; m[1].hr = -.05f;
         m[0].a[1] = {place(m[0], {-.52f, -4.95f, 1.22f}), {-.3f, -1, -.6f}, side(m[0], {0, .1f, -1})}; m[0].a[0] = restL; m[1].a[1] = {place(m[1], {.52f, -4.95f, 1.0f}), {-.3f, -1, -.6f}, side(m[1], {0, .1f, 1})}; m[1].a[0] = restL;
-    } else if (k == 2) {  // a lousa: como se faz um café
+    } else if (k == 2) {  // the blackboard: how to make coffee
         b.fill({.50f, .48f, .44f}); b.rect(22, 18, 278, 176, {.30f, .23f, .17f}, 1, 3); b.rect(30, 26, 270, 168, {.075f, .080f, .075f}, 1, 1); const float X = 146, Y = -16; b.text(fontDisp(), X, 27, 31, "CAFÉ", CHALK, 1); b.poly({{X - 26, 100 + Y}, {X + 26, 100 + Y}, {X + 19, 142 + Y}, {X - 19, 142 + Y}}, CHALK * .8f, .30f); b.line(X - 26, 100 + Y, X + 26, 100 + Y, 2.6f, CHALK); b.line(X - 26, 100 + Y, X - 19, 142 + Y, 2.6f, CHALK); b.line(X + 26, 100 + Y, X + 19, 142 + Y, 2.6f, CHALK); b.line(X - 19, 142 + Y, X + 19, 142 + Y, 2.6f, CHALK); b.ring(X + 31, 117 + Y, 10, 2.6f, CHALK); b.line(X - 36, 149 + Y, X + 36, 149 + Y, 2.6f, CHALK);
         for (int i = 0; i < 3; i++) for (int j = 0; j < 6; j++) { const float y = 94 + Y - j * 2.4f, x = X - 13 + i * 13.f; b.line(x + 2.5f * std::sin(j * .9f), y, x + 2.5f * std::sin(j * .9f + .9f), y - 2.4f, 2, CHALK, .9f); } b.rect(0, 226, Q, 232, {.30f, .28f, .25f}, 1, 0); soft = 1;
         m[0].at = {-3.35f, 0, .6f}; m[0].yaw = .42f; m[0].hy = .10f; m[0].smile = .4f; grip = {-.75f, -3.35f, 2.0f}; tip = {.15f, -.1f, -1.2f}; m[0].a[0] = {place(m[0], grip), {.8f, -1, .1f}, side(m[0], {-.2f, -.2f, 1}), FIST}; m[0].a[1] = {place(m[0], {-4.2f, -5.2f, 2.4f}), {-1, -.5f, -.4f}, side(m[0], {1, .2f, .2f})};
-    } else {  // o plano de voo
+    } else {  // the flight plan
         b.fill({.42f, .40f, .36f}); b.rect(12, 14, 288, 210, {.78f, .75f, .68f}, 1, 2); b.rect(16, 18, 284, 206, {.17f, .17f, .165f}, 1, 1); Rng g(57); for (int i = 0; i < 60; i++) b.circle(g.r(20, 280), g.r(22, 202), g.r(.5f, 1.5f), {.9f, .9f, .85f}, 1); b.circle(36, 196, 44, {.60f, .58f, .53f}, 1); b.circle(247, 54, 19, {.84f, .82f, .76f}, 1); b.circle(255, 49, 16, {.17f, .17f, .165f}, 1); for (int i = 0; i < 16; i++) { const float t = i / 15.f; b.circle(mixf(76, 226, t), mixf(166, 62, t) - 36 * std::sin(t * PI), 1.9f, {.9f, .9f, .85f}, 1); } b.rect(0, 206, Q, Q, {.36f, .34f, .31f}, 1, 0); soft = 1;
         m[0].at = {-2.55f, 0, 0}; m[0].yaw = .34f; m[0].hy = -.10f; m[0].hp = -.04f; m[0].smile = .8f; m[0].medals = true; m[0].a[0] = {place(m[0], {1.55f, -2.05f, 1.5f}), {.1f, -1, -.4f}, side(m[0], {0, -1, .4f}), POINT}; m[0].a[1] = {place(m[0], {-3.9f, -5.0f, 2.4f}), {-1, -.6f, -.4f}, side(m[0], {.6f, 1, .3f})};
     }
     Img back{Q, Q, std::vector<vec3>(Q * Q)}; for (int i = 0; i < Q * Q; i++) { auto f = [&](int j) { return std::pow(b.px[i * 4 + j] / 255.f, 2.2f); }; back.c[i] = {f(0), f(1), f(2)}; } back = blur(back, soft);
     auto map = [&](vec3 p, Hit& h) {
         for (int i = 0; i < n; i++) man(p, m[i], h);
-        if (k == 0) { const float x = p.x, y0 = -4.62f - .55f * smooth(1.0f, 9.f, std::fabs(x - .8f)); vec3 q = p - vec3{0, y0, 3.45f + .12f * std::sin(x * 1.3f)}; h.add(std::max(std::fabs(q.z) - .02f, std::fabs(q.y) - .27f) * .8f, CLOTH, q);  // a fita e a tesoura de cerimônia
+        if (k == 0) { const float x = p.x, y0 = -4.62f - .55f * smooth(1.0f, 9.f, std::fabs(x - .8f)); vec3 q = p - vec3{0, y0, 3.45f + .12f * std::sin(x * 1.3f)}; h.add(std::max(std::fabs(q.z) - .02f, std::fabs(q.y) - .27f) * .8f, CLOTH, q);  // the ribbon and the ceremonial scissors
             for (int s = -1; s <= 1; s += 2) { const vec3 P{.35f, -4.62f, 3.75f}; vec3 g = turnZ(p - P, s * .20f); h.add(std::max(box(g - vec3{1.25f, .07f * s, .03f * s}, {1.35f, .14f, .035f}, .02f), (std::fabs(g.y) + g.x * .075f - .24f) * .9f), STEEL, p); h.add(cap(g, {0, 0, 0}, {-.95f, -.04f * s, 0}, .085f, .07f), STEEL, p); h.add(ringZ(g - vec3{-1.32f, -.12f * s, 0}, .33f, .075f), STEEL, p); } h.add(length(p - vec3{.35f, -4.62f, 3.82f}) - .11f, GOLD, p); }
         if (k == 2) { valdir(p, {3.75f, -1.55f, .4f}, -.55f, -.35f, -.16f, h); const vec3 d = normalize(tip - grip), o = grip + vec3{.30f, .42f, .10f}; h.add(cap(p, o - d * .7f, o + d * 2.7f, .055f, .03f), FIN, p); }
         if (k == 3) { rocket(p, {4.05f, -7.4f, -1.2f}, h); h.add(box(p - vec3{4.05f, -9.65f, -1.2f}, {2.9f, .55f, 1.9f}, .08f), LAPEL, p); }
     };
     auto bg = [&](float u, float v, vec3) { return back.get(u * Q - .5f, v * Q - .5f) * .62f; };
     const Img a = shoot(R, R, 1, cam, {{normalize(vec3{-.50f, .62f, .75f}), vec3{1.75f, 1.75f, 1.75f}, true}, {normalize(vec3{.9f, .3f, -.4f}), vec3{.55f, .55f, .55f}, false}}, vec3{.24f, .24f, .24f}, {0, .03f, 1}, map, bg);
-    Rng g(300 + k); const int M = 26; c.fill({.90f, .85f, .73f}); for (int y = M; y < N - M; y++) for (int x = M; x < N - M; x++) {  // papel fotográfico: sépia, grão, cantos escuros
+    Rng g(300 + k); const int M = 26; c.fill({.90f, .85f, .73f}); for (int y = M; y < N - M; y++) for (int x = M; x < N - M; x++) {  // photographic paper: sepia, grain, dark corners
         const float u = (x - M + .5f) / (N - 2 * M), v = (y - M + .5f) / (N - 2 * M); float l = dot(tone(a.get(u * R - .5f, v * R - .5f)), {.12f, .53f, .35f}); const float e = std::hypot(u - .5f, v - .5f); l = sat((l - .5f) * 1.12f + .56f); l *= 1 - .42f * smooth(.38f, .74f, e); l += g.r(-.035f, .035f) + .03f * (vnoise(x * .5f, y * .5f) - .5f); l = mixf(.08f, .97f, std::pow(sat(l), .80f)); c.put(x, y, mix(mix(vec3{.10f, .055f, .030f}, vec3{.60f, .42f, .26f}, sat(l * 2)), vec3{.97f, .90f, .74f}, sat(l * 2 - 1)), 1); }
     c.frame(M - 2, M - 2, N - M + 2, N - M + 2, 2, {.55f, .46f, .33f}, .8f); for (int i = 0; i < 7; i++) { const float x = g.r(30, N - 30), y = g.r(30, N - 30); c.line(x, y, x + g.r(-14, 14), y + g.r(10, 60), .8f, {.95f, .88f, .72f}, .35f); } c.grunge(90 + k, .07f);
 }

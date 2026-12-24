@@ -1,4 +1,4 @@
-# Configurações abertas pelo ESC durante a partida, com teclado e mouse.
+# Settings opened with ESC during play, with keyboard and mouse.
 novo
 esperar 1
 tecla Escape
@@ -6,7 +6,7 @@ conferir modo 3
 tecla Down Down Return
 conferir modo 4
 conferir aba 0
-# Vídeo: FPS máximo pelas setas do teclado, depois pelo mouse (→ aumenta, ← e botão direito diminuem)
+# Video: maximum FPS with the arrow keys, then with the mouse (→ raises it, ← and the right button lower it)
 tecla Down Down Right Right Right
 conferir fpsmax 75
 clicar 1545 368
@@ -14,13 +14,13 @@ conferir fpsmax 90
 clicar 1270 368
 conferir fpsmax 75
 foto video
-# Qualidade: tudo no mínimo e de volta
+# Quality: everything to the minimum and back
 tecla Down Down Left Left Down Left Down Left Left
 conferir sombra 0
 tecla Down Left Left
 conferir filtro 0
 foto minimo
-# Sair com mudanças pergunta: ESC na pergunta volta para a tela, Enter salva. Antes disso nada vai para o arquivo
+# Leaving with changes asks: ESC on the question returns to the screen, Enter saves. Until then nothing goes to the file
 conferir salvo_sombra 2
 tecla Escape
 conferir pergunta 3
@@ -47,7 +47,7 @@ conferir fpsmax 0
 tecla Escape Return
 conferir modo 3
 conferir salvo_sombra 2
-# Descartar devolve tudo, em qualquer aba: vídeo, idioma, volume e teclas
+# Discarding restores everything, on any tab: video, language, volume and keys
 idioma pt
 tecla Down Down Return
 tecla Down Down Right Down Left Down Left
@@ -66,7 +66,7 @@ conferir tecla5 10
 clicar 960 980
 conferir pergunta 3
 foto descartar
-# Com a pergunta aberta, a tela de trás não responde
+# With the question open, the screen behind does not respond
 clicar 805 158
 conferir modo 5
 conferir pergunta 3
@@ -79,14 +79,14 @@ conferir idioma 0
 conferir volume 80
 conferir tecla5 8
 conferir salvo_tecla5 8
-# Sem mudança, ou mudando e voltando ao que era, sai direto
+# With no change, or after changing something and putting it back, it leaves at once
 tecla Down Down Return
 tecla Down Down Right Left Escape
 conferir pergunta 0
 conferir modo 3
 tecla Escape
 foto cena_padrao
-# Teclas: trocar "Usar / pegar" para G, com teclado e com mouse
+# Keys: change "Use / take" to G, with the keyboard and with the mouse
 tecla Escape Down Down Return Q
 conferir modo 5
 conferir aba 3
@@ -98,16 +98,16 @@ clicar 1080 500
 tecla Escape
 conferir modo 5
 conferir tecla5 10
-# Uma tecla não entra na coluna do controle
+# A keyboard key does not go into the controller column
 clicar 1420 500
 tecla K
 conferir botao5 2
 tecla Escape
 conferir modo 5
-# Abas pelo mouse
+# Tabs with the mouse
 clicar 805 158
 conferir aba 1
-# Idioma: primeira linha da aba; as setas trocam, e restaurar o padrão não mexe nele
+# Language: first row of the tab; the arrows change it, and restoring the defaults leaves it alone
 idioma pt
 conferir idioma 0
 clicar 1545 245
@@ -117,7 +117,7 @@ clicar 600 658
 conferir idioma 1
 clicar 1270 245
 conferir idioma 0
-# Sensibilidades: arrastar, 100% no meio, extremos, setas do teclado
+# Sensitivities: drag, 100% in the middle, extremes, arrow keys
 arrastar 1100 303 1200 303 1220 303
 conferir sensmouse 100
 arrastar 1220 361 1400 361 1460 361
@@ -132,7 +132,7 @@ conferir sensmouse 100
 conferir sens 100
 clicar 1115 158
 conferir aba 2
-# Volumes: arrastar a barra, clicar nela, sair da linha sem mexer na de baixo, setas do teclado
+# Volumes: drag the bar, click on it, leave the row without moving the one below, arrow keys
 arrastar 1100 245 1160 245 1220 245
 conferir volume 50
 clicar 1460 303
@@ -145,7 +145,7 @@ conferir musica 100
 clicar 600 245
 conferir volume 75
 foto volumes
-# Pelas setas, o volume anda de um em um nos três
+# With the arrows, the volume moves one by one on all three
 tecla Right Right
 conferir volume 77
 tecla Left
@@ -172,9 +172,9 @@ conferir modo 3
 conferir salvo_volume 65
 tecla Escape
 conferir modo 2
-# O volume arrastado continua valendo depois de fechar o menu
+# The dragged volume still applies after the menu is closed
 conferir volume 65
-# Voltar é geral: o mesmo lugar nas quatro abas, por clique e pelo teclado
+# Back is shared: the same place on all four tabs, by click and by keyboard
 tecla Escape Down Down Return
 clicar 960 980
 conferir modo 3

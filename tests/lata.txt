@@ -1,4 +1,4 @@
-# Mouse na tela da Crono-Lata: ponteiro, abas, escolha de época, salto e calibragem arrastando.
+# Mouse on the Chrono-Tin's screen: pointer, tabs, choosing an era, jumping and calibrating by dragging.
 novo
 ir 2.1 25.1 0.3
 olhar 2.4 0.14 24.2
@@ -7,7 +7,7 @@ conferir lata 1
 esperar 1
 conferir pagina 0
 foto ponteiro
-# Abas
+# Tabs
 lata 240 30 clique
 conferir pagina 1
 foto objetivos
@@ -18,12 +18,12 @@ lata 550 30 clique
 conferir pagina 3
 lata 60 30 clique
 conferir pagina 0
-# 1957 já vem escolhida: um clique nela salta
+# 1957 is already chosen: one click on it jumps
 conferir escolhido 1957
 lata 540 95 clique
 esperar 3
 conferir ano 1957
-# Cartucho por calibrar: as barras vão com o mouse
+# Cartridge to calibrate: the bars follow the mouse
 estado cart77 1
 erguer
 conferir lata 1
@@ -31,7 +31,7 @@ foto calibrar
 lata ondas
 conferir cart77 2
 foto calibrada
-# Com três épocas: o primeiro clique escolhe, clicar na imagem salta
+# With three eras: the first click chooses, clicking on the picture jumps
 lata 540 219 clique
 conferir escolhido 2089
 conferir ano 1957
@@ -39,7 +39,7 @@ foto escolhida
 lata 220 230 clique
 esperar 3
 conferir ano 2089
-# Aba ITENS: a roda e as setas andam pela lista, que rola quando não cabe, e o clique escolhe
+# ITEMS tab: the wheel and the arrows move through the list, which scrolls when it does not fit, and a click chooses
 novo
 estado device 1 cart77 2 cart40 2 muda 2 seed 1 wire 1 fuse 3
 erguer

@@ -1,4 +1,4 @@
-# Guichê de requisições: todas as respostas do almoxarifado, as juntas erradas, e os dois painéis novos com o mouse
+# Requisition counter: all the storeroom's replies, the wrong gaskets, and the two newer panels with the mouse
 novo
 estado device 1 jumps 6 cart77 2 cart40 2 labOpen 1 ofiOpen 1 coreOpen 1
 camera 1977 -4.42 0 -2.7 0 0
@@ -137,7 +137,7 @@ usar Ver corresp
 conferir modo 7
 foto estufa
 tecla Escape
-# Sem junta, o volante C só assobia
+# With no gasket, wheel C only whistles
 camera 1977 -4.0 0 -15.8 270 -14
 olhar -5.68 0.88 -15.8
 usar Girar volante C
@@ -251,7 +251,7 @@ olhar -5.73 0.62 -15.9
 usar Junta da bomba C
 conferir junta 5
 falas
-# Requisição com o mouse: material para a direita, carimbo para a direita, mandar
+# Requisition with the mouse: item to the right, stamp to the right, send
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
 usar Preencher
@@ -262,7 +262,7 @@ foto mouse_requisicao
 clicar 957 838
 conferir pedido 404
 tecla Escape
-# O manual do robô, jogado no chão atrás do gerador da oficina: duas folhas, que viram para os dois lados e param nas pontas
+# The robot's manual, left on the floor behind the workshop generator: two double pages, which turn both ways and stop at the ends
 camera 1957 -8.2 0 10.0 180 0
 ir -11.6 13.7 0.2
 olhar -12.7 0.05 13.16
@@ -280,7 +280,7 @@ esperar 1
 conferir folha 1
 tecla E
 conferir modo 2
-# Perfuradora com o mouse: marca dois furos e retira
+# Card punch with the mouse: marks two holes and takes the card
 camera 1957 -8.2 0 -6.6 90 -20
 olhar -6.72 1.0 -6.6
 usar Usar perfuradora
@@ -289,7 +289,7 @@ clicar 883 492
 clicar 1021 603
 foto mouse_cartao
 clicar 952 855
-# O cartão sai da máquina antes de ir para a mão; setas não atrapalham
+# The card leaves the machine before going to the hand; arrows do not interfere
 conferir perfurando 1
 conferir card 0
 tecla Right
@@ -300,9 +300,9 @@ esperar 3
 conferir perfurando 0
 conferir card 67
 conferir modo 2
-# Dois itens na barra: as requisições assinadas e o cartão
+# Two items on the bar: the signed requisitions and the card
 conferir bolsos 2
-# De novo, pulando com Esc: o cartão vem do mesmo jeito
+# Again, skipping with Esc: the card arrives the same way
 usar Usar perfuradora
 esperar 1
 cartao 6 2 ver
@@ -312,7 +312,7 @@ tecla Escape
 conferir perfurando 0
 conferir card 99
 conferir modo 2
-# E com um clique
+# And with a click
 usar Usar perfuradora
 esperar 1
 cartao 5 4 ver

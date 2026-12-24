@@ -15,7 +15,7 @@ uint32_t MeshB::vert(vec3 p, vec3 n, vec2 uv) {
     Vtx q; q.p = xpoint(T, p); q.n = normalize(xdir(T, n));
     q.c[0] = u8(m.c.x); q.c[1] = u8(m.c.y); q.c[2] = u8(m.c.z); q.c[3] = u8(std::sqrt(m.emis / 32.0f));
     q.m[0] = m.id; q.m[1] = u8(m.rough); q.m[2] = u8(m.metal); q.m[3] = u8(m.wear);
-    q.uv = m.id == M_WOOD ? vec2{std::atan2(-T.at(2, 0), T.at(0, 0)), 0} : uv; v.push_back(q);  // madeira: o giro da peça, para o veio acompanhar
+    q.uv = m.id == M_WOOD ? vec2{std::atan2(-T.at(2, 0), T.at(0, 0)), 0} : uv; v.push_back(q);  // wood: the rotation of the piece, so the grain follows it
     return (uint32_t)v.size() - 1;
 }
 void MeshB::tri(uint32_t a, uint32_t b, uint32_t c) { auto& d = m.id == M_GLASS ? glass : i; d.push_back(a); d.push_back(b); d.push_back(c); }
@@ -26,7 +26,7 @@ void MeshB::quad(vec3 a, vec3 b, vec3 c, vec3 d, vec2 u0, vec2 u1) {
 }
 void MeshB::box(vec3 c, vec3 s, float b) {
     vec3 h = s * 0.5f; b = std::min(b, 0.45f * std::min(s.x, std::min(s.y, s.z)));
-    uint32_t id[3][2][2][2];  // [eixo][lado][s][t]
+    uint32_t id[3][2][2][2];  // [axis][side][s][t]
     for (int ax = 0; ax < 3; ax++) for (int sd = 0; sd < 2; sd++) {
         int a1 = (ax + 1) % 3, a2 = (ax + 2) % 3; float hh[3] = {h.x, h.y, h.z};
         for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) {
@@ -38,10 +38,10 @@ void MeshB::box(vec3 c, vec3 s, float b) {
         else quadv(id[ax][0][0][0], id[ax][0][0][1], id[ax][0][1][1], id[ax][0][1][0]);
     }
     if (b <= 0.0005f) return;
-    for (int ax = 0; ax < 3; ax++) {  // arestas paralelas ao eixo ax, entre as faces a1 e a2
+    for (int ax = 0; ax < 3; ax++) {  // edges parallel to axis ax, between faces a1 and a2
         int a1 = (ax + 1) % 3, a2 = (ax + 2) % 3;
         for (int s1 = 0; s1 < 2; s1++) for (int s2 = 0; s2 < 2; s2++) {
-            // face a1: índices [a2][ax]; face a2: índices [ax][a1]
+            // face a1: indices [a2][ax]; face a2: indices [ax][a1]
             uint32_t A = id[a1][s1][s2][0], B = id[a1][s1][s2][1], C = id[a2][s2][0][s1], D = id[a2][s2][1][s1];
             if (s1 == s2) quadv(A, C, D, B); else quadv(A, B, D, C);
         }
@@ -52,9 +52,9 @@ void MeshB::box(vec3 c, vec3 s, float b) {
     }
 }
 void MeshB::rbox(vec3 c, vec3 s, float r, int seg) {
-    // Superfície de caixa arredondada: esfera "esticada" nos oito cantos.
+    // Rounded box surface: a sphere "stretched" at its eight corners.
     vec3 h = s * 0.5f; r = std::min(r, std::min(h.x, std::min(h.y, h.z)) * 0.999f); vec3 q = h - vec3{r, r, r};
-    int n = seg * 2 + 2;  // linhas por face
+    int n = seg * 2 + 2;  // rows per face
     for (int ax = 0; ax < 3; ax++) for (int sd = -1; sd <= 1; sd += 2) {
         int a1 = (ax + 1) % 3, a2 = (ax + 2) % 3; uint32_t base = (uint32_t)v.size();
         for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
@@ -117,7 +117,7 @@ void MeshB::lathe(vec3 c, const std::vector<vec2>& P, int seg, bool sm) {
     uint32_t prev = 0;
     for (size_t k = 0; k < n; k++) {
         vec2 a = segN(k ? k - 1 : 0), b = segN(k + 1 < n ? k : n - 2);
-        if (k && k + 1 < n && dot(a, b) < 0.55f) { uint32_t r = row(k, a); link(prev, r); prev = row(k, b); }  // quina viva
+        if (k && k + 1 < n && dot(a, b) < 0.55f) { uint32_t r = row(k, a); link(prev, r); prev = row(k, b); }  // sharp edge
         else { uint32_t r = row(k, (a + b) * 0.5f); if (k) link(prev, r); prev = r; }
     }
 }
@@ -142,7 +142,7 @@ void MeshB::cable(vec3 a, vec3 b, float sag, float r, int n) {
     tube(p, r, 6);
 }
 void MeshB::rock(vec3 c, vec3 r, uint32_t seed, int sub) {
-    // Icosaedro subdividido e amassado, com faces planas (cara de entulho).
+    // Subdivided, dented icosahedron with flat faces (looks like rubble).
     static const float X = .525731112f, Z = .850650808f;
     std::vector<vec3> p = {{-X,0,Z},{X,0,Z},{-X,0,-Z},{X,0,-Z},{0,Z,X},{0,Z,-X},{0,-Z,X},{0,-Z,-X},{Z,X,0},{-Z,X,0},{Z,-X,0},{-Z,-X,0}};
     std::vector<int> t = {0,1,4,0,4,9,9,4,5,4,8,5,4,1,8,8,1,10,8,10,3,5,8,3,5,3,2,2,3,7,7,3,10,7,10,6,7,6,11,11,6,0,0,6,1,6,10,1,9,11,0,9,2,11,9,5,2,7,11,2};
@@ -159,7 +159,7 @@ void MeshB::rock(vec3 c, vec3 r, uint32_t seed, int sub) {
     }
 }
 void MeshB::slab(vec3 c, vec3 s, const mat4& rot, uint32_t seed) {
-    // Polígono irregular extrudado.
+    // Irregular polygon, extruded.
     Rng g(seed); int n = g.i(5, 8); std::vector<vec3> top, bot;
     for (int k = 0; k < n; k++) { float a = 2 * PI * (k + g.r(-0.3f, 0.3f)) / n, r = g.r(0.75f, 1.1f); vec3 q{std::cos(a) * r * s.x * 0.5f, 0, -std::sin(a) * r * s.z * 0.5f}; top.push_back(q + vec3{0, s.y / 2, 0}); bot.push_back(q * g.r(0.9f, 1.05f) - vec3{0, s.y / 2, 0}); }
     push(translate(c) * rot);

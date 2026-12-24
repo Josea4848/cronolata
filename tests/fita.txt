@@ -1,4 +1,4 @@
-# Encaixe do cartucho: a animação trava a Lata, abre a calibragem, dá para pular e sobrevive a um jogo carregado no meio
+# Inserting the cartridge: the animation locks the Tin, opens the calibration, can be skipped and survives a game loaded in the middle of it
 novo
 estado device 1 labOpen 1 ofiOpen 1 jumps 3
 camera 2089 -8.4 1.62 -7.2 0 0
@@ -9,7 +9,7 @@ conferir cart77 1
 conferir fita 1
 conferir lata 1
 conferir calibrando 0
-# Teclas de salto e de página não fazem nada enquanto a fita entra
+# Jump and page keys do nothing while the cartridge goes in
 tecla 1 Right
 conferir ano 2089
 conferir pagina 0
@@ -20,7 +20,7 @@ esperar 2.2
 conferir fita 0
 conferir calibrando 1
 foto fita_calibrar
-# Baixar sem calibrar e erguer de novo: a animação não se repete
+# Lowering without calibrating and raising again: the animation does not repeat
 baixar
 conferir lata 0
 erguer
@@ -28,7 +28,7 @@ conferir fita 0
 conferir calibrando 1
 calibrar
 conferir cart77 2
-# Segunda fita, de dentro do gaveteiro, pulando com a tecla de usar
+# Second cartridge, from inside the drawer cabinet, skipping with the use key
 estado ofiOpen 1
 camera 1977 -7.26 1.62 14.7 180 0
 olhar -7.26 1.82 15.6
@@ -49,7 +49,7 @@ calibrar
 conferir cart40 2
 baixar
 foto fita_duas
-# Jogo carregado no meio da animação: o cartucho já está no lugar, falta calibrar
+# Game loaded in the middle of the animation: the cartridge is already in place, calibration still to do
 novo
 estado device 1 labOpen 1 jumps 3
 camera 2089 -8.4 1.62 -7.2 0 0
@@ -62,7 +62,7 @@ conferir fita 0
 conferir cart77 1
 calibrar
 conferir cart77 2
-# Escape pula, e só o segundo Escape abaixa
+# Escape skips, and only the second Escape lowers
 estado cart77 0
 olhar -7.55 0.1 -7.95
 baixar

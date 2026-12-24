@@ -1,5 +1,5 @@
-# Perguntas do menu: sair e começar de novo pedem confirmação em um quadro. A resposta marcada de início é sempre a que não muda nada.
-# Sem jogo salvo, não há o que apagar: Novo jogo começa direto
+# Menu questions: quitting and starting over ask for confirmation in a box. The answer marked at first is always the one that changes nothing.
+# With no saved game, there is nothing to erase: New game starts at once
 conferir modo 1
 conferir pergunta 0
 conferir linha 0
@@ -13,7 +13,7 @@ tecla Return
 conferir pergunta 0
 conferir saindo 0
 conferir modo 1
-# ESC também desiste; as setas de cima e de baixo não mexem no menu de trás
+# ESC also backs out; the up and down arrows do not move the menu behind
 tecla Return
 conferir pergunta 1
 tecla Up Down
@@ -27,21 +27,21 @@ conferir saindo 0
 tecla Down Return
 conferir pergunta 0
 conferir modo 2
-# Na pausa: mesma pergunta, com o aviso de que o jogo fica salvo
+# On pause: the same question, with the notice that the game stays saved
 estado device 1 cart77 2 notes 3
 tecla Escape
 conferir modo 3
 tecla Up Return
 conferir pergunta 1
 foto sair_pausa
-# Mouse: fora dos botões nada acontece; em Cancelar, fecha
+# Mouse: outside the buttons nothing happens; on Cancel, it closes
 clicar 960 300
 conferir pergunta 1
 clicar 1070 625
 conferir pergunta 0
 conferir saindo 0
 conferir modo 3
-# Com jogo salvo, Novo jogo pergunta antes de apagar
+# With a saved game, New game asks before erasing
 modo menu
 tecla Down
 conferir linha 1
@@ -53,19 +53,19 @@ conferir resposta 1
 tecla Return
 conferir pergunta 0
 conferir modo 1
-# Continuar ainda abre o jogo salvo: nada foi apagado
+# Continue still opens the saved game: nothing was erased
 tecla Up Return
 conferir modo 2
 conferir device 1
 conferir cart77 2
-# Agora sim: começar apaga o progresso
+# This time for real: starting erases the progress
 modo menu
 tecla Down Return Left Return
 conferir pergunta 0
 conferir modo 2
 conferir device 0
 conferir cart77 0
-# E sair, com o mouse, sai
+# And quitting, with the mouse, quits
 modo pausa
 tecla Up Return
 conferir pergunta 1

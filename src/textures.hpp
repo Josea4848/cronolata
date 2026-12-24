@@ -1,4 +1,4 @@
-// Camadas de textura desenhadas por código (512x512 cada).
+// Texture layers drawn by code (512x512 each).
 #pragma once
 #include "font.hpp"
 #include "lang.hpp"
@@ -10,11 +10,11 @@ enum Layer {
     T_DAYS, T_BADGES, T_CARDS, T_JACKS, T_GAUGES, T_ANNUN, T_STRIP, T_TV, T_SEEDS, T_WARN, T_ACESSO, T_P_HORA, T_P_AREIA, T_P_FESTA, T_HERB2, T_HERB3, T_HERB4, T_I_FORM, T_I_PUNCH, T_JUNTA, T_PLANTA, T_ROBO_FIG, T_ROBO_CAPA, T_COUNT
 };
 std::vector<Canvas> makeTextures();
-extern std::vector<std::vector<Spot>> layerText;  // o que está escrito em cada camada, e onde
-std::vector<Spot> readLayer(int id, int l);       // o mesmo, em outro idioma
-std::vector<std::pair<int, Canvas>> makePictures();  // camada e desenho dos quadros com gente: são os mais lentos, então ficam prontos enquanto o resto carrega
-void paintPortrait(Canvas& c); void paintPhoto(Canvas& c, int k);  // quadros com gente (portraits.cpp)
-// Posições corretas dos três anéis do Cronotron, em horas de relógio (alfa, beta, gama).
+extern std::vector<std::vector<Spot>> layerText;  // what is written on each layer, and where
+std::vector<Spot> readLayer(int id, int l);       // the same, in another language
+std::vector<std::pair<int, Canvas>> makePictures();  // layer and drawing of the pictures with people: they are the slowest, so they are made while the rest loads
+void paintPortrait(Canvas& c); void paintPhoto(Canvas& c, int k);  // pictures with people (portraits.cpp)
+// Correct positions of the three Cronotron rings, in clock hours (alpha, beta, gamma).
 constexpr int RING_SOL[3] = {10, 5, 9};
 constexpr int LAB_CODE = 4719;
 constexpr int SAFE_CODE[3] = {17, 42, 8};

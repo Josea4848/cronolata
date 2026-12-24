@@ -1,13 +1,13 @@
-# Ler: o que está escrito no mundo é sempre em inglês; o pop-up mostra em letra comum e no idioma do jogo.
+# Read: what is written in the world is always in English; the pop-up shows it in plain type and in the game's language.
 novo
 estado device 1 cart77 2 cart40 2 coreOpen 1 labOpen 1 ofiOpen 1 dirOpen 1 jumps 9 notes 2047 cell 4 crystal 2 valves 4 junta 5 visto 1 pincel 1
 idioma pt
-# Nada para ler: a tecla não faz nada
+# Nothing to read: the key does nothing
 camera 1957 0 0 3 0 -60
 conferir placa 0
 tecla R
 conferir lendo 0
-# Livro: a página do pop-up é a do livro, e as setas viram as duas
+# Book: the pop-up's page is the book's page, and the arrows turn both
 camera 1957 12 0 15.4 180 -25
 usar livro
 conferir modo 7
@@ -21,7 +21,7 @@ trecho não aceita desvio
 tecla Left
 conferir folha 1
 trecho Bromélia
-# Fechar o pop-up devolve o livro; fechar o livro devolve o jogo
+# Closing the pop-up gives the book back; closing the book gives the game back
 tecla Escape
 conferir lendo 0
 conferir modo 7
@@ -30,7 +30,7 @@ conferir lendo 1
 tecla E
 conferir lendo 0
 conferir modo 7
-# O mesmo livro para quem joga em inglês
+# The same book for someone playing in English
 idioma en
 tecla R
 trecho Araucaria
@@ -39,12 +39,12 @@ tecla R
 idioma pt
 tecla Escape
 conferir modo 2
-# Manual: botão na tela, com o mouse. Clicar no Ler não fecha o manual
+# Manual: on-screen button, with the mouse. Clicking Read does not close the manual
 camera 1957 -8.2 0 10.0 180 0
 ir -11.6 13.7 0.2
 olhar -12.7 0.05 13.16
 usar Folhear manual
-# (a foto desenha a tela: é ela que diz onde o botão está)
+# (the photo draws the screen: that is what tells where the button is)
 foto manual
 clicar 622 988
 conferir lendo 1
@@ -59,7 +59,7 @@ conferir lendo 0
 conferir modo 7
 tecla Escape
 conferir modo 2
-# Placa do cenário: Ler com o E ao lado. Lendo, ninguém anda
+# Sign in the scenery: Read with E beside it. While reading, nobody walks
 camera 1957 6.86 0 4.0 180 0
 olhar 6.86 1.74 5.79
 conferir placa 1
@@ -78,7 +78,7 @@ tecla R
 trecho FLOOR PLAN
 tecla R
 idioma pt
-# Painel grande do Cronotron: uma leitura só para o painel inteiro
+# The Cronotron's big board: a single reading for the whole board
 camera 1977 3.2 0 -8.2 0 0
 olhar 4.36 3.2 -10.8
 conferir placa 1
@@ -86,7 +86,7 @@ tecla R
 trecho CIRCUITO DE PARADA
 trecho FREIO
 tecla R
-# Aparelhos: gaveteiro e requisição, também pelo botão do canto
+# Devices: drawer cabinet and requisition, also with the corner button
 camera 1977 -7.7 0 14.6 180 0
 olhar -7.26 1.82 15.6
 usar Abrir gaveteiro
@@ -108,7 +108,7 @@ esperar 1.5
 tecla R
 trecho REQUISIÇÃO DE MATERIAL
 trecho Junta J-10
-# Com o pop-up aberto, as setas não mexem no aparelho
+# With the pop-up open, the arrows do not operate the device
 tecla Down Right
 tecla R
 tecla R
@@ -116,7 +116,7 @@ trecho Junta J-10
 tecla R
 tecla Escape
 conferir modo 2
-# Tela da Crono-Lata
+# The Chrono-Tin's screen
 camera 1957 -3 0 0 180 0
 erguer 1
 tecla R

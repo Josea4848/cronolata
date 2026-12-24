@@ -1,7 +1,7 @@
-# A parada do Cronotron: a navegação do console e cada erro possível
+# The Cronotron shutdown: moving around the console, and every possible mistake
 novo
 estado device 1 coreOpen 1 labOpen 1 ofiOpen 1 dirOpen 1 jumps 9
-# Sem energia, o braço sai mole e a alavanca volta
+# With no power, the arm comes out limp and the lever goes back
 camera 1977 0 1.62 -6.3 0 0
 olhar 0 1 -7.6
 usar Console
@@ -12,7 +12,7 @@ alavancas 3
 conferir stops 0
 estado cell 4 crystal 2 valves 4 junta 5
 conferir luzes 8
-# As setas passam por todos os controles e não mudam valor nenhum
+# The arrows go through all the controls and change no value
 tecla Right
 conferir cursor 0
 tecla Right
@@ -39,12 +39,12 @@ conferir stops 0
 conferir ring0 2
 conferir ring1 8
 conferir ring2 3
-# Girar um anel solto não faz nada
+# Turning a loose ring does nothing
 tecla Down Return
 conferir ring0 2
 conferir ring1 8
 conferir ring2 3
-# Fora de ordem, o braço bate no primeiro anel que ainda gira, e só ele recua
+# Out of order, the arm hits the first ring still spinning, and only that arm retreats
 alavancas 2
 conferir stops 0
 alavancas 1
@@ -58,7 +58,7 @@ conferir stops 1
 alavancas 2 1
 conferir stops 3
 conferir luzes 12
-# Depois de parado, a seleção anda e o anel fica onde está
+# Once stopped, the selection moves and the ring stays where it is
 estado ring0 1 ring1 1 ring2 1
 tecla Down Right Right Left Down Right Left Up
 conferir ring0 1
@@ -67,7 +67,7 @@ conferir ring2 1
 aneis 10 5 9
 aneis 9 5 9
 tecla Escape
-# Sem o fio, o botão não faz nada; com ele, só o repouso dos três serve
+# Without the wire, the button does nothing; with it, only all three at rest will do
 camera 1977 -3.9 1.62 -5.8 0 0
 olhar -3.65 0.95 -7.1
 usar Apertar bot
@@ -77,7 +77,7 @@ falas
 estado relay 3
 conferir luzes 13
 usar Apertar bot
-# Enquanto a máquina decide, não dá para saltar
+# While the machine decides, there is no jumping
 tecla 1
 conferir era 1
 esperar 2
@@ -85,7 +85,7 @@ conferir done 0
 conferir stops 3
 conferir ring0 9
 falas
-# Fechar o vácuo solta os três de uma vez
+# Closing the vacuum releases all three at once
 camera 1977 -4 1.62 -15.8 0 0
 olhar -5.68 0.88 -15.8
 usar Girar volante C
@@ -94,7 +94,7 @@ conferir luzes 6
 usar Girar volante C
 conferir stops 0
 falas
-# O pincel: pega, devolve, pega de novo, e a pincelada é uma só
+# The brush: take, return, take again, and there is only one brush stroke
 camera 1957 -3.4 1.62 -8.2 0 0
 olhar -4.6 0.15 -8.9
 usar Latas de tinta

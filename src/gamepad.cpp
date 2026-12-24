@@ -1,4 +1,4 @@
-// Controle: leitura do SDL, botões configuráveis, navegação nas telas e vibração.
+// Controller: reading from SDL, configurable buttons, navigation on the screens and vibration.
 #include <cmath>
 #include "game.hpp"
 
@@ -9,7 +9,7 @@ bool screenMode(Mode m) { return m == G_MENU || m == G_PAUSE || m == G_SETTINGS 
 void swap(std::string& t, const std::string& a, const std::string& b) { for (size_t p = 0; (p = t.find(a, p)) != std::string::npos; p += b.size()) t.replace(p, a.size(), b); }
 }
 
-std::string joyLabel(int c, SDL_Gamepad* gp) {  // controle do Xbox (ou sem marca conhecida): o botão desenhado. PlayStation e Switch: o nome, porque as letras e formas são outras
+std::string joyLabel(int c, SDL_Gamepad* gp) {  // Xbox controller (or unknown brand): the drawn button. PlayStation and Switch: the name, because their letters and shapes differ
     SDL_GamepadType t = gp ? SDL_GetGamepadType(gp) : SDL_GAMEPAD_TYPE_XBOXONE; bool ps = t == SDL_GAMEPAD_TYPE_PS3 || t == SDL_GAMEPAD_TYPE_PS4 || t == SDL_GAMEPAD_TYPE_PS5, sw = t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO || t == SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR;
     auto n = [&](const char* p, const char* s, int k) { return ps ? std::string(p) : sw ? std::string(s) : icon(k); }; if (c == LT) return n("L2", "ZL", IC_LT); if (c == RT) return n("R2", "ZR", IC_RT);
     switch (c) {
@@ -24,15 +24,15 @@ std::string joyLabel(int c, SDL_Gamepad* gp) {  // controle do Xbox (ou sem marc
     case SDL_GAMEPAD_BUTTON_DPAD_UP: return icon(IC_UP); case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return icon(IC_DOWN); case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return icon(IC_LEFT); case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return icon(IC_RIGHT);
     default: return c < 0 ? "--" : trf("Botão {}", {std::to_string(c)}); }
 }
-static std::string tag(const std::string& t) { return (unsigned char)t[0] == 0xEE ? t : "[" + t + "]"; }  // botão desenhado dispensa colchetes
+static std::string tag(const std::string& t) { return (unsigned char)t[0] == 0xEE ? t : "[" + t + "]"; }  // a drawn button needs no brackets
 std::string Game::keyName(int b) const { return joyOn ? joyLabel(cfg.joy[b], gp) : bindLabel(cfg.bind[b]); }
 std::string Game::keyTag(int b) const { return tag(keyName(b)); }
-std::string Game::hintText(std::string t) const {  // troca as teclas de uma dica pelos botões do controle
+std::string Game::hintText(std::string t) const {  // replaces the keys in a hint with the controller buttons
     t = tr(t); if (!joyOn) return t; auto l = [&](int c) { return tag(joyLabel(c, gp)); };
     swap(t, tr("Clique ou [0-9]"), trf("{} escolher · {} digitar", {icon(IC_PAD), l(SDL_GAMEPAD_BUTTON_SOUTH)})); swap(t, tr("[SETAS] ou números"), icon(IC_PAD) + tr(" girar")); swap(t, tr("[SETAS]"), icon(IC_PAD)); swap(t, "[↑↓]", icon(IC_PADV)); swap(t, "[←→]", icon(IC_PADH)); swap(t, "[ENTER]", l(SDL_GAMEPAD_BUTTON_SOUTH)); swap(t, "[ESC]", l(SDL_GAMEPAD_BUTTON_EAST)); swap(t, "[BACKSPACE]", l(SDL_GAMEPAD_BUTTON_WEST)); return t;
 }
 void Game::device(bool joy) { if (joy != joyOn) { joyOn = joy; facesDirty = true; } }
-vec2 Game::joyStick(int a) const { vec2 v{ax[a], ax[a + 1]}; float l = length(v); return l < .18f ? vec2{} : v * (std::min(1.f, (l - .18f) / .77f) / l); }  // zona morta redonda
+vec2 Game::joyStick(int a) const { vec2 v{ax[a], ax[a + 1]}; float l = length(v); return l < .18f ? vec2{} : v * (std::min(1.f, (l - .18f) / .77f) / l); }  // round dead zone
 
 void Game::joyEvent(const SDL_Event& e) {
     switch (e.type) {
@@ -63,7 +63,7 @@ void Game::joyButton(int c, bool down) {
     if (mode == G_FILM && c != SDL_GAMEPAD_BUTTON_EAST && c != SDL_GAMEPAD_BUTTON_START) { filmTip = 3; return; } if (mode == G_PAPER || mode == G_CREDITS || mode == G_FILM) { hit(SDL_SCANCODE_ESCAPE); return; }
     if (endT >= 0) return; if (c == SDL_GAMEPAD_BUTTON_START) { setMode(G_PAUSE); return; }
     if (cartT >= 0) { if (!isDp) skipCart(); return; }
-    if (raised) {  // com a Lata erguida, direcional e ombros mexem nela
+    if (raised) {  // with the Tin raised, D-pad and shoulders operate it
         if (c == SDL_GAMEPAD_BUTTON_EAST) { raised = false; A.play(S_LOWER); return; }
         if (!calibrating()) switch (c) {
             case SDL_GAMEPAD_BUTTON_DPAD_UP: wheel(1); return; case SDL_GAMEPAD_BUTTON_DPAD_DOWN: wheel(-1); return; case SDL_GAMEPAD_BUTTON_DPAD_LEFT: case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: hit(SDL_SCANCODE_LEFT); return; case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: hit(SDL_SCANCODE_RIGHT); return;
@@ -77,7 +77,7 @@ void Game::joyUpdate(float d) {
     int dir = 0; for (int i = 0; i < 4; i++) if (dpad[i]) dir = SDL_GAMEPAD_BUTTON_DPAD_UP + i; bool stick = !dir && length(l) > .6f; if (stick) dir = std::fabs(l.y) > std::fabs(l.x) ? (l.y < 0 ? SDL_GAMEPAD_BUTTON_DPAD_UP : SDL_GAMEPAD_BUTTON_DPAD_DOWN) : (l.x < 0 ? SDL_GAMEPAD_BUTTON_DPAD_LEFT : SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
     if (!screenMode(mode) || waitBind >= 0) { navDir = dir; navT = .38f; } else if (dir != navDir) { navDir = dir; navT = .38f; if (stick) key(arrow(dir), true, false); } else if (dir && (navT -= d) <= 0) { navT = onBar() && (dir == SDL_GAMEPAD_BUTTON_DPAD_LEFT || dir == SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ? .033f : .085f; key(arrow(dir), true, true); }
     if (reading) { readY += (std::fabs(r.y) > std::fabs(l.y) ? r.y : l.y) * 900 * d; return; } if (mode == G_PLAY && !calibrating() && endT < 0) { auto curve = [](float v) { return v * (.35f + .65f * std::fabs(v)); }; float k = cfg.sensJoy / 100.f * 3.0f * d * (raise > .5f ? .6f : 1); s.yaw = wrapPi(s.yaw + curve(r.x) * k); s.pitch = clampf(s.pitch - curve(r.y) * k * .75f * (cfg.invY ? -1 : 1), -1.52f, 1.52f); }
-    if (length(l) < .3f) joyRun = false;  // a corrida dura até soltar o analógico
+    if (length(l) < .3f) joyRun = false;  // running lasts until the stick is released
     if (mode == G_PAD && length(l) > 0) { float x = clampf(mouse.x + l.x * 620 * d, 0, R.viewW()), y = clampf(mouse.y + l.y * 620 * d, 0, 1080); mouseMove(0, 0, x / R.viewW() * W, y / 1080 * H); }
     rumbleN -= d; float f = !cfg.rumble || !joyOn || mode != G_PLAY ? 0 : sat(std::max(shake * .7f, transOld >= 0 ? .6f * sat(1.2f - transT) : 0.f)); if (rumbleN <= 0 && f > .03f) { rumbleN = .08f; SDL_RumbleGamepad(gp, (Uint16)(f * 50000), (Uint16)(f * 30000), 140); }
 }

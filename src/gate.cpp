@@ -1,4 +1,4 @@
-// Portaria, garagem e carro em exposição: concreto aparente com a marca das tábuas da forma, sem nome nem emblema.
+// Gatehouse, garage and car on display: exposed concrete with the marks of the formwork boards, with no name or emblem.
 #include <cmath>
 #include "build.hpp"
 #include "story.hpp"
@@ -6,15 +6,15 @@ using namespace pal;
 
 static const vec3 IRONG{.19f, .22f, .21f};
 void Build::board(float k) { mat((n89 ? vec3{.60f, .55f, .48f} : n40 ? vec3{.50f, .53f, .47f} : vec3{.66f, .66f, .63f}) * k, M_BOARD, .88f); }
-// Contorno de um retângulo girado, feito de caixas pequenas: não sobra ar bloqueado nos cantos, como sobraria numa caixa só.
+// Outline of a rotated rectangle, made of small boxes: no blocked air is left at the corners, as there would be with a single box.
 void Build::solidRing(vec3 c, float yaw, float len, float wid, float h) {
     const float s = .40f; const int nl = (int)(len / s + .99f), nw = (int)(wid / s + .99f); const vec3 u{std::sin(yaw), 0, std::cos(yaw)}, v{std::cos(yaw), 0, -std::sin(yaw)};
     for (int i = 0; i < nl; i++) for (int j = 0; j < nw; j++) { if (i && j && i < nl - 1 && j < nw - 1) continue; const vec3 p = c + u * ((i / std::max(1.f, nl - 1.f) - .5f) * (len - s)) + v * ((j / std::max(1.f, nw - 1.f) - .5f) * (wid - s)); colC(p + vec3{0, h / 2, 0}, {s, h, s}); }
-    // Miolo: sem ele, quem chega dentro do contorno num salto no tempo atravessa a lataria
+    // Core: without it, a player who arrives inside the outline in a time jump walks through the bodywork
     const float S = .9f, m = S * .71f; const int fl = std::max(2, (int)std::ceil((len - 2 * m) / S) + 1), fw = wid > 2 * m + .1f ? (int)std::ceil((wid - 2 * m) / S) + 1 : 1;
     for (int i = 0; i < fl; i++) for (int j = 0; j < fw; j++) colC(c + u * ((i / (fl - 1.f) - .5f) * (len - 2 * m)) + v * (fw > 1 ? (j / (fw - 1.f) - .5f) * (wid - 2 * m) : 0) + vec3{0, h / 2, 0}, {S, h, S});
 }
-// Grade de barras verticais de a até b, com travessas; lost tira barras.
+// Fence of vertical bars from a to b, with crossbars; lost removes bars.
 void Build::grille2(vec3 a, vec3 b, float h, float step, float lost) {
     const vec3 d = b - a; const float L = length(d), yaw = std::atan2(-d.z, d.x); const int n = std::max(2, (int)(L / step + .5f)); push(translate(a) * rotY(yaw)); mat(IRONG, M_PAINTMETAL, .5f);
     for (float y : {.10f, h * .52f, h}) box({L / 2, y, 0}, {L, .045f, .035f}, 0); for (int i = 0; i <= n; i++) { if (i && i < n && hash21(i, (int)(a.x * 7 + a.z * 3)) < lost) continue; const float w = i == 0 || i == n ? .05f : .018f; box({L * i / n, h / 2 + .02f, 0}, {w, h, w}, 0); } pop();
@@ -22,56 +22,56 @@ void Build::grille2(vec3 a, vec3 b, float h, float step, float lost) {
 
 void Build::gatehouse() {
     const Rng keep0 = g; g = Rng(9700 + e);
-    // Pórtico de pedestres: duas lâminas fundas e uma laje nervurada que avança em balanço para o lado da guarita
+    // Pedestrian portico: two deep blades and a ribbed slab cantilevered towards the gatehouse
     for (int k = -1; k <= 1; k += 2) { board(k < 0 ? 1.f : .97f); boxLH({k < 0 ? -2.45f : 2.05f, -.1f, 28.4f}, {k < 0 ? -2.05f : 2.45f, 3.02f, 31.4f}, .015f); col({k < 0 ? -2.45f : 2.05f, -1, 28.4f}, {k < 0 ? -2.05f : 2.45f, 12, 31.4f}); }
     const float cut = n89 ? 3.35f : 5.7f; board(); boxLH({-2.85f, 3.02f, 27.9f}, {cut, 3.44f, 31.9f}, .015f); board(.92f); for (int i = 0; i < 7; i++) { const float z = 28.35f + i * .517f; boxLH({-2.05f, 2.80f, z - .055f}, {2.05f, 3.02f, z + .055f}); boxLH({2.45f, 2.86f, z - .055f}, {cut - .12f, 3.02f, z + .055f}); }
     if (n89) { mat({.36f, .17f, .08f}, M_METAL, .9f, .3f); for (int i = 0; i < 12; i++) { const float z = 28.1f + i * .32f, l = g.r(.25f, .9f); tube({{cut - .02f, 3.22f, z}, {cut + l * .5f, 3.20f + g.r(-.06f, .06f), z}, {cut + l, 3.05f - l * g.r(.1f, .5f), z + g.r(-.1f, .1f)}}, .009f, 5); } push(translate({4.6f, .34f, 29.0f}) * rotY(.22f) * rotZ(-.24f) * rotX(.10f)); board(.95f); box({0, 0, 0}, {1.9f, .40f, 1.5f}, .03f); pop(); rubble({4.4f, 0, 28.3f}, {1.2f, .28f, .7f}, 14, .08f, .26f, {.55f, .5f, .43f}); colC({4.6f, .4f, 29.0f}, {2.0f, .8f, 1.7f}); }
     if (n40) { ivyWall({2.6f, 2.2f, 27.88f}, {5.6f, 2.2f, 27.88f}, 1.3f, {0, 0, -1}, 16, {.45f, .8f, .32f}); ivyWall({-2.03f, 0, 28.5f}, {-2.03f, 0, 31.3f}, 3.0f, {1, 0, 0}, 7, {.45f, .8f, .32f}); for (float x : {-1.2f, .7f, 3.3f, 4.8f}) vine({x, 3.0f, 28.0f}, g.r(.5f, 1.1f), 40 + (int)(x * 9)); }
-    // Portão de barras, fechado: é o fim do mapa para quem está a pé
+    // Barred gate, closed: it is the end of the map on foot
     { const float z = 30.9f; if (ruin) { grille2({-2.03f, 0, z}, {-.05f, 0, z}, 2.1f, .14f, .22f); push(translate({1.02f, 0, z}) * rotX(n89 ? .12f : .05f) * translate({-1.02f, 0, -z})); grille2({.05f, 0, z}, {2.0f, 0, z + .10f}, 2.1f, .14f, .30f); pop(); } else { grille2({-2.03f, 0, z}, {-.02f, 0, z}, 2.1f, .14f, 0); grille2({.02f, 0, z}, {2.03f, 0, z}, 2.1f, .14f, 0); } mat({.5f, .5f, .48f}, M_METAL, .4f, .9f); if (!n40) box({0, 1.05f, z - .03f}, {.14f, .18f, .05f}, .01f); col({-2.05f, -1, z - .06f}, {2.05f, 12, z + .4f}); }
 
-    // Guarita: caixa de concreto, janela em faixa, laje grossa em balanço sobre o balcão, caixa-d'água em cima
+    // Gatehouse: concrete box, strip window, thick slab cantilevered over the counter, water tank on top
     const float X0 = 3.45f, X1 = 5.75f, Z0 = 23.4f, Z1 = 26.6f, S0 = .98f, S1 = 2.06f, T = 2.36f, w = .18f; board(.90f); boxLH({X0 - .10f, -.08f, Z0 - .10f}, {X1 + .10f, .10f, Z1 + .10f}, .01f);
     board(); boxLH({X0, 0, Z0}, {X0 + w, S0, Z1}); boxLH({X0 + w, 0, Z0}, {4.72f, S0, Z0 + w}); boxLH({X0 + w, 0, Z1 - w}, {4.62f, S0, Z1}); boxLH({4.62f, 0, Z1 - w}, {X1, T, Z1}); boxLH({X1 - w, 0, Z0}, {X1, T, Z1 - w}); boxLH({4.60f, S0, Z0}, {4.72f, T, Z0 + w}); boxLH({X0, S1, Z0}, {X0 + w, T, Z1}); boxLH({X0 + w, S1, Z0}, {X1 - w, T, Z0 + w}); boxLH({X0 + w, S1, Z1 - w}, {4.62f, T, Z1}); for (float z : {Z0, Z1 - w}) boxLH({X0, S0, z}, {X0 + w, S1, z + w});
     push(translate({4.1f, 2.60f, 25.0f}) * rotZ(n89 ? .035f : 0)); board(1.03f); box({0, 0, 0}, {4.4f, .48f, 4.5f}, .015f); board(.92f); for (int i = 0; i < 8; i++) boxLH({-2.05f, -.38f, -2.0f + i * .57f - .05f}, {-.66f, -.24f, -2.0f + i * .57f + .05f}); board(.97f); if (!n89) boxLH({.45f, .24f, -.8f}, {1.65f, 1.35f, .8f}, .012f); else { boxLH({.45f, .24f, -.8f}, {1.65f, .82f, .8f}, .012f); mat({.36f, .17f, .08f}, M_METAL, .9f, .3f); for (int i = 0; i < 9; i++) { const float x = .55f + (i % 3) * .5f, z = -.7f + (i / 3) * .7f; tube({{x, .80f, z}, {x + g.r(-.05f, .05f), 1.1f, z}, {x + g.r(-.25f, .25f), 1.35f, z + g.r(-.2f, .2f)}}, .009f, 5); } } board(.9f); boxLH({2.2f, -.16f, .30f}, {2.62f, -.08f, .62f}); for (float z : {.30f, .57f}) boxLH({2.2f, -.08f, z}, {2.62f, .02f, z + .05f}); pop();
     if (n40) { ivyWall({X0 - .02f, 0, Z1}, {X0 - .02f, 0, Z0}, 2.3f, {-1, 0, 0}, 9, {.45f, .8f, .32f}); ivyWall({1.88f, 1.9f, 22.8f}, {1.88f, 1.9f, 27.2f}, .95f, {-1, 0, 0}, 14, {.5f, .85f, .35f}); for (int k = 0; k < 26; k++) grass({g.r(2.2f, 5.9f), 2.84f, g.r(22.9f, 27.1f)}, g.r(.25f, .6f), {.5f, .8f, .34f}, k % 3 ? T_GRASS : T_FERN); for (float z : {23.3f, 24.4f, 26.7f}) vine({1.95f, 2.4f, z}, g.r(.4f, .9f), 70 + (int)(z * 3)); }
-    // Vidros e montantes; o terceiro vão da frente é o do balcão, sem vidro
+    // Panes and mullions; the third bay at the front is the counter's, with no glass
     { const float gx = X0 + w * .5f, a = Z0 + w, L = (Z1 - Z0 - 2 * w) / 4; mat(IRONG, M_PAINTMETAL, .45f); for (int i = 0; i <= 4; i++) box({gx, (S0 + S1) / 2, a + L * i}, {.05f, S1 - S0, .04f}, 0); for (float y : {S0 + .02f, S1 - .02f}) box({gx, y, (Z0 + Z1) / 2}, {.05f, .04f, L * 4}, 0); for (float z : {Z0 + w * .5f, Z1 - w * .5f}) for (float y : {S0 + .02f, S1 - .02f}) box({4.12f, y, z}, {.98f, .04f, .05f}, 0);
       auto pane = [&](vec3 p, vec3 q, int id) { if (n40 || (n89 && hash21(id, 17) < .5f)) return; mat({.72f, .85f, .82f}, M_GLASS, .10f); if (n89) { quad({p.x, S0, p.z}, {q.x, S0, q.z}, {q.x, S0 + .22f, q.z}, {p.x, S0 + .62f, p.z}); return; } quad({p.x, S0, p.z}, {q.x, S0, q.z}, {q.x, S1, q.z}, {p.x, S1, p.z}); }; for (int i = 0; i < 4; i++) if (i != 2) pane({gx, 0, a + L * i}, {gx, 0, a + L * (i + 1)}, i); pane({X0 + w, 0, Z0 + w * .5f}, {4.60f, 0, Z0 + w * .5f}, 7); pane({X0 + w, 0, Z1 - w * .5f}, {4.62f, 0, Z1 - w * .5f}, 9);
       board(1.05f); const float zc = a + L * 2.5f; boxLH({3.10f, S0 + .02f, zc - L / 2 - .06f}, {3.80f, S0 + .09f, zc + L / 2 + .06f}, .008f); solid({3.28f, 0, zc}, 0, {.36f, 1.07f, L + .1f}); if (!ruin) openBook({3.40f, S0 + .095f, zc}, -PI / 2, .17f); if (n57 || n77) look(K_GUARITA, {3.36f, 1.12f, zc}, {.5f, .4f, .8f}, "Ler livro de visitas"); }
-    // Porta de aço, placa, e o posto do vigia lá dentro
+    // Steel door, sign, and the guard's post inside
     push(translate({5.56f, .10f, Z0 + .07f}) * rotY(ruin ? .55f : 0)); mat(vec3{.30f, .35f, .36f}, M_PAINTMETAL, .5f); box({-.41f, .98f, 0}, {.82f, 1.95f, .05f}, .006f); mat(IRONG, M_PAINTMETAL, .5f); for (int i = 0; i < 5; i++) box({-.41f, .28f + i * .07f, -.03f}, {.46f, .03f, .012f}, 0); chrome(); cyl({-.72f, 1.0f, -.03f}, {-.72f, 1.0f, -.08f}, .016f, .016f, 8); box({-.67f, 1.0f, -.085f}, {.14f, .022f, .016f}, .004f); pop();
     { push(translate({5.17f, 1.55f, Z1 + .012f})); mat({.2f, .2f, .19f}, M_PAINTMETAL, .5f); box({0, 0, 0}, {.98f, .26f, .02f}, 0); art({0, 0, .0115f}, .96f, .24f, T_ACESSO, 0, {0, 0}, {1, .25f}, ruin ? 1.f : .4f); pop(); }
     mat({.42f, .40f, .36f}, M_WOOD, .5f); boxLH({X0 + w, .74f, Z0 + w}, {4.22f, .78f, Z1 - w}); if (keep(3)) stool({4.62f, 0, 24.9f}, {.24f, .26f, .26f}); if (!ruin) { phone({3.95f, .78f, 24.2f}, PI / 2, {.12f, .12f, .12f}); mug({3.9f, .78f, 24.75f}, cream, 1); clipboard({3.95f, .78f, 26.1f}, .3f); mat({.95f, .97f, .92f}, M_PAINT, .3f, 0, n77 ? 1.2f : 2.4f, 0); box({4.65f, 2.33f, 25.0f}, {.10f, .03f, 1.3f}, 0); } mat({.30f, .20f, .12f}, M_WOOD, .6f); box({5.55f, 1.55f, 25.0f}, {.03f, .60f, .90f}, .006f); mat(brass, M_BRASS, .35f, 1); for (int i = 0; i < 15; i++) if (!ruin || i % 4 == 0) box({5.525f, 1.74f - (i / 5) * .17f, 24.68f + (i % 5) * .16f}, {.012f, .075f, .022f}, 0);
     colC({(X0 + X1) / 2, 1.3f, (Z0 + Z1) / 2}, {X1 - X0, 2.7f, Z1 - Z0}); g = keep0;
 }
 
-// Garagem da diretoria, do lado de fora da cerca: vê-se pela grade, não se entra. A passagem a pé dá na praça.
+// The directors' garage, outside the fence: seen through the bars, never entered. The footpath leads to the plaza.
 void Build::garage() {
     const Rng keep0 = g; g = Rng(9800 + e); const float X0 = 15.2f, X1 = 30.2f, Z0 = 18.7f, Z1 = 30.6f, Y = 3.05f, dz = 24.2f, XB = 15.7f, BW = 2.84f; const vec3 pave = n89 ? vec3{.40f, .35f, .29f} : n40 ? vec3{.30f, .33f, .26f} : vec3{.36f, .36f, .35f};
-    // Piso, pista até a estrada (que passa ao sul) e cinco vagas de frente para ela, com um batente no fundo de cada uma
+    // Floor, lane to the road (which runs to the south) and five spaces facing it, each with a wheel stop at the back
     mat(pave, M_CONCRETE, .9f); boxLH({X0, -.2f, Z0}, {X1, .015f, Z1}); boxLH({19.9f, -.25f, Z1}, {25.9f, .005f, 34.2f}); boxLH({18.9f, -.25f, 34.2f}, {26.9f, .005f, 35.6f}); boxLH({13.3f, -.2f, dz - .75f}, {X0, .02f, dz + .75f}); mat({.80f, .78f, .70f}, M_PAINT, .8f, 0, 0, 1); for (int i = 0; i <= 5; i++) boxLH({XB + BW * i - .05f, .015f, 19.2f}, {XB + BW * i + .05f, .018f, 24.1f}); board(1.05f); for (int i = 0; i < 5; i++) boxLH({XB + BW * (i + .5f) - .85f, .01f, 19.0f}, {XB + BW * (i + .5f) + .85f, .13f, 19.16f}, .01f);
-    // Pilares, muretas, fundo cego e laje nervurada com beiral
+    // Pillars, low walls, blind back and ribbed slab with eaves
     board(); for (float z : {18.95f, 23.05f, 25.35f, Z1 - .25f}) boxLH({X0, 0, z - .22f}, {X0 + .32f, Y, z + .22f}, .01f); for (float z : {dz, Z1 - .25f}) boxLH({X1 - .32f, 0, z - .22f}, {X1, Y, z + .22f}, .01f); for (float x : {19.6f, 26.2f}) boxLH({x - .16f, 0, Z1 - .47f}, {x + .16f, Y, Z1 - .03f}, .01f); for (int i = 2; i <= 4; i += 2) boxLH({XB + BW * i - .17f, 0, 24.45f}, {XB + BW * i + .17f, Y, 24.79f}, .01f);
     board(.95f); boxLH({X0 + .06f, 0, 19.17f}, {X0 + .22f, .78f, 22.83f}); boxLH({X0 + .06f, 0, 25.57f}, {X0 + .22f, .78f, Z1 - .47f}); boxLH({X0, 0, Z0 - .16f}, {X1, Y, Z0}); boxLH({X1 - .18f, 0, Z0}, {X1, 1.9f, Z1}); const int nk = 7; const float sk = (Z1 - Z0 + 1) / nk;
     for (int k = 0; k < nk; k++) { const float a = Z0 - .5f + k * sk, b2 = a + sk - .02f, cx = (X0 + X1) / 2; if (n40 && k == nk - 1) continue; const bool fell = n89 && k == nk - 1; push(fell ? translate({cx, 1.05f, a + .9f}) * rotX(.62f) * translate({-cx, -Y - .22f, -a - .9f}) : mat4()); board(1.02f); boxLH({X0 - .75f, Y, a}, {X1 + .3f, Y + .44f, k == nk - 1 ? b2 : b2 + .02f}); if (!fell) { board(.88f); for (int i = 0; i < 2; i++) boxLH({X0 + .32f, Y - .24f, a + .38f + i * .92f}, {X1 - .2f, Y, a + .50f + i * .92f}); } pop(); }
     if (n89) { for (float x : {17.5f, 22.0f, 27.0f}) rebar({x, Y + .28f, Z1 - .8f}, 5, .5f); rubble({22.7f, 0, Z1 + .4f}, {4.2f, .5f, .8f}, 30, .12f, .4f, {.55f, .5f, .43f}); } if (n40) { ivyWall({X0 - .77f, Y - .9f, Z1 - .6f}, {X0 - .77f, Y - .9f, Z0 - .4f}, 1.35f, {-1, 0, 0}, 13, {.45f, .8f, .32f}); ivyWall({X0 + .04f, 0, 30.0f}, {X0 + .04f, 0, 25.6f}, .8f, {-1, 0, 0}, 12, {.45f, .8f, .32f}); for (int k = 0; k < 44; k++) grass({g.r(15.6f, 29.6f), .02f, g.r(19.2f, 30.2f)}, g.r(.25f, .7f), {.45f, .8f, .34f}, k % 2 ? T_FERN : T_GRASS); for (float z : {20.6f, 22.3f, 26.4f, 28.9f}) vine({X0 - .72f, Y, z}, g.r(.5f, 1.0f), 110 + (int)(z * 3)); }
     if (!ruin) { mat({.95f, .97f, .92f}, M_PAINT, .3f, 0, n77 ? 1.4f : 2.6f, 0); for (float z : {21.7f, 27.4f}) for (float x : {17.6f, 23.4f}) boxLH({x, Y - .30f, z - .05f}, {x + 2.6f, Y - .26f, z + .05f}); }
-    // Portão dos carros, virado para a estrada
+    // Car gate, facing the road
     { const float zg = Z1 - .25f, h = 2.55f, l = ruin ? .3f : 0; grille2({X0 + .32f, 0, zg}, {19.44f, 0, zg}, h, .20f, l); grille2({26.36f, 0, zg}, {X1 - .32f, 0, zg}, h, .20f, l); if (!n89) { grille2({19.76f, 0, zg}, {22.88f, 0, zg}, h, .20f, l); grille2({22.92f, 0, zg}, {26.04f, 0, zg}, h, .20f, l); } }
-    // Os carros: o do diretor fica na vaga ao lado da passagem, de ré, com a frente para a saída
+    // The cars: the director's is in the space next to the path, reversed in, with its front to the exit
     { const vec3 a{XB + BW * .5f, .02f, 21.65f}, b{XB + BW * 2.5f, .02f, 21.75f}, c{XB + BW * 3.5f, .02f, 21.6f}; const vec3 cd{.12f, .16f, .28f}; car(a, 0, cd, ruin); if (!fim) car(b, PI, n57 ? vec3{.72f, .30f, .20f} : vec3{.60f, .58f, .46f}, ruin); if (n57) car(c, PI, {.46f, .62f, .40f}, false); if (n77) { push(translate(a + vec3{-.86f, .52f, .15f}) * rotY(.95f + PI / 2)); mat(cd, M_PAINTMETAL, .22f, .1f); rbox({.44f, 0, 0}, {.92f, .46f, .07f}, .03f, 3); chrome(); box({.74f, .10f, -.045f}, {.14f, .02f, .02f}, .004f); pop(); light(a + vec3{.2f, .72f, 3.0f}, 9, {5, 4.4f, 3.2f}, 0, {6, 0, 18}, {31, 6, 34}); emit(EM_SMOKE, a + vec3{0, .3f, -2.4f}, {.1f, .05f, .1f}, 4, {.30f, .32f, .34f}); } if (n40) { bush(a + vec3{0, .75f, 0}, .8f, T_FERN, {.5f, .9f, .42f}, 40); } }
-    // Passagem de pedestres na cerca: lâminas, laje até a garagem e grade trancada
+    // Pedestrian passage in the fence: blades, slab up to the garage and locked bars
     board(); for (int k = -1; k <= 1; k += 2) boxLH({13.45f, 0, dz + k * .82f - .12f}, {14.55f, 2.42f, dz + k * .82f + .12f}, .012f); board(1.02f); boxLH({13.25f, 2.42f, dz - 1.15f}, {X0 - .70f, 2.72f, dz + 1.15f}, .012f); push(translate({14.0f, 0, 0}) * rotZ(n89 ? -.05f : 0) * translate({-14.0f, 0, 0})); grille2({14.0f, .04f, dz - .69f}, {14.0f, .04f, dz + .69f}, 2.16f, .125f, ruin ? .18f : 0); mat({.5f, .5f, .48f}, M_METAL, .4f, .9f); box({13.96f, 1.08f, dz + .52f}, {.06f, .20f, .13f}, .01f); pop();
     { push(translate({13.24f, 2.57f, dz}) * rotY(-PI / 2)); mat({.2f, .2f, .19f}, M_PAINTMETAL, .5f); box({0, 0, 0}, {1.06f, .27f, .02f}, 0); art({0, 0, .0115f}, 1.04f, .26f, T_ACESSO, 0, {0, .5f}, {1, .75f}, ruin ? 1.f : .4f); pop(); } if (n40) ivyWall({13.23f, 2.25f, dz + 1.1f}, {13.23f, 2.25f, dz - 1.1f}, .5f, {-1, 0, 0}, 14, {.45f, .8f, .32f});
     for (int k = -1; k <= 1; k += 2) col({13.45f, -1, dz + k * .82f - .12f}, {14.55f, 12, dz + k * .82f + .12f}); col({13.94f, -1, dz - .75f}, {14.2f, 12, dz + .75f}); look(n57 ? K_GARAGEM57 : n77 ? K_GARAGEM77 : n89 ? K_GARAGEM89 : n40 ? K_GARAGEM40 : K_GARAGEMF, {13.9f, 1.15f, dz}, {.4f, 2.1f, 1.4f}, "Olhar pela grade"); g = keep0;
 }
 
-// O carro da praça virou peça de exposição: base baixa, corda e plaquinha. A colisão segue a corda, ou a lataria quando ela já não está lá.
+// The car in the plaza became an exhibit: low base, rope and small plaque. The collision follows the rope, or the bodywork once the rope is gone.
 void Build::carShow() {
     const vec3 c{8.6f, 0, 22.6f}; const float yaw = -2.45f, L = 5.3f, W = 2.7f; const vec3 u{std::sin(yaw), 0, std::cos(yaw)}, v{std::cos(yaw), 0, -std::sin(yaw)};
     push(translate(c) * rotY(yaw)); board(1.02f); rbox({0, .05f, 0}, {W, .14f, L}, .04f, 3); pop(); car(c + vec3{0, .12f, 0}, yaw, vec3{.20f, .56f, .58f} * (n77 ? .8f : 1.f), ruin);
-    if (!ruin) { std::vector<vec3> q; const float a = L / 2 + .17f, b = W / 2 + .17f; for (vec2 k : {vec2{-1, -1}, vec2{0, -1}, vec2{1, -1}, vec2{1, 1}, vec2{0, 1}, vec2{-1, 1}}) q.push_back(c + u * (k.x * a) + v * (k.y * b)); ropeLine(q, true); solidRing(c, yaw, L + .50f, W + .50f, 2.4f);  /* alto: ninguém pula para cima dele */ } else solidRing(c, yaw, 4.7f, 1.9f, 2.4f);
+    if (!ruin) { std::vector<vec3> q; const float a = L / 2 + .17f, b = W / 2 + .17f; for (vec2 k : {vec2{-1, -1}, vec2{0, -1}, vec2{1, -1}, vec2{1, 1}, vec2{0, 1}, vec2{-1, 1}}) q.push_back(c + u * (k.x * a) + v * (k.y * b)); ropeLine(q, true); solidRing(c, yaw, L + .50f, W + .50f, 2.4f);  /* tall: nobody jumps on top of it */ } else solidRing(c, yaw, 4.7f, 1.9f, 2.4f);
     const vec3 p = c + v * (W / 2 + .62f) + u * .9f; push(translate(p) * rotY(yaw + PI / 2)); board(); box({0, .40f, 0}, {.24f, .80f, .20f}, .01f); push(translate({0, .83f, .02f}) * rotX(-.65f)); mat(brass, M_BRASS, .3f, 1); box({0, 0, 0}, {.46f, .02f, .30f}, .004f); mat({.10f, .09f, .07f}, M_PAINT, .7f); for (int i = 0; i < 4; i++) box({i ? -.04f : 0, .012f, -.09f + i * .055f}, {i ? .30f : .36f, .002f, i ? .012f : .024f}, 0); pop(); pop(); colC(p + vec3{0, .45f, 0}, {.40f, .9f, .40f});
     look(n57 || fim ? K_CARRO57 : n77 ? K_CARRO77 : n89 ? K_CARRO89 : s.prog == 0x66 ? K_CARRO40 : K_CARRO40B, c + vec3{0, .8f, 0}, {4.2f, 1.6f, 4.2f}); if (n40 && s.prog == 0x66) { bush(c + vec3{0, .87f, -.1f}, .9f, T_FERN, {.55f, .95f, .45f}, 60); bush(c + vec3{.2f, .92f, .2f}, .7f, T_IPE, {1, .55f, .75f}, 26); }
 }

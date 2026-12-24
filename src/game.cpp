@@ -17,7 +17,7 @@ void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SD
 #define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx) X(lang)
 #define ST_I(X) X(era) X(device) X(cart77) X(cart40) X(labOpen) X(dirOpen) X(ofiOpen) X(coreOpen) X(muda) X(bed) X(bedEra) X(safeOpen) X(disco) X(seed) X(hacked) X(shield) X(crystal) X(panel) X(cell) X(ring0) X(ring1) X(ring2) X(stops) X(pincel) X(risco) X(done) X(wire) X(relay) X(fuse) X(fuseIn) X(valves) X(pedido) X(visto) X(junta) X(card) X(prog) X(tapes) X(films) X(notes) X(jumps) X(talks) X(hints)
 #define ST_F(X) X(x) X(y) X(z) X(yaw) X(pitch) X(time)
-static int slot(int i) { return i < B_USE ? i : i + 1; }  // número da ação no arquivo: o 5 era o pulo, que saiu, e as outras continuam com o número que tinham
+static int slot(int i) { return i < B_USE ? i : i + 1; }  // number of the action in the file: 5 was the jump, which is gone, and the others keep the number they had
 void Config::load(const std::string& f) { std::ifstream in(f); std::string k; while (in >> k) { int v; if (!(in >> v)) break;
 #define X(n) if (k == #n) n = v;
     CFG(X)
@@ -35,8 +35,8 @@ std::string bindLabel(int c) {
     const char* n = SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)c, SDL_KMOD_NONE, false)); if (!n || !*n) n = SDL_GetScancodeName((SDL_Scancode)c); std::string r = n && *n ? n : "?"; if (r.size() == 1 && r[0] >= 'a' && r[0] <= 'z') r[0] -= 32; return r;
 }
 
-// ---------------------------------------------------------------- Quadro de força
-// Bits de conexão: N=1 L=2 S=4 O=8. Solução desenhada à mão; as peças nascem giradas.
+// ---------------------------------------------------------------- Power board
+// Connection bits: N=1 E=2 S=4 W=8. The solution is drawn by hand; the pieces start out rotated.
 static const int SOL[20] = {3, 6, 12, 6, 10, /**/ 12, 5, 7, 9, 3, /**/ 3, 9, 5, 7, 5, /**/ 7, 3, 3, 10, 10};
 static const int SCR[20] = {1, 1, 3, 2, 1, 2, 1, 1, 2, 0, 3, 1, 1, 2, 0, 1, 3, 2, 1, 1};
 int Panel::solution(int i) { return SOL[i]; }
@@ -48,8 +48,8 @@ std::vector<bool> Panel::flow(bool& a, bool& b) const {
     return on;
 }
 
-// ---------------------------------------------------------------- Início, épocas e luz
-// Troca de canal: a imagem perde o sincronismo, vem o chiado e, em TV_CUT, entra o canal novo, rolando e em preto e branco.
+// ---------------------------------------------------------------- Startup, eras and light
+// Channel change: the picture loses sync, the static comes in and, at TV_CUT, the new channel enters, rolling and in black and white.
 static const float TV_CUT = .16f, TV_END = 1.05f;
 static void channel(FrameFx& fx, float t) {
     if (t < 0 || t > TV_END) return; float a = t / TV_CUT, b = t - TV_CUT; if (b < 0) { fx.sync = a * a; fx.stat = smooth(.3f, 1, a); fx.tape = a; return; }
@@ -59,7 +59,7 @@ bool Game::init(int w, int h) {
     W = w; H = h; cfg.load(pref + "config.txt"); lang = cfg.lang; applyGfx(); float k = cfg.scale / 100.f; if (!R.init((int)(w * k), (int)(h * k), w, h)) return false;
     A.master = cfg.vMaster / 100.f; A.music = cfg.vMusic / 100.f; A.sfx = cfg.vSfx / 100.f; if (!headless) A.init(); worker = std::thread([this] { workerMain(); }); loadPad(); return true;
 }
-void Game::shutdown() { stopWorker = true; cancelGI = true; cv.notify_all(); if (worker.joinable()) worker.join(); A.quit(); (mode == G_SETTINGS || mode == G_BINDS ? cfg0 : cfg).save(pref + "config.txt"); }  // fechou a janela sem responder: vale o que estava salvo
+void Game::shutdown() { stopWorker = true; cancelGI = true; cv.notify_all(); if (worker.joinable()) worker.join(); A.quit(); (mode == G_SETTINGS || mode == G_BINDS ? cfg0 : cfg).save(pref + "config.txt"); }  // closed the window without answering: what was saved stands
 void Game::applyGfx() { cfg.shadow = std::clamp(cfg.shadow, 0, 2); cfg.light = std::clamp(cfg.light, 0, 2); if (R.setQuality(cfg.shadow, cfg.refl, cfg.light)) for (auto& e : er) if (e.g.sunTex) { R.dropShadows(e.g); R.prepareEra(e.g); } }
 void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f; int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
 void Game::workerMain() {
@@ -72,7 +72,7 @@ std::string Game::signature(int e) const {
     if (e == E57) o << s.labOpen << s.dirOpen << s.safeOpen << s.panel; else if (e == E77) o << pl << (s.cart40 > 0) << s.coreOpen << s.ofiOpen << s.done << (s.cell >= CELL_CAP57) << s.fuseIn << (s.pedido > 0) << (pedOk(s.pedido) && !pedPego(s.pedido)) << (s.junta == State::JUNTA_OK); else if (e == E89) o << pl << (s.cart77 > 0) << s.shield << s.wet(); else if (e == E40) o << pl << s.shield << s.wet() << (s.prog == 0x66); else o << pl;
     return o.str();
 }
-// Uma época inteira leva dezenas de milissegundos para montar: isso acontece em outra thread, o envio à placa é fatiado, e a troca é instantânea.
+// A whole era takes tens of milliseconds to build: that happens in another thread, the upload to the GPU is sliced, and the swap is instant.
 std::shared_ptr<Game::Build> Game::make(int e, State st, std::string sig) {
     auto b = std::make_shared<Build>(); b->era = e; b->sig = std::move(sig); buildEra((Era)e, st, b->w); b->w.col.push_back({POS_VALDIR - vec3{.33f, 0, .33f}, POS_VALDIR + vec3{.33f, 1.6f, .33f}}); b->w.mesh.split(5); return b;
 }
@@ -88,7 +88,7 @@ void Game::pumpBuild(bool wait) {
 void Game::ensure(int e) { if (!stale(e)) return; if (building.valid()) building.get(); stage.free(); sent = 0; ready = make(e, s, signature(e)); stage.send(ready->w.mesh, sent, ~size_t(0)); install(); }
 void Game::changed() { facesDirty = true; if (syncBuild) for (int e = 0; e < ERA_N; e++) while (stale(e)) pumpBuild(true); findTarget(); save(); }
 
-// ---------------------------------------------------------------- Partida
+// ---------------------------------------------------------------- Playthrough
 void Game::save() { if (mode == G_LOADING) return; std::ofstream o(pref + "save.txt"); 
 #define X(n) o << #n << ' ' << s.n << '\n';
     ST_I(X) ST_F(X)
@@ -96,32 +96,32 @@ void Game::save() { if (mode == G_LOADING) return; std::ofstream o(pref + "save.
 }
 bool Game::hasSave() const { return std::ifstream(pref + "save.txt").good(); }
 bool Game::readSave(State& n) const { std::ifstream in(pref + "save.txt"); if (!in) return false; std::string k; double v; bool now = false, old = true; while (in >> k >> v) { now |= k == "valves"; old &= k != "stops";
-    if (k == "sapling") { if (v == 1) n.muda = MU_IPE; else if (v == 2) n.bed = MU_IPE, n.bedEra = E57; }  // saves de quando só existia o ipê
+    if (k == "sapling") { if (v == 1) n.muda = MU_IPE; else if (v == 2) n.bed = MU_IPE, n.bedEra = E57; }  // saves from when only the ipê existed
 #define X(m) if (k == #m) n.m = (int)v;
     ST_I(X)
 #undef X
 #define X(m) if (k == #m) n.m = (float)v;
     ST_F(X)
 #undef X
-    } if (!now) n.notes &= 0x5FF;  // save de antes dos puzzles novos: os outros bits queriam dizer outra coisa
-    if (old) { const State z; for (int k = 0; k < 3; k++) n.ring(k) = n.done ? RING_SOL[k] : z.ring(k); n.stops = n.done ? 3 : 0; }  // save de quando a parada era outra: ela recomeça, e o resto fica
-    if (n.prog >> 4 == 9) n.prog = 3 << 4 | (n.prog & 15);  // Vigiar já foi a tarefa 9
+    } if (!now) n.notes &= 0x5FF;  // save from before the new puzzles: the other bits meant something else
+    if (old) { const State z; for (int k = 0; k < 3; k++) n.ring(k) = n.done ? RING_SOL[k] : z.ring(k); n.stops = n.done ? 3 : 0; }  // save from when the shutdown was a different one: it starts over, and the rest stays
+    if (n.prog >> 4 == 9) n.prog = 3 << 4 | (n.prog & 15);  // Watching used to be task 9
     n.era = std::clamp(n.era, 0, (int)ERA_N - 1); return true; }
 bool Game::load() { State n; if (!readSave(n)) return false; s = n; safeDials(); ringsNow(); lines.clear(); credT = 0; film = filmNext = -1; cartT = punchT = -1; had = -1; if (s.cell == CELL_HAND) s.cell = s.era == E77 ? CELL_CAP77 : CELL_BAY; for (int i = 0; i < AN_N; i++) an[i] = 0; an[AN_LAB] = s.labOpen; an[AN_DIR] = s.dirOpen; an[AN_BLAST] = an[AN_LEVER] = s.coreOpen; an[AN_OFI] = s.ofiOpen; an[AN_SAFE] = s.safeOpen; an[AN_SHIELD] = s.shield; for (int e = 0; e < ERA_N; e++) ensure(e);
-    // Um objeto pode ter mudado de lugar desde que o jogo foi salvo: quem ficou dentro dele sai para o ponto livre mais perto, na mesma sala
+    // An object may have moved since the game was saved: a player left inside it goes out to the nearest free spot, in the same room
     const vec3 p = pos(); for (float r = .2f; blocked(s.era, pos()) && r < 4; r += .1f) for (int k = 0; k < 16; k++) { const vec3 q = p + vec3{std::cos(k * PI / 8) * r, 0, std::sin(k * PI / 8) * r}; if (room(q) == room(p) && !blocked(s.era, q)) { s.x = q.x; s.z = q.z; break; } }
     return true; }
 void Game::newGame() { s = State(); cartT = punchT = -1; had = -1; padTip = 0; vel = {}; for (float& a : an) a = 0; raised = false; raise = 0; sel = E57; panel = Panel(); film = filmNext = -1; credT = 0; arq = 0; lines.clear(); for (auto& e : toy) for (auto& t : e) t = ToyRt(); for (int& g : gagN) g = 0; for (int& g : toySaid) g = 0; endT = -1; transOld = -1; safeDials(); ringsNow(); form[0] = form[1] = form[2] = dial = punch = 0; words.clear(); lamp = false; page = 0; pad.assign(4, {}); savePad(); for (int e = 0; e < ERA_N; e++) ensure(e); R.resetTAA = true; setMode(G_PLAY); save(); say("", "2089. Serra da Aurora.", 3.5f); say("", "Os antigos diziam que havia uma estação aqui, e que ela parou o relógio do mundo.", 5); }
-// Troca de idioma: menus, dicas e legendas. O que está escrito no mundo não muda (WORLD_LANG), e quem não lê inglês usa o Ler.
+// Language change: menus, hints and captions. What is written in the world does not change (WORLD_LANG), and those who can't read English use Read.
 void Game::setLang(int l) { cfg.lang = l; lang = l; facesDirty = true; toastT = denyT = 0; }
 void Game::notify(const std::string& t) { toast = t; toastT = 3.6f; }
 void Game::say(const std::string& who, const std::string& text, float d) { const std::string t = tr(text); lines.push_back({who, text, d > 0 ? d : 2.0f + utf8len(t) * .052f}); if (lines.size() == 1) { lineT = lineV = 0; if (who == "V.A.L.D.I.R.") lineV = A.voice(std::min(22, utf8len(t) / 4 + 2), s.era == E57 || s.era == EFIM ? 1.f : s.era == E77 ? 1.08f : s.era == E89 ? .62f : .84f); else if (!who.empty()) { static const std::pair<const char*, float> TOM[] = {{"ÍRIS", 1.34f}, {"NEIDE", 1.50f}, {"TIÃO", .78f}, {"JURANDIR", .70f}, {"FERRAZ", .88f}, {"OPERADOR", 1.05f}, {"LOCUTOR", .94f}}; float p = 1.4f; int n = 3; for (auto& q : TOM) if (who == q.first) p = q.second, n = std::min(20, utf8len(t) / 4 + 2); const float q = A.voice(n, p); if (n > 3) lineV = q; } } }
-void Game::quiet() { lines.clear(); lineT = lineV = 0; A.hush(); }  // corta a legenda e a voz juntas
+void Game::quiet() { lines.clear(); lineT = lineV = 0; A.hush(); }  // cuts the caption and the voice together
 
 int Game::room(vec3 p) const { if (p.z > -4 && p.z < 6 && std::fabs(p.x) < 18) return 1; if (p.x < -6 && p.z < -4 && p.z > -16) return 2; if (std::fabs(p.x) < 6 && p.z < -4) return 3; if (p.x > 6 && p.z < -4 && p.z > -14) return 4; if (p.x < -6 && p.z > 6 && p.z < 16) return 5; if (p.x > 6 && p.z > 6 && p.z < 18) return 6; return 0; }
 bool Game::blocked(int e, vec3 p, float h) const { const float r = .27f; for (auto& c : er[e].w.rounds) if (length(vec2{p.x, p.z} - c.c) < c.r + r - .001f && p.y + h > c.y0 && p.y + .02f < c.y1) return true; for (auto& b : er[e].w.col) if (p.x + r > b.lo.x && p.x - r < b.hi.x && p.z + r > b.lo.z && p.z - r < b.hi.z && p.y + h > b.lo.y && p.y + .02f < b.hi.y) return true; return false; }
 
-// Um passo: o som do piso exato sob o pé, mais a areia de 2089 ou o musgo de 2240 por cima.
+// One step: the sound of the exact floor under the foot, plus the sand of 2089 or the moss of 2240 on top.
 void Game::footfall(float vol) {
     static const Sfx fs[F_N] = {S_STEP_LINO, S_STEP_TILE, S_STEP_WOOD, S_STEP_CARPET, S_STEP_METAL, S_STEP_CONCRETE, S_STEP_STONE, S_STEP_DIRT, S_STEP_GRASS};
     int cov = 0; Sfx b = fs[floorAt(s.era, pos(), cov)]; A.step(b, vol * (cov == 2 ? .55f : cov ? .85f : 1), cov == 1 ? S_STEP_RUBBLE : cov ? S_STEP_GRASS : S_N, vol * (cov == 1 ? .6f : .8f));
@@ -130,7 +130,7 @@ void Game::movePlayer() {
     bool ok = mode == G_PLAY && !calibrating() && endT < 0 && !reading; float f = 0, r = 0; if (ok) { vec2 j = joyStick(0); f = (float)held[B_FWD] - held[B_BACK] - j.y; r = (float)held[B_RIGHT] - held[B_LEFT] + j.x; } float l = std::sqrt(f * f + r * r); if (l > 1) { f /= l; r /= l; }
     float sp = ((on(B_RUN) || joyRun) && raise < .5f && s.cell != CELL_HAND ? 5.4f : 3.1f) * (raise > .5f ? .65f : 1) * (s.cell == CELL_HAND ? .82f : 1); vec3 fw{std::sin(s.yaw), 0, -std::cos(s.yaw)}, rt{std::cos(s.yaw), 0, std::sin(s.yaw)}; vec3 w = (fw * f + rt * r) * sp; wish = length(w); float k = ground ? 12.f : 3.f; vel.x = damp(vel.x, w.x, k, dt); vel.z = damp(vel.z, w.z, k, dt); vel.y -= 13.5f * dt;
     vec3 p = pos(); auto tryMove = [&](vec3 d) { vec3 q = p + d; if (!blocked(s.era, q)) { p = q; return true; } if (ground || vel.y < .5f) for (float st : {.16f, .3f, .46f}) { vec3 u = q; u.y += st; if (!blocked(s.era, u) && !blocked(s.era, p + vec3{0, st, 0})) { p = u; return true; } } return false; };
-    // Em volta de um objeto redondo: tira do passo só o que entraria nele, e quem anda desliza pela curva
+    // Around a round object: removes from the step only the part that would enter it, so the player slides along the curve
     bool slid = false; if (dt > 0) for (auto& c : er[s.era].w.rounds) { const vec2 q = vec2{p.x, p.z} - c.c, v{vel.x, vel.z}; const float D = length(q), R = c.r + .27f; if (D < .01f || p.y + 1.72f <= c.y0 || p.y + .02f >= c.y1 || length(q + v * dt) >= R) continue; const vec2 n = q * (1 / D); const float in = dot(v, n) + std::max(D - R, 0.f) / dt; if (in < 0) { vel.x -= n.x * in; vel.z -= n.y * in; slid = true; } }
     if (!slid || !tryMove({vel.x * dt, 0, vel.z * dt})) { if (!tryMove({vel.x * dt, 0, 0})) vel.x = 0; if (!tryMove({0, 0, vel.z * dt})) vel.z = 0; } bool was = ground; float vy = vel.y; float dy = vel.y * dt; ground = false; p.y += dy; if (p.y <= 0) { p.y = 0; ground = true; vel.y = 0; } else if (blocked(s.era, p)) { float hi = p.y - dy, lo = p.y; for (int i = 0; i < 9; i++) { float m = (hi + lo) / 2; vec3 q = p; q.y = m; if (blocked(s.era, q)) lo = m; else hi = m; } p.y = hi; if (dy < 0) ground = true; vel.y = 0; }
     if (!was && ground && vy < -3) { float hit = sat(-vy / 9); A.play(S_LAND, hit * .7f); s.x = p.x; s.z = p.z; footfall(.55f + .5f * hit); landT = hit; } eyeY = damp(eyeY, 1.62f, 14, dt); if (std::fabs(p.y - s.y) > .1f && was && ground) eyeY -= p.y - s.y; 
@@ -139,7 +139,7 @@ void Game::movePlayer() {
 }
 void Game::findTarget() {
     sign = findSign(); target = -1; if (mode != G_PLAY || endT >= 0) return; vec3 o = eye(), d = dir(); float best = 2.7f, wall = 1e9f; for (auto& b : er[s.era].w.col) { float t = rayBox(o, d, b); if (t >= 0) wall = std::min(wall, t); } float solid = 1e9f; for (auto& b : er[s.era].w.walls) { float t = rayBox(o, d, b); if (t >= 0) solid = std::min(solid, t); } auto& a = er[s.era].w.acts; float bv = 1e9f; for (size_t i = 0; i < a.size(); i++) { if (a[i].a == A_NONE) continue; if (a[i].a == A_BED && s.ipe()) continue; if (a[i].a == A_SAPLING && (s.muda == a[i].arg || s.bed == a[i].arg)) continue; float t = rayBox(o, d, a[i].box); if (t < 0 || t > best || t > wall + .55f || t > solid + .02f) continue; if (dot(a[i].side, a[i].side) > 0 && dot(o - (a[i].box.lo + a[i].box.hi) * .5f, a[i].side) < 0) continue; vec3 e = a[i].box.hi - a[i].box.lo; const bool idle = a[i].a == A_GAG || a[i].a == A_TOY; float vol = e.x * e.y * e.z * (a[i].a == A_LOOK || idle ? 4.f : 1.f); float sc = t + .25f * std::cbrt(vol) + (idle ? .10f : 0); if (sc < bv) { bv = sc; target = (int)i; } }
-    // V.A.L.D.I.R. e itens soltos são peças móveis: caixas próprias.
+    // V.A.L.D.I.R. and loose items are moving parts: boxes of their own.
     AABB vb; vb.grow(POS_VALDIR - vec3{.45f, 0, .45f}); vb.grow(POS_VALDIR + vec3{.45f, 1.7f, .45f}); float t = rayBox(o, d, vb); if (t >= 0 && t < 3.2f && t < wall + .4f && t < bv) target = -2; if (s.era == E89 && !s.device) { AABB l; l.grow({2.05f, 0, 23.85f}); l.grow({2.75f, .5f, 24.55f}); t = rayBox(o, d, l); if (t >= 0 && t < 3.2f) target = -3; }
 }
 bool Game::tryJump(int e) {
@@ -147,7 +147,7 @@ bool Game::tryJump(int e) {
     if (!s.device || transOld >= 0 || endT >= 0 || judgeT >= 0) return false; if (s.era == EFIM) return deny("Sem destino. Você já está onde precisava estar."); if (e == s.era) return deny(trf("Você já está em {}.", {std::to_string(ERA_YEAR[e])})); if (!available(e)) return deny(trf("Época sem calibragem: falta o cartucho de {}.", {std::to_string(ERA_YEAR[e])})); if (s.cell == CELL_HAND) return deny("Massa instável nas mãos. A célula não atravessa o salto.");
     ensure(e); vec3 p = pos(); bool ok = !blocked(e, p); if (!ok) for (float r : {.2f, .4f, .6f}) { for (int k = 0; k < 8 && !ok; k++) { vec3 q = p + vec3{std::cos(k * PI / 4) * r, 0, std::sin(k * PI / 4) * r}; if (!blocked(e, q) && !blocked(s.era, q)) { p = q; ok = true; } } if (ok) break; }
     if (!ok) return deny(trf("Destino obstruído em {}. Dê alguns passos.", {std::to_string(ERA_YEAR[e])}));
-    quiet(); transOld = s.era; transT = 0; s.era = e; if (length(p - pos()) > .02f) bodyOk = false; /* saiu do lugar: os pés vão junto */ s.x = p.x; s.y = p.y; s.z = p.z; s.jumps++; A.play(S_CHANNEL, 1.f); A.play(S_WARP, .3f); shake = .25f; toastT = 0; save();
+    quiet(); transOld = s.era; transT = 0; s.era = e; if (length(p - pos()) > .02f) bodyOk = false; /* the player was moved: the feet go along */ s.x = p.x; s.y = p.y; s.z = p.z; s.jumps++; A.play(S_CHANNEL, 1.f); A.play(S_WARP, .3f); shake = .25f; toastT = 0; save();
     if (e == E77 && !(s.hints & 1)) { s.hints |= 1; say("ALTO-FALANTE", "Atenção. Perda de contenção no Cronotron. Isto não é um treinamento. O treinamento foi cancelado por falta de verba."); } if (e == E40 && !(s.hints & 2)) { s.hints |= 2; say("", "2240. Ninguém consertou nada. A mata resolveu do jeito dela.", 4.5f); } if (e == E57 && !(s.hints & 4)) { s.hints |= 4; say("", "1957. Véspera da inauguração. Todo mundo foi para o baile na cidade.", 4.5f); }
     target = -1; return true;
 }
@@ -191,8 +191,8 @@ void Game::use(const Interact& a) {
     }
 }
 void Game::talkValdir() {
-    const std::string V = "V.A.L.D.I.R."; if (s.era == EFIM && credT == -1) return;  /* a conversa final já começou */ A.play(S_UI, .4f); quiet(); s.talks++;
-    if (s.era == E57 && s.card) {  // entrega o cartão perfurado
+    const std::string V = "V.A.L.D.I.R."; if (s.era == EFIM && credT == -1) return;  /* the final conversation has already started */ A.play(S_UI, .4f); quiet(); s.talks++;
+    if (s.era == E57 && s.card) {  // hands over the punched card
         const int c = s.card - 1; s.card = 0; A.play(S_CART); if (cardOk(c)) { s.prog = c; say(V, trf("Cartão novo! \"{} {}\". Vou fazer isso todo dia, até alguém me dar outro.", {taskSay(c), ROOMS[c & 15]})); } else say(V, "Li o cartão duas vezes. Não é ordem nenhuma, mas os furos são bonitos. Fico com o de antes."); changed(); return;
     }
     if (s.era == EFIM) { say(V, "Bem-vindo à Estação Aurora! Hoje é um dia normal. Em 1977 também foi."); say(V, "O relógio da parede e eu finalmente concordamos. Foi ele que cedeu."); say(V, "Eu me lembro das duas versões, sabia? Numa delas, esperei 283 anos por uma visita de lata verde."); say(V, "Nesta, a visita chegou na hora. Guardei a frase mesmo assim. Posso dizer?"); say(V, "Obrigado por voltar."); credT = -1; return; }
@@ -204,7 +204,7 @@ void Game::talkValdir() {
     else if (!(s.films >> FM_VALDIR & 1)) { say(V, "Naquela noite eu gravei tudo com o meu olho bom. Ninguém nunca pediu para ver. Eu mostro assim mesmo."); filmNext = FM_VALDIR; }
     else lore();
 }
-// Canteiro: aceita qualquer muda em qualquer época. Só dá para arrancar ou trocar na época em que ela foi plantada.
+// Garden bed: accepts any seedling in any era. It can only be pulled out or replaced in the era in which it was planted.
 void Game::useBed() {
     const int e = s.era, now = s.plant(e); auto year = [](int k) { return std::to_string(ERA_YEAR[k]); };
     if (now == PL_NONE && !s.muda) { say("", BED_EMPTY[e]); return; }
@@ -221,12 +221,12 @@ std::string Game::targetLabel() const {
 Camera Game::camera() const {
     if (freeCam) return freeC; if (mode == G_FILM) return filmCam(); if (outside()) return exitCam(shotT + credT);
     Camera c; float amp = cfg.bob ? bobA * .022f : 0, ph = stepPh * PI; c.pos = eye() + vec3{std::cos(s.yaw), 0, std::sin(s.yaw)} * (std::sin(ph) * amp * .7f) + vec3{0, -std::fabs(std::cos(ph)) * amp - landT * .10f, 0}; float sh = cfg.shake ? shake : 0; float y = s.yaw + sh * .018f * std::sin(time * 41), p = s.pitch + sh * .018f * std::sin(time * 53 + 1); c.dir = {std::sin(y) * std::cos(p), std::sin(p), -std::cos(y) * std::cos(p)}; c.fov = rad((float)cfg.fov);
-    if (zoom > .001f && station >= 0) for (auto& t : er[s.era].w.stations) if (t.id == station) { float k = zoom * zoom * (3 - 2 * zoom); bool con = t.id == ST_CONSOLE; vec3 tp = t.c + t.n * (t.h * 1.62f), td = -t.n; if (con) { tp = {0, 1.95f, -6.30f}; td = {0, std::sin(-.10f), -std::cos(-.10f)};  /* os anéis, a base e o painel em cima; os controles ficam na faixa de baixo (Game::consoleHud) */ } c.pos = mix(c.pos, tp, k); c.dir = normalize(mix(c.dir, td, k)); c.fov = mixf(c.fov, con ? rad(84) : rad(42), k); if (!con) c.up = normalize(mix(vec3{0, 1, 0}, t.up, k)); }
+    if (zoom > .001f && station >= 0) for (auto& t : er[s.era].w.stations) if (t.id == station) { float k = zoom * zoom * (3 - 2 * zoom); bool con = t.id == ST_CONSOLE; vec3 tp = t.c + t.n * (t.h * 1.62f), td = -t.n; if (con) { tp = {0, 1.95f, -6.30f}; td = {0, std::sin(-.10f), -std::cos(-.10f)};  /* the rings, the base and the board at the top; the controls stay in the bottom strip (Game::consoleHud) */ } c.pos = mix(c.pos, tp, k); c.dir = normalize(mix(c.dir, td, k)); c.fov = mixf(c.fov, con ? rad(84) : rad(42), k); if (!con) c.up = normalize(mix(vec3{0, 1, 0}, t.up, k)); }
     return c;
 }
 void Game::animate() {
     auto mv = [&](int a, float to, float sp, int e) { float o = an[a]; an[a] = to > o ? std::min(to, o + sp * dt) : std::max(to, o - sp * dt); if (an[a] != o) { static const vec4 AT[AN_N] = {{-12, 1.2f, -4, 2}, {8, 1.2f, -4, 2}, {0, 2.5f, -4, 4}, {-12, 1.5f, 6, 3}, {POS_SAFE.x, 1, POS_SAFE.z, 1.5f}, {POS_VAT.x, 1.5f, POS_VAT.z, 2}, {}, {2.55f, 1.35f, -4.3f, .8f}}; er[e].g.moved.push_back(AT[a]); } }; mv(AN_LAB, (float)s.labOpen, 1.0f, E57); mv(AN_DIR, (float)s.dirOpen, 1.1f, E57); { const float o = an[AN_LEVER]; mv(AN_LEVER, (float)s.coreOpen, 1.7f, E77); if (o < .8f && an[AN_LEVER] >= .8f && s.era == E77 && mode == G_PLAY) { A.play(S_LEVER); A.play(S_HEAVY); shake = .4f; notify("Porta blindada aberta em 1977"); } } mv(AN_BLAST, s.coreOpen && an[AN_LEVER] >= .8f ? 1.f : 0.f, .42f, E77); mv(AN_OFI, (float)s.ofiOpen, .8f, E77); mv(AN_SAFE, (float)s.safeOpen, .8f, E57); mv(AN_SHIELD, (float)s.shield, .5f, E77);
-    if (s.era == E57 || s.era == E77 || s.era == EFIM) {  // porta automática da entrada
+    if (s.era == E57 || s.era == E77 || s.era == EFIM) {  // automatic entrance door
         vec3 p = outside() ? camera().pos : pos(); bool near = mode != G_MENU && std::fabs(p.x) < 2.6f && std::fabs(p.z - 6) < 3.1f; if (near != entNear) { entNear = near; A.play(S_DOOR, .32f, 1.45f); if (near && s.era != E77) A.play(S_CHIME, .10f, 1.3f); } an[AN_ENT] = clampf(an[AN_ENT] + (near ? 2.3f : -1.6f) * dt, 0, 1); }
     shake = damp(shake, s.era == E77 && !s.done ? .05f * (1 - calm) : 0, 2.2f, dt); landT = damp(landT, 0, 9, dt);
 }
@@ -237,55 +237,55 @@ void Game::lights(int e) {
 void Game::dynList(int e, std::vector<DynItem>& o) {
     vec4 ag = er[e].w.look.age; auto add = [&](Part p, const mat4& m, float em = 1, bool sh = true, float wk = 1) { vec4 a = ag; a.x *= wk; o.push_back({&part[p], m, a, em, sh}); }; auto T = [](float x, float y, float z) { return translate({x, y, z}); }; bool ruin = e == E89 || e == E40;
     auto ez = [](float t) { return t * t * (3 - 2 * t); }; const float lab = e == E57 ? ez(an[AN_LAB]) : 1;
-    // Nenhuma porta entra na parede: as de correr andam na frente dela, as de enrolar somem na caixa (Build::slideTrack e rollBox) e a da diretoria gira para dentro da sala
+    // No door goes into the wall: sliding ones run in front of it, rolling ones disappear into their box (Build::slideTrack and rollBox) and the director's office door swings into the room
     auto slide = [&](const mat4& M) { add(P_DOOR, M * scale({1.05f, 1, 1})); add(P_HANGER, M); }; auto roll = [&](const mat4& M, float up) { for (int i = 0; i < 13; i++) { const float y = .1f + i * .2f + up; if (y < 2.82f) add(i ? P_SLAT : P_SLATLOW, M * T(0, y, 0)); } };
     if (e != E89) { slide(T(-12 + lab * 2.04f, 0, -4.30f)); if (e == E77) roll(T(-12, 0, 6.24f), ez(an[AN_OFI]) * 2.5f); else slide(T(-14.04f, 0, 6.30f) * rotY(PI)); }
     if (e == E77) roll(T(8, 0, -4.24f) * scale({.8f, 1, 1}), 0); else { const float t = e == EFIM ? 1 : e == E57 ? ez(an[AN_DIR]) : 0; const mat4 M = translate(HINGE) * rotY(t * 1.7f); add(P_HINGE, M); add(P_DOOR, M * T(.782f, 0, .042f) * rotY(PI) * scale({.785f, .96f, 1})); }
     if (e == E57 || e == E77 || e == EFIM) { float t = ez(an[AN_ENT]) * .875f; add(P_GLASSDOOR, T(.555f + t, .01f, 5.90f), 1, false); add(P_GLASSDOOR, T(-.555f - t, .01f, 5.90f) * rotY(PI), 1, false); } else if (e == E40) { add(P_GLASSDOOR, T(-1.42f, .01f, 5.90f) * rotY(PI), 1, false); add(P_GLASSDOOR, T(1.30f, -.02f, 5.88f) * rotZ(-.05f), 1, false); }
-    float bl = e == E57 || e == EFIM ? 1 : e == E77 ? ez(an[AN_BLAST]) : 0; add(P_BLAST, T(0, bl * 3.30f, -4.34f));  // na frente da parede, entre os trilhos (Build::core)
+    float bl = e == E57 || e == EFIM ? 1 : e == E77 ? ez(an[AN_BLAST]) : 0; add(P_BLAST, T(0, bl * 3.30f, -4.34f));  // in front of the wall, between the rails (Build::core)
    
-    if (e == E77 || e == EFIM) { const float t = e == EFIM ? 1 : an[AN_LEVER], k = t < .8f ? t * t / .64f : 1 - .045f * std::sin((t - .8f) * 5 * PI); add(P_LEVER, onWall({2.55f, 1.35f, -4.235f}, {0, 0, -1}) * rotX(rad(mixf(38, 142, k))), 1, true, .5f); }  // desce acelerando, bate no fim e só então a porta anda
-    // Cofre
+    if (e == E77 || e == EFIM) { const float t = e == EFIM ? 1 : an[AN_LEVER], k = t < .8f ? t * t / .64f : 1 - .045f * std::sin((t - .8f) * 5 * PI); add(P_LEVER, onWall({2.55f, 1.35f, -4.235f}, {0, 0, -1}) * rotX(rad(mixf(38, 142, k))), 1, true, .5f); }  // falls faster and faster, hits the bottom and only then does the door move
+    // Safe
     float sf = e == E57 ? ez(an[AN_SAFE]) : e == E89 ? .12f : 1; add(P_SAFEDOOR, translate(POS_SAFE + vec3{-.55f, .63f, .42f}) * rotY(-sf * 1.9f), e == E57 && !s.safeOpen ? 1 : .0f);
     if (e == E57 && s.safeOpen && s.seed == 0) add(P_SEED, translate(POS_SAFE + vec3{0, .66f, .10f}) * scale({1.5f, 1.5f, 1.5f}) * rotY(time * .5f), 1, false, 0);
     ringItems(e, o);
-    // Tanque
+    // Tank
     if (s.seed == 2) { vec3 v = POS_VAT + vec3{0, .56f, 0}; float bob = std::sin(time * .8f) * .03f; if (e == E57) add(P_SEED, translate(v + vec3{0, .5f + bob, 0}) * rotY(time * .4f), 1, false, 0); if (e == E77) add(P_CRYSTAL_S, translate(v + vec3{0, .1f, 0}) * rotY(time * .1f), 1, false, 0); if ((e == E89 || e == E40) && s.shield && !s.wet() && s.crystal == 0) add(P_CRYSTAL_S, translate(v) * rotZ(.5f) * scale({1.4f, 1.4f, 1.4f}), 1.25f, false, 0); else if (e == E89 && s.shield) add(P_CRYSTAL_M, translate(v), 1, false, 0); else if (e == E40 && s.shield && s.crystal == 0) add(P_CRYSTAL_L, translate(v) * scale({1.25f, 1.35f, 1.25f}), 1, false, 0); if (e == E89 && !s.shield) {} }
     if (e != E57 && e != EFIM && (s.shield || an[AN_SHIELD] > 0)) { float t = e == E77 ? ez(an[AN_SHIELD]) : e == E40 ? .16f : 1; add(P_SHIELD, translate(POS_VAT + vec3{0, .5f + (1 - t) * 1.72f, 0}) * scale({1, std::max(.12f, mixf(.14f, 1, t)), 1})); }
-    // Célula, cristal, cartuchos, muda
+    // Cell, crystal, cartridges, seedling
     vec3 cp = POS_CAPS + vec3{0, .62f, 0}; if (e == E57 && s.cell == CELL_BAY) add(P_CELL, translate(POS_BAY + vec3{0, .80f, -.02f}) * rotY(PI), 1, false, 0); if ((e == E57 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77 || s.cell == CELL_CORE)) || (e == E77 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77))) add(P_CELL, translate(cp + vec3{0, .10f, 0}), 1, false, 0); if (e == E89 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77)) add(P_CELL, translate(cp + vec3{0, .10f, 0}), .04f, false);
-    if (e == E77 || e == EFIM) { if (s.cell == CELL_CORE) add(P_CELL, T(-2.5f, .86f, -7.9f), 1, false, 0); if (s.crystal == 2) add(P_CRYSTAL_L, T(2.5f, .92f, -7.9f) * scale({.8f, .8f, .8f}), 1, false, 0); } if (e == E89 && s.cart77 == 0) add(P_CART, T(-7.55f, .06f, -7.95f) * rotY(.5f) * rotX(-1.35f), 1, false, 0); for (int k = 0; k < 4; k++) { const int m = BENCH[k]; if (s.muda == m || s.bed == m) continue; const mat4 M = T(11.0f + k * .62f, .85f, 16.9f) * rotY(PI); if (e != E40 || m != MU_IPE) add(P_POT, M, 1, true, e == E57 ? 0 : 1); add(Part((e == E57 ? P_MUDA1 : e == E89 ? P_SECA1 : e == E40 ? P_MATA1 : P_VASO1) + m - 1), M * T(0, .185f, 0), 1, true, 0); }  // a muda levada em 1957 falta em todas as épocas
+    if (e == E77 || e == EFIM) { if (s.cell == CELL_CORE) add(P_CELL, T(-2.5f, .86f, -7.9f), 1, false, 0); if (s.crystal == 2) add(P_CRYSTAL_L, T(2.5f, .92f, -7.9f) * scale({.8f, .8f, .8f}), 1, false, 0); } if (e == E89 && s.cart77 == 0) add(P_CART, T(-7.55f, .06f, -7.95f) * rotY(.5f) * rotX(-1.35f), 1, false, 0); for (int k = 0; k < 4; k++) { const int m = BENCH[k]; if (s.muda == m || s.bed == m) continue; const mat4 M = T(11.0f + k * .62f, .85f, 16.9f) * rotY(PI); if (e != E40 || m != MU_IPE) add(P_POT, M, 1, true, e == E57 ? 0 : 1); add(Part((e == E57 ? P_MUDA1 : e == E89 ? P_SECA1 : e == E40 ? P_MATA1 : P_VASO1) + m - 1), M * T(0, .185f, 0), 1, true, 0); }  // the seedling taken in 1957 is missing from every era
     if (s.plant(e) == PL_SPROUT) add(Part(P_MUDA1 + s.bed - 1), T(10.7f, .36f, -3.15f), 1, true, 0);
     toyItems(e, o); puzzleItems(e, o);
-    // Giroflex
+    // Rotating beacon
     if (e == E77) for (auto& l : er[e].g.lights) if (l.anim == 2) add(P_BEACON, translate(l.pos + vec3{0, .10f, 0}) * rotY(-std::atan2(l.dir.z, l.dir.x)) * rotX(PI), 1, false, .3f), add(P_GUARD, translate(l.pos + vec3{0, .10f, 0}) * rotX(PI), 1, false, .3f);
     // V.A.L.D.I.R.
     { const bool bye = outside(); vec3 d = (bye ? camera().pos : eye()) - POS_VALDIR; float want = std::atan2(d.x, d.z), base = -.25f; bool near = length(vec2{d.x, d.z}) < 9 && e == s.era && e != E89; static float hy[ERA_N] = {}; float rel = clampf(wrapPi(want - base), -1.25f, 1.25f); hy[e] = damp(hy[e], near ? rel : .25f * std::sin(time * .4f), 4, dt); bool dead = e == E89; bool talk = !lines.empty() && lines.front().who == "V.A.L.D.I.R." && e == s.era; float hov = dead ? 0 : std::sin(time * 1.6f) * .006f; mat4 B = translate(POS_VALDIR + vec3{0, hov, 0}) * rotY(base); if (dead) B = translate(POS_VALDIR + vec3{.05f, -.02f, 0}) * rotY(base) * rotZ(-.16f) * rotX(.08f); add(P_VBODY, B, 1, !talk);
         mat4 Hd = B * translate({0, 1.12f, 0}) * (dead ? rotZ(.30f) * rotX(.34f) * rotY(.3f) : rotY(hy[e]) * rotX(talk ? .05f * std::sin(time * 9) : .02f * std::sin(time * 1.1f)) * rotZ(e == E40 ? .06f : 0)); add(P_VHEAD, Hd, 1, false); float bk = std::fmod(time + e * 1.3f, 4.7f) < .12f ? .08f : 1; float gl = dead ? (std::sin(time * 21) + std::sin(time * 7.7f) > 1.2f ? .5f : .06f) : talk ? 1.0f + .5f * std::sin(time * 31) : 1; if (!(dead && gl < .1f)) for (int k = -1; k <= 1; k += 2) { if ((e == E40 || dead) && k > 0) continue; add(P_VEYE, Hd * translate({k * .08f, .155f, .247f}) * scale({1, bk, 1}), gl, false, 0); }
-        for (int k = -1; k <= 1; k += 2) { float sw = dead ? .1f * k : talk ? std::sin(time * 4 + k) * .35f - .4f : std::sin(time * .9f + k) * .06f; if (bye && k > 0) { add(P_VARM, B * translate({k * .43f, .87f, 0}) * rotZ(2.45f + .32f * std::sin(time * 6)), 1, false); continue; }  /* acena para quem vai embora */ if (e == E89 && k > 0) { add(P_VARM, translate({POS_VALDIR.x + .7f, .08f, POS_VALDIR.z + .5f}) * rotY(.8f) * rotX(1.5f), 1, false); continue; } add(P_VARM, B * translate({k * .43f, .87f, 0}) * rotZ(k * .16f) * rotX(sw), 1, false); } }
+        for (int k = -1; k <= 1; k += 2) { float sw = dead ? .1f * k : talk ? std::sin(time * 4 + k) * .35f - .4f : std::sin(time * .9f + k) * .06f; if (bye && k > 0) { add(P_VARM, B * translate({k * .43f, .87f, 0}) * rotZ(2.45f + .32f * std::sin(time * 6)), 1, false); continue; }  /* waves goodbye to whoever is leaving */ if (e == E89 && k > 0) { add(P_VARM, translate({POS_VALDIR.x + .7f, .08f, POS_VALDIR.z + .5f}) * rotY(.8f) * rotX(1.5f), 1, false); continue; } add(P_VARM, B * translate({k * .43f, .87f, 0}) * rotZ(k * .16f) * rotX(sw), 1, false); } }
     if (e == E89 && !s.device) { mat4 m = T(2.40f, .115f, 24.2f) * rotY(-1.35f) * rotX(-.42f) * scale({1.15f, 1.15f, 1.15f}); o.push_back({&part[P_LATA], m, {.5f, .15f, 0, 0}, 1.3f, true}); o.push_back({&part[P_KNOB], m * translate({.098f, .050f, .0065f}), {.4f, 0, 0, 0}, 1, false}); } (void)ruin;
 }
-// Lugar de cada cartucho na lateral da Lata, no espaço dela: deitado, contatos para dentro, a ponta sobrando para fora.
+// Place of each cartridge on the side of the Tin, in the Tin's own space: lying down, contacts inwards, the tip sticking out.
 static vec3 cartAt(int era) { return {.1363f, era == E77 ? .0485f : -.0485f, -.0285f}; }
 static mat4 cartLie() { return rotZ(-PI / 2) * scale({.54f, .54f, .54f}); }
-// O que se leva na mão é desenhado a 30% do tamanho, colado ao olho, para nunca furar parede.
+// What is carried in the hand is drawn at 30% of its size, right next to the eye, so it never goes through a wall.
 mat4 Game::viewBasis(const Camera& c) const {
     vec3 r = normalize(cross(c.dir, c.up)), u = cross(r, c.dir); return basis(r, u, -c.dir, c.pos) * scale({.3f, .3f, .3f}) * scale({1, 1, std::tan(rad(75) / 2) / std::tan(c.fov / 2)});
 }
 mat4 Game::lataPose(const Camera& c) const {
     float sway = std::sin(time * 1.3f) * .0015f, bx = std::sin(stepPh * PI) * bobA * .006f, by = -std::fabs(std::cos(stepPh * PI)) * bobA * .006f, k = raise * raise * (3 - 2 * raise); vec3 p = mix(vec3{-.330f, -.235f, -.470f}, vec3{.013f, -.006f, -.178f}, k); float yw = mixf(.50f, 0, k), pt = mixf(-.42f, .0f, k), rl = mixf(.12f, .0f, k);
-    // Encaixe: a Lata vai um pouco para o lado e mostra a lateral; cede com o empurrão e pula no clique
+    // Insertion: the Tin moves a little aside and shows its flank; it gives with the push and jumps at the click
     const float ct = cartT, sh = ct < 0 ? 0 : smooth(0, .40f, ct) * (1 - smooth(CART_IN + .38f, CART_END - .05f, ct)), prs = ct < 0 ? 0 : smooth(CART_PUSH + .20f, CART_IN - .03f, ct) * (ct < CART_IN ? 1.f : 0.f), kc = ct < CART_IN ? 0 : std::exp(-(ct - CART_IN) * 9) * std::cos((ct - CART_IN) * 46);
     p = p + vec3{-.074f, .004f, -.052f} * sh + vec3{-.007f, .001f, 0} * prs + vec3{-.013f, .004f, .004f} * kc; yw -= .82f * sh - .03f * prs; pt += .05f * sh; rl += .035f * prs - .05f * kc;
     float j = transOld >= 0 && transT < .5f ? (.5f - transT) * .012f : 0; return viewBasis(c) * translate(p + vec3{bx + std::sin(time * 71) * j, by + sway + std::cos(time * 83) * j, 0}) * rotY(yw) * rotX(pt) * rotZ(rl);
 }
 mat4 Game::cellPose(const Camera& c) const { return viewBasis(c) * translate({.215f + std::sin(stepPh * PI) * bobA * .008f, -.455f - std::fabs(std::cos(stepPh * PI)) * bobA * .008f + std::sin(time * 1.3f) * .0015f, -.52f}) * rotX(.10f + .05f * std::sin(stepPh * PI + .6f) * bobA) * rotY(.32f) * rotZ(.05f * std::cos(stepPh * PI) * bobA); }
-// Lanterna na mão: sobe de baixo e aponta para onde o facho bate, um instante depois do olhar.
+// Flashlight in hand: it rises from below and points where the beam lands, a moment after the gaze.
 mat4 Game::torchPose(const Camera& c) const {
     const float k = smooth(0, 1, torchA), b = bobA, kick = torchT > 0 ? std::sin(sat(torchT / .16f) * PI) : 0; const vec3 r = normalize(cross(c.dir, c.up)), u = cross(r, c.dir), h = lampD * std::max(lampHit, 1.4f); vec3 p = mix(vec3{.330f, -.640f, -.340f}, vec3{.232f, -.205f, -.455f}, k) + vec3{std::sin(stepPh * PI) * b * .010f, -std::fabs(std::cos(stepPh * PI)) * b * .010f + std::sin(time * 1.2f + 1) * .0016f, .004f * kick};
     vec3 f = normalize(mix(vec3{-.25f, .75f, -.60f}, normalize(vec3{dot(h, r), dot(h, u), -dot(h, c.dir)} - p), k)), z = f * -1.f, y0{-.12f - .025f * kick, 1, .10f}, x = normalize(cross(y0, z)); return viewBasis(c) * translate(p) * basis(x, cross(z, x), z, {0, 0, 0});
 }
-// Cartucho a caminho da ranhura: chega, desliza, emperra, entra de vez. A mão vai junto e depois sai de lado, longe do olho; away vai a 1 quando ela já saiu de cena.
+// Cartridge on its way to the slot: it arrives, slides, sticks, goes in for good. The hand goes along and then leaves sideways, away from the eye; away reaches 1 once it is out of the picture.
 mat4 Game::cartPose(const Camera& c, mat4& hand, float& away) const {
     const float ct = cartT; if (ct < 0) { away = 1; return hand = mat4(); } const int e = cartE; const float a = smooth(.20f, .78f, ct), in = smooth(CART_PUSH, CART_PUSH + .22f, ct), w = ct > CART_PUSH + .22f && ct < CART_IN ? std::sin(ct * 38) : 0; float last = sat((ct - CART_IN + .07f) / .07f); last *= last; away = smooth(CART_IN + .14f, CART_IN + .60f, ct);
     const mat4 M = lataPose(c) * translate(cartAt(e) + vec3{.20f, -.24f, -.10f} * (1 - a) + vec3{.060f - .040f * in - .020f * last, 0, 0}) * rotY(-.35f * (1 - a)) * rotZ(-.45f * (1 - a) + .035f * w);
@@ -303,7 +303,7 @@ void Game::viewModel(std::vector<DynItem>& o, const Camera& c) {
 void Game::particles(int e, vec3 cam) {
     if (e == E77) ringSparks();
     toyParticles(e, cam);
-    if (e == E77) for (auto& l : er[e].g.lights) if (l.anim == 2) { vec3 q = cam - l.pos; float D = length(q); if (D > 22 || D < .5f) continue; q = q / D; float k = smooth(.35f, 1, dot(q, l.dir)); vec3 at = l.pos + q * .13f; parts.push_back({at, .20f + .16f * k, vec3{2.6f, .20f, .07f} * (.35f + 1.3f * k), -.32f, 0, 0, 1, 0}); }  // halo da sirene, mais forte quando o refletor olha para cá
+    if (e == E77) for (auto& l : er[e].g.lights) if (l.anim == 2) { vec3 q = cam - l.pos; float D = length(q); if (D > 22 || D < .5f) continue; q = q / D; float k = smooth(.35f, 1, dot(q, l.dir)); vec3 at = l.pos + q * .13f; parts.push_back({at, .20f + .16f * k, vec3{2.6f, .20f, .07f} * (.35f + 1.3f * k), -.32f, 0, 0, 1, 0}); }  // halo of the siren, stronger when the reflector looks this way
     const float t = time; auto& E = er[e].w.emits; for (size_t ei = 0; ei < E.size(); ei++) { const Emitter& m = E[ei]; if (length(m.p - cam) > 26 + length(m.ext)) continue; auto h = [&](int i, int k) { return hash21(i * 13 + k, (int)ei * 131 + k * 7); }; auto fr = [](float x) { return x - std::floor(x); };
         auto box = [&](int i, vec3 v) { return m.p + vec3{(fr(h(i, 1) + v.x * t) * 2 - 1) * m.ext.x, (fr(h(i, 2) + v.y * t) * 2 - 1) * m.ext.y, (fr(h(i, 3) + v.z * t) * 2 - 1) * m.ext.z}; };
         auto cyc = [&](int i, float life, float& f) { float q = t / life + h(i, 5); f = fr(q); return (int)std::floor(q) * 57 + i; };
@@ -319,8 +319,8 @@ void Game::particles(int e, vec3 cam) {
         } }
 }
 vec3 Game::waveGoal() const { return calEra() == E77 ? vec3{.68f, .55f, .3f} : vec3{.36f, .74f, .80f}; }
-// Achou um cartucho: a Lata sobe, a outra mão o empurra até o clique e a calibragem abre sozinha. O estado já vale desde
-// o começo; a animação é só o que se vê, então um jogo salvo no meio dela volta com o cartucho no lugar.
+// Found a cartridge: the Tin rises, the other hand pushes it until the click and the calibration opens by itself. The state is valid from
+// the very start; the animation is only what is seen, so a game saved in the middle of it comes back with the cartridge in place.
 void Game::insertCart(int e) { cartE = e; cartT = 0; raised = true; page = 0; waveDrag = -1; waveOk = 0; wave[0] = wave[1] = wave[2] = .3f; lm = {224, 226}; quiet(); A.play(S_PICK); A.play(S_RAISE); }
 void Game::cartClick() { snowT = .5f; shake = std::max(shake, .35f); A.play(S_CART); A.play(S_CHANNEL, .45f); say("", cartE == E40 ? "Outro clique. Esta onda tem fase: são três barras." : "Encaixou. Agora é casar as duas ondas na tela."); }
 void Game::skipCart() { if (cartT < .15f) return; if (cartT < CART_IN) cartClick(); cartT = -1; }
@@ -328,7 +328,7 @@ void Game::updateLata() {
     if (cartT >= 0 && mode == G_PLAY) { float o = cartT; cartT += dt; auto at = [&](float t) { return o < t && cartT >= t; }; if (at(CART_PUSH)) A.play(S_SLIDE); if (at(CART_IN)) cartClick(); if (cartT >= CART_END) { cartT = -1; snowT = std::max(snowT, .16f); } }
     raise = clampf(raise + (raised ? 1 : -1) * dt * 4.2f, 0, 1); denyT = std::max(0.f, denyT - dt); snowT = std::max(0.f, snowT - dt); float kt = calibrating() ? wave[0] * 5 : (sel == E57 ? 0 : sel == E77 ? 1 : sel == E89 ? 2 : 3) * .85f - 1.3f; knob = damp(knob, kt, 10, dt);
     if (calibrating() && cartT < 0 && mode == G_PLAY && raise > .9f) { vec2 j = joyStick(0); auto sh = [&](SDL_GamepadButton b) { return gp && SDL_GetGamepadButton(gp, b) ? 1.f : 0.f; }; float jp = sh(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) - sh(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER); bool ph = calEra() == E40; float in[3] = {(float)held[B_RIGHT] - held[B_LEFT] + j.x, (float)held[B_FWD] - held[B_BACK] - j.y, ph ? (float)held[B_RUN] - space + jp : 0.f};
-        for (int i = 0; i < 3; i++) { waveHold[i] = std::fabs(in[i]) > .02f ? waveHold[i] + dt : 0; wave[i] = clampf(wave[i] + in[i] * mixf(.05f, .32f, smooth(.18f, .75f, waveHold[i])) * dt, 0, 1); }  // toque curto: ajuste fino
+        for (int i = 0; i < 3; i++) { waveHold[i] = std::fabs(in[i]) > .02f ? waveHold[i] + dt : 0; wave[i] = clampf(wave[i] + in[i] * mixf(.05f, .32f, smooth(.18f, .75f, waveHold[i])) * dt, 0, 1); }  // short tap: fine adjustment
         if (waveDrag >= 0) wave[waveDrag] = sat((lm.x - 194) / 212); vec3 g = waveGoal(); float e = std::max(std::fabs(wave[0] - g.x), std::fabs(wave[1] - g.y)); if (ph) e = std::max(e, std::fabs(wave[2] - g.z)); if (e < WAVE_TOL) { waveOk += dt; if (waveOk > 1.0f) { int era = calEra(); if (era == E77) s.cart77 = 2; else s.cart40 = 2; sel = era; waveOk = 0; waveDrag = -1; lm = {224, 226}; wave[0] = wave[1] = wave[2] = .3f; snowT = .35f; A.play(S_WIN); A.play(S_CHANNEL, .5f); notify(trf("Nova época: {}", {std::to_string(ERA_YEAR[era])})); changed(); } } else waveOk = 0; if ((held[B_LEFT] || held[B_RIGHT] || held[B_FWD] || held[B_BACK] || length(j) > .2f || jp != 0) && (int)(time * 14) != (int)((time - dt) * 14)) A.play(S_DIAL, .5f); }
     if (transOld >= 0) { if (transT < TV_CUT && transT + dt >= TV_CUT) R.resetTAA = true; transT += dt; if (transT > TV_END) { transOld = -1; } }
 }
@@ -339,10 +339,10 @@ void Game::update(float d) {
     gentle = mode != G_MENU; pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
     if (mode == G_PLAY || mode == G_STATION) { movePlayer(); stepBody(); } if (world) toyStep(); if (world || mode == G_MENU) stepRings(d); lampStep(); zoom = clampf(zoom + (mode == G_STATION ? 1 : -1) * d * 3, 0, 1); if (zoom <= 0 && mode != G_STATION) station = -1; R.activeScreen = station; updateLata(); animate(); findTarget(); if (punchT >= 0) punchStep(d); stepItems(d); stMsgT = std::max(0.f, stMsgT - d); toastT = std::max(0.f, toastT - d); padMute = std::max(0.f, padMute - d); bookT = std::max(0.f, bookT - d * 4); if (padTip > 0 && mode == G_PLAY) padTip = std::max(0.f, padTip - d);
     if (!lines.empty() && mode == G_PLAY) { lineT += d; if (lineT > lines.front().dur) { lines.pop_front(); lineT = 0; if (!lines.empty()) { Line l = lines.front(); lines.pop_front(); auto rest = lines; lines.clear(); say(l.who, l.text, l.dur); for (auto& x : rest) lines.push_back(x); } } }
-    if (s.era == EFIM && credT == -1 && lines.empty() && mode == G_PLAY) { startFilm(FM_SAIDA); credT = 0; }  // acabou a conversa: a câmera sai da usina
+    if (s.era == EFIM && credT == -1 && lines.empty() && mode == G_PLAY) { startFilm(FM_SAIDA); credT = 0; }  // the conversation is over: the camera leaves the plant
     if (mode == G_FILM) filmStep(d); else if (filmNext >= 0 && lines.empty() && mode == G_PLAY) { const int f = filmNext; filmNext = -1; startFilm(f); }
     if (mode == G_CREDITS) { credT += d; if (credT > CRED_T) setMode(G_MENU); }
-    // Clima sonoro e sustos
+    // Sound mood and scares
     if (s.era == E77 && (world || mode == G_MENU)) { float t0 = -1; vec3 b = storm(time, &t0); if (b.x > 0 && t0 != boltT) { boltT = t0; thunderT = .35f + 1.5f * hash21((int)(t0 * 10), 7); thunderPan = clampf(std::sin(b.z - s.yaw) * .8f, -.7f, .7f); } }
     if (thunderT > 0 && (thunderT -= d) <= 0 && s.era == E77 && world) A.play(S_THUNDER, (room(pos()) > 0 ? .34f : .7f) * (1.1f - .25f * hash21((int)(boltT * 10), 8)), .86f + .24f * hash21((int)(boltT * 10), 9), thunderPan);
     int era = mode == G_MENU ? menuEra() : mode == G_FILM ? filmEra() : s.era; vec3 p = outside() ? camera().pos : pos(); int rm = room(p); if (world && s.era == E89) { float near = 1 / (1 + .12f * dot(p - vec3{0, 0, -12}, p - vec3{0, 0, -12})); geigerT -= d; if (geigerT < 0) { A.play(S_GEIGER, .5f + near); geigerT = -std::log(1 - .999f * hash21((int)(time * 1000), 3)) / (.7f + 22 * near); } } if (world && s.era == E77 && !s.done && judgeT < 0) { rumbleT -= d; if (rumbleT < 0) { rumbleT = 14 + 9 * hash21((int)time, 5); A.play(S_BOOM, .45f); shake = 1.1f; } if (hash21((int)(time * 8), 9) > .985f && (int)(time * 8) != (int)((time - d) * 8)) A.play(S_SPARK, .5f); }
@@ -350,16 +350,16 @@ void Game::update(float d) {
     hintT = std::max(0.f, hintT - d); int song = mode == G_MENU ? M_MENU : mode == G_CREDITS || era == EFIM ? M_END : era == E57 ? M_57 : era == E77 ? M_77 : era == E89 ? M_89 : M_40; float rd = length(p - vec3{-4.2f, 0, -.1f}); A.scene(era, rm > 0 && mode != G_MENU ? 1.f : 0.f, song, d, radioOn * sat(1.2f - rd / 13), era == E77 ? sat(1.2f - length(p - vec3{0, 0, -12}) / 14) * (1 - calm) : 0, mode == G_PAUSE || mode == G_SETTINGS || mode == G_BINDS ? .45f : mode == G_FILM && !outside() ? .25f : 1 - .92f * calm);
     fps = damp(fps, 1 / std::max(d, 1e-4f), 2, d);
 }
-// Raio de 1977: um a cada quatro ou cinco segundos, com duas ou três descargas (nunca mais de três clarões por segundo).
+// Lightning of 1977: one every four or five seconds, with two or three strokes (never more than three flashes per second).
 vec3 Game::storm(float t, float* start) {
     const float P = 4.6f; vec3 r{0, 0, 0}; for (int k = std::max(0, (int)(t / P) - 1); k <= (int)(t / P); k++) {
         float t0 = k * P + hash21(k, 41) * 2.8f, a = t - t0; if (a < 0 || a > 1.5f) continue; auto st = [&](float d, float amp, float dec) { return a > d ? amp * std::exp(-(a - d) / dec) * sat((a - d) / .014f) : 0.f; };
         float f = st(0, .5f, .06f) + st(.13f, .75f + .35f * hash21(k, 43), .15f) + (hash21(k, 44) > .55f ? st(.48f, .5f, .11f) : 0); if (f > r.x) { r = {f, 1 + (k * 37 % 211) * 1.7f, (hash21(k, 42) - .5f) * 1.5f}; if (start) *start = t0; } }
     return r;
 }
-// Lanterna: a mão direita ergue, o polegar aperta e só então a luz acende. Para desligar, aperta e depois abaixa.
-// Com a mão ocupada (célula, cartucho ou a Lata erguida) ela fica presa no peito e continua acesa.
-// O facho chega um instante depois do olhar, balança com o passo e enfraquece quando o alvo está perto, para não estourar.
+// Flashlight: the right hand rises, the thumb presses and only then does the light come on. To turn it off, it presses and then lowers.
+// With the hand busy (cell, cartridge or the Tin raised) it stays clipped to the chest and keeps shining.
+// The beam arrives a moment after the gaze, sways with the steps and weakens when the target is near, so it doesn't blow out.
 void Game::lampStep() {
     const bool hold = s.cell != CELL_HAND && cartT < 0 && !raised && station < 0; torchT = std::max(0.f, torchT - dt);
     if (lamp != lampOn && (!hold || !lamp || torchA > .86f)) { lampOn = lamp; torchT = .16f; A.play(S_KEY, .8f); }
@@ -369,8 +369,8 @@ void Game::lampStep() {
 }
 void Game::lampLights(std::vector<Light>& o, const Camera& c) const {
     if (lampK < .01f) return; const vec3 r = normalize(cross(c.dir, c.up)), u = cross(r, c.dir), warm{1, .84f, .60f}; const float ph = stepPh * PI, b = bobA; vec3 hit = c.pos + lampD * std::max(lampHit, 1.2f);
-    Light l; l.lamp = true; l.pos = c.pos + r * (.17f + std::sin(ph) * b * .012f) - u * .20f; if (torchA > 0 && s.cell != CELL_HAND) { vec3 q = (xpoint(torchPose(c), {0, .064f, -.045f}) - c.pos) / .3f; float L = length(q), t = L + .15f; q = q / L; for (auto* v : {&er[s.era].w.col, &er[s.era].w.walls}) for (auto& w : *v) { float x = rayBox(c.pos, q, w); if (x >= 0) t = std::min(t, x); } l.pos = mix(l.pos, c.pos + q * std::max(.06f, std::min(L, t - .12f)), smooth(0, 1, torchA)); } /* sai da lente, sem atravessar parede */ l.dir = normalize(normalize(hit - l.pos) + r * (std::sin(ph) * b * .010f) + u * (std::cos(2 * ph) * b * .007f)); l.color = warm * (mixf(34, 82, smooth(1, 5.5f, lampHit)) * lampK); l.radius = 26; l.shadow = false; o.push_back(l);
-    // O que o facho clareia devolve luz para a sala: uma luz fraca e sem sombra, um pouco antes do ponto atingido, presa às paredes daquele cômodo.
+    Light l; l.lamp = true; l.pos = c.pos + r * (.17f + std::sin(ph) * b * .012f) - u * .20f; if (torchA > 0 && s.cell != CELL_HAND) { vec3 q = (xpoint(torchPose(c), {0, .064f, -.045f}) - c.pos) / .3f; float L = length(q), t = L + .15f; q = q / L; for (auto* v : {&er[s.era].w.col, &er[s.era].w.walls}) for (auto& w : *v) { float x = rayBox(c.pos, q, w); if (x >= 0) t = std::min(t, x); } l.pos = mix(l.pos, c.pos + q * std::max(.06f, std::min(L, t - .12f)), smooth(0, 1, torchA)); } /* leaves the lens, without going through a wall */ l.dir = normalize(normalize(hit - l.pos) + r * (std::sin(ph) * b * .010f) + u * (std::cos(2 * ph) * b * .007f)); l.color = warm * (mixf(34, 82, smooth(1, 5.5f, lampHit)) * lampK); l.radius = 26; l.shadow = false; o.push_back(l);
+    // What the beam lights up gives light back to the room: a weak light with no shadow, a little before the point hit, held within the walls of that room.
     static const AABB box[7] = {{{-60, -1, -60}, {60, 20, 60}}, {{-18, -1, -4}, {18, 5.6f, 6}}, {{-18, -1, -16}, {-6, 4.1f, -4}}, {{-6, -1, -18}, {6, 8.1f, -4}}, {{6, -1, -14}, {18, 4.1f, -4}}, {{-18, -1, 6}, {-6, 4.6f, 16}}, {{6, -1, 6}, {18, 8, 18}}};
     float k = lampK * smooth(13, 6, lampHit); if (k < .01f) return; Light f; f.pos = c.pos + lampD * (lampHit - std::min(.8f, lampHit * .45f)); f.dir = lampD * -1.f; f.cosO = -1.5f; f.color = warm * (3.4f * k); f.radius = 7.5f; f.shadow = false; const AABB& q = box[room(f.pos)]; f.lo = q.lo; f.hi = q.hi; o.push_back(f);
 }
@@ -378,7 +378,7 @@ void Game::render() {
     if (mode == G_LOADING) { glBindFramebuffer(GL_FRAMEBUFFER, R.outFbo); glViewport(0, 0, R.OW, R.OH); glClearColor(.035f, .06f, .065f, 1); glClear(GL_COLOR_BUFFER_BIT); drawLoading(); R.overlay(hud); return; }
     int e = s.era; Camera c = camera(); if (mode == G_MENU) { e = menuEra(); c = menuCam(); } else if (mode == G_FILM) e = filmEra(); else if (transOld >= 0 && transT < TV_CUT) e = transOld; std::vector<DynItem> dy; std::vector<Light> ex; std::vector<Particle> none; lights(e); R.storm = e == E77 ? storm(time) : vec3{0, 0, 0}; vec3 rt = normalize(cross(c.dir, c.up));
     if (mode != G_MENU && mode != G_CREDITS && mode != G_FILM) { lampLights(ex, c); toyLights(ex); if (s.device && !freeCam) { Light l; l.pos = c.pos + c.dir * .5f - vec3{0, .25f, 0} - rt * .2f; l.color = vec3{.10f, .42f, .16f} * (.35f + raise); l.radius = 3; l.shadow = false; ex.push_back(l); } }
-    if (s.era == E89 && !s.device) { Light l; float b = std::fmod(time, 1.4f) < .25f ? 1.f : .35f; l.pos = {2.27f, .20f, 24.23f}; l.dir = normalize(vec3{-.891f, .25f, .2f}); l.cosO = -.55f; l.cosI = .8f; l.color = vec3{.40f, 1.9f, .70f} * b; /* sai da tela da Lata */ l.radius = 4; l.shadow = false; ex.push_back(l); }
+    if (s.era == E89 && !s.device) { Light l; float b = std::fmod(time, 1.4f) < .25f ? 1.f : .35f; l.pos = {2.27f, .20f, 24.23f}; l.dir = normalize(vec3{-.891f, .25f, .2f}); l.cosO = -.55f; l.cosI = .8f; l.color = vec3{.40f, 1.9f, .70f} * b; /* leaves the Tin's screen */ l.radius = 4; l.shadow = false; ex.push_back(l); }
     if (facesDirty) drawFaces();
     if (mode != G_MENU) { bool pk = raise > .3f && page == 0 && !calibrating() && sel != s.era && available(sel); if (pk) { vec3 keep = R.storm; R.storm = sel == E77 ? storm(time) : vec3{0, 0, 0}; std::vector<DynItem> d2; lights(sel); dynList(sel, d2); R.updateShadows(er[sel].g, d2); R.scene(1, er[sel].g, d2, none, camera(), {}); R.storm = keep; } drawLata(); R.drawScreen0(d0); if (station >= 0) { drawStation(station, true); R.drawScreen1(d1); } } else { drawLata(); R.drawScreen0(d0); }
     R.mark("tela da Lata"); dynList(e, dy); R.updateShadows(er[e].g, dy); for (auto& l : ex) if (l.lamp) R.lampShadow(er[e].g, dy, l); R.mark("sombras"); Look lk = er[e].w.look; if (mode != G_MENU && mode != G_FILM && !outside()) { std::vector<DynItem> vm; viewModel(vm, c); poseBody(vm, c); for (auto& x : vm) dy.push_back(x); } else R.bodyN = 0;

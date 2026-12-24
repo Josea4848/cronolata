@@ -1,18 +1,18 @@
-// Fitas de áudio, filmes e o arquivo da Lata, onde tudo que já foi achado pode ser relido.
+// Audio tapes, films and the Tin's archive, where everything already found can be read again.
 #include "archive.hpp"
 #include "panel.hpp"
 #include "toys.hpp"
 using namespace panel;
 
-// ---- Fitas ----
+// ---- Tapes ----
 void Game::playTape(int id) {
     s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", trf("Fita: {}", {TAPES[id].title}), 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id;
 }
 
-// ---- Filmes ----
-// Um plano: câmera de a até b, olhando de la até lb. Os filmes são rodados dentro do próprio cenário da época.
+// ---- Films ----
+// A shot: camera from a to b, looking from la to lb. The films are shot inside the era's own scenery.
 enum ShotKind { SH_CENA, SH_CARTAZ, SH_ALAVANCA, SH_CLARAO, SH_NADA };
-struct Shot { int kind; vec3 a, b, la, lb; float fov, dur; const char *who, *text; int n = 0; };  // n: alavanca que se move, ou segundos do relógio do robô
+struct Shot { int kind; vec3 a, b, la, lb; float fov, dur; const char *who, *text; int n = 0; };  // n: lever that moves, or seconds on the robot's clock
 struct Film { const char* title; int era, look; std::vector<Shot> s; };
 static int hms(int h, int m, int sec) { return h * 3600 + m * 60 + sec; }
 static const Film FILMS[FM_N + 1] = {
@@ -43,8 +43,8 @@ static const Film FILMS[FM_N + 1] = {
         {SH_NADA, {}, {}, {}, {}, 1, 5.6f, "V.A.L.D.I.R.", "Depois disso ficou silêncio. Nem a hora eu consegui guardar. Continuei gravando, por via das dúvidas."}}},
     {"", EFIM, 0, {{SH_CENA, {}, {}, {}, {}, 1, 25, "", ""}}},
 };
-// A saída: um plano só, dos anéis girando até o alto da estrada. A câmera anda de costas e passa pela porta blindada, pelas catracas e pela
-// entrada. Depois do último ponto ela ainda recua devagar, atrás dos créditos.
+// The way out: a single shot, from the spinning rings to the top of the road. The camera walks backwards through the blast door, the turnstiles and the
+// entrance. After the last point it still drifts back slowly, behind the credits.
 static const struct { float t; vec3 p, l; } SAIDA[] = {
     {0, {0, 1.95f, -6.7f}, {0, 3.1f, -12.2f}}, {4, {0, 1.80f, -4.6f}, {0, 2.7f, -12.2f}}, {7.5f, {0, 1.70f, -.9f}, {.6f, 1.9f, -9}}, {11.5f, {-.5f, 1.65f, 3.4f}, {2.7f, 1.35f, .4f}}, {14, {0, 1.70f, 6.2f}, {1.3f, 1.7f, 0}},
     {17, {0, 2.0f, 11.5f}, {.2f, 2.9f, 5}}, {20.5f, {.2f, 5.2f, 23.5f}, {0, 2.9f, 6}}, {25, {.4f, 10.5f, 36}, {0, 2.2f, 5}}};
@@ -56,7 +56,7 @@ Camera Game::exitCam(float t) {
         c.pos = mix(SAIDA[i].p, SAIDA[i + 1].p, a) + vel(i, true) * h0 + vel(i + 1, true) * h1; look = mix(SAIDA[i].l, SAIDA[i + 1].l, a) + vel(i, false) * h0 + vel(i + 1, false) * h1; }
     c.dir = normalize(look - c.pos); return c;
 }
-// Que horas os relógios da parede marcam no plano que está passando. O do robô é o certo; os da casa atrasam cinco minutos.
+// What time the wall clocks show in the current shot. The robot's is right; the ones in the building run five minutes late.
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
 void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = q.kind != SH_CARTAZ && *q.text ? A.voice(std::min(20, utf8len(tr(q.text)) / 4 + 2), f.look == 2 ? .84f : .94f) : 0; }
@@ -65,23 +65,23 @@ void Game::startFilm(int id) {
     s.films |= 1 << id; save(); quiet(); film = id; shot = 0; shotT = 0; filmTip = 3; raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); filmVoice();
 }
 void Game::endFilm() {
-    if (film == FM_SAIDA) { if (shotT < FILMS[film].s[0].dur) R.resetTAA = true; shotT = FILMS[film].s[0].dur; credT = 0; setMode(G_CREDITS); return; }  // os créditos sobem sobre a última vista
-    film = -1; R.resetTAA = true; A.hush({S_VOICE, S_BOOM, S_STATIC, S_LEVER, S_CHANNEL}); A.play(S_CLICK, .6f, .8f); setMode(G_PLAY);  // o som acaba com a imagem
+    if (film == FM_SAIDA) { if (shotT < FILMS[film].s[0].dur) R.resetTAA = true; shotT = FILMS[film].s[0].dur; credT = 0; setMode(G_CREDITS); return; }  // the credits roll over the last view
+    film = -1; R.resetTAA = true; A.hush({S_VOICE, S_BOOM, S_STATIC, S_LEVER, S_CHANNEL}); A.play(S_CLICK, .6f, .8f); setMode(G_PLAY);  // the sound ends with the picture
 }
-bool Game::filmLeave(SDL_Scancode k) const { return k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_BACKSPACE; }  // só estas fecham: um clique a mais ao abrir o filme não o derruba
+bool Game::filmLeave(SDL_Scancode k) const { return k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_BACKSPACE; }  // only these close it: one click too many when opening the film does not end it
 void Game::filmStep(float d) {
     if (film < 0) { setMode(G_PLAY); return; } const Film& f = FILMS[film]; const float was = shotT; shotT += d; filmTip = std::max(0.f, filmTip - d); if ((filmHum -= d) < 0 && f.look == 1) { filmHum = .11f; A.play(S_KEY, .05f, .55f); } const Shot& q = f.s[shot]; if (q.kind == SH_ALAVANCA && was < 1.6f && shotT >= 1.6f) A.play(S_LEVER, .7f); if (q.kind == SH_CLARAO && was < .35f && shotT >= .35f) { A.play(S_BOOM); A.play(S_STATIC, .8f); }
     if (shotT < q.dur) return; if (++shot >= (int)f.s.size()) { endFilm(); return; } shotT = 0; R.resetTAA = true; filmVoice();
 }
 Camera Game::filmCam() const {
     Camera c; if (film < 0) return c; if (film == FM_SAIDA) return exitCam(shotT); const Shot& q = FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)]; const float t = sat(shotT / q.dur), k = t * t * (3 - 2 * t); if (q.kind == SH_CENA || q.kind == SH_CLARAO) { c.pos = mix(q.a, q.b, k); c.dir = normalize(mix(q.la, q.lb, k) - c.pos); c.fov = q.fov; } else { c.pos = {0, 40, 60}; c.dir = {0, 1, .001f}; }
-    if (FILMS[film].look == 1) c.pos.y += .0016f * std::sin(time * 31) + .001f * std::sin(time * 53); return c;  // a película dança na janela do projetor
+    if (FILMS[film].look == 1) c.pos.y += .0016f * std::sin(time * 31) + .001f * std::sin(time * 53); return c;  // the film weaves in the projector gate
 }
 void Game::filmFx(FrameFx& fx) const {
     if (film < 0) return; if (film == FM_SAIDA) { fx.fadeCol = {0, 0, 0}; fx.fade = 1 - smooth(.2f, 1.5f, shotT); return; } const Shot& q = FILMS[film].s[shot]; fx.film = FILMS[film].look; fx.filter = 0; fx.fine = 1; fx.warp = fx.tape = fx.roll = fx.sync = 0; const float in = 1 - sat(shotT * (fx.film == 1 ? 3.f : 7.f)), out = sat((shotT - q.dur + .28f) * 4); fx.fadeCol = {0, 0, 0}; fx.fade = std::max(in, out) * (q.kind == SH_CLARAO || q.kind == SH_NADA ? 0 : 1); fx.stat = fx.film == 2 ? .05f : 0;
     if (q.kind == SH_CLARAO) { fx.fadeCol = {.90f, 1, .93f}; fx.fade = sat((shotT - .35f) * 9); } if (q.kind == SH_NADA || q.kind == SH_CARTAZ || q.kind == SH_ALAVANCA) { fx.fadeCol = {.012f, .016f, .015f}; fx.fade = 1; }
 }
-// Mesa de alavancas do filme de treinamento: k é a que sobe agora; as de planos anteriores já estão em cima.
+// Lever desk in the training film: k is the one going up now; those of earlier shots are already up.
 static void leverBoard(Draw2D& d, float cx, const Film& f, int shot, float t, float amb) {
     const WorldText world;
     d.rect(cx - 560, 190, cx + 560, 800, vec3{.20f, .20f, .19f} * amb); d.frame(cx - 560, 190, cx + 560, 800, 8, vec3{.62f, .61f, .57f} * amb); for (int k = 0; k < 3; k++) {
@@ -92,7 +92,7 @@ static void leverBoard(Draw2D& d, float cx, const Film& f, int shot, float t, fl
 void Game::drawFilm() {
     if (film < 0) return; Draw2D& d = hud; const float vw = 1080.f * W / H, cx = vw / 2; const Film& f = FILMS[film]; const Shot& q = f.s[shot]; const float on = sat(shotT * 4) * sat((q.dur - shotT) * 4), amb = (f.look == 1 ? .90f + .10f * std::sin(std::floor(time * 18) * 2.3f) : 1.f) * on; const vec3 W0{.97f, .94f, .84f};
     if (film == FM_SAIDA) { if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + tr(" pular") : "[ESC] pular", W0, 2, .55f * sat(filmTip * 2)); return; }
-    if (f.look == 1) {  // janela do projetor: cantos escuros, riscos e poeira por cima dos cartazes também
+    if (f.look == 1) {  // projector gate: dark corners, scratches and dust over the title cards too
         if (q.kind == SH_CARTAZ) { const WorldText world; d.rect(cx - 620, 250, cx + 620, 830, vec3{.09f, .09f, .085f} * amb); d.frame(cx - 600, 270, cx + 600, 810, 5, W0 * amb * .8f); d.frame(cx - 584, 286, cx + 584, 794, 2, W0 * amb * .6f); d.text(cx, 416, 92, q.who, W0 * amb, 1, 1, true); d.rect(cx - 150, 562, cx + 150, 566, W0 * amb * .8f); auto w = wrapText(fontUi(), q.text, 46, 1080); float y = 606; for (auto& l : w) { d.text(cx, y, 46, l, W0 * amb, 1); y += 60; } }
         if (q.kind == SH_ALAVANCA) leverBoard(d, cx, f, shot, shotT, amb);
         const float tk = std::floor(time * 18); auto h = [&](float a) { return hash21((int)tk, (int)a); }; for (int i = 0; i < 2; i++) if (h(i + 3) > .5f) d.rect(h(i + 9) * vw, 0, h(i + 9) * vw + 2, 1080, W0, .16f); for (int i = 0; i < 3; i++) if (h(i + 20) > .55f) d.dot(h(i + 30) * vw, h(i + 40) * 1080, 2 + 5 * h(i + 50), {.02f, .02f, .02f});
@@ -102,12 +102,12 @@ void Game::drawFilm() {
         if (q.kind == SH_NADA) for (int i = 0; i < 160; i++) { const float u = hash21(i, (int)(time * 30)), v2 = hash21(i + 500, (int)(time * 30) + 7); d.rect(u * vw, v2 * 1080, u * vw + 30 * hash21(i, 3) + 4, v2 * 1080 + 3, g, .10f + .16f * hash21(i, 11)); } d.line(cx - 26, 540, cx - 8, 540, 2, c); d.line(cx + 8, 540, cx + 26, 540, 2, c); d.line(cx, 514, cx, 532, 2, c); d.line(cx, 548, cx, 566, 2, c);
     }
     if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, filmV > 0 ? shotT / filmV : 1); }
-    if (q.kind == SH_CARTAZ && f.look == 1 && lang != WORLD_LANG) {  // o cartaz é em inglês; embaixo, a legenda
+    if (q.kind == SH_CARTAZ && f.look == 1 && lang != WORLD_LANG) {  // the card is in English; the caption goes below it
         auto w = wrapText(fontUi(), tr(std::string(q.who)) + (*q.text ? ". " + tr(std::string(q.text)) : ""), 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, 1); }
     if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + tr(" sair") : "[ESC] sair", W0, 2, .55f * sat(filmTip * 2));
 }
 
-// ---- Arquivo da Lata: papéis, fitas e filmes já encontrados ----
+// ---- The Tin's archive: papers, tapes and films already found ----
 std::vector<Game::Entry> Game::archive() const {
     std::vector<Entry> o; for (int i = 0; i < N_NOTES; i++) if (s.notes >> i & 1) o.push_back({0, i, NOTES[i].title}); for (int i = 0; i < TP_N; i++) if (s.tapes >> i & 1) o.push_back({1, i, TAPES[i].title}); for (int i = 0; i < FM_N; i++) if (s.films >> i & 1) o.push_back({2, i, FILMS[i].title}); return o;
 }

@@ -1,19 +1,19 @@
-// O que ficou guardado: papéis, fitas, projetores, e a parte fixa dos aparelhos dos puzzles (fusível, bastidor, vácuo).
+// What was kept: papers, tapes, projectors, and the fixed part of the puzzle devices (fuse, rack, vacuum).
 #include "archive.hpp"
 #include "build.hpp"
 #include "toys.hpp"
 
 static const vec3 PAPER{.90f, .85f, .72f}, HAMMER{.34f, .40f, .37f}, GREY{.56f, .58f, .55f}, BAK{.10f, .09f, .085f};
 
-// ---- Peças ----
-// Gravador de rolo: caixa forrada, tampo de alumínio, dois carretéis (o disco que gira é P_REEL) e teclas de marfim.
+// ---- Parts ----
+// Reel-to-reel recorder: covered case, aluminum top, two reels (the disc that spins is P_REEL) and ivory keys.
 void Props::tapeDeck(vec3 p, float yaw, bool dead) {
     push(translate(p) * rotY(yaw)); mat(dead ? vec3{.30f, .24f, .18f} : vec3{.52f, .20f, .13f}, M_FABRIC, .7f); rbox({0, .055f, 0}, {.36f, .11f, .30f}, .016f, 3); mat({.72f, .72f, .68f}, M_METAL, .32f, 1); box({0, .113f, 0}, {.33f, .006f, .27f}, .002f);
     for (int k = -1; k <= 1; k += 2) { chrome(); cyl({k * .078f, .116f, -.035f}, {k * .078f, .136f, -.035f}, .008f, .006f, 10); } mat(BAK, M_PAINT, .4f); rbox({0, .124f, .058f}, {.10f, .020f, .034f}, .006f, 2); mat({.30f, .16f, .08f}, M_PAINT, .35f); for (int k = -1; k <= 1; k += 2) box({k * .058f, .127f, .022f}, {.052f, .007f, .0008f}, 0);
     for (int i = 0; i < 5; i++) { mat(i == 4 ? red : cream, M_PAINT, .3f); rbox({-.108f + i * .031f, .122f, .108f}, {.026f, .014f, .034f}, .004f, 2); } knob3(vec3{.075f, .116f, .108f}); knob3(vec3{.125f, .116f, .108f}); chrome(); tube({{-.12f, .06f, .151f}, {-.12f, .06f, .172f}, {.12f, .06f, .172f}, {.12f, .06f, .151f}}, .006f, 6); pop();
 }
 void Props::knob3(vec3 c) { mat(BAK, M_PAINT, .35f); cyl(c, c + vec3{0, .016f, 0}, .016f, .013f, 14); mat(cream, M_PAINT, .5f); box(c + vec3{0, .0165f, .007f}, {.003f, .001f, .010f}, 0); }
-// Projetor de 16 mm no tripé, com a lente virada para +z.
+// 16 mm projector on a tripod, with the lens facing +z.
 void Props::projector(vec3 p, float yaw, float em) {
     push(translate(p) * rotY(yaw)); mat(BAK, M_PAINTMETAL, .4f); for (int k = 0; k < 3; k++) { const float a = k * 2 * PI / 3 + PI / 6; cyl({std::sin(a) * .30f, 0, std::cos(a) * .30f}, {std::sin(a) * .05f, .90f, std::cos(a) * .05f}, .014f, .018f, 8); } mat(wood, M_WOOD, .45f); box({0, .915f, 0}, {.34f, .03f, .52f}, .006f);
     mat(HAMMER, M_PAINTMETAL, .4f); rbox({0, 1.06f, -.02f}, {.17f, .26f, .30f}, .02f, 3); rbox({.02f, 1.06f, -.20f}, {.20f, .22f, .12f}, .04f, 3); mat(BAK, M_PAINT, .7f, 0, 0, 0); for (int i = 0; i < 5; i++) box({.02f, .98f + i * .036f, -.262f}, {.13f, .012f, .004f}, 0);
@@ -21,20 +21,20 @@ void Props::projector(vec3 p, float yaw, float em) {
     mat(HAMMER, M_PAINTMETAL, .4f); for (int k = -1; k <= 1; k += 2) { tube({{-.09f, 1.16f, k * .05f}, {-.10f, 1.28f, k * .14f}, {-.10f, 1.37f, k * .20f}}, .010f, 7); chrome(); cyl({-.11f, 1.37f, k * .20f}, {-.145f, 1.37f, k * .20f}, .012f, .010f, 10); mat(HAMMER, M_PAINTMETAL, .4f); } mat({.12f, .08f, .05f}, M_PAINT, .3f); tube({{-.13f, 1.26f, .27f}, {-.12f, 1.17f, .12f}, {-.10f, 1.02f, .10f}, {-.12f, 1.17f, -.06f}, {-.13f, 1.27f, -.13f}}, .004f, 5);
     for (int i = 0; i < 3; i++) { mat(i ? cream : red, M_PAINT, .3f); cyl({.086f, 1.0f, -.08f + i * .06f}, {.10f, 1.0f, -.08f + i * .06f}, .014f, .012f, 10); } pop();
 }
-// Tela de tripé, 1,30 x 1,00 m, virada para +z. torn: rasgada.
+// Tripod screen, 1.30 x 1.00 m, facing +z. torn: ripped.
 void Props::filmScreen(vec3 p, float yaw, bool torn) {
     push(translate(p) * rotY(yaw)); mat(BAK, M_PAINTMETAL, .4f); for (int k = 0; k < 3; k++) { const float a = k * 2 * PI / 3 + PI; cyl({std::sin(a) * .42f, 0, std::cos(a) * .42f - .05f}, {0, .55f, -.05f}, .012f, .012f, 8); } steel(); cyl({0, .35f, -.05f}, {0, 2.05f, -.05f}, .015f, .013f, 10); mat({.30f, .34f, .32f}, M_PAINTMETAL, .4f); cyl({-.69f, .86f, 0}, {.69f, .86f, 0}, .042f, .042f, 14); cyl({-.66f, 1.93f, 0}, {.66f, 1.93f, 0}, .014f, .014f, 10); chrome(); cyl({0, 1.98f, -.045f}, {0, 1.93f, 0}, .008f, .008f, 6);
     if (!torn) { mat({.90f, .90f, .86f}, M_FABRIC, .8f, 0, 0, .15f); box({0, 1.40f, 0}, {1.30f, 1.04f, .006f}, 0); mat(BAK, M_FABRIC, .9f, 0, 0, 0); for (int k = -1; k <= 1; k += 2) { box({k * .632f, 1.40f, .0036f}, {.036f, 1.04f, .001f}, 0); box({0, 1.40f + k * .502f, .0036f}, {1.30f, .036f, .001f}, 0); } }
     else { mat({.52f, .48f, .38f}, M_FABRIC, .95f); for (int i = 0; i < 9; i++) { const float x = -.65f + i * 1.30f / 9, h = .35f + .65f * hash21(i, 77); quad({x, 1.92f, 0}, {x, 1.92f - h, .03f * std::sin(i * 2.f)}, {x + 1.30f / 9, 1.92f - h * .86f, .03f * std::sin(i * 2.f + 2)}, {x + 1.30f / 9, 1.92f, 0}); quad({x + 1.30f / 9, 1.92f, -.002f}, {x + 1.30f / 9, 1.92f - h * .86f, .03f * std::sin(i * 2.f + 2) - .002f}, {x, 1.92f - h, .03f * std::sin(i * 2.f) - .002f}, {x, 1.92f, -.002f}); } } pop();
 }
-// Caixa de fusível aberta: base de louça, duas garras, plaqueta. state: 0 novo, 1 queimado, 2 trocado, 3 ferrugem.
+// Open fuse box: porcelain base, two clips, tag. state: 0 new, 1 blown, 2 replaced, 3 rust.
 void Props::fuseBox(vec3 p, vec3 n, int state) {
     const bool old = state == 3; push(onWall(p, n)); mat(old ? vec3{.42f, .26f, .16f} : HAMMER, M_PAINTMETAL, .45f); box({0, 0, .01f}, {.40f, .50f, .02f}, .004f); for (int k = -1; k <= 1; k += 2) { box({k * .193f, 0, .06f}, {.014f, .50f, .10f}, .003f); box({0, k * .243f, .06f}, {.40f, .014f, .10f}, .003f); }
     push(translate({-.20f, 0, .11f}) * rotY(-1.95f)); box({.20f, 0, 0}, {.40f, .50f, .014f}, .004f); mat({1, 1, 1}, M_DECAL, .6f, 0, 0, old ? 1.f : .3f); if (!old) decal({.20f, .06f, -.0085f}, {0, 0, -1}, {0, 1, 0}, .30f, .30f, T_FUSE, {state ? .5f : 0, 0}, {state ? 1.f : .5f, 1}); pop();
     mat({.86f, .84f, .78f}, M_TILE, .3f); rbox({0, .02f, .04f}, {.24f, .34f, .04f}, .012f, 3); mat({.75f, .50f, .24f}, M_BRASS, .35f, 1); for (int k = -1; k <= 1; k += 2) { for (int j = -1; j <= 1; j += 2) box({j * .026f, .02f + k * .105f, .085f}, {.006f, .05f, .055f}, .001f); box({0, .02f + k * .105f, .062f}, {.052f, .05f, .006f}, 0); tube({{0, .02f + k * .13f, .06f}, {0, .02f + k * .19f, .05f}, {.0f, k * .25f, .04f}}, .008f, 6); }
     if (!old) { const bool dead = state == 1; mat({.75f, .50f, .24f}, M_BRASS, .3f, 1); for (int k = -1; k <= 1; k += 2) cyl({0, .02f + k * .078f, .092f}, {0, .02f + k * .128f, .092f}, .0215f, .0215f, 16); mat(dead ? vec3{.05f, .04f, .035f} : vec3{.80f, .92f, .90f}, dead ? M_PAINT : M_GLASS, dead ? .35f : .1f, 0, 0, dead ? .5f : 0); cyl({0, -.058f, .092f}, {0, .098f, .092f}, .0185f, .0185f, 16, false); if (!dead) { mat({.5f, .5f, .48f}, M_METAL, .4f, 1); cyl({0, -.058f, .092f}, {0, .098f, .092f}, .0016f, .0016f, 5, false); } } pop();
 }
-// Manômetro grande com o volante da válvula embaixo. O ponteiro e o volante são P_NEEDLE e P_HANDWHEEL (Game::puzzleItems).
+// Large gauge with the valve wheel below it. The needle and the wheel are P_NEEDLE and P_HANDWHEEL (Game::puzzleItems).
 void Props::vacuumGauge(vec3 p, vec3 n, const char* tag, bool dead) {
     push(onWall(p, n)); steel(); cyl({0, 0, 0}, {0, 0, .075f}, .235f, .235f, 40); chrome(); torus({0, 0, .078f}, {0, 0, 1}, .225f, .013f, 44, 8); mat(dead ? vec3{.46f, .40f, .28f} : vec3{.93f, .90f, .80f}, M_PAINT, .5f, 0, 0, dead ? 1.f : .15f); disc({0, 0, .0765f}, {0, 0, 1}, .216f, 44);
     auto arc = [&](float a0, float a1, vec3 c) { mat(c, M_PAINT, .6f, 0, 0, 0); for (int i = 0; i < 12; i++) { const float a = mixf(a0, a1, i / 12.f), b = mixf(a0, a1, (i + 1) / 12.f); auto P = [](float t, float r) { return vec3{std::sin(t) * r, std::cos(t) * r, .0772f}; }; quad(P(a, .176f), P(b, .176f), P(b, .206f), P(a, .206f)); } }; if (!dead) { arc(-.85f, .05f, {.12f, .45f, .22f}); arc(.90f, 1.75f, {.74f, .13f, .09f}); }
@@ -45,48 +45,48 @@ void Props::vacuumGauge(vec3 p, vec3 n, const char* tag, bool dead) {
 void Props::letters2(const char* t, float h) { const Mat old = m; mat({.10f, .10f, .10f}, M_PAINT, .6f, 0, 0, 0); const float s = h * .5f, w = h * .10f; auto seg = [&](float x0, float y0, float x1, float y1) { const float dx = x1 - x0, dy = y1 - y0, l = std::sqrt(dx * dx + dy * dy); push(translate({(x0 + x1) / 2, (y0 + y1) / 2, 0}) * rotZ(std::atan2(dy, dx))); box({0, 0, .0003f}, {l + w, w, .0008f}, 0); pop(); };
     if (*t == 'A') { seg(-s * .62f, -s, 0, s); seg(0, s, s * .62f, -s); seg(-s * .36f, -s * .25f, s * .36f, -s * .25f); } else if (*t == 'B') { seg(-s * .5f, -s, -s * .5f, s); seg(-s * .5f, s, s * .3f, s); seg(-s * .5f, 0, s * .4f, 0); seg(-s * .5f, -s, s * .3f, -s); seg(s * .3f, s, s * .4f, s * .5f); seg(s * .4f, s * .5f, s * .3f, 0); seg(s * .4f, 0, s * .52f, -s * .5f); seg(s * .52f, -s * .5f, s * .3f, -s); } else { seg(s * .5f, s * .7f, s * .1f, s); seg(s * .1f, s, -s * .4f, s * .6f); seg(-s * .4f, s * .6f, -s * .5f, 0); seg(-s * .5f, 0, -s * .4f, -s * .6f); seg(-s * .4f, -s * .6f, s * .1f, -s); seg(s * .1f, -s, s * .5f, -s * .7f); } m = old; }
 
-// Junta entre dois flanges, embaixo do volante, com a plaqueta de esmalte ao lado. state: 0 boa, 1 esfarelada, 2 trocada, 3 ruína.
+// Gasket between two flanges, below the wheel, with the enamel tag beside it. state: 0 good, 1 crumbled, 2 replaced, 3 ruin.
 void Props::pumpFlange(vec3 p, vec3 n, int k, int state) {
     const bool old = state == 3; const float y = -.80f, z = .05f; push(onWall(p, n)); mat(old ? vec3{.36f, .22f, .14f} : vec3{.55f, .56f, .52f}, M_PAINTMETAL, .45f); cyl({0, y + .010f, z}, {0, y + .034f, z}, .086f, .086f, 28); cyl({0, y - .034f, z}, {0, y - .010f, z}, .086f, .086f, 28); steel(); for (int i = 0; i < 6; i++) { const float a = i * PI / 3 + .3f, x = std::sin(a) * .068f, q = z + std::cos(a) * .068f; cyl({x, y - .046f, q}, {x, y + .046f, q}, .0075f, .0075f, 6); cyl({x, y + .034f, q}, {x, y + .044f, q}, .013f, .013f, 6); }
     const vec3 rub{.035f, .035f, .038f}; if (state == 0 || state == 2) { mat(state ? rub * .7f : rub * 1.8f, M_PAINT, state ? .35f : .7f); cyl({0, y - .010f, z}, {0, y + .010f, z}, .092f, .092f, 28, false); } else if (state == 1) { Rng q(41 + k); mat(rub * 1.6f, M_ROCK, .95f); for (int i = 0; i < 26; i++) { const float a = q.r(-1.7f, 1.7f), r = q.r(.080f, .100f); if (q.f() < .55f) box({std::sin(a) * r, y + q.r(-.010f, .004f), z + std::cos(a) * r}, {.014f, q.r(.008f, .030f), .010f}, 0); } for (int i = 0; i < 16; i++) box({q.r(-.12f, .12f), -.933f + .004f, .25f + q.r(-.03f, .03f)}, vec3{1, .5f, 1} * q.r(.006f, .014f), 0); }
     chrome(); for (int s = -1; s <= 1; s += 2) sphere({.27f + s * .108f, y, .010f}, {.006f, .006f, .004f}, 8); art({.27f, y, .008f}, .24f, .15f, T_JUNTA, 0, {(old || state == 1 || (state == 2) ? 1 : k % 2) * .5f, (old || state == 1 || state == 2 ? 1 : k / 2) * .5f}, {(old || state == 1 || state == 2 ? 1 : k % 2) * .5f + .5f, (old || state == 1 || state == 2 ? 1 : k / 2) * .5f + .3125f}, old ? 1.f : .25f); pop();
 }
-// Guichê de requisições: tampo inclinado preso à parede, bloco de formulários, caneta no barbante. Origem na parede, frente para +z.
+// Requisition counter: sloped top fixed to the wall, pad of forms, pen on a string. Origin on the wall, front facing +z.
 void Props::formDesk(vec3 p, bool live, bool ruin) {
     push(translate(p)); mat({.42f, .26f, .15f}, M_WOOD, ruin ? .9f : .4f); for (int k = -1; k <= 1; k += 2) { box({k * .24f, .90f, .16f}, {.03f, .16f, .30f}, .004f); box({k * .24f, .78f, .06f}, {.03f, .20f, .10f}, .004f); } push(translate({0, 1.02f, .20f}) * rotX(-1.05f)); mat({.42f, .26f, .15f}, M_WOOD, ruin ? .9f : .35f); box({0, 0, 0}, {.54f, .44f, .028f}, .006f); box({0, -.215f, .020f}, {.54f, .014f, .030f}, .003f);
     if (live) { mat(PAPER, M_PAINT, .9f); box({0, .004f, .018f}, {.434f, .328f, .010f}, 0); screen({0, .004f, .0238f}, {0, 0, 1}, {0, 1, 0}, .42f, .315f, ST_FORM, T_I_FORM, .30f); chrome(); box({0, .175f, .026f}, {.12f, .022f, .014f}, .003f); } mat(cream, M_FABRIC, .9f); tube({{.243f, .17f, .016f}, {.256f, .06f, .020f}, {.240f, -.02f, .022f}}, .0018f, 5); if (!ruin) { mat(BAK, M_PAINT, .25f); cyl({.240f, -.02f, .024f}, {.230f, -.14f, .024f}, .006f, .003f, 8); } pop(); pop();
 }
-// Perfuradora de cartões do computador: console inclinado na frente do armário e a caixinha dos cartões usados. Origem no chão, na face do armário.
+// The computer's card punch: sloped console in front of the cabinet and the little box of used cards. Origin on the floor, at the cabinet face.
 void Props::keyPunch(vec3 p, float yaw, bool live, bool ruin) {
-    push(translate(p) * rotY(yaw)); mat(ruin ? vec3{.40f, .34f, .26f} : vec3{.70f, .72f, .67f}, M_PAINTMETAL, .4f); box({0, .80f, .13f}, {.66f, .10f, .26f}, .012f); for (int k = -1; k <= 1; k += 2) box({k * .318f, .95f, .12f}, {.022f, .30f, .24f}, .006f); push(translate({0, .99f, .135f}) * rotX(-.72f)); mat(ruin ? vec3{.30f, .27f, .21f} : vec3{.16f, .38f, .37f}, M_PAINTMETAL, .4f); box({0, 0, 0}, {.615f, .40f, .05f}, .008f); chrome(); for (int k = -1; k <= 1; k += 2) box({k * .252f, 0, .027f}, {.008f, .36f, .006f}, 0); screen({0, 0, .029f}, {0, 0, 1}, {0, 1, 0}, .48f, .36f, live ? ST_PUNCH : -1, live ? T_I_PUNCH : T_I_DEAD, live ? .34f : 0); chrome(); box({.330f, 0, .010f}, {.004f, .128f, .018f}, .001f); mat({.015f, .015f, .015f}, M_PAINT, 1); box({.3322f, 0, .010f}, {.002f, .112f, .006f}, 0); pop();  // a fenda por onde o cartão sai
+    push(translate(p) * rotY(yaw)); mat(ruin ? vec3{.40f, .34f, .26f} : vec3{.70f, .72f, .67f}, M_PAINTMETAL, .4f); box({0, .80f, .13f}, {.66f, .10f, .26f}, .012f); for (int k = -1; k <= 1; k += 2) box({k * .318f, .95f, .12f}, {.022f, .30f, .24f}, .006f); push(translate({0, .99f, .135f}) * rotX(-.72f)); mat(ruin ? vec3{.30f, .27f, .21f} : vec3{.16f, .38f, .37f}, M_PAINTMETAL, .4f); box({0, 0, 0}, {.615f, .40f, .05f}, .008f); chrome(); for (int k = -1; k <= 1; k += 2) box({k * .252f, 0, .027f}, {.008f, .36f, .006f}, 0); screen({0, 0, .029f}, {0, 0, 1}, {0, 1, 0}, .48f, .36f, live ? ST_PUNCH : -1, live ? T_I_PUNCH : T_I_DEAD, live ? .34f : 0); chrome(); box({.330f, 0, .010f}, {.004f, .128f, .018f}, .001f); mat({.015f, .015f, .015f}, M_PAINT, 1); box({.3322f, 0, .010f}, {.002f, .112f, .006f}, 0); pop();  // the slot the card comes out of
     if (!ruin) { mat({.42f, .26f, .15f}, M_WOOD, .4f); box({.44f, .855f, .13f}, {.20f, .012f, .20f}, .002f); for (int k = -1; k <= 1; k += 2) { box({.44f + k * .094f, .895f, .13f}, {.012f, .08f, .20f}, .002f); box({.44f, .895f, .13f + k * .094f}, {.20f, .08f, .012f}, .002f); } for (int i = 0; i < 13; i++) { mat(i % 5 == 2 ? vec3{.80f, .60f, .42f} : PAPER, M_PAINT, .85f); push(translate({.44f, .915f, .055f + i * .0125f}) * rotX(-.10f)); box({0, .008f * hash21(i, 5), 0}, {.165f, .10f, .0016f}, 0); pop(); } mat(HAMMER, M_PAINTMETAL, .4f); box({.44f, .84f, .10f}, {.05f, .02f, .20f}, 0); } pop();
 }
-// Encomenda do almoxarifado: caixote raso com palha e um anel de borracha.
+// Parcel from the storeroom: shallow crate with straw and a rubber ring.
 void Props::parcel(vec3 p, float yaw) {
     push(translate(p) * rotY(yaw)); mat({.62f, .47f, .30f}, M_WOOD, .7f); box({0, .008f, 0}, {.32f, .016f, .32f}, .002f); for (int k = -1; k <= 1; k += 2) { box({k * .152f, .055f, 0}, {.016f, .095f, .32f}, .002f); box({0, .055f, k * .152f}, {.32f, .095f, .016f}, .002f); } Rng q(77); for (int i = 0; i < 70; i++) { mat(vec3{.80f, .66f, .34f} * q.r(.7f, 1.1f), M_PAINT, .9f); push(translate({q.r(-.11f, .11f), .030f + .02f * q.f(), q.r(-.11f, .11f)}) * rotY(q.r(0, PI)) * rotZ(q.r(-.3f, .3f))); box({0, 0, 0}, {q.r(.05f, .10f), .002f, .003f}, 0); pop(); }
     mat({.028f, .028f, .032f}, M_PAINT, .4f); torus({.01f, .064f, 0}, normalize(vec3{.12f, 1, .06f}), .088f, .013f, 36, 10); mat(PAPER, M_PAINT, .9f); push(translate({-.05f, .062f, .163f})); box({0, 0, 0}, {.13f, .06f, .002f}, 0); pop(); pop();
 }
 
-// Manual do V.A.L.D.I.R. largado no chão, com a capa meio aberta e uns cartões em branco espalhados.
+// V.A.L.D.I.R.'s manual left on the floor, with its cover half open and a few blank cards scattered around.
 void Props::robotManual(vec3 p, float yaw) {
     const vec3 page{.88f, .84f, .70f}, card{.93f, .86f, .66f}; push(translate(p) * rotY(yaw)); mat({.10f, .30f, .29f}, M_FABRIC, .7f); box({0, .002f, 0}, {.216f, .004f, .288f}, .001f); mat(page, M_PAINT, .9f); box({.002f, .009f, 0}, {.206f, .011f, .278f}, .002f);
     push(translate({-.108f, .0155f, 0}) * rotZ(.13f)); mat({.10f, .30f, .29f}, M_FABRIC, .7f); box({.108f, .0012f, 0}, {.216f, .0024f, .288f}, .0008f); mat({1, 1, 1}, M_DECAL, .7f); decal({.108f, .0030f, 0}, {0, 1, 0}, {0, 0, -1}, .216f, .288f, T_ROBO_CAPA, {0, 0}, {.75f, 1}); pop(); pop();
     const struct { float x, z, a; } K[4] = {{.33f, .10f, .5f}, {.19f, .30f, -.9f}, {-.30f, .20f, 1.7f}, {.45f, -.12f, 2.6f}}; int i = 0; for (auto& k : K) { push(translate(p + vec3{k.x, .0012f + .0006f * i++, k.z}) * rotY(k.a)); mat(card, M_PAINT, .85f); box({0, 0, 0}, {.170f, .0012f, .052f}, 0); mat(card * .70f, M_PAINT, .85f); for (int q = 0; q < 8; q++) box({-.044f + q % 4 * .030f, .0008f, -.009f + q / 4 * .021f}, {.008f, .0003f, .014f}, 0); pop(); }
 }
 
-// ---- Colocação ----
+// ---- Placement ----
 void Build::archive() {
     const Rng keepG = g; const float R = PI / 2; static const vec3 L{1, 0, 0};
-    // Fitas
+    // Tapes
     for (int i = 0; i < TP_N; i++) { const TapeSpot& t = TAPE_AT[i]; if (t.era != e) continue; tapeDeck(t.p, t.yaw, n40); act(A_TAPE, i, t.p + vec3{0, .08f, 0}, {.40f, .26f, .38f}, "Ouvir gravação"); }
-    if (n57) { crate({13.72f, 0, 16.92f}, 0, {.50f, .72f, .46f}, {.66f, .48f, .28f}); colC({13.72f, .36f, 16.92f}, {.52f, .72f, .48f}); }  // caixote da estufa, embaixo do gravador
+    if (n57) { crate({13.72f, 0, 16.92f}, 0, {.50f, .72f, .46f}, {.66f, .48f, .28f}); colC({13.72f, .36f, 16.92f}, {.52f, .72f, .48f}); }  // the greenhouse crate, under the recorder
     if (n40) { crate({4.62f, 0, 2.62f}, .3f, {.52f, .50f, .44f}, {.40f, .32f, .20f}); colC({4.62f, .25f, 2.62f}, {.60f, .5f, .56f}); }
-    // Projetores: o do saguão em 1957, o do laboratório em 1977
+    // Projectors: the one in the lobby in 1957, the one in the lab in 1977
     for (int i = 0; i < FM_VALDIR; i++) { const FilmSpot& f = FILM_AT[i]; const bool rot = f.era == E77 && n89; if (f.era != e && !rot) continue; projector(f.p, f.yaw, rot ? 0 : 1); solid(f.p, f.yaw, {.46f, 1.4f, .60f}); filmScreen(f.scr, f.yaw + PI, rot); solid(f.scr, f.yaw, {1.36f, 1.95f, .22f}); if (!rot) { act(A_FILM, i, f.p + vec3{0, 1.12f, 0}, {.50f, .70f, .60f}, "Ligar projetor"); } else gag(G_PROJ, f.p + vec3{0, 1.1f, 0}, {.5f, .7f, .6f}, "Olhar projetor"); }
-    // Papéis
+    // Papers
     const auto flat = [&](int id, vec3 p, float yaw, const char* l) { note(id, p, {0, 1, 0}, {std::sin(yaw), 0, -std::cos(yaw)}, l); };
     if (n57) {
-        { const vec3 p{-12.72f, .006f, 13.16f}; robotManual(p, -.55f); act(A_NOTE, N_ROBO, p + vec3{0, .05f, 0}, {.40f, .14f, .40f}, "Folhear manual"); }  // atrás do gerador: da porta não se vê
+        { const vec3 p{-12.72f, .006f, 13.16f}; robotManual(p, -.55f); act(A_NOTE, N_ROBO, p + vec3{0, .05f, 0}, {.40f, .14f, .40f}, "Folhear manual"); }  // behind the generator: it can't be seen from the door
         flat(N_BORNES, {-6.75f, .925f, 10.86f}, 1.45f, "Ler tabela"); flat(N_PEND, {-4.80f, .845f, -5.45f}, .15f, "Ler lista"); flat(N_MINIST, {11.56f, .802f, -11.33f}, PI + .12f, "Ler carta"); flat(N_CAPELA, {8.90f, .93f, 6.72f}, PI + .15f, "Ler recorte"); openBook({-9.98f, .932f, -9.62f}, .25f, .15f, {.16f, .22f, .34f}); act(A_NOTE, N_CADERNO, {-9.98f, .98f, -9.62f}, {.36f, .20f, .30f}, "Ler caderno");
     }
     if (n77) { const mat4 T = translate(vec3{-4.25f, 0, -6.95f}) * rotY(.30f); const vec3 q = xpoint(T, {-.30f, .768f, .20f}); flat(N_MANUAL, q, -.30f, "Ler manual"); }
@@ -94,23 +94,23 @@ void Build::archive() {
         { const mat4 T = translate(vec3{-5.2f, 0, -1.1f}) * rotY(.25f); const vec3 q = xpoint(T, {std::sin(-.35f) * 1.485f, 1.086f, std::cos(-.35f) * 1.485f}); push(translate(q) * rotY(.25f - .35f) * rotX(-R)); mat({.72f, .66f, .50f}, M_PAINT, .9f); box({0, 0, .004f}, {.30f, .40f, .008f}, 0); mat({1, 1, 1}, M_DECAL, .9f, 0, 0, .6f); decal({0, 0, .0085f}, {0, 0, 1}, {0, 1, 0}, .30f, .40f, T_JORNAL); pop(); act(A_NOTE, N_JORNAL, q + vec3{0, .05f, 0}, {.42f, .20f, .42f}, "Ler jornal"); }
         flat(N_COMISSAO, {12.3f, .815f, -10.72f}, PI - .25f, "Ler relatório"); flat(N_CARTA, {-6.75f, .925f, 11.25f}, 1.6f, "Ler carta");
     }
-    // Guichê das requisições (1957), resposta no escaninho e encomenda na oficina (1977)
+    // Requisition counter (1957), reply in the pigeonhole and parcel in the workshop (1977)
     if (!n40 && stands(0, -4, -3.3f, -2.6f, 1.3f, 8, .35f)) { const vec3 p{-2.965f, 0, -3.80f}; formDesk(p, n57, ruin); solid(p + vec3{0, 0, .19f}, 0, {.54f, 1.1f, .42f}); const vec3 c = p + vec3{0, 1.03f, .22f}, z{.54f, .40f, .50f}; if (n57) { const mat4 T = translate(p + vec3{0, 1.02f, .20f}) * rotX(-1.05f); station(ST_FORM, xpoint(T, {0, .004f, .026f}), xdir(T, {0, 0, 1}), xdir(T, {0, 1, 0}), .42f, .315f); act(A_STATION, ST_FORM, c, z, "Preencher requisição"); } else look(n77 ? K_GUICHE77 : fim ? K_GUICHEF : K_GUICHE89, c, z, "Ver guichê"); }
     if (n77 && s.pedido) { mat({.86f, .66f, .30f}, M_PAINT, .85f); push(translate({-4.30f, 1.60f, -3.52f}) * rotX(-R + .10f) * rotZ(.14f)); box({0, 0, 0}, {.17f, .23f, .004f}, 0); mat(red, M_PAINT, .7f); box({.03f, -.06f, .0024f}, {.07f, .03f, .001f}, 0); pop(); act(A_NOTE, N_RESPOSTA, {-4.42f, 1.72f, -3.58f}, {1.20f, .84f, .36f}, "Ver correspondência"); }
     if (n77 && pedOk(s.pedido) && !pedPego(s.pedido)) { const vec3 p{-6.72f, .92f, 10.30f}; parcel(p, .18f); act(A_PARCEL, 0, p + vec3{0, .07f, 0}, {.40f, .20f, .40f}, "Abrir encomenda"); }
-    // Folhas já assinadas, sobre o risque-rabisque do diretor
+    // Forms already signed, on top of the director's desk pad
     if (n57) { const vec3 p{12.08f, .8150f, -11.10f}; for (int i = 0; i < 14; i++) { mat(PAPER * (.94f + .06f * hash21(i, 3)), M_PAINT, .9f); push(translate(p + vec3{0, .001f + i * .0014f, 0}) * rotY(.10f + .05f * std::sin(i * 3.1f))); box({0, 0, 0}, {.21f, .0012f, .29f}, 0); pop(); } push(translate(p + vec3{0, .0205f, 0}) * rotY(.10f + PI)); mat({.16f, .20f, .46f}, M_PAINT, .5f); tube({{.00f, 0, .100f}, {.02f, 0, .086f}, {.03f, 0, .104f}, {.05f, 0, .088f}, {.06f, 0, .102f}, {.085f, 0, .094f}}, .0012f, 4); mat({.10f, .10f, .10f}, M_PAINT, .7f, 0, 0, 0); box({0, 0, -.115f}, {.14f, .0006f, .010f}, 0); for (int i = 0; i < 4; i++) box({-.01f, 0, -.07f + i * .035f}, {.16f, .0006f, .0016f}, 0); pop(); act(A_VISTO, 0, p + vec3{0, .04f, 0}, {.30f, .16f, .36f}, "Ver requisições assinadas"); }
-    // Planta da casa com as salas numeradas, ao lado da janela
+    // Floor plan with the numbered rooms, next to the window
     if (!n40 && stands(0, 6, 6.3f, 7.4f, 2.4f, 5.5f, .5f)) { framed({6.86f, 1.74f, 5.85f}, {0, 0, -1}, .98f, .98f, T_PLANTA, darkwood, n89 ? .05f : 0); look(K_PLANTA, {6.86f, 1.74f, 5.79f}, {1.0f, 1.0f, .12f}, "Ver planta da casa"); }
-    // Perfuradora de cartões, no computador do laboratório
+    // Card punch, at the lab computer
     if (!n40) { const mat4 T = translate(vec3{-6.54f, 0, -6.2f}) * rotY(-R) * translate({-.42f, 0, .33f}); const vec3 p = xpoint(T, {0, 0, 0}); keyPunch(p, -R, n57, ruin); const vec3 c = xpoint(T, {0, 1.0f, .16f}); colC({c.x + .03f, .55f, c.z + .06f}, {.34f, 1.1f, .80f}); if (n57) { const mat4 Q = T * translate({0, .99f, .135f}) * rotX(-.72f); station(ST_PUNCH, xpoint(Q, {0, 0, .032f}), xdir(Q, {0, 0, 1}), xdir(Q, {0, 1, 0}), .48f, .36f); act(A_STATION, ST_PUNCH, c, {.40f, .46f, .72f}, "Usar perfuradora de cartões"); } else look(ruin ? K_PERF89 : K_PERF77, c, {.40f, .46f, .72f}, "Ver perfuradora"); }
-    // Tanque: risco vermelho da água e, quando ninguém completou, a escada de marcas secas no vidro
+    // Tank: red water mark and, when nobody topped it up, the ladder of dry marks on the glass
     if (!(ruin && !s.shield)) { const vec3 t = POS_VAT; mat({.80f, .12f, .08f}, M_PAINT, .5f); torus(t + vec3{0, 2.10f, 0}, {0, 1, 0}, .783f, .006f, 48, 6); if (ruin && !s.wet()) { mat({.90f, .93f, .86f}, M_PAINT, .95f, 0, .16f, .3f); float y = 2.02f; for (int i = 0; i < 11 && y > (n89 ? .90f : .62f); i++) { const float h = .010f + .030f * hash21(i, 8); cyl(t + vec3{0, y - h, 0}, t + vec3{0, y, 0}, .786f, .786f, 48, false); y -= h + .06f + .13f * hash21(i, 21); } } } if (n57 || n77 || fim) wateringCan({-14.42f, 0, -13.05f}, .8f, mustard);
-    // Circuito 7, no laboratório
+    // Circuit 7, in the lab
     { const vec3 p{-13.35f, 1.52f, -15.82f}; const int st = n57 || fim ? 0 : n77 ? s.fuseIn ? 2 : 1 : 3; if (!n40) { fuseBox(p, {0, 0, 1}, st); mat({.55f, .56f, .52f}, M_PAINTMETAL, .45f); cyl(p + vec3{0, .25f, .04f}, {p.x, 3.55f, p.z + .04f}, .016f, .016f, 8); cyl(p + vec3{0, -.25f, .04f}, {p.x, .30f, p.z + .04f}, .016f, .016f, 8); const vec3 c = p + vec3{0, 0, .12f}, z{.46f, .56f, .30f}; if (n77) act(A_FUSEBOX, 0, c, z, "Caixa de fusível"); else if (!fim) look(n57 ? K_FUSIVEL57 : K_FUSIVEL89, c, z, "Examinar caixa de fusível"); } }
-    // Bastidor 2: em 1957 a régua de bornes está à mostra; depois, tampa parafusada
+    // Rack 2: in 1957 the terminal strip is exposed; later, a screwed-on cover
     if (!ruin) { const vec3 p{4.866f, 1.36f, -12.7f}; mat({.20f, .24f, .22f}, M_PAINTMETAL, .45f); box(p + vec3{.004f, 0, 0}, {.03f, .50f, .64f}, .006f); if (n57) { screen(p + vec3{-.0125f, 0, 0}, {-1, 0, 0}, {0, 1, 0}, .56f, .42f, ST_RELAY, T_I_RELAY, .38f); station(ST_RELAY, p + vec3{-.016f, 0, 0}, {-1, 0, 0}, {0, 1, 0}, .56f, .42f); act(A_STATION, ST_RELAY, p + vec3{-.10f, 0, 0}, {.24f, .52f, .66f}, "Mexer nos bornes"); } else { mat({.42f, .46f, .43f}, M_PAINTMETAL, .42f); box(p + vec3{-.016f, 0, 0}, {.012f, .44f, .58f}, .004f); chrome(); for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) sphere(p + vec3{-.023f, a * .195f, b * .262f}, {.004f, .010f, .010f}, 8); } }
-    // Vácuo: três manômetros grandes e três volantes
+    // Vacuum: three large gauges and three wheels
     if (!n40) { static const char* const T[3] = {"A", "B", "C"}; static const char* const LB[3] = {"Girar volante A", "Girar volante B", "Girar volante C"}; for (int k = 0; k < 3; k++) { const vec3 p{-5.85f, 1.42f, -14.0f - k * .9f}; vacuumGauge(p, L, T[k], n89); pumpFlange(p, L, k, n89 ? 3 : n77 && k == 2 ? s.junta == State::JUNTA_OK ? 2 : 1 : 0); { const vec3 q = p + vec3{.12f, -.80f, -.10f}, z{.26f, .20f, .52f}; if (n77) act(A_PUMP, k, q, z, k == 0 ? "Junta da bomba A" : k == 1 ? "Junta da bomba B" : "Junta da bomba C"); else if (!fim) look(n57 ? K_BOMBA57 : K_BOMBA89, q, z, "Ver junta"); } if (n77) act(A_VALVE, k, p + vec3{.125f, -.53f, 0}, {.25f, .24f, .26f}, LB[k]); } if (!fim && !n77) look(n57 ? K_MANO57 : K_MANO89, {-5.72f, 1.40f, -14.9f}, {.34f, .52f, 2.3f}, "Ver manômetros"); if (n77) look(K_MANO77, {-5.74f, 1.44f, -14.9f}, {.24f, .5f, 2.3f}, "Ver manômetros"); }
     g = keepG;
 }
