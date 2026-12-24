@@ -1,6 +1,7 @@
 #include "font.hpp"
 #include "lang.hpp"
 #include "font_data.inc"
+#include "font_print.inc"
 
 static const Font MONO{mono_cw, mono_ch, mono_cols, mono_n, mono_w, mono_h, mono_pad, mono_base, mono_px, mono_cp, mono_adv, mono_px_data};
 static const Font DISP{disp_cw, disp_ch, disp_cols, disp_n, disp_w, disp_h, disp_pad, disp_base, disp_px, disp_cp, disp_adv, disp_px_data};
@@ -9,6 +10,9 @@ const Font& fontUi() { return UI; }
 const Font& pickFont(const Font& f, uint32_t c, int& g) { g = f.find(c); if (f.adv[g] > 0) return f; g = MONO.find(c); return MONO; }
 const Font& fontMono() { return MONO; }
 const Font& fontDisp() { return DISP; }
+static std::vector<unsigned char> unpack(const char* s, size_t n) { std::vector<unsigned char> o(n); for (size_t i = 0; i < n; i++) o[i] = (unsigned char)(((s[i] > 92 ? s[i] - 37 : s[i] > 63 ? s[i] - 36 : s[i] - 35) * 255 + 31) / 63); return o; }
+#define PRINT_FONT(fn, n) const Font& fn() { static const std::vector<unsigned char> d = unpack(n##_px_txt, sizeof n##_px_txt - 1); static const Font f{n##_cw, n##_ch, n##_cols, n##_n, n##_w, n##_h, n##_pad, n##_base, n##_px, n##_cp, n##_adv, d.data(), 8}; return f; }
+PRINT_FONT(fontSwash, swash) PRINT_FONT(fontSlab, slab) PRINT_FONT(fontRoman, roman)
 
 int Font::find(uint32_t c) const {
     if (c >= 32 && c < 127) return (int)c - 32;

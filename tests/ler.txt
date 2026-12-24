@@ -124,3 +124,25 @@ trecho Requisições assinadas
 trecho Pincel com tinta
 tecla R
 conferir lendo 0
+# A poster and a magazine cover: drawn apart from the other signs, read the same way
+baixar
+camera 1957 -13.6 0 8.0 0 0
+olhar -15.58 2.0 6.16
+conferir placa 1
+tecla R
+conferir lendo 1
+trecho OPERADOR!
+trecho DEVER CUMPRIDO
+foto cartaz_ler
+tecla R
+conferir lendo 0
+camera 1957 -16.0 0 -2.0 0 -20
+olhar -16.55 0.72 -3.62
+conferir placa 1
+tecla R
+conferir lendo 1
+trecho O LAR
+trecho 40 receitas
+foto revista_ler
+tecla R
+conferir lendo 0

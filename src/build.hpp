@@ -64,7 +64,7 @@ struct Build : Props {
     void floor(float x0, float x1, float z0, float z1, vec3 c, MatId id, float rough) { mat(c, id, rough); quad({x0, 0, z1}, {x1, 0, z1}, {x1, 0, z0}, {x0, 0, z0}); }
     void beam(vec3 a, vec3 b, float h = .22f) { mat({.38f, .42f, .40f}, M_PAINTMETAL, .5f); vec3 c = (a + b) * .5f, d = b - a; bool X = std::fabs(d.x) > std::fabs(d.z); float L = length(d); box(c, X ? vec3{L, h, .03f} : vec3{.03f, h, L}, 0); box(c + vec3{0, h / 2, 0}, X ? vec3{L, .025f, .14f} : vec3{.14f, .025f, L}, 0); box(c - vec3{0, h / 2, 0}, X ? vec3{L, .025f, .14f} : vec3{.14f, .025f, L}, 0); }
     void poster(vec3 c, vec3 n, float w, int layer, float wearK = .8f, bool ask = true) {
-        mat({1, 1, 1}, M_DECAL, .55f, 0, 0, wearK); decal(c + n * .012f, n, {0, 1, 0}, w, w * 1.18f, layer); if (!ask) return; bool X = std::fabs(n.z) > .5f;
+        mat({1, 1, 1}, M_DECAL, .55f, 0, 0, nice ? wearK * .3f : wearK); decal(c + n * .012f, n, {0, 1, 0}, w, w * 1.18f, layer); if (!ask) return; bool X = std::fabs(n.z) > .5f;
         look(layer == T_P_ATOMO ? K_P_ATOMO : layer == T_P_AMANHA ? K_P_AMANHA : layer == T_P_SEGURA ? K_P_SEGURA : layer == T_P_HORA ? K_P_HORA : layer == T_P_AREIA ? K_P_AREIA : layer == T_P_FESTA ? K_P_FESTA : K_P_GUARANA, c + n * .04f, X ? vec3{w, w * 1.18f, .1f} : vec3{.1f, w * 1.18f, w}, "Examinar cartaz");
     }
     void signAt(vec3 c, vec3 n, float w, int layer);  // room sign, in the material of the place

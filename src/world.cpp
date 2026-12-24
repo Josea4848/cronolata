@@ -364,7 +364,7 @@ void Build::furnish() {
     const float R = PI / 2;
     // Lobby
     for (float x : {-3.f, 3.f}) if (keep(x < 0 ? 1 : 2, .9f)) sputnik({x, 5.24f, 1.0f}, 1.0f, .62f, em * (n77 ? 1.2f : 2.4f));
-    if (keep(3)) { sofa({-13.7f, 0, 1}, -R, 1.9f, mustard); solid({-13.7f, 0, 1}, -R, {1.9f, .8f, .8f}); } if (keep(4)) { loungeTable({-15.35f, 0, 1}, R, !ruin); solid({-15.35f, 0, 1}, R, {1.25f, .45f, .8f}); } if (keep(5)) { floorLamp({-17.3f, 0, 2.45f}, {.90f, .70f, .42f}, em * 2.2f); colC({-17.3f, .7f, 2.45f}, {.36f, 1.4f, .36f}); }
+    if (keep(3)) { sofa({-13.7f, 0, 1}, -R, 1.9f, mustard); solid({-13.7f, 0, 1}, -R, {1.9f, .8f, .8f}); } if (keep(4)) { loungeTable({-15.35f, 0, 1}, R, ruin ? 0 : n57 ? 1 : 2); solid({-15.35f, 0, 1}, R, {1.25f, .45f, .8f}); } if (keep(5)) { floorLamp({-17.3f, 0, 2.45f}, {.90f, .70f, .42f}, em * 2.2f); colC({-17.3f, .7f, 2.45f}, {.36f, 1.4f, .36f}); }
     if (keep(6, .9f)) { vending({-13.95f, 0, 5.42f}, PI, em * (n77 ? .7f : .9f)); solid({-13.95f, 0, 5.42f}, 0, {.96f, 1.9f, .76f}); look(K_VEND, {-13.95f, 1.1f, 5.05f}, {.9f, 1.7f, .2f}, "Máquina de guaraná"); }
     coatRack({-2.75f, 0, 5.25f}, !ruin); colC({-2.75f, .9f, 5.25f}, {.4f, 1.8f, .4f}); if (keep(7)) waterCooler({-8.05f, 0, -3.62f}, 0, ruin), solid({-8.05f, 0, -3.62f}, 0, {.42f, 1.4f, .42f}); trashCan({2.7f, 0, 5.35f}, teal, ruin); trashCan({-10.35f, 0, 5.45f}, teal, n89);
     maquette({14.4f, 0, 1.0f}, -R, ruin); solid({14.4f, 0, 1.0f}, -R, {1.66f, 1.22f, 1.16f}); look(K_MAQUETE, {14.4f, .95f, 1.0f}, {1.16f, .6f, 1.6f}, "Ver maquete"); if (keep(8)) { sofa({17.35f, 0, 1.0f}, -R, 2.5f, red); solid({17.35f, 0, 1.0f}, -R, {2.5f, .8f, .8f}); } if (n57 || n77) { suitcase({16.9f, 0, 2.75f}, .5f, {.62f, .42f, .22f}); if (n57) suitcase({17.3f, 0, 3.0f}, .9f, teal); }

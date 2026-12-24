@@ -6,12 +6,13 @@
 
 struct Font {
     int cw, ch, cols, n, w, h, pad, base, px;
-    const int* cp; const float* adv; const unsigned char* data;
+    const int* cp; const float* adv; const unsigned char* data; int spread = 5;  // spread: how far from the edge the drawing knows the distance, in points
     int find(uint32_t c) const;
 };
 const Font& fontMono();
 const Font& fontDisp();
 const Font& fontUi();                           // menus, captions and signs; the mono one belongs to the Chrono-Tin only
+const Font& fontSwash(); const Font& fontSlab(); const Font& fontRoman();  // printed matter only (prints.cpp): thick italic, heavy serif and book serif
 const Font& pickFont(const Font& f, uint32_t c, int& g);  // a letter missing from f comes from the mono font
 uint32_t utf8next(const char*& s);              // 0 at the end
 int utf8len(const std::string& s);

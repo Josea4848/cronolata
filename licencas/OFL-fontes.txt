@@ -1,4 +1,4 @@
-As fontes embutidas em src/font_data.inc são distribuídas sob a licença abaixo:
+The fonts embedded in src/font_data.inc and src/font_print.inc are distributed under the license below:
 
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
