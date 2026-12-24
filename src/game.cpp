@@ -59,7 +59,7 @@ bool Game::init(int w, int h) {
     W = w; H = h; cfg.load(pref + "config.txt"); lang = cfg.lang; applyGfx(); float k = cfg.scale / 100.f; if (!R.init((int)(w * k), (int)(h * k), w, h)) return false;
     A.master = cfg.vMaster / 100.f; A.music = cfg.vMusic / 100.f; A.sfx = cfg.vSfx / 100.f; if (!headless) A.init(); worker = std::thread([this] { workerMain(); }); loadPad(); return true;
 }
-void Game::shutdown() { stopWorker = true; cancelGI = true; cv.notify_all(); if (worker.joinable()) worker.join(); A.quit(); cfg.save(pref + "config.txt"); }
+void Game::shutdown() { stopWorker = true; cancelGI = true; cv.notify_all(); if (worker.joinable()) worker.join(); A.quit(); (mode == G_SETTINGS || mode == G_BINDS ? cfg0 : cfg).save(pref + "config.txt"); }  // fechou a janela sem responder: vale o que estava salvo
 void Game::applyGfx() { cfg.shadow = std::clamp(cfg.shadow, 0, 2); cfg.light = std::clamp(cfg.light, 0, 2); if (R.setQuality(cfg.shadow, cfg.refl, cfg.light)) for (auto& e : er) if (e.g.sunTex) { R.dropShadows(e.g); R.prepareEra(e.g); } }
 void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f; int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
 void Game::workerMain() {

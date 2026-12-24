@@ -20,7 +20,23 @@ conferir sombra 0
 tecla Down Left Left
 conferir filtro 0
 foto minimo
-tecla Escape Escape
+# Sair com mudanças pergunta: ESC na pergunta volta para a tela, Enter salva. Antes disso nada vai para o arquivo
+conferir salvo_sombra 2
+tecla Escape
+conferir pergunta 3
+conferir resposta 0
+foto salvar
+tecla Escape
+conferir pergunta 0
+conferir modo 4
+conferir sombra 0
+tecla Escape Return
+conferir pergunta 0
+conferir modo 3
+conferir salvo_sombra 0
+conferir salvo_filtro 0
+conferir salvo_fpsmax 75
+tecla Escape
 conferir modo 2
 foto cena_minimo
 tecla Escape Down Down Return
@@ -28,7 +44,47 @@ clicar 600 802
 conferir sombra 2
 conferir filtro 2
 conferir fpsmax 0
-tecla Escape Escape
+tecla Escape Return
+conferir modo 3
+conferir salvo_sombra 2
+# Descartar devolve tudo, em qualquer aba: vídeo, idioma, volume e teclas
+idioma pt
+tecla Down Down Return
+tecla Down Down Right Down Left Down Left
+conferir fpsmax 30
+conferir sombra 1
+clicar 805 158
+clicar 1545 245
+conferir idioma 1
+clicar 1115 158
+tecla Left Left
+conferir volume 78
+clicar 1425 158
+tecla Down Down Down Down Down Return
+tecla G
+conferir tecla5 10
+clicar 960 980
+conferir pergunta 3
+foto descartar
+# Com a pergunta aberta, a tela de trás não responde
+clicar 805 158
+conferir modo 5
+conferir pergunta 3
+tecla Right Return
+conferir pergunta 0
+conferir modo 3
+conferir fpsmax 0
+conferir sombra 2
+conferir idioma 0
+conferir volume 80
+conferir tecla5 8
+conferir salvo_tecla5 8
+# Sem mudança, ou mudando e voltando ao que era, sai direto
+tecla Down Down Return
+tecla Down Down Right Left Escape
+conferir pergunta 0
+conferir modo 3
+tecla Escape
 foto cena_padrao
 # Teclas: trocar "Usar / pegar" para G, com teclado e com mouse
 tecla Escape Down Down Return Q
@@ -109,7 +165,11 @@ conferir aba 3
 clicar 600 913
 conferir tecla5 8
 tecla Escape
+conferir pergunta 3
+clicar 850 625
+conferir pergunta 0
 conferir modo 3
+conferir salvo_volume 65
 tecla Escape
 conferir modo 2
 # O volume arrastado continua valendo depois de fechar o menu

@@ -62,8 +62,18 @@ botao CIMA CIMA CIMA
 conferir linha 14
 botao A
 conferir botao5 2
+# B sai; com mudanças, pergunta. B na pergunta volta para a tela, A salva
 botao B
+conferir pergunta 3
+botao RB
+conferir modo 5
+botao B
+conferir pergunta 0
+conferir modo 5
+botao B A
+conferir pergunta 0
 conferir modo 1
+conferir salvo_musica 59
 # Partida: andar, olhar, correr, usar, pausar e voltar
 novo
 conferir modo 2

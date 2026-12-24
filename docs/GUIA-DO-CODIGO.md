@@ -166,15 +166,20 @@ Depois, rode `tests/salas.txt`: ele falha se algum objeto não puder ser mirado 
 3. Trate a mudança em `Game::adjust` e, se o valor não for Ligado/Desligado, em `Game::setValue`.
 
 Os volumes e as sensibilidades são barras arrastáveis: `isBar` diz quais opções usam a barra, e `Game::dragBar`
-muda o valor durante o arraste. O arquivo só é gravado ao soltar. Pelas setas, o volume anda de um em um; com o direcional
+muda o valor durante o arraste. Pelas setas, o volume anda de um em um; com o direcional
 preso sobre uma barra (`Game::onBar`), a repetição é mais rápida. O "Voltar" não faz parte da lista da aba:
 `Game::drawBack` o desenha no mesmo lugar nas quatro.
+
+A mudança vale na hora, mas quem grava é a resposta à pergunta de saída. Ao abrir a tela, `cfg0` guarda uma cópia; `leaveCfg` compara as duas
+e, se diferem, pergunta; `revertCfg` desfaz. Uma opção que precisa de mais que `applyGfx` e `applySound` para valer tem de ser tratada também
+em `revertCfg`. Use `storeCfg` no lugar de `cfg.save`: dentro da tela ele não grava nada. Fechar a janela sem responder mantém o que estava salvo.
 
 ## Perguntar antes de fazer
 
 `askOpen(ASK_...)` abre um quadro por cima do menu; `askText` diz o título, o aviso e os dois botões, e `askPick` faz o que foi escolhido, em
 `src/ui.cpp`. Pergunta nova: um valor no enum de `src/game.hpp` e um caso em cada uma das duas. A resposta marcada ao abrir é sempre a que não
-muda nada, ESC é ela também, e `setMode` fecha a pergunta. Nos roteiros, `conferir pergunta` e `conferir resposta` (0 sim, 1 não).
+faz perder nada. ESC fecha a pergunta sem responder (`askPick(-1)`), e `setMode` também a fecha. Nos roteiros, `conferir pergunta` e `conferir resposta` (0 sim, 1 não). `conferir salvo_sombra 2` lê o
+valor que está no arquivo de configurações; o nome depois de `salvo_` é o mesmo dos outros `conferir`.
 
 ## Idiomas
 

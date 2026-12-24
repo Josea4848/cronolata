@@ -49,14 +49,14 @@ void Game::joyClear() { for (bool& h : joyHeld) h = false; for (bool& h : dpad) 
 void Game::joyButton(int c, bool down) {
     if (mode == G_LOADING) return; if (down) device(true); int dp = c - SDL_GAMEPAD_BUTTON_DPAD_UP; bool isDp = dp >= 0 && dp < 4;
     if (!down) { if (isDp) dpad[dp] = false; for (int i = 0; i < B_N; i++) if (cfg.joy[i] == c) joyHeld[i] = false; }
-    if (waitBind >= 0) { if (!down) return; if (bindCol == 1 && c != SDL_GAMEPAD_BUTTON_START) cfg.joy[waitBind] = c; waitBind = -1; cfg.save(pref + "config.txt"); facesDirty = true; A.play(S_OK, .5f); return; }
+    if (waitBind >= 0) { if (!down) return; if (bindCol == 1 && c != SDL_GAMEPAD_BUTTON_START) cfg.joy[waitBind] = c; waitBind = -1; storeCfg(); facesDirty = true; A.play(S_OK, .5f); return; }
     if (mode == G_PAD) {
         if (c == SDL_GAMEPAD_BUTTON_SOUTH) mouseButton(1, down); else if (c == SDL_GAMEPAD_BUTTON_WEST) mouseButton(3, down); else if (!down) return; else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) wheel(1); else if (c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) wheel(-1); else if (c == SDL_GAMEPAD_BUTTON_EAST || c == SDL_GAMEPAD_BUTTON_START || c == SDL_GAMEPAD_BUTTON_BACK) key(SDL_SCANCODE_ESCAPE, true, false); return; }
     if (!down) return; if (reading) { if (c == SDL_GAMEPAD_BUTTON_DPAD_UP || c == SDL_GAMEPAD_BUTTON_DPAD_DOWN) wheel(c == SDL_GAMEPAD_BUTTON_DPAD_UP ? 1.f : -1.f); else if (c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_RIGHT) readPage(1); else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_LEFT) readPage(-1); else readToggle(); return; }
     if (c == cfg.joy[B_READ] && readToggle()) return; if (isDp) dpad[dp] = true; auto hit = [&](SDL_Scancode k) { key(k, true, false); };
     if (screenMode(mode)) {
         if (isDp) { navDir = c; navT = .38f; hit(arrow(c)); } else if (c == SDL_GAMEPAD_BUTTON_SOUTH) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_EAST || (c == SDL_GAMEPAD_BUTTON_START && mode != G_MENU)) { if (ask || mode == G_SETTINGS || mode == G_BINDS || mode == G_PAUSE || mode == G_STATION) hit(SDL_SCANCODE_ESCAPE); }
-        else if (c == SDL_GAMEPAD_BUTTON_START) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_WEST && mode == G_STATION) hit(SDL_SCANCODE_BACKSPACE); else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) { if (mode == G_SETTINGS || mode == G_BINDS) setTab(tab + (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1)); }
+        else if (c == SDL_GAMEPAD_BUTTON_START) hit(SDL_SCANCODE_RETURN); else if (c == SDL_GAMEPAD_BUTTON_WEST && mode == G_STATION) hit(SDL_SCANCODE_BACKSPACE); else if (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) { if (!ask && (mode == G_SETTINGS || mode == G_BINDS)) setTab(tab + (c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER ? -1 : 1)); }
         return; }
     if (mode == G_PAPER && c == cfg.joy[B_PAD]) { A.play(S_PAGE, .6f); setMode(G_PAD); return; }
     if (mode == G_PAPER && bookPages()) { const int q = c == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_RIGHT ? 1 : c == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER || c == SDL_GAMEPAD_BUTTON_DPAD_LEFT ? -1 : 0; if (q) { turnPage(q); return; } }

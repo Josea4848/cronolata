@@ -155,7 +155,8 @@ O passo a passo está em [SOLUCAO.md](SOLUCAO.md) (conta tudo).
 
 ## Configurações
 
-Ficam no menu inicial e na pausa (Esc durante o jogo). Q e E, ou LB e RB, trocam de aba.
+Ficam no menu inicial e na pausa (Esc durante o jogo). Toda mudança vale na hora; ao sair da tela, o jogo pergunta se é para salvar
+ou descartar, e descartar volta ao que era antes. Q e E, ou LB e RB, trocam de aba.
 
 | Aba | Opções |
 |---|---|
