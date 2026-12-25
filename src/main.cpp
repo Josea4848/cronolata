@@ -7,6 +7,7 @@
 #include <cstring>
 #include <fstream>
 #include "bot.hpp"
+#include "discord.hpp"
 #include "game.hpp"
 #include "app_icon.hpp"
 #include "lang.hpp"
@@ -46,14 +47,14 @@ int main(int argc, char** argv) {
 #endif
     int full = window ? 0 : g.cfg.full; int pw = W, ph = H; if (!bot) SDL_GetWindowSizeInPixels(w, &pw, &ph); if (!g.init(pw, ph)) { fprintf(stderr, "Falha ao preparar os gráficos.\n"); return 1; } if (window) g.cfg.full = 0; g.cfg.full = full;
     if (bot) { int r = runBot(g, script, out, joy); g.shutdown(); return r; }
-    readSizes(g, w); applyVideo(g, w); uint64_t last = SDL_GetTicksNS(), due = 0; Pace pace; bool rel = false, txt = false, hid = false; if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) SDL_Log("Sem suporte a controle: %s", SDL_GetError()); int tw = 0, th = 0;
+    readSizes(g, w); applyVideo(g, w); uint64_t last = SDL_GetTicksNS(), due = 0, tell = 0; Pace pace; Discord dc; dc.start(DISCORD_APP); bool rel = false, txt = false, hid = false; if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) SDL_Log("Sem suporte a controle: %s", SDL_GetError()); int tw = 0, th = 0;
     while (!g.quit) {
         SDL_Event e; while (SDL_PollEvent(&e)) switch (e.type) {
             case SDL_EVENT_QUIT: if (g.mode != G_MENU && g.mode != G_LOADING) g.save(); g.quit = true; break; case SDL_EVENT_KEY_DOWN: g.device(false); g.key(e.key.scancode, true, e.key.repeat); break; case SDL_EVENT_KEY_UP: g.key(e.key.scancode, false, false); break; case SDL_EVENT_TEXT_INPUT: g.text(e.text.text); break; case SDL_EVENT_MOUSE_MOTION: { if (std::abs(e.motion.xrel) + std::abs(e.motion.yrel) > 2) g.device(false); float d = SDL_GetWindowPixelDensity(w); g.mouseMove(e.motion.xrel, e.motion.yrel, e.motion.x * d, e.motion.y * d); break; } case SDL_EVENT_MOUSE_BUTTON_DOWN: g.device(false); g.mouseButton(e.button.button, true); break; case SDL_EVENT_MOUSE_BUTTON_UP: g.mouseButton(e.button.button, false); break; case SDL_EVENT_MOUSE_WHEEL: g.wheel(e.wheel.y); break; case SDL_EVENT_WINDOW_DISPLAY_CHANGED: readSizes(g, w); break; case SDL_EVENT_WINDOW_FOCUS_LOST: if (g.mode == G_PLAY && g.endT < 0) g.setMode(G_PAUSE); break; default: g.joyEvent(e); break; }
         SDL_GetWindowSizeInPixels(w, &pw, &ph); if (pw != tw || ph != th) { tw = pw; th = ph; g.resize(pw, ph); } if (g.applyWindow) { g.applyWindow = false; applyVideo(g, w); SDL_SyncWindow(w); tw = 0; }
         if (hid != g.joyOn) { hid = g.joyOn; if (hid) SDL_HideCursor(); else SDL_ShowCursor(); }
         if (rel != !g.mouseFree) { rel = !g.mouseFree; SDL_SetWindowRelativeMouseMode(w, rel); } if (txt != (g.mode == G_PAD)) { txt = g.mode == G_PAD; if (txt) SDL_StartTextInput(w); else SDL_StopTextInput(w); }
-        uint64_t now = SDL_GetTicksNS(); if (g.cfg.fpsMax > 0) { uint64_t want = 1000000000ull / g.cfg.fpsMax; if (now < due) SDL_DelayPrecise(due - now); now = SDL_GetTicksNS(); due = std::max(due + want, now + want / 2); } float dt = pace.next((now - last) / 1e9f); last = now; if (SDL_GetWindowFlags(w) & SDL_WINDOW_MINIMIZED) { SDL_Delay(50); continue; } if (g.resWait >= 0 && (g.resWait -= dt) < 0) g.applyWindow = true; g.update(dt); g.render(); SDL_GL_SwapWindow(w); g.R.pace();
+        uint64_t now = SDL_GetTicksNS(); if (g.cfg.fpsMax > 0) { uint64_t want = 1000000000ull / g.cfg.fpsMax; if (now < due) SDL_DelayPrecise(due - now); now = SDL_GetTicksNS(); due = std::max(due + want, now + want / 2); } if (now >= tell) { tell = now + 500000000; dc.show(g.presence()); } float dt = pace.next((now - last) / 1e9f); last = now; if (SDL_GetWindowFlags(w) & SDL_WINDOW_MINIMIZED) { SDL_Delay(50); continue; } if (g.resWait >= 0 && (g.resWait -= dt) < 0) g.applyWindow = true; g.update(dt); g.render(); SDL_GL_SwapWindow(w); g.R.pace();
     }
-    g.shutdown(); SDL_GL_DestroyContext(c); SDL_DestroyWindow(w); SDL_Quit(); return 0;
+    dc.stop(); g.shutdown(); SDL_GL_DestroyContext(c); SDL_DestroyWindow(w); SDL_Quit(); return 0;
 }

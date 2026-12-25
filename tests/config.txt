@@ -149,13 +149,16 @@ conferir modo 5
 # Tabs with the mouse
 clicar 960 158
 conferir aba 2
-# Language: first row of the tab; the arrows change it, and restoring the defaults leaves it alone
+# Language: first row of the tab; the arrows change it, and restoring the defaults leaves it alone. The row above the defaults is Discord
 idioma pt
 conferir idioma 0
 clicar 1545 245
 conferir idioma 1
 foto idioma
 clicar 600 658
+conferir discord 0
+clicar 600 716
+conferir discord 1
 conferir idioma 1
 clicar 1270 245
 conferir idioma 0
@@ -169,7 +172,7 @@ conferir sensmouse 10
 tecla Right
 conferir sensmouse 20
 foto sensibilidade
-clicar 600 658
+clicar 600 716
 conferir sensmouse 100
 conferir sens 100
 clicar 1208 158

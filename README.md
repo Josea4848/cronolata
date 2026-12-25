@@ -188,12 +188,15 @@ or discard, and discarding brings back what was there before. Q and E, or LB and
 |---|---|
 | Screen | display mode (window, borderless or full screen); resolution (in full screen, the ones your monitor offers; in the other two, it is the size of the window); resolution scale, with the size the 3D is really drawn at beside it; brightness, on a bar you can drag, with the scene showing behind while you adjust it; VSync, maximum FPS, show FPS |
 | Graphics | shadows, reflections, fog and occlusion, image filter, field of view |
-| Game | language; mouse and controller sensitivity, on bars you can drag; invert vertical axis, walking sway, screen shake, vibration |
+| Game | language; mouse and controller sensitivity, on bars you can drag; invert vertical axis, walking sway, screen shake, vibration, show on Discord |
 | Sound | master, music and effects volume, on bars you can drag with the mouse; the arrows move them one by one, and holding keeps going |
 | Controls | keys and buttons |
 
 The image filter puts a fine grain, monitor lines and a light dithering over the scene: Off, Light,
 Medium (default) or Strong. It goes away when you raise the Tin or use a device, so it doesn't get in the way of reading.
+
+With Discord open on the same computer, your profile shows the game, the year you are in and for how long you have been playing. To hide
+it, turn off Settings > Game > Show on Discord.
 
 ![Controls](imagens/controles.jpg)
 
@@ -295,6 +298,11 @@ Any script runs in English with `--idioma en` at the end. It fails if any text a
 python3 tests/textos.py
 ```
 Checks, without opening the game, that every text in the code has a translation and that none is left over.
+
+```bash
+python3 tests/discord.py
+```
+Plays with a pretend Discord and checks what reaches the profile. It does not touch the real one. Linux only.
 
 ```bash
 ./cronolata --som som.wav

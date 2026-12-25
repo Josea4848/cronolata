@@ -73,6 +73,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | The Tin's archive | `Game::archive` and `Game::openEntry`, in `src/films.cpp` |
 | V.A.L.D.I.R.'s conversation | `VALDIR_SAY`, in `src/story.hpp`. These are stories, never advice |
 | Sounds, ambiences and music | `src/audio.cpp` |
+| What Discord shows | text in `Game::presence` (`src/ui.cpp`); see [Discord](#discord) |
 | Keys, buttons and default values | `Config`, in `src/game.hpp`, and `Config::defaults`, in `src/game.cpp` |
 | Controller | `src/gamepad.cpp` |
 | The player's body, stride and shadow | `src/body.cpp` |
@@ -385,6 +386,21 @@ writes all four for comparison.
 After changing sounds, run `./cronolata --som som.wav`. The command warns if anything came out silent
 or clipped, and writes a sample to listen to.
 
+## Discord
+
+The player's profile shows a line of text, the time since the game was opened and the icon. `Game::presence` gives the text, and an empty one takes
+the game off the profile: that is what the option does. It shows the year and nothing else, so as not to give away a discovery; the ending also says 2089.
+
+`src/discord.cpp` talks to the Discord app of the same computer through its local channel, a named pipe on Windows and a socket on Linux, with no
+library. It has a thread of its own, looks for Discord every 15 s and never makes the game wait. Changes of text go at most one every 4 s, because Discord drops
+the ones above five in 20 s.
+
+- `DISCORD_APP`, in `src/discord.hpp`, is the "Application ID" of the game at <https://discord.com/developers/applications>. The name written there is
+  the one the profile shows. The number is public. While it is empty, nothing is sent.
+- The picture is `packaging/discord.png`, read by Discord from the `master` branch on GitHub: moving the file or the repository means changing `ICON`.
+
+The automatic player never connects by itself. `tests/discord.py` opens a pretend Discord and checks the texts, the interval between them and the option.
+
 ## Automatic player
 
 `--teste SCRIPT` plays with no window and no sound. It walks with the movement keys, goes around the real collision and aims
@@ -442,6 +458,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `lata x y [clique]` | moves the mouse pointer to a point of the Tin's screen (640 x 480); `arrastar x y` instead of `clique` holds and drags |
 | `lata ondas` | calibrates by dragging the bars with the mouse |
 | `filtro n` | changes the image filter, from 0 to 3 |
+| `discord id` | connects with that Application ID, the first time, and fails if the current text does not arrive in 10 s; only for `tests/discord.py` |
 | `medir` | measures the time per frame |
 | `perfil` | measures each stage of the drawing |
 | `cadencia n` | measures the interval between n frames, as the player feels it |

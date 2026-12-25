@@ -89,6 +89,10 @@ jobs:
           o="t/José ação"; mkdir -p "$o"; cp cronolata.exe /ucrt64/bin/opengl32.dll t/; export GALLIUM_DRIVER=llvmpipe
           timeout 900 t/cronolata.exe --tamanho 640 360 --teste tests/pacote.txt --saida "$o" 2>&1 | tail -5
           test -s "$o/save.txt" -a -s "$o/config.txt"  # a folder with an accent keeps its name
+      - name: Discord
+        shell: pwsh
+        timeout-minutes: 5
+        run: packaging\windows\discord.ps1
       - name: Installer
         shell: pwsh
         run: |
