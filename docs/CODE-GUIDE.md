@@ -172,7 +172,7 @@ Then run `tests/salas.txt`: it fails if any object cannot be aimed at or has no 
    put it on a tab of `SET_TAB`.
 3. Handle the change in `Game::adjust` and, if the value is not On/Off, in `Game::setValue`.
 
-Volumes and sensitivities are bars that can be dragged: `isBar` says which options use the bar, and `Game::dragBar`
+Volumes, sensitivities and brightness are bars that can be dragged: `isBar` says which options use the bar, and `Game::dragBar`
 changes the value during the drag. With the arrows, the volume moves one by one; with the D-pad
 held on a bar (`Game::onBar`), it repeats faster. "Back" is not part of the tab's list:
 `Game::drawBack` draws it in the same place on all four.
@@ -427,7 +427,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `estado field value ...` | forces a state, to test a section |
 | `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
 | `preferencias field value ...` | writes the settings file by hand and loads it, to test an old one |
-| `telas own w h w h ...` | replaces the monitor by one with these resolutions, largest first; `own` is the position of its normal one, from 0. `conferir larguratela` and `alturatela` give the chosen one, and `largurapedida` is what goes to the file (0 = the monitor's own); `modotela` is 0 in a window, 1 in full screen and 2 in borderless |
+| `telas own w h w h ...` | replaces the monitor by one with these resolutions, largest first; `own` is the position of its normal one, from 0. `conferir larguratela` and `alturatela` give the chosen one, and `largurapedida` is what goes to the file (0 = the monitor's own); `modotela` is 0 in a window, 1 in full screen and 2 in borderless; `escala` and `brilho` are those two options, and `largurareal` and `alturareal` the size the 3D is really drawn at |
 | `foto name` | saves an image in the output folder |
 | `piso year x z name` | checks which floor the game recognizes at that point |
 | `raio` | moves the clock forward to the next strong lightning of 1977 |

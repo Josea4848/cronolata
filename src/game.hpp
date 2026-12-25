@@ -17,7 +17,7 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_READ, B_DROP, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2, lang = LG_PT, resW = 0, resH = 0;  // filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own
+    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2, lang = LG_PT, resW = 0, resH = 0, bright = 100;  // filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own; bright: 50 to 150%
     int bind[B_N];  // SDL key code, or 1000 + mouse button
     int joy[B_N];   // controller button, or JOY_AXIS + trigger axis; -1 = none
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const; bool operator==(const Config&) const = default;
@@ -70,7 +70,7 @@ struct Game {
     void joyEvent(const SDL_Event& e); void joyButton(int code, bool down); void joyUpdate(float d); void joyClear(); void device(bool joy); vec2 joyStick(int axis) const; bool on(int b) const { return held[b] || joyHeld[b]; }
     std::string keyName(int bind) const; std::string keyTag(int bind) const; std::string hintText(std::string t) const;
     // Settings
-    int tab = 0, bindCol = 0; bool hoverOn = false; void setTab(int t); void setLang(int l); int tabAt() const; void drawTabs(); std::string setValue(int id) const; void applyGfx();
+    int tab = 0, bindCol = 0; float seeK = 0;  /* 1 = the scene shows behind the settings, to judge the brightness */ bool judging() const; bool hoverOn = false; void setTab(int t); void setLang(int l); int tabAt() const; void drawTabs(); std::string setValue(int id) const; void applyGfx();
     // Rules
     void newGame(); void save(); bool readSave(State& n) const; bool load(); bool hasSave() const; void changed(); std::string signature(int e) const;
     bool available(int e) const { return s.device && (e == E57 || e == E89 || (e == E77 && s.cart77 == 2) || (e == E40 && s.cart40 == 2)); }

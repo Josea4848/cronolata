@@ -77,7 +77,7 @@ struct Draw2D {  // 2D batch: the Tin's screen, panels and interface
     void button(float x, float cy, float s, int icon, vec3 c, float a = 1);  // icons.cpp; called by text()
 };
 
-struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; int filter = 0; float fine = 0; int film = 0; };  // filter: menu option; fine = 1 turns off what gets in the way of reading
+struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 0, blur = 0, expo = 1; vec3 fadeCol{0, 0, 0}; int filter = 0; float fine = 0; int film = 0; float bright = 1; };  // filter: menu option; bright: exponent over the finished picture, below 1 opens up the dark; fine = 1 turns off what gets in the way of reading
 
 struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // internal and output resolution

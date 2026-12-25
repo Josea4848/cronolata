@@ -6,16 +6,49 @@ conferir modo 3
 tecla Down Down Return
 conferir modo 4
 conferir aba 0
-# Video: maximum FPS with the arrow keys, then with the mouse (→ raises it, ← and the right button lower it)
-tecla Down Down Down Right Right Right
+# Screen: maximum FPS with the arrow keys, then with the mouse (→ raises it, ← and the right button lower it)
+tecla Down Down Down Down Down Right Right Right
 conferir fpsmax 75
-clicar 1545 426
+clicar 1545 535
 conferir fpsmax 90
-clicar 1270 426
+clicar 1270 535
 conferir fpsmax 75
-foto video
-# Quality: everything to the minimum and back
-tecla Down Down Left Left Down Left Down Left Left
+# Next to the scale, the size the 3D is really drawn with follows each change
+conferir largurareal 1280
+conferir alturareal 720
+clicar 1270 361
+esperar .2
+conferir largurareal 1152
+conferir alturareal 648
+clicar 1270 361
+clicar 1270 361
+esperar .2
+conferir largurareal 896
+conferir alturareal 504
+foto tela
+clicar 1545 361
+clicar 1545 361
+clicar 1545 361
+esperar .2
+conferir largurareal 1280
+# Brightness: drag, 100% in the middle, extremes, one by one with the arrow keys
+arrastar 1100 419 1200 419 1220 419
+conferir brilho 100
+arrastar 1220 419 1400 419 1500 419
+conferir brilho 150
+esperar .6
+foto brilho_alto
+arrastar 1460 419 1000 419 900 419
+conferir brilho 50
+esperar .6
+foto brilho_baixo
+tecla Right Right
+conferir brilho 52
+conferir salvo_brilho 100
+# Quality, on the next tab: everything to the minimum and back
+tecla E
+conferir aba 1
+tecla Left Left Down Left Down Left Left
 conferir sombra 0
 tecla Down Left Left
 conferir filtro 0
@@ -36,30 +69,37 @@ conferir modo 3
 conferir salvo_sombra 0
 conferir salvo_filtro 0
 conferir salvo_fpsmax 75
+conferir salvo_brilho 52
 tecla Escape
 conferir modo 2
 foto cena_minimo
 tecla Escape Down Down Return
-clicar 600 860
+clicar 600 651
+conferir fpsmax 0
+conferir brilho 100
+conferir sombra 0
+clicar 712 158
+clicar 600 535
 conferir sombra 2
 conferir filtro 2
-conferir fpsmax 0
 tecla Escape Return
 conferir modo 3
 conferir salvo_sombra 2
-# Discarding restores everything, on any tab: video, language, volume and keys
+# Discarding restores everything, on any tab: screen, graphics, language, volume and keys
 idioma pt
 tecla Down Down Return
-tecla Down Down Down Right Down Left Down Left
+tecla Down Down Left Down Left Down Down Right E Left
+conferir escala 90
+conferir brilho 99
 conferir fpsmax 30
 conferir sombra 1
-clicar 805 158
+clicar 960 158
 clicar 1545 245
 conferir idioma 1
-clicar 1115 158
+clicar 1208 158
 tecla Left Left
 conferir volume 78
-clicar 1425 158
+clicar 1456 158
 tecla Down Down Down Down Down Return
 tecla G
 conferir tecla5 10
@@ -67,13 +107,15 @@ clicar 960 980
 conferir pergunta 3
 foto descartar
 # With the question open, the screen behind does not respond
-clicar 805 158
+clicar 960 158
 conferir modo 5
 conferir pergunta 3
 tecla Right Return
 conferir pergunta 0
 conferir modo 3
 conferir fpsmax 0
+conferir escala 100
+conferir brilho 100
 conferir sombra 2
 conferir idioma 0
 conferir volume 80
@@ -89,7 +131,7 @@ foto cena_padrao
 # Keys: change "Use / take" to G, with the keyboard and with the mouse
 tecla Escape Down Down Return Q
 conferir modo 5
-conferir aba 3
+conferir aba 4
 tecla Down Down Down Down Down Return
 foto espera
 tecla G
@@ -105,8 +147,8 @@ conferir botao5 2
 tecla Escape
 conferir modo 5
 # Tabs with the mouse
-clicar 805 158
-conferir aba 1
+clicar 960 158
+conferir aba 2
 # Language: first row of the tab; the arrows change it, and restoring the defaults leaves it alone
 idioma pt
 conferir idioma 0
@@ -130,8 +172,8 @@ foto sensibilidade
 clicar 600 658
 conferir sensmouse 100
 conferir sens 100
-clicar 1115 158
-conferir aba 2
+clicar 1208 158
+conferir aba 3
 # Volumes: drag the bar, click on it, leave the row without moving the one below, arrow keys
 arrastar 1100 245 1160 245 1220 245
 conferir volume 50
@@ -160,8 +202,8 @@ conferir volume 80
 conferir musica 60
 conferir efeitos 90
 arrastar 1100 245 1292 245
-clicar 1425 158
-conferir aba 3
+clicar 1456 158
+conferir aba 4
 clicar 600 913
 conferir tecla5 8
 tecla Escape
@@ -174,21 +216,25 @@ tecla Escape
 conferir modo 2
 # The dragged volume still applies after the menu is closed
 conferir volume 65
-# Back is shared: the same place on all four tabs, by click and by keyboard
+# Back is shared: the same place on all five tabs, by click and by keyboard
 tecla Escape Down Down Return
 clicar 960 980
 conferir modo 3
 tecla Down Down Return
-clicar 805 158
+clicar 712 158
 clicar 960 980
 conferir modo 3
 tecla Down Down Return
-clicar 1115 158
+clicar 960 158
+clicar 960 980
+conferir modo 3
+tecla Down Down Return
+clicar 1208 158
 foto voltar_som
 clicar 960 980
 conferir modo 3
 tecla Down Down Return
-clicar 1425 158
+clicar 1456 158
 foto voltar_controles
 clicar 960 980
 conferir modo 3
@@ -221,7 +267,7 @@ conferir larguratela 1600
 conferir salvo_largurapedida 1600
 # Restoring the defaults goes back to the monitor's own, and a monitor without the chosen size does too
 tecla Down Down Return
-clicar 600 860
+clicar 600 651
 conferir largurapedida 0
 tecla Down
 clicar 1270 303

@@ -292,7 +292,7 @@ in vec2 uv; out vec4 o; uniform sampler2D uS,uPrev; uniform float uK; uniform ve
 void main(){ float l=0.; for(int y=0;y<6;y++)for(int x=0;x<8;x++){ vec2 u=(vec2(x,y)+.5)/vec2(8,6); l+=log(luma(texture(uS,u).rgb)+.0008); } l=exp(l/48.); float e=clamp(uRange.z/l,uRange.x,uRange.y); float p=texture(uPrev,vec2(.5)).r; if(p<=0.||isnan(p)) p=e; o=vec4(mix(p,e,uK)); })";
 
 static const char* FS_FINAL = R"(
-in vec2 uv; out vec4 o; uniform sampler2D uS,uBloom,uExpo; uniform float uTime,uWarp,uFade,uBloomK,uStatic,uRoll,uSync,uTape,uBlur,uExpoK,uVig; uniform vec3 uLift,uGain,uFadeCol; uniform float uSatu,uGamma,uAspect; uniform vec4 uFilt; uniform float uFine; uniform int uFilm;  // filter: block side in pixels, strength, line period, tones; uFine = 1 keeps reading clean
+in vec2 uv; out vec4 o; uniform sampler2D uS,uBloom,uExpo; uniform float uTime,uWarp,uFade,uBloomK,uStatic,uRoll,uSync,uTape,uBlur,uExpoK,uVig; uniform vec3 uLift,uGain,uFadeCol; uniform float uSatu,uGamma,uAspect; uniform vec4 uFilt; uniform float uFine,uBright; uniform int uFilm;  // filter: block side in pixels, strength, line period, tones; uFine = 1 keeps reading clean
 vec2 soft=vec2(0); vec3 shot(vec2 p){ if(soft.x<=0.) return texture(uS,p).rgb; return (texture(uS,p+soft).rgb+texture(uS,p-soft).rgb+texture(uS,p+vec2(soft.x,-soft.y)).rgb+texture(uS,p+vec2(-soft.x,soft.y)).rgb)*.25; }
 vec3 aces(vec3 v){ v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v; vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081; v=a/b; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.); }
 void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floor(gl_FragCoord.xy/uFilt.x),V=mix(uv,(cell+.5)*uFilt.x/res,uFilt.x>1.?raw:0.); soft=uFilt.x>1.?raw*.25*uFilt.x/res:vec2(0);
@@ -327,6 +327,7 @@ void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floo
     for(int i=0;i<3;i++){ float x=h12(vec2(floor(t/(7.+float(i)*5.)),float(i)+9.)); l+=.20*smoothstep(.0011,.0,abs(uv.x-x-.002*sin(uv.y*9.+t)))*step(.45,h12(vec2(t,float(i)))); } vec2 d=vec2(h12(vec2(t,5.)),h12(vec2(t,6.))); l-=.6*smoothstep(.010,.004,length((uv-d)*vec2(uAspect,1.)))*step(.62,h12(vec2(t,7.))); c=max(l,0.)*vec3(1.,.94,.80); }
   if(uFilm==2){ // robot's memory: a single eye, blue-green, with scan lines
     float l=luma(c); c=mix(c,l*vec3(.62,1.12,1.02),.72); c*=.80+.20*cos(uv.y*res.y/3.*2.*PI); c+=(h12(gl_FragCoord.xy+fract(uTime)*311.)-.5)*.07; float e=length((uv-.5)*vec2(uAspect*.86,1.)); c*=1.-smoothstep(.46,.62,e); c+=vec3(.05,.10,.09)*smoothstep(.02,.0,abs(e-.60)); }
+  if(uBright!=1.) c=pow(max(c,0.),vec3(uBright));
   c=mix(c,uFadeCol,uFade); o=vec4(c,1); })";
 
 // ---------------------------------------------------------------- 2D (the Tin's screen, panels and interface)

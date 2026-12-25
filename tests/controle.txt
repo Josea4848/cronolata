@@ -11,22 +11,26 @@ botao CIMA
 # Settings: tabs with LB and RB, values with the D-pad
 modo config
 conferir aba 0
-foto video
-botao BAIXO BAIXO BAIXO DIR DIR
+foto tela
+botao BAIXO BAIXO BAIXO DIR
+conferir brilho 101
+botao BAIXO BAIXO DIR DIR
 conferir fpsmax 60
 botao ESQ
 conferir fpsmax 30
-botao BAIXO BAIXO ESQ ESQ
+botao RB
+conferir aba 1
+botao ESQ ESQ
 conferir sombra 0
 botao DIR DIR
 conferir sombra 2
 botao RB
-conferir aba 1
+conferir aba 2
 botao BAIXO BAIXO DIR
 conferir sens 110
 foto jogo
 botao RB
-conferir aba 2
+conferir aba 3
 foto som
 # Volume one by one; with the button held, it keeps going
 botao DIR
@@ -40,7 +44,7 @@ conferir volume 0
 botao BAIXO ESQ
 conferir musica 59
 botao RB
-conferir aba 3
+conferir aba 4
 conferir modo 5
 # Remapping: "Use / take" (5) moves to RB on the controller; the keyboard does not change
 botao BAIXO BAIXO BAIXO BAIXO BAIXO DIR
