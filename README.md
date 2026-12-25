@@ -6,7 +6,6 @@ era is in another, and what you change in the past shows up in the future.
 
 <p align="center">
   <a href="https://github.com/Josea4848/cronolata/releases/latest/download/Cronolata-Setup.exe"><img src="imagens/baixar-windows.png" width="326" alt="Download for Windows: installer, Windows 10 and 11, 64-bit"></a>
-  &nbsp;
   <a href="https://github.com/Josea4848/cronolata/releases/latest/download/Cronolata-x86_64.AppImage"><img src="imagens/baixar-linux.png" width="326" alt="Download for Linux: AppImage, 64-bit, no install"></a>
 </p>
 
