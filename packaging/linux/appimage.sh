@@ -9,8 +9,7 @@ fetch https://github.com/AppImage/type2-runtime/releases/download/20251108/runti
 chmod +x "$work/appimagetool"; app=$work/Cronolata.AppDir
 install -Dm755 "$root/cronolata" "$app/usr/bin/cronolata"
 install -Dm644 "$root/packaging/linux/cronolata.desktop" "$app/usr/share/applications/cronolata.desktop"
-install -Dm644 "$root/packaging/cronolata.png" "$app/usr/share/icons/hicolor/256x256/apps/cronolata.png"
-install -Dm644 "$root/packaging/cronolata.svg" "$app/usr/share/icons/hicolor/scalable/apps/cronolata.svg"
+install -Dm644 "$root/packaging/cronolata.png" "$app/usr/share/icons/hicolor/512x512/apps/cronolata.png"
 install -Dm644 -t "$app/usr/share/licenses/cronolata" "$root"/licencas/*
-ln -s usr/bin/cronolata "$app/AppRun"; ln -s usr/share/applications/cronolata.desktop "$app/cronolata.desktop"; ln -s usr/share/icons/hicolor/256x256/apps/cronolata.png "$app/cronolata.png"; ln -s cronolata.png "$app/.DirIcon"
+ln -s usr/bin/cronolata "$app/AppRun"; ln -s usr/share/applications/cronolata.desktop "$app/cronolata.desktop"; ln -s usr/share/icons/hicolor/512x512/apps/cronolata.png "$app/cronolata.png"; ln -s cronolata.png "$app/.DirIcon"
 ARCH=x86_64 "$work/appimagetool" --appimage-extract-and-run --no-appstream --runtime-file "$work/runtime" "$app" "$out/Cronolata-x86_64.AppImage"

@@ -7,6 +7,7 @@ taken by the automatic player with --tamanho 1068 2044 and the script line
 Usage: python3 packaging/art.py [photograph.png]     (without a photograph, only the rest is redrawn)
 """
 import base64
+import math
 import pathlib
 import subprocess
 import sys
@@ -14,8 +15,6 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 WIN = HERE / "windows"
 IMG = HERE.parent / "imagens"
-sys.path.insert(0, str(HERE))
-from icon import clock  # noqa: E402
 
 FONT = "font-family='Noto Sans'"
 
@@ -45,11 +44,20 @@ def side(photo):
     )
 
 
+def rings(cx, cy):
+    """The three rings of the Cronotron, stopped out of line."""
+    out = ""
+    for r, start, gap in ((180, 300, 34), (122, 120, 46), (66, 215, 66)):
+        a, b = math.radians(start), math.radians(start + 360 - gap)
+        out += f"<path d='M{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}A{r} {r} 0 1 1 {cx + r * math.cos(b):.1f} {cy + r * math.sin(b):.1f}' fill='none' stroke-width='26' stroke-linecap='round'/>"
+    return out + f"<circle cx='{cx}' cy='{cy}' r='22' stroke='none'/>"
+
+
 def back():
     """497:360, behind the text of every page: it must stay almost invisible."""
     render(
         f"""<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 994 720'><defs><linearGradient id='g' x1='0' y1='0' x2='.6' y2='1'><stop offset='0' stop-color='#1d2c24'/><stop offset='1' stop-color='#0f1814'/></linearGradient></defs>
-<rect width='994' height='720' fill='url(#g)'/><g stroke='#7dffa4' fill='#7dffa4' opacity='.045'>{clock(770, 480, 180, 40)}</g></svg>""",
+<rect width='994' height='720' fill='url(#g)'/><g stroke='#7dffa4' fill='#7dffa4' opacity='.045'>{rings(770, 480)}</g></svg>""",
         994, 720, WIN / "back.png",
     )
 
@@ -75,7 +83,6 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         side(sys.argv[1])
     back()
-    icon = (HERE / "cronolata.svg").read_text().replace('viewBox="0 0 512 512"', 'viewBox="-52 -92 640 640"', 1)  # room at the corner of the window
-    render(icon, 176, 176, WIN / "small.png")
+    subprocess.run(["magick", str(HERE / "photo.png"), "-filter", "Lanczos", "-resize", "150x150", "-background", "none", "-gravity", "center", "-extent", "176x176", "-strip", str(WIN / "small.png")], check=True)  # room at the corner of the window
     button("baixar-windows.png", WINDOWS, "Windows", "Installer · Windows 10 and 11, 64-bit")
     button("baixar-linux.png", LINUX, "Linux", "AppImage · 64-bit, no install")

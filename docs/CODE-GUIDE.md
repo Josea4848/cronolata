@@ -455,6 +455,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `campo n` | changes the field of view |
 | `pes mm` | fails if, since the last `pes`, the supporting foot slipped or the leg fell short by more than that |
 | `retrato year x y z distance turn tilt fov name` | photographs a model up close, with no hand or interface |
+| `estudio turn tilt fov exposure name` | photographs the Chrono-Tin alone, on a transparent background, with the lights of `studio` (`src/bot.cpp`); needs a square `--tamanho` |
 | `lata x y [clique]` | moves the mouse pointer to a point of the Tin's screen (640 x 480); `arrastar x y` instead of `clique` holds and drags |
 | `lata ondas` | calibrates by dragging the bars with the mouse |
 | `filtro n` | changes the image filter, from 0 to 3 |
@@ -532,7 +533,9 @@ To publish a new version:
 
 | File | What it does |
 |---|---|
-| `packaging/icon.py` | draws the icon and writes the .svg, .png, .ico and `src/app_icon.hpp` |
+| `packaging/icon.py` | cuts the icon from photographs of the Chrono-Tin and writes the .png, the .ico, the Discord picture and `src/app_icon.hpp` |
+| `packaging/icon.txt` | script of the automatic player that takes those photographs; `photo.png` and `photo-small.png` are the current ones |
+| `packaging/windows/discord.ps1` | plays with a pretend Discord on Windows |
 | `packaging/art.py` | draws the installer's pictures and the download buttons |
 | `packaging/windows/cronolata.iss` | the installer, for Inno Setup: pages, folder, shortcuts and languages |
 | `packaging/windows/check.ps1` | goes through the installer, opens the installed game and removes it, with pictures of each page |

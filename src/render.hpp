@@ -109,7 +109,7 @@ struct Renderer {
     void faceMips() { glGenerateTextureMipmap(texArr); }
     void drawFace(Draw2D& d, int layer);  // paints the idle panel of a device into a texture layer
     void overlay(Draw2D& d) { flush2D(d, outFbo, OW, OH, viewW(), 1080, false, true); }
-    bool saveShot(const std::string& path);
+    bool saveShot(const std::string& path, bool cut = false);  // cut: the empty sky becomes transparent, and glow over it keeps its light
     GLuint outFbo = 0;
 
   private:

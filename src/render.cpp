@@ -227,8 +227,9 @@ void Renderer::flush2D(Draw2D& d, GLuint fbo, int w, int h, float vw, float vh, 
     glBindTextureUnit(4, monoTex); glBindTextureUnit(5, dispTex); glBindTextureUnit(6, peek); glBindTextureUnit(7, uiTex); glBindTextureUnit(1, texArr); s2D.i("uTex", 1); s2D.i("uUi", 7); s2D.i("uMono", 4); s2D.i("uDisp", 5); s2D.i("uPeek", 6); glBindVertexArray(d.vao); glDrawArrays(GL_TRIANGLES, 0, (GLsizei)d.v.size()); glDisable(GL_BLEND); d.v.clear();
 }
 void Renderer::drawFace(Draw2D& d, int layer) { if (!fFace) glCreateFramebuffers(1, &fFace); glNamedFramebufferTextureLayer(fFace, GL_COLOR_ATTACHMENT0, texArr, 0, layer); flush2D(d, fFace, texW, texH, S1W, S1H, true, false); }
-bool Renderer::saveShot(const std::string& path) {
+bool Renderer::saveShot(const std::string& path, bool cut) {
     std::vector<unsigned char> px((size_t)OW * OH * 4); glBindFramebuffer(GL_FRAMEBUFFER, outFbo); glReadPixels(0, 0, OW, OH, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
     std::vector<unsigned char> f(px.size()); for (int y = 0; y < OH; y++) std::memcpy(&f[(size_t)y * OW * 4], &px[(size_t)(OH - 1 - y) * OW * 4], (size_t)OW * 4); for (size_t i = 3; i < f.size(); i += 4) f[i] = 255;
+    if (cut && W == OW && H == OH) { std::vector<float> z((size_t)W * H); glBindFramebuffer(GL_FRAMEBUFFER, rt[0].fG); glReadPixels(0, 0, W, H, GL_DEPTH_COMPONENT, GL_FLOAT, z.data()); for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (z[(size_t)(H - 1 - y) * W + x] <= 0) { unsigned char* p = &f[((size_t)y * W + x) * 4]; const int m = std::max({p[0], p[1], p[2]}); p[3] = (unsigned char)m; for (int k = 0; k < 3 && m; k++) p[k] = (unsigned char)(p[k] * 255 / m); } }
     SDL_Surface* s = SDL_CreateSurfaceFrom(OW, OH, SDL_PIXELFORMAT_RGBA32, f.data(), OW * 4); bool ok = SDL_SavePNG(s, path.c_str()); SDL_DestroySurface(s); return ok;
 }

@@ -1,0 +1,3 @@
+# Photographs of the Chrono-Tin for the icon, large and for 48 pixels or less. See packaging/icon.py
+estudio 27 15 15 1.12 grande
+estudio 20 10 13.2 1.35 pequena
