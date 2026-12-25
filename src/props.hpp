@@ -99,7 +99,7 @@ struct Props : MeshB {
     void mopBucket(vec3 p, float yaw);
     void maquette(vec3 p, float yaw, bool broken);
     void planter(vec3 p, float yaw, float w, vec3 box, bool dead);
-    void suitcase(vec3 p, float yaw, vec3 c);
+    void suitcase(vec3 p, float yaw, vec3 c); void signedForms(); void fuseItem(); void gasketItem(); void flange(vec3 p, vec3 n, float r, vec3 c); void plug(vec3 p, vec3 n); void hood(vec3 c, float w, float d, float h, float neck, vec3 k); void domeLamp(vec3 p, float emis, bool dead);
     void papers(vec3 p, int n, float r);
     void boxes(vec3 p, float yaw, int n, uint32_t seed);
     void medCross(vec3 c, vec3 n);

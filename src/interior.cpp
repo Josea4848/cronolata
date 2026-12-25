@@ -43,7 +43,14 @@ void Props::grille(vec3 p, vec3 n, float w, float h) { push(onWall(p, n)); mat(G
 void Props::duct(vec3 a, vec3 b, float w, float h, vec3 c, float up) {
     const vec3 d = b - a; const float L = length(d); push(translate(a) * rotY(std::atan2(d.x, d.z))); mat(c, M_PAINTMETAL, .42f, .3f); box({0, 0, L / 2}, {w, h, L}, .008f); const int k = std::max(1, (int)(L / 1.25f)); steel();
     for (int i = 0; i <= k; i++) { const float z = L * i / k; box({0, 0, z}, {w + .055f, h + .055f, .030f}, .004f); if (up > 0 && i % 2 == 0) for (int s = -1; s <= 1; s += 2) box({s * (w / 2 + .01f), h / 2 + up / 2, z}, {.014f, up, .014f}, 0); }
+    mat({.03f, .03f, .03f}, M_PAINT, .9f, 0, 0, 0); for (float z : {-.001f, L + .001f}) box({0, 0, z}, {w - .035f, h - .035f, .032f}, 0);  // an end that broke off shows it is hollow
     for (int i = 0; i < k; i += 2) { const float z = L * (i + .5f) / k; mat({.04f, .04f, .04f}, M_PAINT, .9f, 0, 0, 0); box({0, -h / 2 - .003f, z}, {w * .62f, .004f, .34f}, 0); steel(); for (int s = 0; s < 6; s++) box({0, -h / 2 - .010f, z - .14f + s * .056f}, {w * .62f, .012f, .010f}, 0); } pop();
+}
+// Extraction hood hanging from a neck: c is the middle of the mouth.
+void Props::hood(vec3 c, float w, float d, float h, float neck, vec3 k) {
+    const vec3 B[4] = {{-w / 2, 0, d / 2}, {w / 2, 0, d / 2}, {w / 2, 0, -d / 2}, {-w / 2, 0, -d / 2}}; const float q = neck / 2; const vec3 T[4] = {{-q, h, q}, {q, h, q}, {q, h, -q}, {-q, h, -q}};
+    push(translate(c)); mat(k, M_PAINTMETAL, .42f, .3f); for (int i = 0; i < 4; i++) quad(B[i], B[(i + 1) % 4], T[(i + 1) % 4], T[i]); for (int s = -1; s <= 1; s += 2) { box({0, -.025f, s * (d / 2 - .008f)}, {w + .02f, .07f, .022f}, .003f); box({s * (w / 2 - .008f), -.025f, 0}, {.022f, .07f, d}, .003f); }
+    mat({.05f, .05f, .05f}, M_PAINT, .9f, 0, 0, 0); box({0, .004f, 0}, {w - .03f, .006f, d - .03f}, 0); steel(); for (int i = 1; i < 9; i++) box({-w / 2 + i * w / 9, -.004f, 0}, {.012f, .012f, d - .03f}, 0); pop();
 }
 // Cable tray: steel ladder with the bundle on top.
 void Props::cableTray(vec3 a, vec3 b, float w, int n) {
@@ -58,6 +65,7 @@ void Props::wiring(vec3 p, vec3 n, int kind, float top) {  // 0 switch, 1 socket
     if (kind == 2) { mat(GREY, M_PAINTMETAL, .45f); box({0, 0, .035f}, {.20f, .26f, .07f}, .008f); chrome(); for (int k = 0; k < 4; k++) sphere({(k % 2 ? 1 : -1) * .08f, (k / 2 ? 1 : -1) * .11f, .071f}, {.007f, .007f, .004f}, 6); art({0, .02f, .0712f}, .10f, .10f, T_RAD, 0, {0, 0}, {1, 1}); }
     else { mat(cream, M_PAINT, .3f); box({0, 0, .012f}, {.082f, .125f, .024f}, .005f); if (kind == 0) { mat(BAK, M_PAINT, .3f); push(translate({0, .0f, .026f}) * rotX(.35f)); box({0, 0, 0}, {.016f, .038f, .022f}, .004f); pop(); } else { mat({.03f, .03f, .03f}, M_PAINT, .8f, 0, 0, 0); for (int k = -1; k <= 1; k += 2) cyl({k * .013f, 0, .0242f}, {k * .013f, 0, .0246f}, .005f, .005f, 6); } } pop();
 }
+void Props::plug(vec3 p, vec3 n) { push(onWall(p, n)); mat(BAK, M_PAINT, .45f); cyl({0, 0, .022f}, {0, 0, .048f}, .020f, .017f, 14); cyl({0, -.006f, .040f}, {0, -.030f, .040f}, .008f, .006f, 8); pop(); }  // in the socket of wiring(), with the cord coming out below
 void Props::horn(vec3 p, vec3 n) { push(onWall(p, n)); mat(GREY, M_PAINTMETAL, .4f); box({0, 0, .02f}, {.12f, .16f, .04f}, .006f); push(translate({0, 0, .06f}) * rotX(PI / 2 + .20f)); mat(ENAMEL * .9f, M_PAINTMETAL, .35f); lathe({0, 0, 0}, {{.035f, -.04f}, {.040f, .04f}, {.055f, .12f}, {.10f, .22f}, {.185f, .30f}, {.180f, .30f}, {.085f, .20f}, {.03f, .06f}, {0, .05f}}, 20); pop(); pop(); }
 // Maintenance catwalk from a to b, floor at a.y; railing on the local +z side. gap > 0: the stretch that fell, as a fraction of the length.
 void Props::catwalk(vec3 a, vec3 b, float w, float gap0, float gap1) {
