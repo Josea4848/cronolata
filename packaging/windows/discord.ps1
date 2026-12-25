@@ -4,9 +4,9 @@ $env:GALLIUM_DRIVER = 'llvmpipe'; $env:Path = "$(& C:\msys64\usr\bin\cygpath.exe
 $pipe = [System.IO.Pipes.NamedPipeServerStream]::new('discord-ipc-0', 'InOut', 1, 'Byte', 'Asynchronous')
 $out = "$env:RUNNER_TEMP\discord"; New-Item -ItemType Directory -Force $out | Out-Null
 Set-Content "$out\script.txt" "discord 123456789012345678`nnovo`ndiscord"
-$game = Start-Process t\cronolata.exe -ArgumentList '--tamanho', '320', '180', '--teste', "$out\script.txt", '--saida', $out -PassThru
+$game = Start-Process t\cronolata.exe -ArgumentList '--tamanho', '320', '180', '--teste', "$out\script.txt", '--saida', $out -PassThru; $null = $game.Handle  # without it, the exit code is lost
 function Receive { $h = [byte[]]::new(8); $pipe.ReadExactly($h, 0, 8); $b = [byte[]]::new([BitConverter]::ToInt32($h, 4)); $pipe.ReadExactly($b, 0, $b.Length); [Text.Encoding]::UTF8.GetString($b) | ConvertFrom-Json }
-function Send($json) { $b = [Text.Encoding]::UTF8.GetBytes($json); $pipe.Write([BitConverter]::GetBytes([int]1) + [BitConverter]::GetBytes([int]$b.Length) + $b); $pipe.Flush() }
+function Send($json) { $b = [Text.Encoding]::UTF8.GetBytes($json); [byte[]]$f = [BitConverter]::GetBytes([int]1) + [BitConverter]::GetBytes([int]$b.Length) + $b; $pipe.Write($f, 0, $f.Length); $pipe.Flush() }
 $pipe.WaitForConnection(); $hello = Receive
 if ($hello.v -ne 1 -or $hello.client_id -ne '123456789012345678') { throw "Wrong greeting: $hello" }
 Send '{"cmd":"DISPATCH","evt":"READY","data":{"v":1}}'
