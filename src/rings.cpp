@@ -54,6 +54,7 @@ void Game::pressButton() {
 // ---- Stripe of paint ----
 void Game::usePaint() {
     if (s.risco) { say("", "O pincel endureceu dentro da lata. A mão de tinta que ele tinha para dar, já deu."); A.play(S_UI, .4f); return; }
+    if (s.lies(IT_BRUSH)) { say("", "A lata ficou sem pincel."); A.play(S_UI, .4f); return; }
     s.pincel ^= 1; A.play(s.pincel ? S_PICK : S_CLINK, .8f); if (s.pincel) { notify("Pincel com tinta"); say("", "Tinta das que brilham no escuro. A lata está aberta, e o Zeca ainda não começou."); } changed();
 }
 void Game::paintRings() { s.pincel = 0; s.risco = 1; riscoT = 0; A.play(S_BRUSH); say("", "Um risco só, da base até o anel de dentro, atravessando os três. O Zeca vai culpar alguém."); changed(); }
@@ -66,7 +67,7 @@ void Game::ringItems(int e, std::vector<DynItem>& o) {
     const float g = e == E57 && riscoT >= 0 ? riscoT / 1.5f : 1; const auto grown = [&](int i) { return scale({1, std::max(.001f, smooth(i * .25f, i * .25f + .22f, g)), 1}); };  // the brush stroke goes up from the base to the inner ring
     if (s.risco) add(P_RISCOB, translate({0, 0, POS_CORE.z}) * scale({1, 1, std::max(.001f, smooth(0, .22f, g))}), e == E89 || e == E40 ? .35f : 1, false);
     if (e == E57) {
-        if (!s.pincel) add(P_BRUSH, translate(POS_TINTA)); for (int k = 0; k < 3; k++) for (int sd = -1; sd <= 1; sd += 2) { const mat4 A0 = translate(POS_CORE + vec3{sd * ARM_X0, ARM_Y[k], ARM_Z}); add(P_SHOE, A0); add(P_ROD, A0 * rotY(sd > 0 ? 0 : PI) * scale({2.68f - ARM_X0, 1, 1})); }
+        if (!s.pincel && !s.lies(IT_BRUSH)) add(P_BRUSH, translate(POS_TINTA)); for (int k = 0; k < 3; k++) for (int sd = -1; sd <= 1; sd += 2) { const mat4 A0 = translate(POS_CORE + vec3{sd * ARM_X0, ARM_Y[k], ARM_Z}); add(P_SHOE, A0); add(P_ROD, A0 * rotY(sd > 0 ? 0 : PI) * scale({2.68f - ARM_X0, 1, 1})); }
         if (s.risco) add(P_RISCO, translate({0, POS_CORE.y - 2.455f, POS_CORE.z + .2515f}) * scale({1, .34f, std::max(.001f, smooth(.1f, .3f, g))}), 1, false);  // the wooden wedge got paint on it too
         if (s.risco) for (int k = 0; k < 3; k++) add(P_RISCO, translate(POS_CORE) * rotZ(-RING_SOL[k] * PI / 6) * mark(k) * translate({0, .12f, 0}) * grown(3 - k) * translate({0, -.12f, 0}), 1, false); return;
     }

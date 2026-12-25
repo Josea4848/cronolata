@@ -94,11 +94,12 @@ void Game::ensure(int e) { if (!stale(e)) return; if (building.valid()) building
 void Game::changed() { facesDirty = true; if (syncBuild) for (int e = 0; e < ERA_N; e++) while (stale(e)) pumpBuild(true); findTarget(); save(); }
 
 // ---------------------------------------------------------------- Playthrough
+static std::string slotKey(int k) { return std::string("drop") + (char)(k < 10 ? '0' + k : 'a' + k - 10); }  // name of each place on the floor in the save
 void Game::save() { if (mode == G_LOADING) return; std::ofstream o(pref + "save.txt"); 
 #define X(n) o << #n << ' ' << s.n << '\n';
     ST_I(X) ST_F(X)
 #undef X
-    for (int k = 0; k < FL_N; k++) if (s.fallen(k)) o << "drop" << k << "e " << s.drop[k].e << "\ndrop" << k << "x " << s.drop[k].x << "\ndrop" << k << "z " << s.drop[k].z << '\n';
+    for (int k = 0; k < FL_N; k++) if (s.fallen(k)) { const auto& d = s.drop[k]; const std::string n = slotKey(k); o << n << "e " << d.e << '\n' << n << "x " << d.x << '\n' << n << "z " << d.z << '\n'; if (k >= FL_LOOSE) o << n << "k " << d.k << '\n' << n << "v " << d.v << '\n'; }
 }
 bool Game::hasSave() const { return std::ifstream(pref + "save.txt").good(); }
 bool Game::readSave(State& n) const { std::ifstream in(pref + "save.txt"); if (!in) return false; std::string k; double v; bool now = false, old = true; while (in >> k >> v) { now |= k == "valves"; old &= k != "stops";
@@ -109,8 +110,8 @@ bool Game::readSave(State& n) const { std::ifstream in(pref + "save.txt"); if (!
 #define X(m) if (k == #m) n.m = (float)v;
     ST_F(X)
 #undef X
-    if (k.size() == 6 && k.rfind("drop", 0) == 0 && k[4] >= '0' && k[4] < '0' + FL_N) { auto& d = n.drop[k[4] - '0']; (k[5] == 'e' ? d.e : k[5] == 'x' ? d.x : d.z) = (int)v; }
-    } for (auto& d : n.drop) d.e = std::clamp(d.e, 0, (int)ERA_N - 1); if (!now) n.notes &= 0x5FF;  // save from before the new puzzles: the other bits meant something else
+    if (k.size() == 6 && k.rfind("drop", 0) == 0) for (int i = 0; i < FL_N; i++) if (k.compare(0, 5, slotKey(i)) == 0) { auto& d = n.drop[i]; (k[5] == 'e' ? d.e : k[5] == 'x' ? d.x : k[5] == 'z' ? d.z : k[5] == 'k' ? d.k : d.v) = (int)v; }
+    } for (auto& d : n.drop) { d.e = std::clamp(d.e, 0, (int)ERA_N - 1); const int top = d.k == IT_MUDA ? MU_N - 1 : d.k == IT_FUSE ? 3 : d.k == IT_JUNTA ? 4 : d.k == IT_CARD ? 256 : d.k == IT_VISTO || d.k == IT_BRUSH ? 1 : 0; d.v = std::clamp(d.v, 0, top); } if (!now) n.notes &= 0x5FF;  // save from before the new puzzles: the other bits meant something else
     if (old) { const State z; for (int k = 0; k < 3; k++) n.ring(k) = n.done ? RING_SOL[k] : z.ring(k); n.stops = n.done ? 3 : 0; }  // save from when the shutdown was a different one: it starts over, and the rest stays
     if (n.prog >> 4 == 9) n.prog = 3 << 4 | (n.prog & 15);  // Watching used to be task 9
     n.era = std::clamp(n.era, 0, (int)ERA_N - 1); return true; }
@@ -145,7 +146,7 @@ void Game::movePlayer() {
     int rm = room(p); if (rm != prevRoom) prevRoom = rm;
 }
 void Game::findTarget() {
-    sign = findSign(); target = -1; if (mode != G_PLAY || endT >= 0) return; vec3 o = eye(), d = dir(); float best = 2.7f, wall = 1e9f; for (auto& b : er[s.era].w.col) { float t = rayBox(o, d, b); if (t >= 0) wall = std::min(wall, t); } float solid = 1e9f; for (auto& b : er[s.era].w.walls) { float t = rayBox(o, d, b); if (t >= 0) solid = std::min(solid, t); } auto& a = er[s.era].w.acts; float bv = 1e9f; for (size_t i = 0; i < a.size(); i++) { if (a[i].a == A_NONE) continue; if (a[i].a == A_BED && s.ipe()) continue; if (a[i].a == A_SAPLING && (s.muda == a[i].arg || s.bed == a[i].arg)) continue; float t = rayBox(o, d, a[i].box); if (t < 0 || t > best || t > wall + .55f || t > solid + .02f) continue; if (dot(a[i].side, a[i].side) > 0 && dot(o - (a[i].box.lo + a[i].box.hi) * .5f, a[i].side) < 0) continue; vec3 e = a[i].box.hi - a[i].box.lo; const bool idle = a[i].a == A_GAG || a[i].a == A_TOY; float vol = e.x * e.y * e.z * (a[i].a == A_LOOK || idle ? 4.f : 1.f); float sc = t + .25f * std::cbrt(vol) + (idle ? .10f : 0); if (sc < bv) { bv = sc; target = (int)i; } }
+    sign = findSign(); target = -1; if (mode != G_PLAY || endT >= 0) return; vec3 o = eye(), d = dir(); float best = 2.7f, wall = 1e9f; for (auto& b : er[s.era].w.col) { float t = rayBox(o, d, b); if (t >= 0) wall = std::min(wall, t); } float solid = 1e9f; for (auto& b : er[s.era].w.walls) { float t = rayBox(o, d, b); if (t >= 0) solid = std::min(solid, t); } auto& a = er[s.era].w.acts; float bv = 1e9f; for (size_t i = 0; i < a.size(); i++) { if (a[i].a == A_NONE) continue; if (a[i].a == A_BED && s.ipe()) continue; if (a[i].a == A_SAPLING && potGone(a[i].arg)) continue; if (a[i].a == A_VISTO && (s.visto || s.lies(IT_VISTO))) continue; float t = rayBox(o, d, a[i].box); if (t < 0 || t > best || t > wall + .55f || t > solid + .02f) continue; if (dot(a[i].side, a[i].side) > 0 && dot(o - (a[i].box.lo + a[i].box.hi) * .5f, a[i].side) < 0) continue; vec3 e = a[i].box.hi - a[i].box.lo; const bool idle = a[i].a == A_GAG || a[i].a == A_TOY; float vol = e.x * e.y * e.z * (a[i].a == A_LOOK || idle ? 4.f : 1.f); float sc = t + .25f * std::cbrt(vol) + (idle ? .10f : 0); if (sc < bv) { bv = sc; target = (int)i; } }
     // V.A.L.D.I.R. and loose items are moving parts: boxes of their own.
     AABB vb; vb.grow(POS_VALDIR - vec3{.45f, 0, .45f}); vb.grow(POS_VALDIR + vec3{.45f, 1.7f, .45f}); float t = rayBox(o, d, vb); if (t >= 0 && t < 3.2f && t < wall + .4f && t < bv) target = -2; if (s.era == E89 && !s.device) { AABB l; l.grow({2.05f, 0, 23.85f}); l.grow({2.75f, .5f, 24.55f}); t = rayBox(o, d, l); if (t >= 0 && t < 3.2f) target = -3; }
     if (target != -2 && target != -3) if (const int k = aimDrop(o, d, wall, bv); k >= 0) target = -4 - k;  // an item on the floor (drop.cpp)
@@ -262,7 +263,7 @@ void Game::dynList(int e, std::vector<DynItem>& o) {
     if (e != E57 && e != EFIM && (s.shield || an[AN_SHIELD] > 0)) { float t = e == E77 ? ez(an[AN_SHIELD]) : e == E40 ? .16f : 1; add(P_SHIELD, translate(POS_VAT + vec3{0, .5f + (1 - t) * 1.72f, 0}) * scale({1, std::max(.12f, mixf(.14f, 1, t)), 1})); }
     // Cell, crystal, cartridges, seedling
     vec3 cp = POS_CAPS + vec3{0, .62f, 0}; if (e == E57 && s.cell == CELL_BAY) add(P_CELL, translate(POS_BAY + vec3{0, .80f, -.02f}) * rotY(PI), 1, false, 0); if ((e == E57 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77 || s.cell == CELL_CORE)) || (e == E77 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77))) add(P_CELL, translate(cp + vec3{0, .10f, 0}), 1, false, 0); if (e == E89 && (s.cell == CELL_CAP57 || s.cell == CELL_CAP77)) add(P_CELL, translate(cp + vec3{0, .10f, 0}), .04f, false);
-    if (e == E77 || e == EFIM) { if (s.cell == CELL_CORE) add(P_CELL, T(-2.5f, .86f, -7.9f), 1, false, 0); if (s.crystal == 2) add(P_CRYSTAL_L, T(2.5f, .92f, -7.9f) * scale({.8f, .8f, .8f}), 1, false, 0); } if (e == E89 && s.cart77 == 0) add(P_CART, T(-7.55f, .06f, -7.95f) * rotY(.5f) * rotX(-1.35f), 1, false, 0); for (int k = 0; k < 4; k++) { const int m = BENCH[k]; if (s.muda == m || s.bed == m) continue; const mat4 M = T(11.0f + k * .62f, .85f, 16.9f) * rotY(PI); if (e != E40 || m != MU_IPE) add(P_POT, M, 1, true, e == E57 ? 0 : 1); add(Part((e == E57 ? P_MUDA1 : e == E89 ? P_SECA1 : e == E40 ? P_MATA1 : P_VASO1) + m - 1), M * T(0, .185f, 0), 1, true, 0); }  // the seedling taken in 1957 is missing from every era
+    if (e == E77 || e == EFIM) { if (s.cell == CELL_CORE) add(P_CELL, T(-2.5f, .86f, -7.9f), 1, false, 0); if (s.crystal == 2) add(P_CRYSTAL_L, T(2.5f, .92f, -7.9f) * scale({.8f, .8f, .8f}), 1, false, 0); } if (e == E89 && s.cart77 == 0) add(P_CART, T(-7.55f, .06f, -7.95f) * rotY(.5f) * rotX(-1.35f), 1, false, 0); for (int k = 0; k < 4; k++) { const int m = BENCH[k]; if (potGone(m)) continue; const mat4 M = T(11.0f + k * .62f, .85f, 16.9f) * rotY(PI); if (e != E40 || m != MU_IPE) add(P_POT, M, 1, true, e == E57 ? 0 : 1); add(Part((e == E57 ? P_MUDA1 : e == E89 ? P_SECA1 : e == E40 ? P_MATA1 : P_VASO1) + m - 1), M * T(0, .185f, 0), 1, true, 0); }  // the seedling taken in 1957 is missing from every era
     if (s.plant(e) == PL_SPROUT) add(Part(P_MUDA1 + s.bed - 1), T(10.7f, .36f, -3.15f), 1, true, 0);
     toyItems(e, o); puzzleItems(e, o); dropItems(e, o);
     // Rotating beacon

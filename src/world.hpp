@@ -11,7 +11,7 @@ inline const int ERA_YEAR[ERA_N] = {1957, 1977, 2089, 2240, 2089};
 enum Muda { MU_NONE, MU_IPE, MU_FERN, MU_MANACA, MU_DUMB, MU_N };  // ipê, fern, manacá, dumb cane
 enum PlantAge { PL_NONE, PL_SPROUT, PL_GROWN, PL_DEAD, PL_OLD };
 enum CellLoc { CELL_BAY, CELL_HAND, CELL_CAP57, CELL_CAP77, CELL_CORE, CELL_FLOOR };
-enum Fallen { FL_CELL, FL_SEED, FL_CRYS, FL_WIRE, FL_N };  // items that exist only once: dropped, they stay on the floor
+enum Fallen { FL_CELL, FL_SEED, FL_CRYS, FL_WIRE, FL_LOOSE, FL_N = 12 };  // places for what lies on the floor: the first four belong to one item each, the others take whatever is dropped
 
 struct State {  // everything that is saved
     int era = E89;
@@ -31,9 +31,10 @@ struct State {  // everything that is saved
     int card = 0, prog = 0x66;                       // punched card in hand (1 + code); code of the card V.A.L.D.I.R. is following: task * 16 + room
     int hand = 0;                                    // item selected in the bar: 1 + Item (see game.hpp); 0 = empty hand. Only the selected one can be used or handed over
     int notes = 0, tapes = 0, films = 0, jumps = 0, talks = 0, hints = 0;
-    struct Drop { int e = 0, x = 0, z = 0; } drop[FL_N];  // where each dropped item lies: era and position, in centimeters
+    struct Drop { int e = 0, x = 0, z = 0, k = 0, v = 0; } drop[FL_N];  // where each dropped item lies: era and position, in centimeters; from FL_LOOSE on, also which item it is (IT_) and its value (which seedling, fuse, gasket, card)
     float time = 0;
-    bool fallen(int k) const { return k == FL_CELL ? cell == CELL_FLOOR : k == FL_SEED ? seed == 3 : k == FL_CRYS ? crystal == 3 : wire == 2; }
+    bool fallen(int k) const { return k == FL_CELL ? cell == CELL_FLOOR : k == FL_SEED ? seed == 3 : k == FL_CRYS ? crystal == 3 : k == FL_WIRE ? wire == 2 : drop[k].v > 0; }
+    bool lies(int item, int v = 0) const { for (int k = FL_LOOSE; k < FL_N; k++) if (drop[k].v && drop[k].k == item && (!v || drop[k].v == v)) return true; return false; }
     bool ipe() const { return bed == MU_IPE && bedEra == E57; }  // only this one breaks the wall of the director's office
     static constexpr int JUNTA_C = 3, JUNTA_OK = 5;  // the J-14, the only one that fits pump C
     bool vacuum() const { return valves == 4 && junta == JUNTA_OK; }  // only pump C was closed, and its gasket wore out
@@ -74,7 +75,7 @@ Floor floorAt(int era, vec3 p, int& cover);
 
 // Moving parts (single meshes, transformed every frame).
 constexpr vec3 HINGE{7.218f, 0, -4.204f}, HINGE_C{.78f, .56f, .24f}; constexpr float HINGE_Y[3] = {.28f, 1.24f, 2.20f};  // axis of the director's office door and the height of its three hinges
-enum Part { P_DOOR, P_HINGE, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_SLAT, P_SLATLOW, P_HANGER, P_CARD, P_HOLE, P_SHOE, P_ROD, P_RISCO, P_RISCOB, P_BRUSH, P_WIRE, P_N };  // P_TORCH0 and 1: the flashlight hand with the thumb raised and pressing
+enum Part { P_DOOR, P_HINGE, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_SLAT, P_SLATLOW, P_HANGER, P_CARD, P_HOLE, P_SHOE, P_ROD, P_RISCO, P_RISCOB, P_BRUSH, P_WIRE, P_FUSE, P_GASKET, P_FORMS, P_N };  // P_TORCH0 and 1: the flashlight hand with the thumb raised and pressing
 MeshB buildPart(Part p);
 // Ring brake: radius of each ring; for each arm, the retracted shoe, its height and its distance in front of the plane of the rings
 constexpr float RING_R[3] = {1.35f, 1.85f, 2.35f}, ARM_Y[3] = {.30f, .14f, -.14f}, ARM_X0 = 2.57f, ARM_Z = .163f;
@@ -85,4 +86,4 @@ mat4 boardAt(bool ruin);
 const vec3 POS_TINTA{-4.45f, 0, -8.95f};  // open can of paint, in 1957
 
 // Places used by both the construction and the logic.
-inline const vec3 POS_CORE{0, 3.35f, -12.2f}, POS_VAT{-15.6f, 0, -12.4f}, POS_CAPS{5.22f, 0, -.82f}, POS_VALDIR{3.4f, 0, 1.6f}, POS_BAY{-14.6f, 0, 15.35f}, POS_SAFE{16.6f, 0, -13.35f};
+inline const vec3 POS_CORE{0, 3.35f, -12.2f}, POS_VAT{-15.6f, 0, -12.4f}, POS_CAPS{5.22f, 0, -.82f}, POS_VALDIR{3.4f, 0, 1.6f}, POS_BAY{-14.6f, 0, 15.35f}, POS_SAFE{16.6f, 0, -13.35f}, POS_FORMS{12.08f, .8118f, -11.10f};

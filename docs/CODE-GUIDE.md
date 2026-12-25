@@ -86,7 +86,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Running clocks and the radio of 1957 | `CLOCK_AT` in `src/archive.hpp`, `Game::clockMin` and `Game::turnDial` in `src/puzzle.cpp`. The five-minute delay applies everywhere: clocks, radio and film |
 | Rest position of the rings | `RING_SOL`, in `src/textures.hpp`. The stripe painted in 1957 breaks and joins by itself from it. `pullLever` never lets a ring stop in the right position by luck |
 | Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab and for the bar at the bottom of the screen (`Game::itemBar`). The selected one is `State::hand`: 1 + `Item`, or 0 for the empty hand. A new item needs a name in `Item` (`src/game.hpp`), a drawing in `itemIcon`, and `holding(IT_...)` in the rule and in the label of every place that uses it |
-| Dropping an item | `src/drop.cpp`. What exists only once is in `ONE` and in `Fallen` (`src/world.hpp`): it stays on the floor, and `State::drop` keeps the era and the spot, in centimeters. Everything else is thrown away in `Game::dropItem`, so its source must be able to hand out another one, or the game can no longer be finished. `Game::settleDrops` moves an item out of a spot that has been blocked since. On the floor, an item is aimed at as `target` -4 and below |
+| Dropping an item | `src/drop.cpp`. Whatever is dropped stays on the floor: `State::drop` keeps the era and the spot, in centimeters. The first four places (`Fallen`, in `src/world.hpp`) belong to the items in `ONE`, whose own state says they are on the floor; from `FL_LOOSE` on, a place takes any other item and also keeps which one it is and its value (`Game::carried` gives the matching pocket). A new item of this kind needs its model in `Game::dropItems`, its name in `Game::dropName` and, if it can be taken from only one place, a check with `State::lies` there. `Game::settleDrops` moves an item out of a spot that has been blocked since. On the floor, an item is aimed at as `target` -4 and below |
 | Captions and voices | `Audio::voice` returns how long the speech lasts, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
 | Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
 | Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
@@ -404,8 +404,9 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `olhar x y z` | aims at a point |
 | `usar text` | uses the interaction whose label contains the text |
 | `mao name` | selects an item with its number, or with RB on the controller: `muda`, `semente`, `celula`, `cristal`, `fio`, `fusivel`, `vistos`, `junta`, `cartao`, `pincel`, or `nada` for the empty hand |
-| `largar` | drops or throws away the selected item |
-| `achar name` | walks up to an item on the floor of the current era and aims at it: `celula`, `semente`, `cristal` or `fio` |
+| `largar` | drops the selected item |
+| `achar name` | walks up to an item on the floor of the current era and aims at it, by its name in `mao` |
+| `naomira text` | fails if the label under the aim contains that text |
 | `roda n` | turns the mouse wheel by `n` notches, positive up; less than one is what a touchpad sends |
 | `rotulo text` | fails if the label under the aim is not that one, in Portuguese. A label built from pieces, such as the seedling ones, comes out in the language of the run: write both, separated by ` \| ` |
 | `mexer year` | aims at and uses every object that can be examined or turned on in that era; fails if any does not respond |

@@ -153,9 +153,8 @@ What you carry appears in a bar at the bottom of the screen, with no need to rai
 or handed over while it is selected, with the gold frame. Choosing the same number again empties the hand, and
 the wheel also goes through the empty hand. The bar also works on the terminals and on the requisition, which take an item.
 
-The selected item can be dropped. The cell, the seed, the crystal and the wire exist only once: they stay on the floor where they fell,
-in that era, until you pick them up again. With the cell on the floor, the jump is free. Anything else is thrown away or goes back
-to its place, and can be obtained again where it came from.
+The selected item can be dropped. It stays on the floor where it fell, in that era, until you pick it up again. With the cell on the
+floor, the jump is free. Picking up an item when you already carry another of the same kind swaps the two.
 
 ![Item bar](imagens/itens.jpg)
 
@@ -206,7 +205,7 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/ui.cpp` | the Tin's screen, the Station's panels, menus, notepad |
 | `src/read.cpp` | Read: finds the sign at the center of the screen, collects the text of the object and draws the box |
 | `src/lang.cpp`, `src/lang_en.cpp` | languages: looking up a translation, and the English table |
-| `src/drop.cpp` | dropping the selected item: what stays on the floor and what is thrown away |
+| `src/drop.cpp` | dropping the selected item, which stays on the floor until it is picked up |
 | `src/gamepad.cpp` | controller: buttons, sticks, vibration |
 | `src/icons.cpp` | controller buttons drawn in the hints |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | graphics |

@@ -1,4 +1,4 @@
-# Dropping the selected item: what exists only once stays on the floor, the rest is thrown away, and everything can be obtained again
+# Dropping the selected item: it stays on the floor, where it fell, and can be picked up again
 novo
 estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 coreOpen 1 jumps 9 cell 1 crystal 1 seed 1 wire 1 safeOpen 1
 camera 1957 2.4 0 2.6 180 -20
@@ -74,14 +74,14 @@ largar
 achar cristal
 usar Cristal
 conferir crystal 1
-# What can be obtained again: the seedling goes back to the bench, and each source hands out another one
+# The rest also stays on the floor, each one beside the others, and comes back to the bar as it was
 estado cell 0 crystal 0 seed 0 wire 0 muda 2 fuse 2 visto 1 junta 3 card 99 pincel 1
+camera 1957 -14.6 0 9.6 180 -20
 conferir bolsos 6
 conferir vaso2 0
 mao muda
 largar
 conferir muda 0
-conferir vaso2 1
 mao fusivel
 largar
 conferir fuse 0
@@ -98,12 +98,90 @@ mao pincel
 largar
 conferir pincel 0
 conferir bolsos 0
-conferir chao 0
+conferir chao 6
 falas
+foto resto_no_chao
+retrato 1957 -14.6 0.1 9.6 2.0 160 55 60 resto_de_cima
+# The seedling is on the floor, not on the bench; the can has no brush
+estado era 0
+conferir vaso2 0
 ir -3.4 -8.4 0.25
 olhar -4.6 0.15 -8.9
 usar Latas de tinta
+conferir pincel 0
+# The game saved in the middle keeps which one it was
+modo menu
+continuar
+conferir chao 6
+achar junta
+rotulo Junta J-14 | Gasket J-14
+usar J-14
+conferir junta 3
+achar fusivel
+rotulo Fusível de 15 A | 15 A fuse
+usar 15 A
+conferir fuse 2
+achar cartao
+usar Cartão perfurado
+conferir card 99
+achar pincel
+usar Pincel com tinta
 conferir pincel 1
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+achar muda
+tecla E
+conferir muda 2
+conferir chao 0
+conferir bolsos 6
+# Whoever already carries one of the same kind leaves it in the place of the other
+mao fusivel
+largar
+estado fuse 3
+achar fusivel
+usar 15 A
+conferir fuse 2
+conferir chao 1
+achar fusivel
+usar 30 A
+conferir fuse 3
+estado fuse 0
+achar fusivel
+usar 15 A
+conferir chao 0
+# With the new gasket already in the pump, a spare one stays where it is
+mao junta
+largar
+estado junta 5
+achar junta
+usar J-14
+conferir junta 5
+conferir chao 1
+estado junta 0
+achar junta
+usar J-14
+conferir junta 3
+# The pile of requisitions leaves the director's desk with whoever takes it, and only exists once
+estado visto 0 muda 0 fuse 0 junta 0 card 0 pincel 0
+camera 1957 12.08 0 -10.0 0 -40
+ir 12.08 -9.95 0.2
+olhar 12.08 0.83 -11.1
+rotulo Ver requisições assinadas | Look at signed requisitions
+foto mesa_com_pilha
+usar Ver requisições
+conferir visto 1
+esperar .5
+foto mesa_sem_pilha
+naomira Ver requisições
+mao vistos
+largar
+naomira Ver requisições
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+conferir chao 0
+
 # From the Tin and with the controller
 estado wire 1 pincel 0
 erguer 1
@@ -132,7 +210,7 @@ conferir cell 1
 achar cristal
 usar Cristal
 conferir crystal 1
-# A card thrown away: the punch makes another one, and the robot takes it
+# A card left on the floor: the punch makes another one, and the robot takes it
 novo
 estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 jumps 9
 camera 1957 -8.2 0 -6.6 90 0

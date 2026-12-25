@@ -17,7 +17,7 @@ void Game::usePuzzle(const Interact& a) {
     case A_VALVE: s.valves ^= 1 << a.arg; A.play(S_RATCHET, .8f, .8f); A.play(S_HISS, .5f); if (a.arg == 2 && s.valves & 4 && s.junta != State::JUNTA_OK) { A.play(S_HISS, .9f, 1.3f); say("", "O ponteiro sobe um dedo, assobia por baixo e desiste."); } save(); break;
     case A_PUMP: usePump(a.arg); break;
     case A_PARCEL: if (s.junta == State::JUNTA_OK) { say("", "Outra junta. Esta pode ficar de reserva por mais vinte anos."); A.play(S_UI, .4f); break; } s.junta = pedMat(s.pedido) + 1; s.pedido += PED_PEGO; A.play(S_PICK); notify(MATERIAL[s.junta - 1]); say("", "No fundo do caixote, um bilhete: \"favor devolver a palha\"."); changed(); break;
-    case A_VISTO: if (s.visto) { say("", "Continua uma pilha. As que você pegou não fizeram falta."); A.play(S_UI, .4f); break; } s.visto = 1; A.play(S_PAGE); notify("Requisições assinadas"); say("", "Requisições em branco, todas já assinadas pelo Dr. Ferraz. Ele assina a semana inteira na segunda, sem ler. Você leva algumas."); changed(); break;
+    case A_VISTO: s.visto = 1; A.play(S_PAGE); notify("Requisições assinadas"); say("", "Requisições em branco, todas já assinadas pelo Dr. Ferraz. Ele assina a semana inteira na segunda, sem ler. Você leva a pilha."); changed(); break;
     case A_SCRAM: pressButton(); break; case A_TINTA: usePaint(); break;
     default: break;
     }
@@ -68,6 +68,7 @@ void Game::safeDials() { safe[0] = s.disco % 100; safe[1] = s.disco / 100 % 100;
 void Game::puzzleItems(int e, std::vector<DynItem>& o) {
     const vec4 ag = er[e].w.look.age;
     if (e == E57 || e == E77 || e == EFIM) { const float m = clockMin(e) + (e == E77 && mode != G_FILM ? .10f * std::sin(time * 9) * (std::sin(time * 1.7f) > .4f) : 0); for (const ClockSpot& c : CLOCK_AT) { const mat4 M = onWall(c.p, c.n) * scale({c.r, c.r, c.r}); o.push_back({&part[P_HOURH], M * rotZ(-m / 60 * PI / 6), ag, 1, false}); o.push_back({&part[P_MINH], M * rotZ(-m * PI / 30), ag, 1, false}); } }
+    if (e == E57 && !s.visto && !s.lies(IT_VISTO)) o.push_back({&part[P_FORMS], translate(POS_FORMS) * rotY(.10f), ag, 1, true});  // the pile leaves the director's desk with whoever takes it
     if (e == E57 || e == E77 || e == EFIM) for (int k = 0; k < 3; k++) {  // three vacuum gauges and the wheels
         const bool open = (s.valves >> k & 1) == (k == 2), leak = k == 2 && s.junta != State::JUNTA_OK, ok = open && !leak; const float want = e == E57 ? -1.75f : e == EFIM || ok || s.done ? -.42f + .02f * std::sin(time * 3 + k) : open ? .98f + .13f * std::sin(time * 11) * std::sin(time * 3.7f) : 1.28f + .05f * std::sin(time * 17 + k * 2) * std::sin(time * 5.3f), wh = e == E77 ? (s.valves >> k & 1) * 4.2f : 0;
         if (e == E77) { needle[k] = damp(needle[k], want, 1.6f, dt); wheelA[k] = damp(wheelA[k], wh, 5, dt); } const mat4 M = onWall({-5.85f, 1.42f, -14.0f - k * .9f}, {1, 0, 0});
