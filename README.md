@@ -4,6 +4,21 @@ A first-person 3D puzzle game. One place only, Aurora Station, seen in four eras
 You find a biscuit tin with a green screen that jumps through time. What is missing in one
 era is in another, and what you change in the past shows up in the future.
 
+<p align="center">
+  <a href="https://github.com/Josea4848/cronolata/releases/latest/download/Cronolata-Setup.exe"><img src="imagens/baixar-windows.png" width="326" alt="Download for Windows: installer, Windows 10 and 11, 64-bit"></a>
+  &nbsp;
+  <a href="https://github.com/Josea4848/cronolata/releases/latest/download/Cronolata-x86_64.AppImage"><img src="imagens/baixar-linux.png" width="326" alt="Download for Linux: AppImage, 64-bit, no install"></a>
+</p>
+
+You need a graphics card with OpenGL 4.5.
+
+- **Windows:** open the installer, choose the folder and whether you want an icon on the desktop. The installer has no paid
+  signature, so Windows may show a blue notice: choose **More info** and then **Run anyway**.
+- **Linux:** allow the file to run as a program (in its properties, or with `chmod +x Cronolata-x86_64.AppImage`) and open it.
+  Nothing is installed.
+
+All versions are in [Releases](https://github.com/Josea4848/cronolata/releases/latest).
+
 ![Menu](imagens/menu.jpg)
 
 | 1957 | 1977 |
@@ -84,7 +99,7 @@ version, and not every instrument tells the truth. Everything you read, hear or 
 
 ## Build and play
 
-You need a C++20 compiler, CMake 3.20+, SDL3 and a graphics card with OpenGL 4.5.
+To play, just [download the game](#cronolata). To build it yourself, you need a C++20 compiler, CMake 3.20+, SDL 3.4+ and a graphics card with OpenGL 4.5.
 
 ```bash
 cmake -S . -B build
