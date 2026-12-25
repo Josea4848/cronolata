@@ -7,7 +7,7 @@
 #include <thread>
 
 // "Application ID" of the game at https://discord.com/developers/applications. It is public. While it is empty, nothing is sent.
-inline const char* const DISCORD_APP = "";
+inline const char* const DISCORD_APP = "1586135510592782408";
 
 // Talks to the Discord app open on this computer, in a thread of its own: the game never waits for it, and goes on the same without it.
 class Discord {
