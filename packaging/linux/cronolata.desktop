@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Cronolata
+GenericName=Puzzle game
+GenericName[pt_BR]=Jogo de puzzle
+Comment=One place, four eras, and a biscuit tin that jumps through time
+Comment[pt_BR]=Um lugar, quatro épocas e uma lata de biscoitos que salta no tempo
+Exec=cronolata
+Icon=cronolata
+Terminal=false
+Categories=Game;AdventureGame;LogicGame;
+StartupWMClass=cronolata

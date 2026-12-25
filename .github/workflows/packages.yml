@@ -1,0 +1,123 @@
+# Builds, tests and packs the game for Linux and Windows. A tag such as v1.0.0 also publishes both files in a release,
+# where the download buttons of the README point to.
+name: Packages
+on:
+  push:
+    tags: ["v*"]
+    branches: [pacotes]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SDL: https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz
+  SDL_SHA256: 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04  # an old C library, so the file runs on newer distributions too
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Tools
+        run: |
+          export DEBIAN_FRONTEND=noninteractive; apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git ca-certificates curl file g++-12 cmake ninja-build pkg-config desktop-file-utils zsync \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev libjack-dev libsndio-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libwayland-dev libdecor-0-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev libgl1-mesa-dri libegl-mesa0 libdbus-1-dev libibus-1.0-dev libudev-dev liburing-dev > /dev/null
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: sdl
+        with: { path: sdl, key: "sdl-3.4.22-${{ runner.os }}-1" }
+      - name: SDL
+        if: steps.sdl.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o /tmp/sdl.tar.gz "$SDL"; echo "$SDL_SHA256  /tmp/sdl.tar.gz" | sha256sum -c; mkdir /tmp/sdl; tar xf /tmp/sdl.tar.gz -C /tmp/sdl --strip-components=1
+          CC=gcc-12 CXX=g++-12 cmake -S /tmp/sdl -B /tmp/sdl/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_PREFIX="$PWD/sdl" > /tmp/sdl.log || { cat /tmp/sdl.log; exit 1; }
+          grep -E "SDL_(X11|WAYLAND|PIPEWIRE|PULSEAUDIO|ALSA|OFFSCREEN) " /tmp/sdl.log || true
+          cmake --build /tmp/sdl/build --target install | tail -1
+      - name: Game
+        run: |
+          CXX=g++-12 cmake -S . -B build -G Ninja -DCRONOLATA_STATIC=ON -DCMAKE_PREFIX_PATH="$PWD/sdl"
+          cmake --build build
+          ldd cronolata; objdump -T cronolata | grep -oE "GLIBC_[0-9.]+" | sort -Vu | tail -1
+      - name: Package
+        run: packaging/linux/appimage.sh out && ls -l out
+      - name: Test
+        run: |
+          export LIBGL_ALWAYS_SOFTWARE=1; mkdir -p t
+          (cd /tmp && "$OLDPWD/out/Cronolata-x86_64.AppImage" --appimage-extract > /dev/null)  # a container cannot mount the file
+          timeout 900 /tmp/squashfs-root/AppRun --tamanho 320 180 --teste tests/pacote.txt --saida t 2>&1 | tail -5; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: out/Cronolata-x86_64.AppImage, if-no-files-found: error }
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-mesa
+      - uses: actions/cache@v6
+        id: sdl
+        with: { path: sdl, key: "sdl-3.4.22-${{ runner.os }}-1" }
+      - name: SDL
+        if: steps.sdl.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o /tmp/sdl.tar.gz "$SDL"; echo "$SDL_SHA256  /tmp/sdl.tar.gz" | sha256sum -c; mkdir /tmp/sdl; tar xf /tmp/sdl.tar.gz -C /tmp/sdl --strip-components=1
+          cmake -S /tmp/sdl -B /tmp/sdl/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DCMAKE_INSTALL_PREFIX="$PWD/sdl" > /tmp/sdl.log || { cat /tmp/sdl.log; exit 1; }
+          cmake --build /tmp/sdl/build --target install | tail -1
+      - name: Game
+        run: |
+          cmake -S . -B build -G Ninja -DCRONOLATA_STATIC=ON -DCMAKE_PREFIX_PATH="$(cygpath -m "$PWD/sdl")"
+          cmake --build build
+          echo "Libraries it asks for:"; objdump -p cronolata.exe | grep "DLL Name" | sort
+          ! objdump -p cronolata.exe | grep -iE "DLL Name: (lib|SDL)"
+          mkdir -p out/game/licencas; cp cronolata.exe out/game/; cp licencas/* out/game/licencas/
+          cp "$(find /ucrt64/share/licenses -ipath '*winpthread*' -type f | head -1)" out/game/licencas/winpthreads.txt
+      - name: Test
+        run: |
+          # The server has no graphics card: Mesa draws on the processor, only here
+          o="t/José ação"; mkdir -p "$o"; cp cronolata.exe /ucrt64/bin/opengl32.dll t/; export GALLIUM_DRIVER=llvmpipe
+          timeout 900 t/cronolata.exe --tamanho 640 360 --teste tests/pacote.txt --saida "$o" 2>&1 | tail -5
+          test -s "$o/save.txt" -a -s "$o/config.txt"  # a folder with an accent keeps its name
+      - name: Installer
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(cronolata VERSION ([\d.]+)').Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DVersion=$v" "/DSource=$PWD\out\game" packaging\windows\cronolata.iss
+          if ($LASTEXITCODE) { exit 1 }; Get-Item out\*.exe
+      - name: Install, open and remove
+        shell: pwsh
+        run: packaging\windows\check.ps1
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: out/Cronolata-Setup.exe, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: windows-pictures, path: "shots/*.png\nt/**/*.png" }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: out, pattern: "{linux,windows}", merge-multiple: true }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(grep -oP 'project\(cronolata VERSION \K[0-9.]+' CMakeLists.txt); [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "The tag is $GITHUB_REF_NAME, but CMakeLists.txt says $v"; exit 1; }
+          (cd out && sha256sum Cronolata-Setup.exe Cronolata-x86_64.AppImage | tee SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" out/* --title "Cronolata $v" --notes-file packaging/release-notes.md

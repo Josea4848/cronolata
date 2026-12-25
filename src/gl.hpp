@@ -1,5 +1,8 @@
 // OpenGL 4.5 loader through SDL, with only the functions used.
 #pragma once
+#if defined(_WIN32) && !defined(APIENTRY)
+#define APIENTRY __stdcall  // otherwise the header brings in windows.h and all its macros
+#endif
 #include <GL/glcorearb.h>
 #define GL_FUNCS(X) \
  X(PFNGLGETSTRINGPROC,glGetString) X(PFNGLGETERRORPROC,glGetError) X(PFNGLENABLEPROC,glEnable) X(PFNGLDISABLEPROC,glDisable) \

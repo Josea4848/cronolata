@@ -4,6 +4,8 @@
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#else
+#include <SDL3/SDL_thread.h>
 #endif
 
 namespace {
@@ -62,6 +64,8 @@ vec3 room(vec3 P, vec3 n, vec3 q) {
 static void lowPriority() {
 #ifdef __linux__
     setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), 15);  // on Linux this applies to this thread only
+#else
+    SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
 #endif
 }
 GIData bakeGI(const MeshData& m, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel, const std::atomic<bool>* gentle) {

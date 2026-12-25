@@ -8,9 +8,18 @@
 #include <fstream>
 #include "bot.hpp"
 #include "game.hpp"
+#include "app_icon.hpp"
 #include "lang.hpp"
 #include "audio.hpp"
 #include "pace.hpp"
+
+#ifdef _WIN32
+// On laptops with two graphics cards, ask the drivers for the fast one
+extern "C" { __declspec(dllexport) unsigned long NvOptimusEnablement = 1; __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1; }
+constexpr bool OFFSCREEN = false;  // the test runs in a hidden window: SDL has no OpenGL without a window there
+#else
+constexpr bool OFFSCREEN = true;
+#endif
 
 // Sizes the monitor under the window offers, in pixels, largest first; the interface needs room, so the tiny ones stay out.
 static int pixels(int v, const SDL_DisplayMode& m) { return (int)std::lround(v * (m.pixel_density > 0 ? m.pixel_density : 1)); }
@@ -27,11 +36,14 @@ static void applyVideo(Game& g, SDL_Window* w) {
 
 int main(int argc, char** argv) {
     bool window = false, dbg = false, joy = false; int idiom = -1; std::string script, out = "."; int W = 1920, H = 1080; for (int i = 1; i < argc; i++) { std::string a = argv[i]; if (a == "--passos") { static Audio au; return au.tileSamples(i + 1 < argc ? argv[i + 1] : ".") ? 0 : 1; } if (a == "--som") { static Audio au; return au.report(i + 1 < argc ? argv[i + 1] : "som.wav") ? 0 : 1; } if (a == "--janela") window = true; else if (a == "--teste" && i + 1 < argc) script = argv[++i]; else if (a == "--saida" && i + 1 < argc) out = argv[++i]; else if (a == "--tamanho" && i + 2 < argc) { W = atoi(argv[++i]); H = atoi(argv[++i]); } else if (a == "--depurar") dbg = true; else if (a == "--controle") joy = true; else if (a == "--idioma" && i + 1 < argc) idiom = std::string(argv[++i]) == "en" ? LG_EN : LG_PT; else { printf("CRONOLATA\n  --janela            abre em janela\n  --tamanho L A       tamanho da janela\n  --teste ROTEIRO     joga sozinho, sem janela, e confere cada passo\n  --controle          no teste, joga com um controle virtual\n  --idioma pt|en      abre no idioma pedido\n  --saida PASTA       onde o teste grava as imagens\n  --passos PASTA      grava as quatro opções de passo no azulejo\n"); return a == "--ajuda" ? 0 : 1; } }
-    bool bot = !script.empty(); if (bot) SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen"); SDL_SetHint(SDL_HINT_VIDEO_WAYLAND_MODE_SCALING, "aspect"); SDL_SetAppMetadata("Cronolata", "1.0", "cronolata"); if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    bool bot = !script.empty(); if (bot && OFFSCREEN) SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen"); SDL_SetHint(SDL_HINT_VIDEO_WAYLAND_MODE_SCALING, "aspect"); SDL_SetAppMetadata("Cronolata", CRONOLATA_VERSION, "cronolata"); if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4); SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5); SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1); SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0); if (dbg || bot) SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
     static Game g; g.headless = bot; if (bot) g.pref = out + "/"; else if (char* p = SDL_GetPrefPath("", "cronolata")) { g.pref = p; SDL_free(p); } { Config c; if (!bot) {  // the first time, the system language; after that, whatever was chosen
             if (std::ifstream(g.pref + "config.txt").good()) c.load(g.pref + "config.txt"); else if (int n = 0; SDL_Locale** l = SDL_GetPreferredLocales(&n)) { c.lang = n && std::string(l[0]->language) != "pt" ? LG_EN : LG_PT; SDL_free(l); } } if (idiom >= 0) c.lang = idiom; lang = c.lang; if (window) c.full = 0; g.cfg = c; if (bot) { remove((g.pref + "save.txt").c_str()); remove((g.pref + "config.txt").c_str()); remove((g.pref + "notas.txt").c_str()); } }
-    SDL_Window* w = SDL_CreateWindow("Cronolata", W, H, SDL_WINDOW_OPENGL | (bot ? 0 : SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (g.cfg.full ? SDL_WINDOW_FULLSCREEN : 0))); SDL_GLContext c = w ? SDL_GL_CreateContext(w) : nullptr; if (!c || !loadGL()) { std::string e = std::string(tr("Preciso de OpenGL 4.5. ")) + SDL_GetError(); fprintf(stderr, "%s\n", e.c_str()); if (!bot) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cronolata", e.c_str(), w); return 1; }
+    SDL_Window* w = SDL_CreateWindow("Cronolata", W, H, SDL_WINDOW_OPENGL | (bot ? (OFFSCREEN ? 0 : SDL_WINDOW_HIDDEN) : SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (g.cfg.full ? SDL_WINDOW_FULLSCREEN : 0))); SDL_GLContext c = w ? SDL_GL_CreateContext(w) : nullptr; if (!c || !loadGL()) { std::string e = std::string(tr("Preciso de OpenGL 4.5. ")) + SDL_GetError(); fprintf(stderr, "%s\n", e.c_str()); if (!bot) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Cronolata", e.c_str(), w); return 1; }
+#ifndef _WIN32  // Windows takes the icon from the executable, in every size
+    if (!bot) if (SDL_Surface* s = SDL_LoadPNG_IO(SDL_IOFromConstMem(APP_ICON, sizeof APP_ICON), true)) { SDL_SetWindowIcon(w, s); SDL_DestroySurface(s); }
+#endif
     int full = window ? 0 : g.cfg.full; int pw = W, ph = H; if (!bot) SDL_GetWindowSizeInPixels(w, &pw, &ph); if (!g.init(pw, ph)) { fprintf(stderr, "Falha ao preparar os gráficos.\n"); return 1; } if (window) g.cfg.full = 0; g.cfg.full = full;
     if (bot) { int r = runBot(g, script, out, joy); g.shutdown(); return r; }
     readSizes(g, w); applyVideo(g, w); uint64_t last = SDL_GetTicksNS(), due = 0; Pace pace; bool rel = false, txt = false, hid = false; if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) SDL_Log("Sem suporte a controle: %s", SDL_GetError()); int tw = 0, th = 0;

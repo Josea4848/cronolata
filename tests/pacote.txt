@@ -1,0 +1,13 @@
+# Short check of a package on a machine without a graphics card: the game opens, draws the four eras, takes keys and saves.
+# The other scripts cover the rules; here only the system changes.
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 coreOpen 1 jumps 9
+retrato 1957 0 3.2 7.8 9.5 0 -4 75 jardim
+retrato 1977 0 3.2 -12.2 7.2 0 -6 75 nucleo
+retrato 2089 0 1.8 0 6 20 4 75 saguao
+retrato 2240 0 3.2 -12.2 7 0 -6 75 floresta
+tecla Escape Down Down Return
+foto configuracoes
+conferir brilho 100
+tecla Down Down Down Left Escape Return
+conferir salvo_brilho 99

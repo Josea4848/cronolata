@@ -499,3 +499,27 @@ a few marks, enough for Portuguese and English:
 | Noto Serif Display Medium | `fontRoman` | elegant titles |
 
 The license is in [licencas/OFL-fontes.txt](../licencas/OFL-fontes.txt).
+
+## Packages and releases
+
+The downloads are made on GitHub's servers by `.github/workflows/packages.yml`, for Linux and Windows, with SDL inside the
+executable. The workflow builds the game, plays the short `tests/pacote.txt` on both systems, without a graphics card, walks through the
+installer and only then keeps the files. To run it without publishing, use "Run workflow" on the Actions page.
+
+To publish a new version:
+
+1. Change the number in `project(cronolata VERSION ...)`, in `CMakeLists.txt`. The game, the .exe and the installer read it from there.
+2. Review `packaging/release-notes.md`.
+3. Commit, and push a tag with the same number, such as `v1.0.1`. The workflow creates the release, and the buttons of the
+   README always point to the latest one, by the names `Cronolata-Setup.exe` and `Cronolata-x86_64.AppImage`.
+
+| File | What it does |
+|---|---|
+| `packaging/icon.py` | draws the icon and writes the .svg, .png, .ico and `src/app_icon.hpp` |
+| `packaging/art.py` | draws the installer's pictures and the download buttons |
+| `packaging/windows/cronolata.iss` | the installer, for Inno Setup: pages, folder, shortcuts and languages |
+| `packaging/windows/check.ps1` | goes through the installer, opens the installed game and removes it, with pictures of each page |
+| `packaging/windows/cronolata.rc.in`, `cronolata.manifest` | icon, version and settings inside the .exe; the manifest makes file names UTF-8 |
+| `packaging/linux/appimage.sh` | puts the executable, the icon and the licenses into the AppImage |
+
+With `-DCRONOLATA_STATIC=ON`, SDL and the compiler's libraries go into the executable. This needs an SDL built as a static library.
