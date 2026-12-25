@@ -177,6 +177,10 @@ changes the value during the drag. With the arrows, the volume moves one by one;
 held on a bar (`Game::onBar`), it repeats faster. "Back" is not part of the tab's list:
 `Game::drawBack` draws it in the same place on all four.
 
+The resolution is the only option that depends on the machine. `readSizes`, in `src/main.cpp`, asks SDL for the sizes of the monitor under the
+window and hands them to `Game::setSizes`; `applyVideo` applies the choice. `resW` and `resH` at 0 mean the monitor's own size, so the setting
+follows a change of monitor. While the arrows are being pressed, `resWait` holds the change, so the screen switches only once. It only matters in full screen (`full` at 1): borderless (2) covers the desktop as it is, and a window (0) has its own size.
+
 The change applies at once, but what saves it is the answer to the question on leaving. When the screen opens, `cfg0` keeps a copy; `leaveCfg` compares the two
 and, if they differ, asks; `revertCfg` undoes. An option that needs more than `applyGfx` and `applySound` to take effect must also be handled
 in `revertCfg`. Use `storeCfg` instead of `cfg.save`: inside the screen it writes nothing. Closing the window without answering keeps what was saved.
@@ -423,6 +427,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `estado field value ...` | forces a state, to test a section |
 | `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
 | `preferencias field value ...` | writes the settings file by hand and loads it, to test an old one |
+| `telas own w h w h ...` | replaces the monitor by one with these resolutions, largest first; `own` is the position of its normal one, from 0. `conferir larguratela` and `alturatela` give the chosen one, and `largurapedida` is what goes to the file (0 = the monitor's own); `modotela` is 0 in a window, 1 in full screen and 2 in borderless |
 | `foto name` | saves an image in the output folder |
 | `piso year x z name` | checks which floor the game recognizes at that point |
 | `raio` | moves the clock forward to the next strong lightning of 1977 |

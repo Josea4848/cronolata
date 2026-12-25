@@ -96,7 +96,7 @@ cmake --build build -j
 ./cronolata
 ```
 
-It opens in full screen. To open it in a window: `./cronolata --janela`. F11 toggles.
+It opens in full screen. To open it in a window: `./cronolata --janela`. F11 switches between the window and the full mode in use.
 
 The game is available in Portuguese and English. The first time, it follows the system language; after that, change it in
 Settings > Game > Language, even in the middle of a game. To open it directly in one of them: `./cronolata --idioma en` or `--idioma pt`.
@@ -173,7 +173,7 @@ or discard, and discarding brings back what was there before. Q and E, or LB and
 
 | Tab | Options |
 |---|---|
-| Video | full screen, VSync, maximum FPS, resolution scale, shadows, reflections, fog and occlusion, image filter, field of view, show FPS |
+| Video | display mode (window, borderless or full screen), resolution (in full screen, the ones your monitor offers; in the other two, it is the size of the window), VSync, maximum FPS, resolution scale, shadows, reflections, fog and occlusion, image filter, field of view, show FPS |
 | Game | language; mouse and controller sensitivity, on bars you can drag; invert vertical axis, walking sway, screen shake, vibration |
 | Sound | master, music and effects volume, on bars you can drag with the mouse; the arrows move them one by one, and holding keeps going |
 | Controls | keys and buttons |

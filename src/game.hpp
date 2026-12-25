@@ -17,7 +17,7 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_READ, B_DROP, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2, lang = LG_PT;  // filter: 0 off, 1 light, 2 medium, 3 strong
+    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, light = 2, filter = 2, lang = LG_PT, resW = 0, resH = 0;  // filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own
     int bind[B_N];  // SDL key code, or 1000 + mouse button
     int joy[B_N];   // controller button, or JOY_AXIS + trigger axis; -1 = none
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const; bool operator==(const Config&) const = default;
@@ -58,7 +58,9 @@ struct Game {
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {31, 65, 8}, form[3] = {}, punch = 0, dial = 0;  /* safe dials; requisition fields; holes of the card; radio station in 1957 */ std::string stMsg; float stMsgT = 0; int noteOpen = -1, bookPage = 0, bookId = -1; int bookPages() const; float bookT = 0; int bookDir = 1;
     // Interface
     int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float punchT = -1;  /* card being punched */ void punchStep(float d); void punchDone(); float punchCut() const; static float punchSlide(float t); float lineT = 0, lineV = 0;  /* lineV: how long the current speech lasts; the letters come out along with it */ void quiet(); std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0, padTip = 0;  /* notepad notice: seconds on screen, -1 once the player opens it */ float credT = 0;
-    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60; bool applyWindow = false; std::vector<Particle> parts;
+    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60; bool applyWindow = false; int fullWas = 1;  /* where F11 goes back to */ float resWait = -1;  // a new resolution waits for the arrows to rest
+    std::vector<std::pair<int, int>> sizes; int ownSize = 0; void setSizes(std::vector<std::pair<int, int>> list, int own); int sizeAt() const;  // resolutions of the monitor, largest first, and which one is its own
+    std::vector<Particle> parts;
 
     bool init(int w, int h); void shutdown(); void resize(int w, int h);
     void update(float dt); void render();

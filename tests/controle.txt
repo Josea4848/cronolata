@@ -12,7 +12,7 @@ botao CIMA
 modo config
 conferir aba 0
 foto video
-botao BAIXO BAIXO DIR DIR
+botao BAIXO BAIXO BAIXO DIR DIR
 conferir fpsmax 60
 botao ESQ
 conferir fpsmax 30

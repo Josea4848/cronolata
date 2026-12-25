@@ -7,11 +7,11 @@ tecla Down Down Return
 conferir modo 4
 conferir aba 0
 # Video: maximum FPS with the arrow keys, then with the mouse (→ raises it, ← and the right button lower it)
-tecla Down Down Right Right Right
+tecla Down Down Down Right Right Right
 conferir fpsmax 75
-clicar 1545 368
+clicar 1545 426
 conferir fpsmax 90
-clicar 1270 368
+clicar 1270 426
 conferir fpsmax 75
 foto video
 # Quality: everything to the minimum and back
@@ -40,7 +40,7 @@ tecla Escape
 conferir modo 2
 foto cena_minimo
 tecla Escape Down Down Return
-clicar 600 802
+clicar 600 860
 conferir sombra 2
 conferir filtro 2
 conferir fpsmax 0
@@ -50,7 +50,7 @@ conferir salvo_sombra 2
 # Discarding restores everything, on any tab: video, language, volume and keys
 idioma pt
 tecla Down Down Return
-tecla Down Down Right Down Left Down Left
+tecla Down Down Down Right Down Left Down Left
 conferir fpsmax 30
 conferir sombra 1
 clicar 805 158
@@ -81,7 +81,7 @@ conferir tecla5 8
 conferir salvo_tecla5 8
 # With no change, or after changing something and putting it back, it leaves at once
 tecla Down Down Return
-tecla Down Down Right Left Escape
+tecla Down Down Down Right Left Escape
 conferir pergunta 0
 conferir modo 3
 tecla Escape
@@ -197,3 +197,68 @@ tecla Up Return
 conferir modo 3
 tecla Escape
 conferir modo 2
+# Resolution: only the ones of the monitor. The monitor's own is saved as 0, so it follows a change of monitor
+telas 0 1920 1080 1600 900 1280 720
+conferir larguratela 1920
+tecla Escape Down Down Return Down Left
+conferir larguratela 1600
+conferir alturatela 900
+conferir largurapedida 1600
+foto resolucao
+tecla Left Left
+conferir larguratela 1920
+conferir largurapedida 0
+tecla Right
+conferir larguratela 1280
+clicar 1545 303
+conferir larguratela 1600
+conferir salvo_largurapedida 0
+# Discarding brings the old one back; saving keeps the new one
+tecla Escape Right Return
+conferir larguratela 1920
+tecla Down Down Return Down Left Escape Return
+conferir larguratela 1600
+conferir salvo_largurapedida 1600
+# Restoring the defaults goes back to the monitor's own, and a monitor without the chosen size does too
+tecla Down Down Return
+clicar 600 860
+conferir largurapedida 0
+tecla Down
+clicar 1270 303
+conferir largurapedida 1600
+telas 1 2560 1440 1920 1200 1680 1050
+conferir larguratela 1920
+conferir alturatela 1200
+conferir largurapedida 0
+clicar 1545 303
+conferir largurapedida 2560
+clicar 1270 303
+conferir largurapedida 0
+# Display mode: window, borderless, full screen. The resolution only changes in full screen; the other two follow the window
+conferir modotela 1
+clicar 1545 245
+conferir modotela 0
+clicar 1270 303
+conferir largurapedida 0
+foto janela
+clicar 1545 245
+conferir modotela 2
+clicar 1270 303
+conferir largurapedida 0
+foto janela_cheia
+clicar 1545 245
+conferir modotela 1
+clicar 1270 303
+conferir largurapedida 1680
+clicar 1270 245
+conferir modotela 2
+# F11 goes to the window and back to the mode it was in
+tecla F11
+conferir modotela 0
+tecla F11
+conferir modotela 2
+# A file from before the three modes, and one with a mode that does not exist
+preferencias keys 2 full 1
+conferir modotela 1
+preferencias keys 2 full 7
+conferir modotela 2

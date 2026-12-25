@@ -14,7 +14,7 @@ Config::Config() { defaults(); }
 void Config::defaults() { const int d[B_N] = {SDL_SCANCODE_W, SDL_SCANCODE_S, SDL_SCANCODE_A, SDL_SCANCODE_D, SDL_SCANCODE_LSHIFT, SDL_SCANCODE_E, SDL_SCANCODE_TAB, SDL_SCANCODE_F, SDL_SCANCODE_N, SDL_SCANCODE_F1, SDL_SCANCODE_F2, SDL_SCANCODE_F3, SDL_SCANCODE_F4, SDL_SCANCODE_R, SDL_SCANCODE_Q};
     const int j[B_N] = {-1, -1, -1, -1, SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH, SDL_GAMEPAD_BUTTON_RIGHT_STICK, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_DPAD_UP, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_DOWN, SDL_GAMEPAD_BUTTON_DPAD_LEFT, JOY_AXIS + SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_GAMEPAD_BUTTON_EAST};
     for (int i = 0; i < B_N; i++) bind[i] = d[i], joy[i] = j[i]; }
-#define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx) X(lang)
+#define CFG(X) X(full) X(vsync) X(fpsMax) X(scale) X(fov) X(sens) X(sensJoy) X(invY) X(bob) X(shake) X(rumble) X(shadow) X(refl) X(light) X(filter) X(showFps) X(vMaster) X(vMusic) X(vSfx) X(lang) X(resW) X(resH)
 #define ST_I(X) X(era) X(device) X(cart77) X(cart40) X(labOpen) X(dirOpen) X(ofiOpen) X(coreOpen) X(muda) X(bed) X(bedEra) X(safeOpen) X(disco) X(seed) X(hacked) X(shield) X(crystal) X(panel) X(cell) X(ring0) X(ring1) X(ring2) X(stops) X(pincel) X(risco) X(done) X(wire) X(relay) X(fuse) X(fuseIn) X(valves) X(pedido) X(visto) X(junta) X(card) X(prog) X(hand) X(tapes) X(films) X(notes) X(jumps) X(talks) X(hints)
 #define ST_F(X) X(x) X(y) X(z) X(yaw) X(pitch) X(time)
 static int slot(int i) { return i < B_USE ? i : i + 1; }  // number of the action in the file: 5 was the jump, which is gone, and the others keep the number they had
@@ -24,7 +24,7 @@ void Config::load(const std::string& f) { std::ifstream in(f); std::string k; in
 #undef X
     for (int i = 0; i < B_N; i++) { if (i >= B_RUN && k == "joy" + std::to_string(slot(i))) joy[i] = v; if (k == "bind" + std::to_string(slot(i))) bind[i] = v; } }
     if (keys < 2) for (int i = 0; i < 4; i++) if (bind[B_E1 + i] == SDL_SCANCODE_1 + i) bind[B_E1 + i] = SDL_SCANCODE_F1 + i;  // the numbers used to jump; now they select items
-    scale = std::clamp(scale, 50, 150); fov = std::clamp(fov, 55, 105); sens = std::clamp(sens, 10, 400); lang = std::clamp(lang, 0, LG_N - 1); }
+    scale = std::clamp(scale, 50, 150); fov = std::clamp(fov, 55, 105); sens = std::clamp(sens, 10, 400); full = std::clamp(full, 0, 2); if (resW < 1 || resH < 1) resW = resH = 0; lang = std::clamp(lang, 0, LG_N - 1); }
 void Config::save(const std::string& f) const { std::ofstream o(f); o << "keys 2\n";
 #define X(n) o << #n << ' ' << n << '\n';
     CFG(X)
@@ -62,7 +62,11 @@ bool Game::init(int w, int h) {
 }
 void Game::shutdown() { stopWorker = true; cancelGI = true; noPictures = true; cv.notify_all(); if (worker.joinable()) worker.join(); if (pics.valid()) pics.wait(); if (building.valid()) building.wait(); A.quit(); (mode == G_SETTINGS || mode == G_BINDS ? cfg0 : cfg).save(pref + "config.txt"); }  // closed the window without answering: what was saved stands
 void Game::applyGfx() { cfg.shadow = std::clamp(cfg.shadow, 0, 2); cfg.light = std::clamp(cfg.light, 0, 2); if (R.setQuality(cfg.shadow, cfg.refl, cfg.light)) for (auto& e : er) if (e.g.sunTex) { R.dropShadows(e.g); R.prepareEra(e.g); } }
-void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f; int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
+// Some systems accept the resolution and keep the picture at the size it was (XWayland). There, the 3D is drawn with as many pixels as the chosen size would have.
+void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f; if (!headless && cfg.full == 1 && cfg.resW) k *= std::min(1.f, std::sqrt((float)cfg.resW * cfg.resH / ((float)w * h))); int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
+// The monitor's own size is kept as 0, so it follows a change of monitor. A size this monitor does not have goes back to it.
+void Game::setSizes(std::vector<std::pair<int, int>> list, int own) { sizes = std::move(list); ownSize = own; for (Config* c : {&cfg, &cfg0}) { bool has = false; for (int i = 0; i < (int)sizes.size(); i++) has |= i != own && sizes[i] == std::pair(c->resW, c->resH); if (!has) c->resW = c->resH = 0; } }
+int Game::sizeAt() const { for (int i = 0; i < (int)sizes.size(); i++) if (cfg.resW && sizes[i] == std::pair(cfg.resW, cfg.resH)) return i; return ownSize; }
 void Game::workerMain() {
     for (;;) { Job j; { std::unique_lock<std::mutex> l(mx); cv.wait(l, [&] { return stopWorker || !jobs.empty(); }); if (stopWorker) return; j = std::move(jobs.front()); jobs.pop_front(); curJob = j.era; cancelGI = false; } GIData g = bakeGI(*j.mesh, j.lights, j.look, &cancelGI, &gentle); std::lock_guard<std::mutex> l(mx); curJob = -1; if (!cancelGI) done.push_back({j.era, j.gen, std::move(g)}); }
 }
