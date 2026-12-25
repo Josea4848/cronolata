@@ -238,8 +238,9 @@ std::vector<Canvas> makeTextures() {
     for (auto& t : th) t.join();
     return v;
 }
+std::atomic<bool> noPictures{false};
 std::vector<std::pair<int, Canvas>> makePictures() {
     const InTongue world(WORLD_LANG);
     std::vector<std::pair<int, Canvas>> v; for (int id : {(int)T_PORTRAIT, (int)T_PHOTOS, T_PHOTOS + 1, T_PHOTOS + 2, T_PHOTOS + 3}) v.push_back({id, Canvas(S, S)}); for (int id = 0; id < T_COUNT; id++) if (printed(id)) v.push_back({id, Canvas(S, S)});
-    std::vector<std::thread> th; std::atomic<int> nx{0}; for (int k = 0; k < 3; k++) th.emplace_back([&] { SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW); const InTongue world(WORLD_LANG); for (int i; (i = nx++) < (int)v.size();) { const int id = v[i].first; Canvas& c = v[i].second; if (id == T_PORTRAIT) paintPortrait(c); else if (id >= T_PHOTOS && id <= T_PHOTOS_END) paintPhoto(c, id - T_PHOTOS); else print(id, c); } }); for (auto& t : th) t.join(); return v;
+    std::vector<std::thread> th; std::atomic<int> nx{0}; for (int k = 0; k < 3; k++) th.emplace_back([&] { SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW); const InTongue world(WORLD_LANG); for (int i; !noPictures && (i = nx++) < (int)v.size();) { const int id = v[i].first; Canvas& c = v[i].second; if (id == T_PORTRAIT) paintPortrait(c); else if (id >= T_PHOTOS && id <= T_PHOTOS_END) paintPhoto(c, id - T_PHOTOS); else print(id, c); } }); for (auto& t : th) t.join(); return v;
 }

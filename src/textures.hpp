@@ -1,5 +1,6 @@
 // Texture layers drawn by code (512x512 each).
 #pragma once
+#include <atomic>
 #include "font.hpp"
 #include "lang.hpp"
 enum Layer {
@@ -12,6 +13,7 @@ enum Layer {
 std::vector<Canvas> makeTextures();
 extern std::vector<std::vector<Spot>> layerText;  // what is written on each layer, and where
 std::vector<Spot> readLayer(int id, int l);       // the same, in another language
+extern std::atomic<bool> noPictures;  // the game is closing: stop at the end of the current picture
 std::vector<std::pair<int, Canvas>> makePictures();  // layer and drawing of the pictures with people: they are the slowest, so they are made while the rest loads
 void paintPortrait(Canvas& c); void paintPhoto(Canvas& c, int k);  // pictures with people (portraits.cpp)
 // Correct positions of the three Cronotron rings, in clock hours (alpha, beta, gamma).
