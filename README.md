@@ -26,7 +26,7 @@ All versions are in [Releases](https://github.com/Josea4848/cronolata/releases/l
 | **2089** | **2240** |
 | ![2089](imagens/2089.jpg) | ![2240](imagens/2240.jpg) |
 
-The Station stands alone in a mountain valley in Brazil. The garden is the same in all four eras: tended in
+The Station stands alone in a mountain valley. The garden is the same in all four eras: tended in
 1957, neglected in 1977, dead in 2089 and swallowed by the forest in 2240.
 
 | Garden | Plaza |
