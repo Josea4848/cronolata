@@ -1452,6 +1452,8 @@ const TextPair EN_TEXT[] = {
     {"todo o resto: Dra. Íris", "everything else: Dr. Íris"},
     {"MAIO 1957", "MAY 1957"},
     {"DSTQQSS", "SMTWTFS"},
+    {"ARMAZÉM DA SERRA", "HILLTOP GENERAL STORE"},
+    {"ferragens · sementes · gasolina", "hardware · seed · gasoline"},
     {"17: INAUGURAÇÃO!!", "17: INAUGURATION!!"},
     {"CONGRESSO DE CRONOFÍSICA", "CHRONOPHYSICS CONGRESS"},
     {"VISTA POSTERIOR", "REAR VIEW"},

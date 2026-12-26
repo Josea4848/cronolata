@@ -32,6 +32,6 @@ void paper(Canvas& c, uint32_t seed, float grain, bool folds, vec3 tint = {1, .9
 void reduce(const Canvas& big, Canvas& out, int ox = 0, int oy = 0, int w = 0, int h = 0);
 }  // namespace ink
 
-bool isPoster(int id);
+bool isPoster(int id); bool isCalendar(int id); void paintCalendar(Canvas& c, int id);  // calendar.cpp
 void paintPoster(Canvas& c, int id);
 void paintCovers(Canvas& c, int sheet);  // four covers per texture
