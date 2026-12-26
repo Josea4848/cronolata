@@ -86,6 +86,7 @@ struct Props : MeshB {
     void toolChest(vec3 p, float yaw, vec3 c);
     void tires(vec3 p, int n);
     void jerrycan(vec3 p, float yaw, vec3 c);
+    void junkBody(); void junkEngine(); void junkDoor(int s); void junkWheel();  // the player's car (src/junker.cpp)
     void ladder(vec3 p, float yaw, float h);
     void cableReel(vec3 p, float yaw, vec3 c);
     void cabinet(vec3 p, float yaw, int n, float emis);  // control board

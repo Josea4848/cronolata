@@ -1,0 +1,36 @@
+# A new game starts with the arrival by car. Other keys do not interrupt it; at the end, or with Esc, the player is inside the gate, in 2089
+conferir modo 1
+tecla Return
+conferir modo 10
+conferir filme 4
+tecla Space
+conferir modo 10
+esperar 2.6
+foto estrada
+esperar 1.8
+foto portao
+esperar 4.2
+foto botas
+esperar 2.4
+foto andando
+esperar 3.4
+conferir modo 2
+conferir filme -1
+conferir ano 2089
+conferir device 0
+foto dentro
+# The scene leaves nothing behind: the player walks at once
+segurar W 0.5
+conferir modo 2
+# The film archive does not know about it, and Continue does not show it again
+conferir arquivo 0
+modo menu
+tecla Return
+conferir modo 2
+conferir filme -1
+# The scrap car stays parked outside
+novo
+luz
+camera 2089 0.9 0 29.9 180 -6
+esperar 0.3
+foto estacionado

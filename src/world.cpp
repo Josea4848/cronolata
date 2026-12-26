@@ -15,8 +15,8 @@ Look eraLook(Era e) {
 }
 
 // Landscape: a valley closed in by hills, with the road passing in front of the gate.
-static float roadZ(float x) { float a = std::fabs(x); return 38.5f + (x < 0 ? 26.f : -19.f) * smooth(28, 130, a); }
-static float roadY(float x) { return -.02f + (x < 0 ? 5.f : 3.f) * smooth(30, 150, std::fabs(x)); }
+float roadZ(float x) { float a = std::fabs(x); return 38.5f + (x < 0 ? 26.f : -19.f) * smooth(28, 130, a); }
+float roadY(float x) { return -.02f + (x < 0 ? 5.f : 3.f) * smooth(30, 150, std::fabs(x)); }
 static float landY(float x, float z) {
     float dx = std::max(std::fabs(x) - 19, 0.f), dz = std::max(std::max(-19.5f - z, z - 31), 0.f), d = std::sqrt(dx * dx + dz * dz), n1 = vnoise(x * .018f + 7, z * .018f + 3), n2 = vnoise(x * .06f + 40, z * .06f + 40), n3 = vnoise(x * .2f + 9, z * .2f);
     float h = -.03f + smooth(0, 14, d) * (n2 * 2.6f - .7f + n3 * .6f) + smooth(12, 95, d) * n1 * n1 * 27 + smooth(80, 230, d) * (16 + 38 * vnoise(x * .012f + 2, z * .012f + 8));

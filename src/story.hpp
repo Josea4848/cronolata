@@ -148,7 +148,8 @@ static const TapeText TAPES[TP_N] = {
 };
 
 // ---------------------------------------------------------------- Workshop drawer cabinet (4 columns by 5 rows)
-enum Film_ { FM_CINE, FM_TREINO, FM_VALDIR, FM_N, FM_SAIDA = FM_N };  /* the way out, at the end of the game, does not go into the Tin's archive */  // script and shots in src/films.cpp
+const float ARRIVE_END = 13.7f;  // length of the arrival by car, in seconds
+enum Film_ { FM_CINE, FM_TREINO, FM_VALDIR, FM_N, FM_SAIDA = FM_N, FM_CHEGADA };  /* the way out, at the end of the game, and the arrival, at the start, do not go into the Tin's archive */  // script and shots in src/films.cpp
 enum Drawer_ { DW_FUSE = 4, DW_WIRE = 8, DW_GUARDA = 16, DW_N = 20 };
 struct DrawerText { const char *name, *y57, *y77; };
 static const DrawerText DRAWERS[DW_N] = {

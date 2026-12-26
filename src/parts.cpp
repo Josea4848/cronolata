@@ -68,6 +68,9 @@ MeshB buildPart(Part p) {
     const InTongue world(WORLD_LANG); Props b; b.g = Rng(900 + p);
     switch (p) {
     case P_DOOR: b.mat({.70f, .66f, .54f}, M_PAINTMETAL, .4f); b.box({0, 1.3f, 0}, {1.98f, 2.56f, .07f}, .012f); b.mat(teal, M_PAINTMETAL, .4f); for (int s = -1; s <= 1; s += 2) { b.rbox({0, .62f, s * .035f}, {1.7f, .9f, .03f}, .012f, 2); b.chrome(); b.box({0, 1.14f, s * .042f}, {1.98f, .03f, .012f}, .004f); b.tube({{-.78f, 1.0f, s * .04f}, {-.78f, 1.0f, s * .09f}, {-.78f, 1.35f, s * .09f}, {-.78f, 1.35f, s * .04f}}, .013f, 8); b.torus({0, 1.80f, s * .036f}, {0, 0, 1}, .27f, .028f, 36, 8); b.mat(teal, M_PAINTMETAL, .4f); } b.mat({.55f, .75f, .72f}, M_PAINT, .08f, 0, .10f, .1f); for (int s = -1; s <= 1; s += 2) b.disc({0, 1.80f, s * .037f}, {0, 0, (float)s}, .26f, 32); break;
+    case P_JUNK: b.junkBody(); break;
+    case P_JUNKDOOR: b.junkDoor(1); break;
+    case P_JUNKWHEEL: b.junkWheel(); break;
     case P_HINGE: for (float y : HINGE_Y) { b.mat(HINGE_C, M_BRASS, .34f, 1); b.box({.0f, y, .032f}, {.005f, .16f, .064f}, .001f); for (int k = -1; k <= 1; k += 2) { b.cyl({0, y + k * .029f, 0}, {0, y + k * .080f, 0}, .012f, .012f, 16); b.sphere({0, y + k * .084f, 0}, {.010f, .009f, .010f}, 12); } b.steel(); for (int k = -1; k <= 1; k++) { const float z = k ? .026f : .046f; b.cyl({-.002f, y + k * .054f, z}, {-.005f, y + k * .054f, z}, .007f, .006f, 10); } } break;  // the half that moves with the leaf; the plate (6.4 cm) fits within its thickness (7 cm)
     case P_GLASSDOOR: {  // sliding leaf of the entrance: 1.08 x 2.84 m, aluminum and glass
         b.mat({.78f, .77f, .72f}, M_METAL, .28f, 1); for (int k = -1; k <= 1; k += 2) b.box({k * .515f, 1.42f, 0}, {.055f, 2.84f, .05f}, .006f); for (float y : {.05f, 2.80f}) b.box({0, y, 0}, {1.0f, .10f, .05f}, .006f); b.box({0, 1.02f, 0}, {1.0f, .035f, .05f}, .005f); b.mat({.10f, .10f, .10f}, M_FABRIC, .8f); b.box({-.545f, 1.42f, 0}, {.012f, 2.8f, .03f}, 0);

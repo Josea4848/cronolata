@@ -26,6 +26,10 @@ conferir pergunta 0
 conferir saindo 0
 tecla Down Return
 conferir pergunta 0
+# A new game opens with the arrival by car; Esc skips it
+conferir modo 10
+conferir filme 4
+tecla Escape
 conferir modo 2
 # On pause: the same question, with the notice that the game stays saved
 estado device 1 cart77 2 notes 3
@@ -62,6 +66,8 @@ conferir cart77 2
 modo menu
 tecla Down Return Left Return
 conferir pergunta 0
+conferir modo 10
+tecla Escape
 conferir modo 2
 conferir device 0
 conferir cart77 0

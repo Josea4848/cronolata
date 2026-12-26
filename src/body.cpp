@@ -23,6 +23,8 @@ static void boot(Props& b) {  // origin at the ankle, sole at y = -.095
     b.skin(10, 24, [&](float u, float w) { float t = .005f + .17f * u, a = PI * w; return vec3{(shoeW(t) + .0018f) * std::cos(a), y0 + (shoeH(t) * .62f + .0018f) * std::pow(std::sin(a), .5f), shoeZ(t) - .0015f}; }, true);  // heel counter
     b.mat({.72f, .60f, .40f}, M_PAINT, .8f, 0, 0, .3f); b.skin(2, 48, [&](float u, float w) { float a = 2 * PI * w, t = .5f + .5f * std::sin(a), c = std::cos(a); float x = (shoeW(t) + .0075f) * (c < 0 ? -1.f : 1.f); if (std::fabs(c) < .04f) x *= std::fabs(c) / .04f; return vec3{x, y0 - .003f + u * .0065f, shoeZ(t) + (t - .5f) * .012f}; }, false);  // stitched welt
     b.mat({.085f, .065f, .05f}, M_PAINT, .85f, 0, 0, .3f); b.skin(4, 48, [&](float u, float w) { float a = 2 * PI * w, t = .5f + .5f * std::sin(a), k = u < .5f ? 1.f : mixf(1, .82f, (u - .5f) * 2); float x = (shoeW(t) + .0062f) * (std::cos(a) < 0 ? -1.f : 1.f) * k; if (std::fabs(std::cos(a)) < .04f) x *= std::fabs(std::cos(a)) / .04f; float lift = t > .30f && t < .55f ? .010f * std::sin(PI * (t - .30f) / .25f) : 0; return vec3{x, u < .5f ? mixf(-A + lift, y0 + .003f, u * 2) : y0 + .003f, shoeZ(t) + (t - .5f) * .010f * k}; }, false);  // sole
+    b.skin(30, 6, [&](float t, float w) { const float lift = t > .30f && t < .55f ? .010f * std::sin(PI * (t - .30f) / .25f) : 0; return vec3{(shoeW(t) + .0060f) * (1 - 2 * w), -A + lift, shoeZ(t) + (t - .5f) * .010f}; }, true);  // underside, with its tread
+    b.mat({.055f, .042f, .033f}, M_PAINT, .9f, 0, 0, .3f); for (float t : {.08f, .15f, .22f, .60f, .67f, .74f, .81f, .88f}) b.box({0, -A - .0008f, shoeZ(t)}, {1.75f * shoeW(t), .0040f, .0075f}, .001f);
     auto top = [&](float t, float x) { float w = shoeW(t), c = clampf(x / w, -1, 1); return vec3{x, y0 + shoeH(t) * std::pow(std::sqrt(1 - c * c), .72f) + .0026f, shoeZ(t)}; };
     b.mat(lt * .55f, M_SKIN, .6f, 0, 0, .3f); b.skin(14, 6, [&](float u, float w) { return top(mixf(.30f, .62f, u), mixf(-.013f, .013f, w)) - vec3{0, .0012f, 0}; }, true);  // tongue
     for (int i = 0; i < 5; i++) { float t = .34f + i * .058f; b.mat({.90f, .84f, .68f}, M_FABRIC, .9f, 0, 0, .3f); for (int s = -1; s <= 1; s += 2) b.tube({top(t, s * .019f), top(t + .02f, 0) + vec3{0, .0018f, 0}, top(t + .045f, -s * .019f)}, .0027f, 6); b.mat(brass, M_BRASS, .3f, 1, 0, .3f); for (int s = -1; s <= 1; s += 2) b.sphere(top(t, s * .0205f), {.0036f, .0024f, .0036f}, 8); }
@@ -34,7 +36,7 @@ float Game::stride(float v) const { float fc = sat(dot(goDir, fwd(s.yaw))); retu
 static float duty(float v) { return v < 1.4f ? .60f : v < 3.1f ? mixf(.60f, .36f, (v - 1.4f) / 1.7f) : mixf(.36f, .27f, sat((v - 3.1f) / 2.3f)); }  // part of the cycle in which the foot is on the ground
 // The body sits behind the eyes, like a real one; with a wider field of view it moves further back, so the neck stays out of frame.
 float Game::bodyBack() const { return -.25f - .06f * sat((cfg.fov - 75) / 30.f); }
-static vec3 ankleOf(const Foot& f) {  // the heel rises by turning on the ball of the foot; the toe rises by turning on the heel
+vec3 ankleOf(const Foot& f) {  // the heel rises by turning on the ball of the foot; the toe rises by turning on the heel
     float c = std::cos(f.pitch), s = std::sin(f.pitch), z = f.pitch > 0 ? BALL - BALL * c + ANKLE * s : -HEEL + HEEL * c + ANKLE * s, y = f.pitch > 0 ? ANKLE * c + BALL * s : ANKLE * c - HEEL * s; return f.p + fwd(f.yaw) * z + UP * y;
 }
 void Game::stepBody() {
@@ -125,7 +127,7 @@ struct Arm {
 
 // ---------------------------------------------------------------- Pose and drawing
 void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
-    R.bodyN = 0; if (mode == G_MENU || mode == G_CREDITS || mode == G_FILM || endT >= 0 || (freeCam && !showBody) || !bodyOk) return; R.bodyK = 1 - sat(zoom * 2); if (R.bodyK <= 0) return;
+    R.bodyN = 0; if (mode == G_MENU || mode == G_CREDITS || (mode == G_FILM && !arriving()) || endT >= 0 || (freeCam && !showBody) || !bodyOk) return; R.bodyK = 1 - sat(zoom * 2); if (R.bodyK <= 0) return;
     Camera c = cam; if (freeCam) { freeCam = false; c = camera(); freeCam = true; }
     const float jog = sat((spd - 1.4f) / 1.7f), run = sat((spd - 3.1f) / 2.3f), st = std::cos(stepPh * PI), hy = hipA, cy = s.yaw - .10f * gait * st + clampf(wrapPi(hipYaw - s.yaw), -.8f, .8f) * .18f;
     const vec3 at = pos(), base{pel.x, at.y, pel.z}, chest = pel + UP * (.465f - .012f * run * gait) + fwd(cy) * (gait * mixf(.010f, .075f, .45f * jog + .55f * run) * std::max(-.2f, dot(goDir, fwd(cy)))) + UP * (.0025f * std::sin(time * 1.7f));
@@ -168,7 +170,7 @@ void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
     const mat4 FULL = translate(eyeP) * scale({1 / .3f, 1 / .3f, 1 / .3f}) * translate(eyeP * -1.f); auto held = [&](Part p, const mat4& M) { o.push_back({&part[p], FULL * M, {.3f, 0, 0, 0}, 1, false, 2}); };  // only in photos taken from outside; in play viewModel draws it
     if (s.device && zoom < .5f) { Sew w(cloth[2], at, ARM, eyeP); w.axis = c.dir; w.squash = SQ; sleeve(w, 0); sendCloth(cloth[2]); o.push_back({&cloth[2].g, translate(at), {.3f, 0, 0, 0}, 1, false, 2}); if (freeCam) held(P_LATA, LM), held(P_HAND, HM[0]); }
     if (busy && zoom < .5f) { Sew w(cloth[6], at, ARM, eyeP); w.axis = c.dir; w.squash = SQ; sleeve(w, 1); sendCloth(cloth[6]); o.push_back({&cloth[6].g, translate(at), {.3f, 0, 0, 0}, 1, false, 2}); if (freeCam) { held(cell ? P_GRIP : ins ? P_HANDR : hold ? holdGlove() : P_TORCH0, HM[1]); if (hold) holdItem(RM, [&](Part p, const mat4& L, float, float) { held(p, L); }); if (cell) held(P_CELL, cellPose(c) * scale({.62f, .62f, .62f})); if (torch) held(P_TORCH, RM); } }
-    if (!showBody && c.dir.y > -.10f && cloth[0].g.vao) return;  // looking ahead, the body does not show
+    if (!showBody && !arriving() && c.dir.y > -.10f && cloth[0].g.vao) return;  // looking ahead, the body does not show
 
     // ---- legs: trousers tucked in, boot shaft and laces
     static const Curve lr{{{-.07f, .098f, .104f, 0}, {0, .102f, .110f, 0}, {.12f, .098f, .104f, 0}, {.24f, .090f, .094f, 0}, {.35f, .082f, .086f, 0}, {.41f, .079f, .084f, 0}, {.48f, .078f, .083f, 0}, {.55f, .083f, .090f, 0}, {.595f, .089f, .095f, 0}, {.622f, .084f, .089f, 0}, {.640f, .062f, .066f, 0}}}; const float PE = .640f;
