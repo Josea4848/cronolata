@@ -2,12 +2,12 @@
 #pragma once
 #include <string>
 #include "world.hpp"
-enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_GARAGEM57, K_GARAGEM77, K_GARAGEM89, K_GARAGEM40, K_GARAGEMF, K_FOGUETE, K_GUARITA, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_SOMBRA89, K_FUNGOS40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_SODA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LAREIRA, K_LAREIRA89, K_LAREIRA40, K_BUSTO, K_CABECA, K_ORGANO, K_GLOBO, K_TELESC, K_VITROLA, K_PENDULO, K_PENDULO77, K_CADEIRA, K_DISCURSO, K_FOTOS, K_LUSTRE, K_FUSIVEL57, K_FUSIVEL77, K_FUSIVEL89, K_MANO57, K_MANO89, K_MANO77, K_P_HORA, K_P_AREIA, K_P_FESTA, K_CARRO40B, K_PLANTA, K_GUICHE77, K_GUICHE89, K_GUICHEF, K_PERF77, K_PERF89, K_BOMBA57, K_BOMBA89, K_LOOKN };
+enum Look_ { K_CARRO57, K_CARRO77, K_CARRO89, K_CARRO40, K_GARAGEM57, K_GARAGEM77, K_GARAGEM89, K_GARAGEM40, K_GARAGEMF, K_FOGUETE, K_GUARITA, K_GUARITA77, K_ESQUELETO1, K_ESQUELETO2, K_ENTULHO, K_PORTALAB89, K_PORTADIR, K_PORTADIR77, K_PORTADIR89, K_BLAST77, K_BLAST89, K_OFI77, K_POSTER57, K_POSTER77, K_CODIGO, K_CALEND, K_RETRATO, K_RETRATO89, K_TROFEU, K_COFRE77, K_COFRE89, K_COFRE40, K_ANEL57, K_SOMBRA89, K_FUNGOS40, K_GERADOR, K_QUADRO, K_IPE77, K_IPE89, K_IPE40, K_IPEF, K_MUDAS, K_ESTUFA77, K_ESTUFA89, K_ESTUFA40, K_LOUSA, K_CAFE, K_CRONO57, K_CRONO89, K_CRONO40, K_BAIA77, K_GRAF, K_RELOGIO77, K_MAPA, K_PLACA, K_P_ATOMO, K_P_AMANHA, K_P_SEGURA, K_P_SODA, K_LEITOR, K_MAQUETE, K_VEND, K_MURAL, K_CEREBRO, K_SOLAR, K_LAGO, K_LAREIRA, K_LAREIRA89, K_LAREIRA40, K_BUSTO, K_CABECA, K_ORGANO, K_GLOBO, K_TELESC, K_VITROLA, K_PENDULO, K_PENDULO77, K_CADEIRA, K_DISCURSO, K_FOTOS, K_LUSTRE, K_FUSIVEL57, K_FUSIVEL77, K_FUSIVEL89, K_MANO57, K_MANO89, K_MANO77, K_P_HORA, K_P_AREIA, K_P_FESTA, K_CARRO40B, K_PLANTA, K_GUICHE77, K_GUICHE89, K_GUICHEF, K_PERF77, K_PERF89, K_BOMBA57, K_BOMBA89, K_LOOKN };
 static const char* const LOOKS[K_LOOKN] = {
     "Ford Átomo 57, em exposição: bolha de acrílico e zero cinto de segurança. O reator fica embaixo do banco das crianças.",
-    "Vinte anos parado na base, de tanque cheio. Esta noite o mostrador do reator está subindo sozinho.",
+    "Vinte anos parado na base, de tanque cheio. Esta noite, o ponteiro do reator está subindo sozinho.",
     "Só lataria. O contador Geiger faz um barulho que lembra pipoca.",
-    "Virou jardineira. Alguém rega.",
+    "Virou canteiro. Alguém rega.",
     "GARAGEM DA DIRETORIA. Cinco vagas: a do diretor, a do vice e três para visitas. Nenhuma para quem trabalha.",
     "O carro do diretor, atrás da grade. Motor ligado, porta aberta, ninguém dentro. Ele nem chegou a sair da vaga.",
     "A grade empenou e não abre mais. Lá dentro, dois carros esperam os donos há cento e doze anos.",
@@ -15,32 +15,33 @@ static const char* const LOOKS[K_LOOKN] = {
     "Grade nova, trancada. Tem uma vaga com o seu nome, escrito a lápis.",
     "\"AO INFINITO, MAS COM NOTA FISCAL\" — placa de inauguração do foguete.",
     "Livro de visitas da guarita. Última linha: \"23h40, Dra. Valadão entrou correndo com uma lata de biscoito\".",
+    "Livro de visitas da guarita. Última linha: \"23h40, Tião saiu com uma lata de biscoito. Destino: longe\".",
     "Morreu abraçado a uma lata de biscoito que apita. No crachá: TIÃO, OFICINA.",
-    "Jaleco da Aurora, uma caneta e um cartucho nas mãos. Ficou no laboratório até o fim.",
+    "Está de jaleco da Aurora, com uma caneta e um cartucho nas mãos. Ficou no laboratório até o fim.",
     "Toneladas de laje. Nesta época não dá para passar.",
-    "Entulho do chão ao teto. O laboratório fica do outro lado, mas não por aqui, não hoje.",
+    "Entulho do chão ao teto. O laboratório fica do outro lado, mas hoje não dá para passar por aqui.",
     "DIRETORIA. Trancada por dentro. O Dr. Ferraz não confia em ninguém, nem na maçaneta.",
     "Persiana de contenção baixada. Nem com maçarico.",
     "A porta da diretoria virou uma peça só com o batente. Ferrugem é uma cola muito boa.",
     "PORTA BLINDADA, sessenta centímetros de aço. Nenhuma maçaneta, nenhum botão, nenhuma fresta.",
     "Sessenta centímetros de aço fundidos no batente. O Clarão fechou esta porta para sempre.",
-    "OFICINA: persiana de contenção baixada. Deste lado, só a marca de onde alguém esperava um botão.",
-    "Cereja Atômica. Colado torto, e com cola demais.",
+    "OFICINA: persiana de contenção baixada. Deste lado não há botão, só a marca de onde ele deveria estar.",
+    "Cartaz da Cereja Atômica, torto e com cola demais.",
     "Vinte anos de sol e o cartaz nem levantou a ponta.",
     "O cartaz caiu. Alguém usava esta parede de caderno.",
-    "Maio de 1957. Alguém circulou um dia com tanta força que marcou junho.",
+    "Maio de 1957. Alguém circulou um dia com tanta força que marcou a folha de junho.",
     "Dr. Anselmo Ferraz, por Dr. Anselmo Ferraz. Aparafusado na parede, nos quatro cantos.",
-    "O retrato despencou e quebrou o nariz. No reboco que ele tapava, alguém fez onze riscos com um prego e assinou: T.",
+    "O retrato despencou e quebrou o nariz. Na parede atrás dele, alguém fez onze riscos com um prego e assinou: T.",
     "Congresso de Cronofísica. A Dra. Íris fez o trabalho, o Dr. Ferraz fez o discurso, e o troféu ficou com o discurso.",
     "Aberto e vazio. Pela poeira, faz muito tempo.",
     "Um bloco de ferrugem em forma de cofre.",
     "Uma família de sapos mora no cofre. Melhor não incomodar.",
     "Planta do Cronotron, folha 7 de 31. Desenho da Dra. Íris, carimbo do Dr. Ferraz.",
     "O Clarão queimou uma sombra na parede. É de alguém de jaleco, com o braço esticado para a mesa do botão.",
-    "Fungos que acendem no escuro. Gostam da parede porque ela ainda está morna.",
+    "Fungos que brilham no escuro. Gostam da parede porque ela ainda está morna.",
     "Turbogerador TG-3. Um adesivo diz: \"se parar de fazer barulho, corra\".",
-    "A silhueta de cada ferramenta, pintada na madeira. Um bilhete: \"Quem pegou o alicate, a casa agradece\".",
-    "Um ipê de vinte anos, florido em pleno alarme.",
+    "O contorno de cada ferramenta, pintado na madeira. Um bilhete: \"A quem levou o alicate: a casa agradece a devolução\".",
+    "Um ipê de vinte anos, em flor, alheio ao alarme.",
     "O tronco está carbonizado, mas tem um broto verde na base. Teimoso.",
     "O ipê tem quase trezentos anos e nunca ouviu um não.",
     "O ipê da Aurora. Está em todos os cartões-postais.",
@@ -58,17 +59,17 @@ static const char* const LOOKS[K_LOOKN] = {
     "23h47. O ponteiro treme, mas não avança.",
     "Rede Aurora: um pontinho vermelho na serra. Era para ser a primeira de quarenta estações.",
     "\"Aqui, em 1977, nada aconteceu.\" É a placa mais bonita que você já leu.",
-    "ÁTOMO AMIGO: \"luz, calor e progresso no seu lar\". A letrinha embaixo lista quarenta exceções.",
+    "ÁTOMO AMIGO: \"luz, calor e progresso no seu lar\". As letras miúdas listam quarenta exceções.",
     "O AMANHÃ JÁ TEM ENDEREÇO. É aqui mesmo. O foguete do cartaz é o mesmo do jardim, só que voando.",
-    "Aviso da CIPA. Alguém riscou o \"dever cumprido\" a lápis. A letra parece a da Dra. Íris.",
+    "Aviso da comissão de segurança. Alguém riscou o \"dever cumprido\" a lápis. Parece coisa da Dra. Íris.",
     "CEREJA ATÔMICA, \"feita na serra, com gás\". Não diz qual gás.",
     "Leitor de microfilme da recepção. A tela fica virada para quem atende.",
     "A estação inteira em miniatura. Olhando bem de perto, dá para ver uma maquete dentro da maquete.",
-    "Cereja Atômica, estupidamente gelada. Só aceita moeda de 1957 e não devolve troco de outros anos.",
+    "Cereja Atômica, estupidamente gelada. A máquina só aceita moedas de 1957 e não dá troco de outros anos.",
     "Mural: baile na véspera da inauguração, rifa de um relógio parado, e alguém perdeu a quarta-feira.",
     "CÉREBRO 57: quatro armários, duas fitas e menos memória do que um bilhete na geladeira.",
     "Relógio de sol. O único da estação que nunca precisou de conserto, e o único que ninguém consulta.",
-    "O espelho-d'água do jardim. Reflete o céu da época em que você está, o que já é mais do que muito relógio faz.",
+    "O espelho-d'água do jardim reflete o céu da época em que você está. Tem relógio que nem isso consegue.",
     "Lareira de pedra da serra. Em cima, uma fila de prêmios de Melhor Diretor da Estação. Nunca houve outro candidato.",
     "Cinza fria. Alguém queimou aqui os prêmios de Melhor Diretor e, depois, as cadeiras.",
     "A última brasa apagou há mais de um século. Hoje quem mora aqui é uma samambaia.",
@@ -78,11 +79,11 @@ static const char* const LOOKS[K_LOOKN] = {
     "Globo terrestre. Abre ao meio e guarda conhaque. A geografia ficou em segundo plano.",
     "Telescópio de latão, apontado para a serra. O Dr. Ferraz desistiu das estrelas: elas não obedecem.",
     "Vitrola hi-fi. No prato, \"Grandes Discursos do Dr. Ferraz\", lado A. O lado B são os aplausos.",
-    "Relógio de pêndulo, herança de família. Uma etiqueta: \"Neste ninguém mexe. Jurandir, toda segunda, acertar os outros por ele\".",
+    "Relógio de pêndulo, herança de família. Uma etiqueta: \"Neste ninguém mexe. Jurandir: acertar os outros por ele, toda segunda\".",
     "23h47. O pêndulo parou inclinado, no meio do caminho, e não cai.",
     "As cadeiras das visitas são dez centímetros mais baixas. Alguém serrou as pernas com muito capricho.",
     "O discurso de amanhã, com fita e tudo. A Dra. Íris é citada na penúltima página, logo depois do estacionamento.",
-    "Dr. Ferraz corta a fita, cumprimenta alguém muito parecido com o Dr. Ferraz, ensina o robô e explica o foguete.",
+    "Nas fotos, o Dr. Ferraz corta a fita, cumprimenta alguém muito parecido com o Dr. Ferraz, ensina o robô e explica o foguete.",
     "O lustre caiu bem em cima do tapete. Pelo menos acertou o centro.",
     "Caixa de fusível do tanque, nova em folha. A tampa está lacrada até a inauguração.",
     "O vidro do fusível está preto por dentro. A etiqueta também não escapou.",
@@ -91,7 +92,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "Os três ponteiros grandes caíram e estão no fundo dos mostradores.",
     "Vácuo do núcleo, bombas A, B e C. Os três ponteiros não estão de acordo.",
     "\"Hora certa é a hora da casa.\" O relógio do cartaz tem o bigode do Dr. Ferraz.",
-    "Areias Negras, 1953. Turistas se enterravam nessa areia para curar reumatismo. A dra. Íris levou um balde para casa.",
+    "Areias Negras, 1953. Turistas se enterravam nessa areia para curar reumatismo. A Dra. Íris levou um balde para casa.",
     "O convite da festa de vinte anos. Alguém escreveu a lápis, embaixo: \"e quem fica de plantão?\"",
     "Só lataria e ferrugem. O contador Geiger já nem se dá ao trabalho.",
     "Planta da casa, com as salas numeradas. \"Em caso de incêndio, mantenha a calma e siga para o pátio.\"",
@@ -99,7 +100,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "O guichê das requisições. Sobrou o barbante da caneta. A caneta já tinha sumido muito antes.",
     "O guichê das requisições. Hoje tudo se resolve na hora, mas mantiveram a fila, por carinho.",
     "A perfuradora de cartões do CÉREBRO 57. A gaveta de cartões em branco está vazia desde a crise do papel.",
-    "A perfuradora travou no meio de um cartão. Nunca se vai saber que ordem era aquela.",
+    "A perfuradora travou no meio de um cartão. Ninguém nunca vai saber que ordem era aquela.",
     "Uma junta de borracha entre dois flanges, com plaqueta. Ainda tem cheiro de pneu novo.",
     "Dois flanges soldados pela ferrugem. Da borracha, nem o cheiro.",
 };
@@ -107,26 +108,26 @@ enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FERRAZ,
 struct NoteText { const char* title; const char* body; };
 static const NoteText NOTES[N_NOTES] = {
     {"Bilhete do Tião (2089)", "Se você achou esta lata: não é biscoito. É a máquina da doutora Íris. Ela salta no TEMPO, mas não no ESPAÇO: você sai no mesmo lugar, em outro ano.\nEu tentei consertar o Clarão e não deu. Tenta você. - Tião"},
-    {"Memorando da recepção (1957)", "A TODOS: agradeço a quem cobriu os rabiscos do Dr. Ferraz no saguão antes da festa. Ficou torto, mas ficou. Da próxima vez eu dou um caderno a ele.\nO telegrama do Rio confirma: vem um representante do ministério. O ministro mandou lembranças.\n- Neide, recepção"},
+    {"Memorando da recepção (1957)", "A TODOS: agradeço a quem cobriu os rabiscos do Dr. Ferraz no saguão antes da festa. Ficou torto, mas ficou. Da próxima vez, dou um caderno para ele.\nO telegrama da capital confirma: vem um representante do ministério. O ministro mandou lembranças.\n- Neide, recepção"},
     {"Folha da célula de fusão (1957)", "Massa: 9 kg. Vida útil em serviço: 20 anos. Em repouso, perde menos de meio por cento ao ano.\nGuardar em chumbo, espessura mínima de 40 mm.\nNão submeter a deslocamento temporal. A massa perde a referência e chega antes de ter saído. (Ver ata do acidente com o bule.)\nTrava da baia: alimentada pela rede da oficina, saída TRAVA."},
-    {"Folha do tanque de cristal (1957)", "Meio: solução de tório a 37 graus. Taxa de crescimento: 1 mm por década. Não há como apressar. Já tentamos.\nMínimo para sustentar a fase do Cronotron: 28 mm. O cristal entregue para a inauguração tem 9. (A diretoria pede que este parágrafo não entre no discurso.)\nO meio evapora. Completar com água todo dia, até o risco. Fora d'água, o cristal para onde estiver.\nO vidro não resiste a onda de choque. Blindagem: circuito 7, comando pelo painel do laboratório."},
-    {"Bilhete da Dra. Íris (1977)", "Tião, guardei o cartucho de 2240. Não escrevo aqui onde, porque o Ferraz lê bilhete dos outros: está na gaveta que você batizou.\nPerguntei ao Ferraz pela última semente. Está trancada desde 57, com medo de que eu usasse. Vinte anos. Já teria dois milímetros.\n- Í."},
-    {"Registro da Dra. Íris, 23h31 (1977)", "Ferraz ligou o Cronotron para a festa dos vinte anos. Com a célula de 1957, que nunca trocaram. Com o cristal de 1957, que não teve tempo de crescer.\nO campo não aceita mais desligar daqui de cima. Só pela manobra de parada, lá embaixo, com tudo no lugar.\nA mão está tremendo demais para escrever. Gravei o resto em fita."},
-    {"Leitor do Dr. Ferraz (1957)", "Três números, para ninguém descobrir e eu não esquecer.\nO dia em que o país vai decorar o meu nome.\nO congresso que falta na minha estante.\nO último eu nem tiro do lugar. Quem é que vai desconfiar?"},
-    {"Placa do Cronotron (1957)", "CRONOTRON AURORA. Três anéis concêntricos, ALFA, BETA e GAMA, sustentam a fase do núcleo. ALFA por dentro, GAMA por fora.\nEm repouso, a máquina não gasta nada, não faz nada e não corre risco nenhum. (A diretoria pede que esta linha seja retirada.)"},
+    {"Folha do tanque de cristal (1957)", "Meio: solução de tório a 37 graus. Taxa de crescimento: 1 mm por década. Não há como apressar. Já tentamos.\nMínimo para sustentar a fase do Cronotron: 28 mm. O cristal entregue para a inauguração tem 9. (A diretoria pede que este parágrafo não entre no discurso.)\nO meio evapora. Completar com água todo dia, até o risco. Fora d'água, o cristal para de crescer.\nO vidro não resiste a onda de choque. Blindagem: circuito 7, comando pelo painel do laboratório."},
+    {"Bilhete da Dra. Íris (1977)", "Tião, guardei o cartucho de 2240. Não vou escrever onde, porque o Ferraz lê bilhete dos outros. Digamos que está na gaveta que você batizou.\nPerguntei ao Ferraz pela última semente. Ele a trancou em 57, com medo de que eu usasse. Vinte anos. Ela já teria dois milímetros.\n- Í."},
+    {"Registro da Dra. Íris, 23h31 (1977)", "O Ferraz ligou o Cronotron para a festa dos vinte anos. Com a célula de 1957, que nunca trocaram. Com o cristal de 1957, que não teve tempo de crescer.\nDaqui de cima já não dá para desligar. Só pela manobra de parada, lá embaixo, com tudo no lugar.\nMinha mão está tremendo demais para escrever. Gravei o resto em fita."},
+    {"Leitor do Dr. Ferraz (1957)", "Três números que ninguém descobre e eu não esqueço.\nO dia em que o país vai decorar o meu nome.\nO congresso que falta na minha estante.\nO último eu nem tiro do lugar. Quem é que vai desconfiar?"},
+    {"Placa do Cronotron (1957)", "CRONOTRON AURORA. Três anéis concêntricos, ALFA, BETA e GAMA, sustentam a fase do núcleo. ALFA por dentro, GAMA por fora.\nEm repouso, a máquina não gasta nada, não faz nada e não oferece risco nenhum. (A diretoria pede que esta linha seja retirada.)"},
     {"Memória do V.A.L.D.I.R. (2240)", "Dia 103.369 de espera. Reguei o carro. Conversei com as plantas. Continuo guardando a frase que preparei para quando a visita da lata verde voltar. Não vou estragar a surpresa.\nTemperatura agradável. Nenhum visitante. Amanhã eu tento de novo."},
     {"Pendências para amanhã (1957)", "Zeca, montagem.\n[x] Pintar a base, com a marca\n[x] Trocar a junta da bomba C. Ela é maior que as outras duas, a J-12 dança dentro\n[x] Subir os anéis, deixar no repouso e travar\n[  ] Pintar uma marca nos anéis. São doze cintas iguais em cada um, alguém ainda vai se perder\n[  ] Pôr nome nos bornes do bastidor. Por ora só têm cor. A tabela ficou na oficina.\n[  ] Botão vermelho das mesas: a ponta já sai no bastidor, falta emendar. Acabou o fio. O Dr. Ferraz disse que pode ficar para depois da festa.\n[  ] Achar meu alicate"},
     // Book: name and text of each plant, on alternating lines; the last line is the pencil scribble in the margin
     // One plant per line: name|text|handwritten note (may be missing). Four per double page, in alphabetical order, like the drawings T_HERBAL and T_HERB2 to 4.
-    {"Plantas da Serra", "Araucária|Copa em forma de taça, lá no alto. Há pé macho e pé fêmea: sem os dois por perto, não tem pinhão. Gosta de frio.|Sombra ela dá. Pinha na cabeça também. - J.\nBromélia|Mora no galho das outras sem roubar nada. Guarda água da chuva no miolo das folhas.|Na da janela mora uma perereca. Regar com licença. - J.\nCambuci|O fruto é verde, azedo e tem forma de disco voador. A flor é branca. Boa para quintal e para licor.|\nComigo-ninguém-pode|Folha linda, seiva tóxica. Longe de crianças, cachorros e diretores curiosos. Raiz curta.|O Dr. Ferraz perguntou se dá chá. - Í.\nEmbaúba|O tronco é oco e mora formiga dentro. Cresce depressa: onde a mata caiu, é das primeiras a voltar.|Encostei uma vez. Uma. - J.\nFigueira-mata-pau|Nasce no alto de outra árvore, desce a raiz até o chão e abraça a dona da casa. No fim, sobra só o abraço.|Igual a certas comissões. - Í.\nIpê-amarelo|Cresce devagar e vive séculos. A raiz engrossa sem pressa nenhuma e não aceita desvio. Plante em campo aberto.|Minha tia plantou um na porta de casa. Hoje ela mora em outra. - Í.\nJabuticabeira|A fruta nasce grudada no tronco. Quem planta a semente espera muitos anos pela primeira. Gosta de água.|Plantei a minha em 1951. Sigo esperando. - J.\nJequitibá-rosa|Das maiores árvores desta mata: passa dos quarenta metros. Antes de plantar, pense onde vai pôr a sombra.|\nJuçara|Palmeira de um tronco só. Tirou o palmito, acabou a palmeira. O fruto roxo é do sabiá e do tucano.|Quem cortar uma vai se ver comigo. - J.\nManacá-da-serra|A flor abre branca, fica rosa e termina roxa. Porte médio. Fica bem em jardim pequeno.|Três cores no mesmo pé, e sem reunião. - Í.\nOrquídea|Vive nos galhos, com a raiz no ar. Não é parasita: só gosta da vista. Floresce uma vez por ano.|\nQuaresmeira|Flor roxa, na época da Quaresma. Copa redonda e raiz comportada: vai bem em calçada.|Confundem com o manacá. Todo ano. - J.\nSamambaia|Gosta de sombra e de umidade. Raiz rasa: passa a vida inteira em um vaso e não reclama.|A da recepção sou eu que rego. - J.\nSamambaiaçu|Samambaia com tronco. Cresce muito devagar. Do tronco dela se faz vaso de xaxim, o que é uma judiação.|\nTaquara|Bambu da serra. Passa uns trinta anos sem flor; quando floresce, morre e cobre o chão de semente.|Se florir, guardar o milho. Vem rato. - J."},
-    {"Bornes do bastidor (1957)", "Cópia única. Não tirar da oficina. - Zeca\nAMARELO: sirene geral\nPRETO: cafeteira da diretoria\nVERDE: freio dos anéis\nAZUL: campainha do almoço\nBRANCO: luz da sala\nVERMELHO: bomba do espelho-d'água\nObs.: o Dr. Ferraz perguntou por que o vermelho não é o importante. Porque acabou o vermelho grosso."},
-    {"Gazeta da Serra, 18 de maio de 1977", "LUZ VERDE NA SERRA DA AURORA\nMoradores de três municípios viram a noite de segunda-feira virar dia. Vidros quebraram a doze quilômetros.\nOs sismógrafos da capital registraram um único tremor, pouco antes da meia-noite.\nUm antigo vigia da estação garante que foi às 23h47: é onde parou o relógio que ele achou no entulho. \"Os da casa sempre andaram todos juntos\", diz ele. O Observatório preferiu não comentar."},
-    {"Operação do Cronotron (1977)", "PARTIDA. Ver o filme de treinamento nº 3. Não vale decorar pela metade.\nPARADA. É a partida de trás para a frente, uma alavanca por anel. Depois, os três em repouso.\nEXECUÇÃO. O console prepara. Quem executa é o botão vermelho, e ele trava a máquina como ela estiver.\nOBSERVAÇÃO. Parado não é repouso. Quem quiser saber a diferença, pergunte à montagem.\nDÚVIDAS. Chamar o Zeca."},
+    {"Plantas da Serra", "Araucária|Copa em forma de taça, lá no alto. Há pé macho e pé fêmea: sem os dois por perto, não tem pinhão. Gosta de frio.|Sombra ela dá. Pinha na cabeça também. - J.\nBromélia|Mora no galho das outras plantas sem roubar nada. Guarda água da chuva no miolo das folhas.|Na da janela mora uma perereca. Pedir licença antes de regar. - J.\nCambuci|O fruto é verde, azedo e tem forma de disco voador. A flor é branca. Boa para quintal e para licor.|\nComigo-ninguém-pode|Folha linda, seiva tóxica. Longe de crianças, cachorros e diretores curiosos. Raiz curta.|O Dr. Ferraz perguntou se dá chá. - Í.\nEmbaúba|O tronco é oco e mora formiga dentro. Cresce depressa: onde a mata caiu, é das primeiras a voltar.|Encostei uma vez. Uma. - J.\nFigueira-mata-pau|Nasce no alto de outra árvore, desce a raiz até o chão e abraça a dona da casa. No fim, sobra só o abraço.|Igual a certas comissões. - Í.\nIpê-amarelo|Cresce devagar e vive séculos. A raiz engrossa sem pressa nenhuma e não aceita desvio. Plante em campo aberto.|Minha tia plantou um na porta de casa. Hoje ela mora em outra. - Í.\nJabuticabeira|A fruta nasce grudada no tronco. Quem planta a semente espera muitos anos pela primeira. Gosta de água.|Plantei a minha em 1951. Sigo esperando. - J.\nJequitibá-rosa|Uma das maiores árvores desta mata: passa dos quarenta metros. Antes de plantar, pense onde vai pôr a sombra.|\nJuçara|Palmeira de um tronco só. Tirou o palmito, acabou a palmeira. O fruto roxo é do sabiá e do tucano.|Quem cortar uma vai se ver comigo. - J.\nManacá-da-serra|A flor abre branca, fica rosa e termina roxa. Porte médio. Fica bem em jardim pequeno.|Três cores no mesmo pé, e sem reunião. - Í.\nOrquídea|Vive nos galhos, com a raiz no ar. Não é parasita: só gosta da vista. Floresce uma vez por ano.|\nQuaresmeira|Flor roxa, na época da Quaresma. Copa redonda e raiz comportada: vai bem em calçada.|Confundem com o manacá. Todo ano. - J.\nSamambaia|Gosta de sombra e de umidade. Raiz rasa: passa a vida inteira em um vaso e não reclama.|A da recepção sou eu que rego. - J.\nSamambaiaçu|Samambaia com tronco. Cresce muito devagar. Do tronco dela se faz vaso de xaxim, o que é uma maldade.|\nTaquara|Bambu da serra. Passa uns trinta anos sem flor; quando floresce, morre e cobre o chão de semente.|Se florir, guardar o milho. Vem rato. - J."},
+    {"Bornes do bastidor (1957)", "Cópia única. Não tirar da oficina. - Zeca\nAMARELO: sirene geral\nPRETO: cafeteira da diretoria\nVERDE: freio dos anéis\nAZUL: campainha do almoço\nBRANCO: luz da sala\nVERMELHO: bomba do espelho-d'água\nObs.: o Dr. Ferraz perguntou por que o vermelho não é o importante. Porque acabou o fio vermelho grosso."},
+    {"Gazeta da Serra, 18 de maio de 1977", "LUZ VERDE NA SERRA DA AURORA\nMoradores de três municípios viram a noite de segunda-feira virar dia. Vidros quebraram a doze quilômetros.\nOs sismógrafos da capital registraram um único tremor, pouco antes da meia-noite.\nUm antigo vigia da estação garante que foi às 23h47, hora em que parou o relógio que ele achou no entulho. \"Os da casa sempre andaram todos juntos\", diz ele. O Observatório preferiu não comentar."},
+    {"Operação do Cronotron (1977)", "PARTIDA. Ver o filme de treinamento nº 3. Não vale decorar pela metade.\nPARADA. É a partida de trás para a frente, uma alavanca por anel. Depois, os três em repouso.\nEXECUÇÃO. O console prepara. Quem executa é o botão vermelho, e ele trava a máquina do jeito que ela estiver.\nOBSERVAÇÃO. Parado não é repouso. Quem quiser saber a diferença, pergunte à montagem.\nDÚVIDAS. Chamar o Zeca."},
     {"Caderno da Dra. Íris (1953 a 1957)", "1953. A areia preta do litoral queima filme fotográfico dentro da gaveta. É o tório, disso todo mundo sabe. Mas no meio dela há um grão que não queima nada. Ele some, e volta.\n1954. Guardei o grão numa lata de biscoito para não perder. A lata sumiu da mesa por quatro segundos e voltou morna.\n1955. Testei caixa de chumbo, de vidro e de charuto. Só a de biscoito funciona. Não sei por quê, e não vou mexer.\n1956. O Ferraz arranjou verba para fazer uma do tamanho de um prédio. Falei que prédio não cabe no bolso. Ele anotou, e depois riscou."},
-    {"Carta do ministério (1956)", "Ilmo. Sr. Dr. Ferraz: a verba está aprovada. Por décadas este país vendeu areia de tório a preço de areia. Está na hora de fazer alguma coisa com ela aqui mesmo.\nPedimos que a inauguração seja em maio de 1957, antes da do reator da capital.\nPedimos também que o senhor explique, em uma página, o que a máquina faz. A explicação anterior tinha quarenta páginas, e nenhuma dizia."},
-    {"Relatório da comissão (1977, com tarjas)", "1. A célula em uso era a original. Constam onze pedidos de troca, todos devolvidos por ██████ com o despacho \"aguarda verba\".\n2. O operador confiou na lâmpada verde do vácuo. A lâmpada mostra a ordem dada à válvula. Ninguém olhou se a válvula obedeceu.\n3. O botão de emergência foi apertado onze vezes. Não estava ligado a ██████.\n4. O paradeiro da Dra. ██████ é desconhecido.\nCONCLUSÃO: ninguém teve culpa, e a culpa foi do ██████."},
-    {"Recorte de jornal, 1931", "IPÊ DERRUBA CAPELA. Caiu na terça-feira a parede do altar da capela de Santa Rita, de pedra, com meio metro de grossura.\nO engenheiro culpou a chuva. O padre mostrou o ipê que o primeiro vigário plantou ao lado, há mais de duzentos anos.\nNinguém se feriu. O ipê passa bem."},
-    {"Carta do Tião para a Dra. Íris", "Doutora, a lata me trouxe longe demais. Voltei e tentei onze vezes. A célula morreu na minha mão no primeiro salto. O botão não estava ligado em nada, e fio que é bom, em 77, não havia. No fim a senhora sumiu, e eu também não estou grande coisa.\nVou deixar a lata ligada perto da portaria, apitando. Alguém há de ter ouvido bom.\nO seu biscoito acabou. Desculpe. - Tião"},
+    {"Carta do ministério (1956)", "Ilmo. Sr. Dr. Ferraz: a verba está aprovada. Por décadas este país vendeu areia de tório a preço de areia. Está na hora de fazer alguma coisa com ela aqui mesmo.\nPedimos que a estação seja inaugurada em maio de 1957, antes do reator da capital.\nPedimos também que o senhor explique, em uma página, o que a máquina faz. A explicação anterior tinha quarenta páginas, e nenhuma dizia."},
+    {"Relatório da comissão (1977, com tarjas)", "1. A célula em uso era a original. Constam onze pedidos de troca, todos devolvidos por ██████ com o despacho \"aguarda verba\".\n2. O operador confiou na lâmpada verde do vácuo. A lâmpada mostra a ordem dada à válvula. Ninguém verificou se a válvula obedeceu.\n3. O botão de emergência foi apertado onze vezes. Não estava ligado a ██████.\n4. O paradeiro da Dra. ██████ é desconhecido.\nCONCLUSÃO: ninguém teve culpa, e a culpa foi do ██████."},
+    {"Recorte de jornal, 1931", "IPÊ DERRUBA CAPELA. A parede do altar da capela de Santa Rita, de pedra e com meio metro de espessura, caiu na terça-feira.\nO engenheiro culpou a chuva. O padre mostrou o ipê que o primeiro vigário plantou ao lado, há mais de duzentos anos.\nNinguém se feriu. O ipê passa bem."},
+    {"Carta do Tião para a Dra. Íris", "Doutora, a lata me trouxe longe demais. Voltei e tentei onze vezes. A célula morreu na minha mão no primeiro salto. O botão não estava ligado em nada, e fio que é bom, em 77, não tinha. No fim a senhora sumiu, e eu também não estou grande coisa.\nVou deixar a lata ligada perto da portaria, apitando. Quem tiver ouvido bom vai achar.\nO seu biscoito acabou. Desculpe. - Tião"},
     {"Resposta do almoxarifado (1977)", ""},  // the text depends on what was requested: Game::reply, in src/puzzle.cpp
     {"Manual do V.A.L.D.I.R. (1957)", ""},  // the text is in MANUAL_ROBO
 };
@@ -138,13 +139,13 @@ struct TapeLine { const char *who, *text; };
 struct TapeText { const char* title; TapeLine l[8]; };
 static const TapeText TAPES[TP_N] = {
     {"Íris, laboratório, 1954", {{"ÍRIS", "Três de agosto de cinquenta e quatro. Teste doze. Uma lata de biscoito, vazia."}, {"ÍRIS", "Ligando. ... Cadê?"}, {"ÍRIS", "Um. Dois. Três. Quatro."}, {"ÍRIS", "Voltou. Está morna. E não está mais vazia: tem um biscoito."}, {"ÍRIS", "Não contar ao Ferraz. Ele vai querer fazer uma grande."}}},
-    {"Íris e Tião, oficina, 1957", {{"TIÃO", "Doutora, a senhora podia ter escolhido uma caixa mais bonita."}, {"ÍRIS", "Se fosse bonita, alguém roubava. Lata de biscoito, no máximo, alguém abre."}, {"TIÃO", "E a válvula, de onde veio?"}, {"ÍRIS", "Do rádio da minha mãe. Não mexa. Ela ainda procura."}, {"TIÃO", "E como é que ela sabe para onde ir?"}, {"ÍRIS", "Cada ano tem uma onda. Sem o cartucho, para ela o ano nem existe."}}},
-    {"Dr. Ferraz, ditado, 1957", {{"FERRAZ", "Memorando. A Dra. Valadão pede mais seis meses. Negado. A capital vai ligar o reator dela este ano, e eu não nasci para segundo."}, {"FERRAZ", "Pede também que o botão vermelho seja ligado antes da festa. Respondi que o botão é para a fotografia."}, {"FERRAZ", "Novo parágrafo. Mandar acertar os relógios da estação pelo da minha sala. É de família."}, {"FERRAZ", "Apagar a parte dos seis meses."}}},
+    {"Íris e Tião, oficina, 1957", {{"TIÃO", "Doutora, a senhora podia ter escolhido uma caixa mais bonita."}, {"ÍRIS", "Se fosse bonita, alguém roubava. Lata de biscoito, no máximo, alguém abre."}, {"TIÃO", "E a válvula, de onde veio?"}, {"ÍRIS", "Do rádio da minha mãe. Não mexa. Ela procura até hoje."}, {"TIÃO", "E como é que ela sabe pra onde ir?"}, {"ÍRIS", "Cada ano tem a sua onda. Sem o cartucho, para ela, aquele ano nem existe."}}},
+    {"Dr. Ferraz, ditado, 1957", {{"FERRAZ", "Memorando. A Dra. Valadão pede mais seis meses. Negado. A capital vai ligar o reator dela este ano, e eu não nasci para chegar em segundo."}, {"FERRAZ", "Pede também que o botão vermelho seja ligado antes da festa. Respondi que o botão é para a fotografia."}, {"FERRAZ", "Novo parágrafo. Acertar os relógios da estação pelo da minha sala. É herança de família."}, {"FERRAZ", "Risque a parte dos seis meses."}}},
     {"Sala do Cronotron, 1977, 23h12", {{"OPERADOR", "Doutor, a célula está com dezenove por cento."}, {"FERRAZ", "Aguentou vinte anos. Aguenta uma fotografia."}, {"OPERADOR", "E o ponteiro do vácuo não me agrada."}, {"FERRAZ", "A lâmpada está verde?"}, {"OPERADOR", "Está."}, {"FERRAZ", "Então está verde. Ligue."}}},
-    {"Íris, 1977, 23h31", {{"ÍRIS", "Vinte e três e trinta e um pelo relógio daqui. O Ferraz saiu para tomar um ar."}, {"ÍRIS", "Olhei os anéis pela vigia. Nenhum dos três está onde o Zeca prendeu em cinquenta e sete."}, {"ÍRIS", "Eu achava aquelas travas amarelas tão feias. Hoje eu dava um braço por elas."}, {"ÍRIS", "Vou descer."}}},
-    {"Jurandir e Íris, estufa, 1957", {{"JURANDIR", "Planta não tem pressa, doutora. Quem tem pressa é gente."}, {"ÍRIS", "E relógio, seu Jurandir?"}, {"JURANDIR", "Relógio eu acerto toda segunda, pelo da sala do doutor. É o mais bonito."}, {"ÍRIS", "E ele está certo?"}, {"JURANDIR", "Bonito ele está."}}},
-    {"Neide, portaria, 1977, 23h40", {{"NEIDE", "Seu Tião, aonde o senhor vai com essa lata de biscoito?"}, {"TIÃO", "Longe, Neide. O mais longe que ela for."}, {"NEIDE", "Vai chover."}, {"TIÃO", "Vai para casa. Leva o Zeca, leva todo mundo."}, {"NEIDE", "E a doutora?"}, {"TIÃO", "A doutora desceu."}}},
-    {"V.A.L.D.I.R., dia 74.000", {{"V.A.L.D.I.R.", "Dia setenta e quatro mil. Hoje caiu a última porta do saguão. A visita já não precisa nem bater."}, {"V.A.L.D.I.R.", "Contei os azulejos do laboratório. Contei de novo, de trás para a frente. Deu o mesmo número. Foi um bom dia."}, {"V.A.L.D.I.R.", "Treinei a frase. São três palavras. Está ficando boa."}}},
+    {"Íris, 1977, 23h31", {{"ÍRIS", "Vinte e três e trinta e um pelo relógio daqui. O Ferraz saiu para tomar um ar."}, {"ÍRIS", "Olhei os anéis pelo visor. Nenhum dos três está onde o Zeca prendeu em cinquenta e sete."}, {"ÍRIS", "Eu achava aquelas travas amarelas tão feias. Hoje eu dava um braço por elas."}, {"ÍRIS", "Vou descer."}}},
+    {"Jurandir e Íris, estufa, 1957", {{"JURANDIR", "Planta não tem pressa, doutora. Quem tem pressa é gente."}, {"ÍRIS", "E relógio, seu Jurandir?"}, {"JURANDIR", "Relógio eu acerto toda segunda, pelo da sala do doutor. É o mais bonito."}, {"ÍRIS", "E ele está certo?"}, {"JURANDIR", "Bonito ele é."}}},
+    {"Neide, portaria, 1977, 23h40", {{"NEIDE", "Seu Tião, aonde o senhor vai com essa lata de biscoito?"}, {"TIÃO", "Longe, Neide. O mais longe que ela for."}, {"NEIDE", "Vai chover."}, {"TIÃO", "Vai pra casa. Leva o Zeca, leva todo mundo."}, {"NEIDE", "E a doutora?"}, {"TIÃO", "A doutora desceu."}}},
+    {"V.A.L.D.I.R., dia 74.000", {{"V.A.L.D.I.R.", "Dia setenta e quatro mil. Hoje caiu a última porta do saguão. Agora a visita nem precisa bater."}, {"V.A.L.D.I.R.", "Contei os azulejos do laboratório. Contei de novo, de trás para a frente. Deu o mesmo número. Foi um bom dia."}, {"V.A.L.D.I.R.", "Treinei a frase. São três palavras. Está ficando boa."}}},
 };
 
 // ---------------------------------------------------------------- Workshop drawer cabinet (4 columns by 5 rows)
@@ -155,51 +156,51 @@ struct DrawerText { const char *name, *y57, *y77; };
 static const DrawerText DRAWERS[DW_N] = {
     {"PARAFUSOS", "De todos os tamanhos, menos o que se procura.", "Sobraram os tortos."},
     {"PORCAS", "Nenhuma serve nos parafusos da gaveta ao lado.", "Continuam não servindo."},
-    {"ARRUELAS", "Muitas. Ninguém nunca acabou com uma gaveta de arruelas.", "Parece que aumentaram."},
+    {"ARRUELAS", "Muitas. Gaveta de arruela nunca acaba.", "Parece que aumentaram."},
     {"REBITES", "Um punhado, embrulhado em jornal de 1955.", "O jornal ainda está aqui. Os rebites, não."},
-    {"FUSÍVEIS", "", "Vazia. Só o papel com as marcas de onde eles ficavam."},
-    {"VÁLVULAS", "Falta uma. No lugar, um recibo: \"levei a do rádio. Í.\"", "Cacos finos de vidro."},
+    {"FUSÍVEIS", "", "Vazia. Só ficou o papel, com as marcas dos fusíveis."},
+    {"VÁLVULAS", "Falta uma. No lugar, um recibo: \"levei uma, para o rádio. Í.\"", "Cacos finos de vidro."},
     {"LÂMPADAS", "Só verdes.", "Só verdes, e todas queimadas."},
     {"RELÉS", "Novos, cada um na sua caixinha.", "Tlec. Um deles ainda responde quando você fala."},
     {"FIO", "", "Um carretel sem fio nenhum."},
-    {"SOLDA", "Dois rolos e uma queimadura antiga na madeira.", "Uma gota de estanho no formato de nada."},
-    {"FITA ISOLANTE", "Resolve quase tudo. É o que diz a tampa.", "Um rolo que virou uma peça só."},
+    {"SOLDA", "Dois rolos e uma queimadura antiga na madeira.", "Dos dois rolos, só sobrou um pingo."},
+    {"FITA ISOLANTE", "Resolve quase tudo. É o que diz a tampa.", "O rolo grudou inteiro."},
     {"MOLAS", "Uma delas foge assim que você abre.", "A que fugiu não voltou."},
     {"CHAVES", "Dezesseis chaves e nenhuma etiqueta.", "Quinze chaves."},
     {"BOTÕES", "De máquina e de camisa, misturados.", "Só de camisa."},
-    {"COLA", "Cola industrial, a lata grande. Falta bastante.", "Endureceu com o pincel dentro."},
+    {"COLA", "Cola industrial, a lata grande. Já usaram bastante.", "Endureceu com o pincel dentro."},
     {"PILHAS", "Novas.", "Vazaram em cima da ficha de garantia."},
     {"NÃO SEI, MAS GUARDA", "Uma manivela, três peças de alguma coisa e um dente de leite.", "Uma manivela, três peças de alguma coisa e um dente de leite."},
-    {"DO FERRAZ", "Um pente e a conta de um pódio desmontável.", "O pente."},
-    {"LIXAS", "Da fina à raiva.", "Todas lisas."},
+    {"DO FERRAZ", "Um pente e a conta de um palanque desmontável.", "O pente."},
+    {"LIXAS", "Da fina à furiosa.", "Todas lisas."},
     {"VAZIA", "Tem um parafuso dentro.", "Agora está vazia."},
 };
 static const int FUSE_A[3] = {5, 15, 30};
 static const char* const BORNE[6] = {"AMARELO", "PRETO", "VERDE", "AZUL", "BRANCO", "VERMELHO"};
 // What the red button does in 1977 when it is wired to the wrong terminal (and to the right one, with the wrong maneuver)
-static const char* const SCRAM[6] = {"A sirene, que já estava tocando, passa a tocar com convicção.", "Lá na diretoria, uma cafeteira de 1957 começa a passar café.", "", "Toca a campainha do almoço. Ninguém desce.", "As luzes da sala piscam, pedem desculpas e voltam.", "Lá fora, em plena tempestade, liga a bomba do espelho-d'água."};
+static const char* const SCRAM[6] = {"A sirene, que já estava tocando, passa a tocar com convicção.", "Lá na diretoria, uma cafeteira de 1957 começa a passar café.", "", "Toca a campainha do almoço. Ninguém desce.", "As luzes da sala piscam, pedem desculpas e voltam.", "Lá fora, em plena tempestade, a bomba do espelho-d'água liga."};
 
 // ---------------------------------------------------------------- V.A.L.D.I.R.: conversation, not advice. One line at a time, round and round.
 static const char* const VALDIR_SAY[4][6] = {
-    {"Meu relógio interno discorda dos relógios da parede. Reclamei na manutenção. Concluíram que o errado sou eu.", "Toda manhã alguém me põe um cartão furado, e eu cumpro. O de hoje é regar o pátio. No pátio só tem o carro. Reguei o carro.", "O Dr. Ferraz pediu que eu aprendesse a aplaudir. Já sei aplaudir. Só não achei a hora.", "A Dra. Íris vive de café e biscoito. Nunca vejo a lata chegar. Só vejo ela já em cima da mesa.", "O seu Jurandir diz que sou como as plantas dele: fico parado e presto atenção.", "O Zeca diz que amanhã pinta os anéis. Ele diz isso desde abril."},
+    {"Meu relógio interno discorda dos relógios da parede. Reclamei na manutenção. Concluíram que o errado sou eu.", "Toda manhã alguém me põe um cartão furado, e eu cumpro. O de hoje manda regar o pátio. No pátio só tem o carro. Reguei o carro.", "O Dr. Ferraz pediu que eu aprendesse a aplaudir. Já sei aplaudir. Só falta a ocasião.", "A Dra. Íris vive de café e biscoito. Nunca vejo a lata chegar. Quando olho, ela já está em cima da mesa.", "O seu Jurandir diz que sou como as plantas dele: fico parado e presto atenção.", "O Zeca diz que amanhã pinta os anéis. Ele diz isso desde abril."},
     {"O Dr. Ferraz saiu para tomar um ar às 23h18. Já deve ter tomado bastante.", "Faz tempo que ninguém troca o meu cartão. Continuo cumprindo o último, sem reclamar. Aliás, onde se reclama?", "O painel grande da sala do Cronotron é obra do Zeca. Vidro, lâmpada e boa vontade. Só acende o que está inteiro.", "A Dra. Íris desceu e pediu que eu não fosse atrás. Foi a pior ordem que já me deram.", "Estou gravando tudo com o meu olho bom. Um dia alguém vai querer ver.", "Os relógios da parede dizem uma coisa e eu digo outra. Hoje isso está me incomodando mais do que de costume."},
     {"Bzzt... gravei tudo... mas não consigo... mostrar... falta... sol...", "Bzzt... o Tião... passou aqui... várias vezes... sempre... mais velho...", "Bzzt... ainda cumpro... o cartão... de manhã... cedinho...", "Bzzt... esta noite... ventou... dentro de mim...", "Bzzt... ainda sei... a frase...", "Bzzt..."},
-    {"Agora o sol bate aqui o dia inteiro. Bateria cheia. Cento e cinquenta anos atrás eu teria dado um olho por isso. Dei, aliás.", "O último cartão que me puseram foi em 1957. Diz \"todo dia\". Não diz até quando.", "Os vaga-lumes acendem às seis e onze. São mais pontuais do que qualquer relógio que já houve aqui.", "Ninguém me perguntou nada em duzentos anos. Fiquei com muita resposta guardada.", "Os sapos do cofre têm nome. O maior é o Doutor.", "Se você encontrar a Dra. Íris, diga que eu não fui atrás. Diga também que me arrependi."}};
+    {"Agora o sol bate aqui o dia inteiro. Bateria cheia. Cento e cinquenta anos atrás eu teria dado um olho por isso. Dei, aliás.", "O último cartão que recebi é de 1957. Diz \"todo dia\". Não diz até quando.", "Os vaga-lumes acendem às seis e onze. São mais pontuais do que qualquer relógio que já houve aqui.", "Ninguém me perguntou nada em duzentos anos. Fiquei com muita resposta guardada.", "Os sapos do cofre têm nome. O maior é o Doutor.", "Se você encontrar a Dra. Íris, diga que eu não fui atrás. Diga também que me arrependi."}};
 
 // ---------------------------------------------------------------- Garden bed and seedlings (indices: Muda and era)
 static const char* const MUDA_NAME[MU_N] = {"", "ipê", "samambaia", "manacá", "comigo-ninguém-pode"};
 static const int BENCH[4] = {MU_DUMB, MU_FERN, MU_IPE, MU_MANACA};  // order of the pots on the greenhouse bench
-static const char* const MUDA_TAKE[MU_N] = {"", "Uma etiqueta de barbante: \"ipê-amarelo\". Por enquanto cabe no bolso.", "Uma etiqueta de barbante: \"samambaia\". Leve, macia e sem ambição nenhuma.", "Uma etiqueta de barbante: \"manacá-da-serra\". Já tem flor de três cores.", "Uma etiqueta de barbante: \"comigo-ninguém-pode\". Melhor lavar as mãos depois."};
+static const char* const MUDA_TAKE[MU_N] = {"", "Na etiqueta: \"ipê-amarelo\". Por enquanto, cabe no bolso.", "Na etiqueta: \"samambaia\". Leve, macia e sem ambição nenhuma.", "Na etiqueta: \"manacá-da-serra\". Já tem flores de três cores.", "Na etiqueta: \"comigo-ninguém-pode\". Melhor lavar as mãos depois."};
 static const char* const BED_EMPTY[4] = {"Canteiro novo, terra adubada. Ainda não escolheram o que plantar.", "Vinte anos e ninguém escolheu. Terra seca e uma bituca.", "O canteiro do saguão, só poeira. Ninguém nunca plantou nada aqui.", "O canteiro do saguão. O mato entrou pelo teto, mas aqui ninguém plantou nada."};
 static const char* const BED_PUT[4] = {"Plantado. Ficou bonito. Agora é ver o que o tempo faz.", "Plantado, com o alarme tocando e vinte anos de atraso.", "Terra seca e nenhuma chuva à vista. Plantado mesmo assim.", "Plantado. Agora é só esperar uns trezentos anos."};
 // Planted in 1957, seen in 1977, 2089 and 2240
 static const char* const BED_GROWN[MU_N][3] = {{"", "", ""}, {"", "", ""},
     {"Samambaias enormes e felizes.", "O Clarão secou as samambaias.", "As samambaias voltaram e tomaram o canteiro. Mais do que isso, não quiseram."},
-    {"Um manacá florido: branco, rosa e roxo no mesmo galho.", "Um manacá seco.", "O manacá rebrotou e floresce todo ano, do tamanho exato do canteiro."},
+    {"Um manacá florido: branco, rosa e roxo no mesmo galho.", "Um manacá seco.", "O manacá rebrotou e floresce todo ano, sem nunca passar do canteiro."},
     {"As comigo-ninguém-pode dobraram de tamanho.", "As comigo-ninguém-pode passaram pelo Clarão como quem passa por uma garoa.", "Folhas do tamanho de um guarda-chuva. Com elas, realmente, ninguém pôde."}};
 static const char* const BED_LATE77 = "Um graveto queimado. A muda foi plantada no dia do acidente e não passou da primeira noite.";
 static const char* const BED_TOUGH77 = "A comigo-ninguém-pode sobreviveu ao acidente. Ninguém se surpreendeu.";
-static const char* const BED_LATE89 = "Um graveto seco. A terra de 2089 não segura muda nenhuma.";
+static const char* const BED_LATE89 = "Um graveto seco. Muda nenhuma vinga na terra de 2089.";
 
 // ---------------------------------------------------------------- Material requisition: sent in 1957, answered by 1977
 static const char* const MATERIAL[6] = {"Junta J-10", "Junta J-12", "Junta J-14", "Junta J-16", "Café em pó, 1 kg", "Clipes, 1 caixa"};
@@ -221,7 +222,7 @@ inline const char* taskDid(int code) { return TASK[code >> 4 & 7][1]; }
 inline bool cardOk(int code) { const int r = code & 15; return taskSay(code) && r >= 1 && r <= 7; }
 // V.A.L.D.I.R.'s manual, one page per text. Start of the line: '#' title, '!' figure (R robot, C card, T list of TASK), '~' in pencil, "n|" numbered item.
 static const char* const MANUAL_ROBO[4] = {
-    "#1. Apresentação\nParabéns. A sua repartição acaba de receber um V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção. A jardinagem veio depois e não coube no nome.\nPesa 140 quilos e anda a passo de visita. Carrega ao sol, de preferência perto de uma janela. Com a bateria cheia, não precisa de mais nada. Nem de companhia, embora prefira.\nConversa com qualquer pessoa. Nos primeiros dias fala pouco. Aproveite.\nTem relógio próprio e não deixa ninguém acertar.\n~Quem deixou isto no chão da oficina de novo? - Neide",
-    "#2. Conheça o seu V.A.L.D.I.R.\n!R\n1|Antena. Não pendurar chapéu.\n2|Olhos. Enxergam no escuro e gravam o que veem.\n3|Braços. Levantam trinta quilos ou um regador cheio.\n4|Leitor de cartões. Manter longe de café.\n5|Rodas. Não sobe escada. Já foi avisado e tenta assim mesmo.",
-    "#3. O cartão de ordens\nO V.A.L.D.I.R. cumpre um cartão por vez, todo dia, até receber outro. Não pergunta por quê.\n!C\nCada fileira é um número em código binário. Casa furada vale um, casa inteira vale zero. Lê-se da esquerda para a direita.\nO cartão se fura na perfuradora do laboratório e se entrega a ele em mãos.",
-    "#4. Tarefas e salas\n!T\nPara a sala, use o número da planta da casa, que está na parede do saguão.\nCartão com número que não existe não estraga o aparelho. Ele guarda de lembrança.\n~A 7 ele faz sem cartão, todo fim de ano. Ninguém pediu. - Zeca"};
+    "#1. Apresentação\nParabéns. A sua repartição acaba de receber um V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção. A jardinagem veio depois e não coube no nome.\nPesa 140 quilos e anda a passo de visita. Recarrega ao sol, de preferência perto de uma janela. Com a bateria cheia, não precisa de mais nada. Nem de companhia, embora prefira.\nConversa com qualquer pessoa. Nos primeiros dias fala pouco. Aproveite.\nTem relógio próprio e não deixa ninguém acertar.\n~Quem deixou isto no chão da oficina de novo? - Neide",
+    "#2. Conheça o seu V.A.L.D.I.R.\n!R\n1|Antena. Não pendurar chapéu.\n2|Olhos. Enxergam no escuro e gravam o que veem.\n3|Braços. Levantam trinta quilos ou um regador cheio.\n4|Leitor de cartões. Manter longe de café.\n5|Rodas. Não sobem escada. Ele já foi avisado e tenta mesmo assim.",
+    "#3. O cartão de ordens\nO V.A.L.D.I.R. cumpre um cartão por vez, todo dia, até receber outro. Não pergunta por quê.\n!C\nCada fileira é um número em código binário. Casa furada vale um, casa sem furo vale zero. Lê-se da esquerda para a direita.\nO cartão é furado na perfuradora do laboratório e entregue a ele em mãos.",
+    "#4. Tarefas e salas\n!T\nPara a sala, use o número que está na planta da casa, na parede do saguão.\nCartão com número que não existe não estraga o aparelho. Ele guarda de lembrança.\n~A tarefa 7 ele faz sem cartão, todo fim de ano. Ninguém pediu. - Zeca"};

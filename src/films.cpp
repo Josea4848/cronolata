@@ -22,14 +22,14 @@ static const Film FILMS[FM_CHEGADA + 1] = {
         {SH_CENA, {-1.6f, 1.75f, 5.1f}, {.4f, 1.8f, 4.4f}, {3.6f, 1.3f, 1.6f}, {3.5f, 1.2f, 1.6f}, .80f, 6.5f, "LOCUTOR", "No saguão, um autômato recebe as visitas, serve café e recolhe o lixo. Não necessariamente nessa ordem."},
         {SH_CENA, {-11.4f, 1.6f, -7.6f}, {-12.6f, 1.65f, -8.6f}, {-15.6f, 1.3f, -12.4f}, {-15.6f, 1.2f, -12.4f}, .85f, 7.0f, "LOCUTOR", "A doutora Íris Valadão cuida do cristal que cresce no tanque. Perguntada sobre o seu trabalho, respondeu: \"Eu espero.\""},
         {SH_CENA, {-3.6f, 1.5f, -5.2f}, {-2.2f, 1.7f, -6.4f}, {0, 2.4f, -12.2f}, {0, 3.0f, -12.2f}, 1.05f, 6.5f, "LOCUTOR", "E eis o Cronotron! Três anéis de aço e doze milhões em dinheiro público. Para que serve? O doutor Ferraz garante que logo se saberá."},
-        {SH_CENA, {9.0f, 1.6f, -9.2f}, {8.1f, 1.6f, -9.6f}, {6.4f, 1.7f, -9.9f}, {6.4f, 1.8f, -9.9f}, .70f, 7.0f, "LOCUTOR", "É no pêndulo da diretoria, herança do avô, que o próprio diretor acerta todos os relógios da casa. A ciência também tem família."},
-        {SH_CENA, {2.4f, 1.6f, -6.9f}, {2.9f, 1.55f, -7.2f}, {4.4f, 1.2f, -7.0f}, {4.4f, 1.25f, -7.0f}, .75f, 6.0f, "LOCUTOR", "As plantas são da própria doutora, que desenha a máquina vista pelos fundos. Segundo ela, é de lá que se enxerga melhor."},
+        {SH_CENA, {9.0f, 1.6f, -9.2f}, {8.1f, 1.6f, -9.6f}, {6.4f, 1.7f, -9.9f}, {6.4f, 1.8f, -9.9f}, .70f, 7.0f, "LOCUTOR", "É pelo pêndulo da diretoria, herança do avô, que o próprio diretor acerta todos os relógios da casa. Precisão é coisa de família."},
+        {SH_CENA, {2.4f, 1.6f, -6.9f}, {2.9f, 1.55f, -7.2f}, {4.4f, 1.2f, -7.0f}, {4.4f, 1.25f, -7.0f}, .75f, 6.0f, "LOCUTOR", "As plantas da máquina são da própria doutora, que preferiu desenhá-la vista pelos fundos. Segundo ela, é de lá que se enxerga melhor."},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 3.4f, "FIM", "Aurora: o amanhã, com hora marcada"}}},
     {"Filme de treinamento nº 3 (1957)", E77, 1, {
         {SH_CARTAZ, {}, {}, {}, {}, 1, 3.6f, "TREINAMENTO Nº 3", "A partida"},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 4.4f, "ANTES DE COMEÇAR", "Lave as mãos. Tire o relógio do pulso."},
         {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.4f, "LOCUTOR", "O operador levanta a primeira alavanca e espera o ronco. O ronco é normal.", 0},
-        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.8f, "LOCUTOR", "A segunda. Acende-se a lâmpada verde: a ordem foi enviada. O operador, contente, não pergunta mais nada.", 1},
+        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.8f, "LOCUTOR", "Agora, a segunda. Acende-se a lâmpada verde: a ordem foi enviada. O operador, contente, não pergunta mais nada.", 1},
         {SH_ALAVANCA, {}, {}, {}, {}, 1, 6.6f, "LOCUTOR", "E a última. Os anéis já deixaram o repouso, um de cada vez. A partir de agora não convém olhar para o núcleo.", 2},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 4.4f, "E PARA DESLIGAR?", "Consulte o manual. A verba deste filme acabou aqui."},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 2.8f, "FIM", "A Estação Aurora agradece a atenção"}}},
@@ -40,7 +40,7 @@ static const Film FILMS[FM_CHEGADA + 1] = {
         {SH_CENA, {1.6f, 1.25f, 1.2f}, {1.2f, 1.25f, 2.2f}, {0, 1.5f, 6}, {.4f, 1.5f, 12}, .95f, 5.6f, "V.A.L.D.I.R.", "O seu Tião passou com a lata. Disse que voltava antes de sair.", hms(23, 45, 10)},
         {SH_CENA, {-1.6f, 1.35f, 1.0f}, {-2.2f, 1.45f, .2f}, {-3.4f, 3.3f, -3.85f}, {-3.4f, 3.35f, -3.85f}, .42f, 6.6f, "V.A.L.D.I.R.", "Fiquei olhando o relógio da parede. Nós dois nunca concordamos.", hms(23, 48, 30)},
         {SH_CLARAO, {-2.2f, 1.45f, .2f}, {-2.2f, 1.45f, .2f}, {-3.4f, 3.35f, -3.85f}, {-3.4f, 3.35f, -3.85f}, .42f, 4.4f, "", ""},
-        {SH_NADA, {}, {}, {}, {}, 1, 5.6f, "V.A.L.D.I.R.", "Depois disso ficou silêncio. Nem a hora eu consegui guardar. Continuei gravando, por via das dúvidas."}}},
+        {SH_NADA, {}, {}, {}, {}, 1, 5.6f, "V.A.L.D.I.R.", "Depois disso, silêncio. Nem a hora eu consegui registrar. Continuei gravando, por via das dúvidas."}}},
     {"", EFIM, 0, {{SH_CENA, {}, {}, {}, {}, 1, 25, "", ""}}}, {"", E89, 0, {{SH_CENA, {}, {}, {}, {}, 1, ARRIVE_END, "", ""}}},
 };
 // The way out: a single shot, from the spinning rings to the top of the road. The camera walks backwards through the blast door, the turnstiles and the

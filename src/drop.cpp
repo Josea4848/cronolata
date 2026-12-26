@@ -7,7 +7,7 @@
 // so nothing dropped can lock the game.
 static const struct { int item; const char *name, *say; } ONE[FL_LOOSE] = {
     {IT_CELL, "Célula de fusão", "A célula fica no chão, ainda zumbindo."}, {IT_SEED, "Semente de cristal", "A semente fica no chão, brilhando baixinho."},
-    {IT_CRYSTAL, "Cristal de fase adulto", "O cristal fica no chão. Não lascou, por sorte."}, {IT_WIRE, "Pedaço de fio", "O fio fica no chão, enrolado."}};
+    {IT_CRYSTAL, "Cristal de fase crescido", "O cristal fica no chão. Não lascou, por sorte."}, {IT_WIRE, "Pedaço de fio", "O fio fica no chão, enrolado."}};
 static const float FALL_T = .34f;
 
 int& Game::carried(int item) { return item == IT_MUDA ? s.muda : item == IT_FUSE ? s.fuse : item == IT_VISTO ? s.visto : item == IT_JUNTA ? s.junta : item == IT_CARD ? s.card : s.pincel; }

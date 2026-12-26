@@ -11,7 +11,7 @@ bool Game::leverUp(int k) const { return !ringHeld(k) && armK != k; }
 float Game::armHit() const { return (ARM_X0 - RING_R[2 - s.stops] - .02f) / (ARM_X0 - armReach(std::max(0, armK))); }  // where the arm meets the first ring still spinning
 void Game::ringsNow() { armK = -1; judgeT = riscoT = -1; for (int k = 0; k < 3; k++) { armX[k] = ringHeld(k); if (ringHeld(k)) ringA[k] = s.ring(k) * PI / 6; } }
 void Game::freeRings() {  // not enough power: the arms go limp and the rings spin again
-    if (!s.stops) return; s.stops = 0; armK = judgeT = -1; A.play(S_HISS, .8f, .6f); A.play(S_HUM, .7f, .7f); shake = std::max(shake, .8f); say("", "Os braços do freio murcham, e os três anéis saem girando.");
+    if (!s.stops) return; s.stops = 0; armK = judgeT = -1; A.play(S_HISS, .8f, .6f); A.play(S_HUM, .7f, .7f); shake = std::max(shake, .8f); say("", "Os braços do freio murcham, e os três anéis voltam a girar.");
 }
 void Game::pullLever(int k) {
     if (armK >= 0 || judgeT >= 0 || s.done) return; if (ringHeld(k)) { A.play(S_CLICK); return; }
@@ -40,7 +40,7 @@ void Game::stepRings(float d) {
     }
     if (judgeT >= 0 && (judgeT += d) >= JUDGE_T) {  // only here does the machine respond, and for all three at once
         judgeT = -1; if (s.stops == 3 && s.ring0 == RING_SOL[0] && s.ring1 == RING_SOL[1] && s.ring2 == RING_SOL[2]) { s.done = 1; endT = 0; A.play(S_RING); A.play(S_WIN); raised = false; changed(); return; }
-        shake = 1.6f; A.play(S_BOOM); A.play(S_BUZZ, .6f); say("", "Silêncio. Um segundo inteiro. Depois um tranco, e o núcleo acende de novo, como quem não reconheceu a própria cama.");
+        shake = 1.6f; A.play(S_BOOM); A.play(S_BUZZ, .6f); say("", "Um segundo inteiro de silêncio. Depois um tranco, e o núcleo acende de novo, como quem acorda em cama estranha.");
     }
 }
 // The red button on the desks. It only does something if someone connected its wire in 1957.
@@ -48,14 +48,14 @@ void Game::pressButton() {
     A.play(S_CLICK); if (judgeT >= 0) return; shake = std::max(shake, .12f); if (s.done) { say("", "Clique. Desta vez, silêncio."); return; }
     if (!s.relay) { A.play(S_KEY, .6f, .7f); say("", "Clique. Nada."); return; }
     if (s.relay != 3) { static const Sfx SND[6] = {S_BUZZ, S_BUBBLE, S_N, S_BELL, S_SPARK, S_WATER}; A.play(SND[s.relay - 1], .7f); say("", SCRAM[s.relay - 1]); return; }
-    A.play(S_HEAVY, .8f); if (s.stops < 3 || armK >= 0) { shake = .7f; A.play(S_HUM, .7f, .7f); say("", "Um estalo nos braços do freio. Quem está girando nem notou."); return; } quiet(); judgeT = 0;
+    A.play(S_HEAVY, .8f); if (s.stops < 3 || armK >= 0) { shake = .7f; A.play(S_HUM, .7f, .7f); say("", "Um estalo nos braços do freio. O que ainda está girando nem notou."); return; } quiet(); judgeT = 0;
 }
 
 // ---- Stripe of paint ----
 void Game::usePaint() {
-    if (s.risco) { say("", "O pincel endureceu dentro da lata. A mão de tinta que ele tinha para dar, já deu."); A.play(S_UI, .4f); return; }
+    if (s.risco) { say("", "O pincel endureceu dentro da lata. Só tinha uma demão para dar, e já deu."); A.play(S_UI, .4f); return; }
     if (s.lies(IT_BRUSH)) { say("", "A lata ficou sem pincel."); A.play(S_UI, .4f); return; }
-    s.pincel ^= 1; A.play(s.pincel ? S_PICK : S_CLINK, .8f); if (s.pincel) { notify("Pincel com tinta"); say("", "Tinta das que brilham no escuro. A lata está aberta, e o Zeca ainda não começou."); } changed();
+    s.pincel ^= 1; A.play(s.pincel ? S_PICK : S_CLINK, .8f); if (s.pincel) { notify("Pincel com tinta"); say("", "Tinta que brilha no escuro. A lata está aberta, e o Zeca ainda nem começou."); } changed();
 }
 void Game::paintRings() { s.pincel = 0; s.risco = 1; riscoT = 0; A.play(S_BRUSH); say("", "Um risco só, da base até o anel de dentro, atravessando os três. O Zeca vai culpar alguém."); changed(); }
 
