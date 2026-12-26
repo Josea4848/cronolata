@@ -27,7 +27,7 @@ conferir sombra 2
 botao RB
 conferir aba 2
 botao BAIXO BAIXO DIR
-conferir sens 110
+conferir sens 101
 foto jogo
 botao RB
 conferir aba 3

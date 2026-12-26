@@ -170,7 +170,13 @@ conferir sens 400
 arrastar 1220 303 1000 303 900 303
 conferir sensmouse 10
 tecla Right
-conferir sensmouse 20
+conferir sensmouse 11
+tecla Left
+conferir sensmouse 10
+arrastar 1100 303 1200 303 1203 303
+conferir sensmouse 94
+tecla Right Right Right
+conferir sensmouse 97
 foto sensibilidade
 clicar 600 716
 conferir sensmouse 100
