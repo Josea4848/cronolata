@@ -1,6 +1,7 @@
 // Audio tapes, films and the Tin's archive, where everything already found can be read again.
 #include "archive.hpp"
 #include "panel.hpp"
+#include "speech.hpp"
 #include "toys.hpp"
 using namespace panel;
 
@@ -59,7 +60,9 @@ Camera Game::exitCam(float t) {
 // What time the wall clocks show in the current shot. The robot's is right; the ones in the building run five minutes late.
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
-void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = q.kind != SH_CARTAZ && *q.text ? A.voice(std::min(20, utf8len(tr(q.text)) / 4 + 2), f.look == 2 ? .84f : .94f) : 0; }
+void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = 0; if (q.kind == SH_CARTAZ || !*q.text) return; std::string en; { const InTongue english(LG_EN); en = tr(q.text); } const auto k = speech::pieces(en); if (k.empty()) noVoice(en); filmV = A.speak(k); }
+// A shot waits for whoever is speaking in it.
+float Game::shotDur() const { return std::max(FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)].dur, filmV > 0 ? filmV + .9f : 0); }
 void Game::startFilm(int id) {
     if (id >= FM_N) { quiet(); film = id; shot = 0; shotT = 0; filmTip = 4; raised = false; setMode(G_FILM); R.resetTAA = true; if (id == FM_CHEGADA) arriveStart(); return; }
     s.films |= 1 << id; save(); quiet(); film = id; shot = 0; shotT = 0; filmTip = 3; raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); filmVoice();
@@ -72,14 +75,14 @@ void Game::endFilm() {
 bool Game::filmLeave(SDL_Scancode k) const { return k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_BACKSPACE; }  // only these close it: one click too many when opening the film does not end it
 void Game::filmStep(float d) {
     if (film < 0) { setMode(G_PLAY); return; } const Film& f = FILMS[film]; const float was = shotT; shotT += d; filmTip = std::max(0.f, filmTip - d); if (film == FM_CHEGADA) { if (shotT >= ARRIVE_END) endFilm(); else arriveStep(was, d); return; } if ((filmHum -= d) < 0 && f.look == 1) { filmHum = .11f; A.play(S_KEY, .05f, .55f); } const Shot& q = f.s[shot]; if (q.kind == SH_ALAVANCA && was < 1.6f && shotT >= 1.6f) A.play(S_LEVER, .7f); if (q.kind == SH_CLARAO && was < .35f && shotT >= .35f) { A.play(S_BOOM); A.play(S_STATIC, .8f); }
-    if (shotT < q.dur) return; if (++shot >= (int)f.s.size()) { endFilm(); return; } shotT = 0; R.resetTAA = true; filmVoice();
+    if (shotT < shotDur()) return; if (++shot >= (int)f.s.size()) { endFilm(); return; } shotT = 0; R.resetTAA = true; filmVoice();
 }
 Camera Game::filmCam() const {
-    Camera c; if (film < 0) return c; if (film == FM_SAIDA) return exitCam(shotT); if (film == FM_CHEGADA) return arriveCam(shotT); const Shot& q = FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)]; const float t = sat(shotT / q.dur), k = t * t * (3 - 2 * t); if (q.kind == SH_CENA || q.kind == SH_CLARAO) { c.pos = mix(q.a, q.b, k); c.dir = normalize(mix(q.la, q.lb, k) - c.pos); c.fov = q.fov; } else { c.pos = {0, 40, 60}; c.dir = {0, 1, .001f}; }
+    Camera c; if (film < 0) return c; if (film == FM_SAIDA) return exitCam(shotT); if (film == FM_CHEGADA) return arriveCam(shotT); const Shot& q = FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)]; const float t = sat(shotT / shotDur()), k = t * t * (3 - 2 * t); if (q.kind == SH_CENA || q.kind == SH_CLARAO) { c.pos = mix(q.a, q.b, k); c.dir = normalize(mix(q.la, q.lb, k) - c.pos); c.fov = q.fov; } else { c.pos = {0, 40, 60}; c.dir = {0, 1, .001f}; }
     if (FILMS[film].look == 1) c.pos.y += .0016f * std::sin(time * 31) + .001f * std::sin(time * 53); return c;  // the film weaves in the projector gate
 }
 void Game::filmFx(FrameFx& fx) const {
-    if (film < 0) return; if (film == FM_SAIDA) { fx.fadeCol = {0, 0, 0}; fx.fade = 1 - smooth(.2f, 1.5f, shotT); return; } if (film == FM_CHEGADA) { fx.fadeCol = {0, 0, 0}; fx.fade = std::max(1 - smooth(.1f, 1.1f, shotT), smooth(ARRIVE_END - 1.5f, ARRIVE_END - .5f, shotT)); return; } const Shot& q = FILMS[film].s[shot]; fx.film = FILMS[film].look; fx.filter = 0; fx.fine = 1; fx.warp = fx.tape = fx.roll = fx.sync = 0; const float in = 1 - sat(shotT * (fx.film == 1 ? 3.f : 7.f)), out = sat((shotT - q.dur + .28f) * 4); fx.fadeCol = {0, 0, 0}; fx.fade = std::max(in, out) * (q.kind == SH_CLARAO || q.kind == SH_NADA ? 0 : 1); fx.stat = fx.film == 2 ? .05f : 0;
+    if (film < 0) return; if (film == FM_SAIDA) { fx.fadeCol = {0, 0, 0}; fx.fade = 1 - smooth(.2f, 1.5f, shotT); return; } if (film == FM_CHEGADA) { fx.fadeCol = {0, 0, 0}; fx.fade = std::max(1 - smooth(.1f, 1.1f, shotT), smooth(ARRIVE_END - 1.5f, ARRIVE_END - .5f, shotT)); return; } const Shot& q = FILMS[film].s[shot]; fx.film = FILMS[film].look; fx.filter = 0; fx.fine = 1; fx.warp = fx.tape = fx.roll = fx.sync = 0; const float in = 1 - sat(shotT * (fx.film == 1 ? 3.f : 7.f)), out = sat((shotT - shotDur() + .28f) * 4); fx.fadeCol = {0, 0, 0}; fx.fade = std::max(in, out) * (q.kind == SH_CLARAO || q.kind == SH_NADA ? 0 : 1); fx.stat = fx.film == 2 ? .05f : 0;
     if (q.kind == SH_CLARAO) { fx.fadeCol = {.90f, 1, .93f}; fx.fade = sat((shotT - .35f) * 9); } if (q.kind == SH_NADA || q.kind == SH_CARTAZ || q.kind == SH_ALAVANCA) { fx.fadeCol = {.012f, .016f, .015f}; fx.fade = 1; }
 }
 // Lever desk in the training film: k is the one going up now; those of earlier shots are already up.
@@ -91,7 +94,7 @@ static void leverBoard(Draw2D& d, float cx, const Film& f, int shot, float t, fl
     }
 }
 void Game::drawFilm() {
-    if (film < 0) return; Draw2D& d = hud; const float vw = 1080.f * W / H, cx = vw / 2; const Film& f = FILMS[film]; const Shot& q = f.s[shot]; const float on = sat(shotT * 4) * sat((q.dur - shotT) * 4), amb = (f.look == 1 ? .90f + .10f * std::sin(std::floor(time * 18) * 2.3f) : 1.f) * on; const vec3 W0{.97f, .94f, .84f};
+    if (film < 0) return; Draw2D& d = hud; const float vw = 1080.f * W / H, cx = vw / 2; const Film& f = FILMS[film]; const Shot& q = f.s[shot]; const float on = sat(shotT * 4) * sat((shotDur() - shotT) * 4), amb = (f.look == 1 ? .90f + .10f * std::sin(std::floor(time * 18) * 2.3f) : 1.f) * on; const vec3 W0{.97f, .94f, .84f};
     if (film >= FM_N) { if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + tr(" pular") : "[ESC] pular", W0, 2, .55f * sat(filmTip * 2)); return; }
     if (f.look == 1) {  // projector gate: dark corners, scratches and dust over the title cards too
         if (q.kind == SH_CARTAZ) { const WorldText world; d.rect(cx - 620, 250, cx + 620, 830, vec3{.09f, .09f, .085f} * amb); d.frame(cx - 600, 270, cx + 600, 810, 5, W0 * amb * .8f); d.frame(cx - 584, 286, cx + 584, 794, 2, W0 * amb * .6f); d.text(cx, 416, 92, q.who, W0 * amb, 1, 1, true); d.rect(cx - 150, 562, cx + 150, 566, W0 * amb * .8f); auto w = wrapText(fontUi(), q.text, 46, 1080); float y = 606; for (auto& l : w) { d.text(cx, y, 46, l, W0 * amb, 1); y += 60; } }

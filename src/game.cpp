@@ -1,5 +1,6 @@
 #include <future>
 #include "game.hpp"
+#include "speech.hpp"
 #include "hands.hpp"
 #include <cstdio>
 #include <cstring>
@@ -124,7 +125,15 @@ void Game::welcome() { say("", "2089. Serra da Aurora.", 3.5f); say("", "Os anti
 // Language change: menus, hints and captions. What is written in the world does not change (WORLD_LANG), and those who can't read English use Read.
 void Game::setLang(int l) { cfg.lang = l; lang = l; facesDirty = true; toastT = denyT = 0; }
 void Game::notify(const std::string& t) { toast = t; toastT = 3.6f; }
-void Game::say(const std::string& who, const std::string& text, float d) { const std::string t = tr(text); lines.push_back({who, text, d > 0 ? d : 2.0f + utf8len(t) * .052f}); if (lines.size() == 1) { lineT = lineV = 0; if (who == "V.A.L.D.I.R.") lineV = A.voice(std::min(22, utf8len(t) / 4 + 2), s.era == E57 || s.era == EFIM ? 1.f : s.era == E77 ? 1.08f : s.era == E89 ? .62f : .84f); else if (!who.empty()) { static const std::pair<const char*, float> TOM[] = {{"IRIS", 1.34f}, {"NANCY", 1.50f}, {"TED", .78f}, {"JASPER", .70f}, {"FAIRFAX", .88f}, {"OPERADOR", 1.05f}, {"LOCUTOR", .94f}}; float p = 1.4f; int n = 3; for (auto& q : TOM) if (who == q.first) p = q.second, n = std::min(20, utf8len(t) / 4 + 2); const float q = A.voice(n, p); if (n > 3) lineV = q; } } }
+void Game::say(const std::string& who, const std::string& text, float d, const std::string& said) {
+    std::string en = said; if (!who.empty() && en.empty()) { const InTongue english(LG_EN); en = tr(text); }
+    lines.push_back({who, text, d > 0 ? d : 2.0f + utf8len(tr(text)) * .052f, en}); if (lines.size() == 1) startLine();
+}
+void Game::sayf(const std::string& who, const char* f, std::initializer_list<std::string> a) { std::string en; { const InTongue english(LG_EN); en = trf(f, a); } say(who, trf(f, a), 0, en); }
+// The line at the front of the queue begins: whoever has a name speaks, in English, and the caption waits for the voice.
+void Game::startLine() {
+    lineT = lineV = 0; if (lines.empty() || lines.front().who.empty()) return; Line& l = lines.front(); const auto k = speech::pieces(l.said); if (k.empty()) { noVoice(l.said); return; } lineV = A.speak(k); l.dur = std::max(l.dur, lineV + .8f);
+}
 void Game::quiet() { lines.clear(); lineT = lineV = 0; A.hush(); }  // cuts the caption and the voice together
 
 int Game::room(vec3 p) const { if (p.z > -4 && p.z < 6 && std::fabs(p.x) < 18) return 1; if (p.x < -6 && p.z < -4 && p.z > -16) return 2; if (std::fabs(p.x) < 6 && p.z < -4) return 3; if (p.x > 6 && p.z < -4 && p.z > -14) return 4; if (p.x < -6 && p.z > 6 && p.z < 16) return 5; if (p.x > 6 && p.z > 6 && p.z < 18) return 6; return 0; }
@@ -203,14 +212,14 @@ void Game::use(const Interact& a) {
 void Game::talkValdir() {
     const std::string V = "V.A.L.D.I.R."; if (s.era == EFIM && credT == -1) return;  /* the final conversation has already started */ A.play(S_UI, .4f); quiet(); s.talks++;
     if (s.era == E57 && s.card && holding(IT_CARD)) {  // hands over the punched card
-        const int c = s.card - 1; s.card = 0; A.play(S_CART); if (cardOk(c)) { s.prog = c; say(V, trf("Cartão novo! \"{} {}\". Vou fazer isso todo dia, até alguém me dar outro.", {taskSay(c), ROOMS[c & 15]})); } else say(V, "Li o cartão duas vezes. Não é ordem nenhuma, mas os furos são bonitos. Fico com o de antes."); changed(); return;
+        const int c = s.card - 1; s.card = 0; A.play(S_CART); if (cardOk(c)) { s.prog = c; sayf(V, "Cartão novo! \"{} {}\". Vou fazer isso todo dia, até alguém me dar outro.", {taskSay(c), ROOMS[c & 15]}); } else say(V, "Li o cartão duas vezes. Não é ordem nenhuma, mas os furos são bonitos. Fico com o de antes."); changed(); return;
     }
     if (s.era == EFIM) { say(V, "Boas-vindas à Estação Aurora! Hoje é um dia normal. Em 1977 também foi."); say(V, "O relógio da parede e eu finalmente concordamos. Foi ele que cedeu."); say(V, "Eu me lembro das duas versões, sabia? Numa delas, esperei 283 anos pela visita da lata verde."); say(V, "Nesta, a visita chegou na hora. Guardei a frase mesmo assim. Posso dizer?"); say(V, "Obrigado por voltar."); credT = -1; raised = lamp = false; return; }
-    const auto lore = [&] { const int e = s.era, k = chat[e]++ % 6; if (e == E57 && k == 1 && s.prog != 0x66 && cardOk(s.prog)) say(V, trf("Já cumpri o cartão de hoje: \"{} {}\". Amanhã cumpro de novo.", {taskSay(s.prog), ROOMS[s.prog & 15]})); else say(V, VALDIR_SAY[e][k]); };
+    const auto lore = [&] { const int e = s.era, k = chat[e]++ % 6; if (e == E57 && k == 1 && s.prog != 0x66 && cardOk(s.prog)) sayf(V, "Já cumpri o cartão de hoje: \"{} {}\". Amanhã cumpro de novo.", {taskSay(s.prog), ROOMS[s.prog & 15]}); else say(V, VALDIR_SAY[e][k]); };
     if (s.era == E57) { if (!(s.hints & 8)) { s.hints |= 8; say(V, "Olá! Sou o V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção."); say(V, "Essa lata na sua mão é igualzinha à da Dra. Iris. Que coincidência: ela só termina de construir a dela amanhã."); } else lore(); }
     else if (s.era == E77) { if (!(s.hints & 16)) { s.hints |= 16; say(V, "É você! De 1957! Não envelheceu nada. Já o prédio, em compensação..."); } else lore(); }
     else if (s.era == E89) { if (!(s.hints & 32)) { s.hints |= 32; say(V, "Bzzt... ainda... aqui. Bateria... 2%."); } else lore(); }
-    else if (!(s.hints & 64)) { s.hints |= 64; const bool own = s.plant(E40) == PL_OLD; say(V, trf("Você demorou 283 anos. Não estou reclamando. Fiz amizade com {}", {s.ipe() ? "um ipê." : own && s.bed == MU_MANACA ? "um manacá." : own && s.bed == MU_DUMB ? "uma comigo-ninguém-pode. Conversa pouco." : "uma samambaia."})); openNote(N_VALDIR40); }
+    else if (!(s.hints & 64)) { s.hints |= 64; const bool own = s.plant(E40) == PL_OLD; sayf(V, "Você demorou 283 anos. Não estou reclamando. Fiz amizade com {}", {s.ipe() ? "um ipê." : own && s.bed == MU_MANACA ? "um manacá." : own && s.bed == MU_DUMB ? "uma comigo-ninguém-pode. Conversa pouco." : "uma samambaia."}); openNote(N_VALDIR40); }
     else if (!(s.films >> FM_VALDIR & 1)) { say(V, "Naquela noite eu gravei tudo com o meu olho bom. Ninguém nunca pediu para ver. Eu mostro assim mesmo."); filmNext = FM_VALDIR; }
     else lore();
 }
@@ -349,7 +358,7 @@ void Game::update(float d) {
         if (loadStage < 2 + ERA_N) loadStage++; loadPct = (loadStage + (ERA_N - giLeft) * (loadStage >= 2 + ERA_N ? 1 : 0)) / (2.f + ERA_N * 2); return; }
     gentle = mode != G_MENU; pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
     if (mode == G_PLAY || mode == G_STATION) { movePlayer(); stepBody(); } if (world) toyStep(); if (world || mode == G_MENU) stepRings(d); lampStep(); zoom = clampf(zoom + (mode == G_STATION ? 1 : -1) * d * 3, 0, 1); if (zoom <= 0 && mode != G_STATION) station = -1; R.activeScreen = station; updateLata(); animate(); findTarget(); if (punchT >= 0) punchStep(d); stepItems(d); stMsgT = std::max(0.f, stMsgT - d); toastT = std::max(0.f, toastT - d); padMute = std::max(0.f, padMute - d); bookT = std::max(0.f, bookT - d * 4); if (padTip > 0 && mode == G_PLAY) padTip = std::max(0.f, padTip - d);
-    if (!lines.empty() && mode == G_PLAY) { lineT += d; if (lineT > lines.front().dur) { lines.pop_front(); lineT = 0; if (!lines.empty()) { Line l = lines.front(); lines.pop_front(); auto rest = lines; lines.clear(); say(l.who, l.text, l.dur); for (auto& x : rest) lines.push_back(x); } } }
+    if (!lines.empty() && mode == G_PLAY) { lineT += d; if (lineT > lines.front().dur) { lines.pop_front(); startLine(); } }
     if (talking()) { const vec3 to = POS_VALDIR + vec3{0, 1.18f, 0} - eye(); const float k = 1 - std::exp(-3.2f * d); s.yaw = wrapPi(s.yaw + wrapPi(std::atan2(to.x, -to.z) - s.yaw) * k); s.pitch += (std::atan2(to.y, length(vec2{to.x, to.z})) - s.pitch) * k; }  // the head turns to the robot and stays there
     if (talking() && lines.empty()) { startFilm(FM_SAIDA); credT = 0; }  // the conversation is over: the camera leaves the plant
     if (mode == G_FILM) filmStep(d); else if (filmNext >= 0 && lines.empty() && mode == G_PLAY) { const int f = filmNext; filmNext = -1; startFilm(f); }

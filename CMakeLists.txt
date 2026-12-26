@@ -11,6 +11,7 @@ find_package(Threads REQUIRED)
 file(GLOB SRC ${CMAKE_SOURCE_DIR}/src/*.cpp)
 add_executable(cronolata ${SRC})
 target_compile_definitions(cronolata PRIVATE CRONOLATA_VERSION="${PROJECT_VERSION}")
+set_source_files_properties(src/speech.cpp PROPERTIES COMPILE_DEFINITIONS "VOICES_BIN=\"${CMAKE_SOURCE_DIR}/src/voices.bin\"" OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/src/voices.bin")  # the recorded speech, inside the executable
 target_compile_options(cronolata PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wno-misleading-indentation -Wno-deprecated-enum-float-conversion>)
 if(CRONOLATA_STATIC)
   target_link_libraries(cronolata PRIVATE SDL3::SDL3-static Threads::Threads)

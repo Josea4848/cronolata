@@ -68,7 +68,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Brake, paint and wiring | models in `src/brakes.cpp`: shoes, rods, stripe, cans, big board, button conduit and green cable |
 | Shutdown circuit board | `Game::circuit` (what lights up), in `src/rings.cpp`; drawing in `Props::stopBoard` and `boardPiece` (`src/brakes.cpp`); plates in `T_ANNUN` |
 | Drawer cabinet, terminals and fuses | `DRAWERS`, `BORNE`, `SCRAM` and `FUSE_A`, in `src/story.hpp`; screens in `Game::drawNewStation` |
-| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), tone of voice per character in `Game::say` |
+| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), voice of each character in `CAST` (`tools/voices.py`); see [Voices](#voices) |
 | Films | shots in `FILMS` (`src/films.cpp`), place in `FILM_AT` (`src/archive.hpp`), film look in `uFilm` (`src/shaders.hpp`) |
 | The Tin's archive | `Game::archive` and `Game::openEntry`, in `src/films.cpp` |
 | V.A.L.D.I.R.'s conversation | `VALDIR_SAY`, in `src/story.hpp`. These are stories, never advice |
@@ -93,7 +93,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Rest position of the rings | `RING_SOL`, in `src/textures.hpp`. The stripe painted in 1957 breaks and joins by itself from it. `pullLever` never lets a ring stop in the right position by luck |
 | Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab and for the bar at the bottom of the screen (`Game::itemBar`). The selected one is `State::hand`: 1 + `Item`, or 0 for the empty hand. A new item needs a name in `Item` (`src/game.hpp`), a drawing in `itemIcon`, and `holding(IT_...)` in the rule and in the label of every place that uses it |
 | Dropping an item | `src/drop.cpp`. Whatever is dropped stays on the floor: `State::drop` keeps the era and the spot, in centimeters. The first four places (`Fallen`, in `src/world.hpp`) belong to the items in `ONE`, whose own state says they are on the floor; from `FL_LOOSE` on, a place takes any other item and also keeps which one it is and its value (`Game::carried` gives the matching pocket). A new item of this kind needs its model in `Game::dropItems`, its name in `Game::dropName` and, if it can be taken from only one place, a check with `State::lies` there. `Game::settleDrops` moves an item out of a spot that has been blocked since. On the floor, an item is aimed at as `target` -4 and below |
-| Captions and voices | `Audio::voice` returns how long the speech lasts, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
+| Captions and voices | `Audio::speak` plays the recording and returns how long it lasts, `Game::startLine` keeps the caption on screen until the end of it, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
 | Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
 | Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
 | The ipê's hole in 2240 | `Build::breach`, in `src/world.cpp` |
@@ -140,10 +140,11 @@ tells what went wrong. And keep at least two paths open at the same time: the ma
 ## Adding a tape or a film
 
 - **Tape:** name in `Tape_` and speech in `TAPES` (`src/story.hpp`, up to eight lines per tape), place in `TAPE_AT` (`src/archive.hpp`). The recorder,
-  the reels and the entry in the Tin's archive come by themselves.
+  the reels and the entry in the Tin's archive come by themselves. Whoever speaks for the first time needs a voice in `CAST`, in `tools/voices.py`.
 - **Film:** name in `Film_` and a list of shots in `FILMS` (`src/films.cpp`). Each shot says where the camera starts, where it ends, where
-  it looks, how long it lasts and its caption. The shot must last longer than the speech (up to 3.3 s). Only Esc, B or the right button close the film. The shots are filmed in the era's own scenery, in whatever state the game is in. To
+  it looks, how long it lasts and its caption. A shot with a longer speech waits for it (`Game::shotDur`). Only Esc, B or the right button close the film. The shots are filmed in the era's own scenery, in whatever state the game is in. To
   choose the framing, use `filme`, `plano` and `foto` in the automatic player.
+- **Both:** record the new lines; see [Voices](#voices).
 
 ## Adding an object to a room
 
@@ -376,7 +377,7 @@ according to the era. It does not aim for photorealism.
 
 ## Sound
 
-There are no audio files. `makeFx`, `makeAmb` and `makeTracks` generate everything when the game opens. Each effect
+Apart from the speech (see [Voices](#voices)), there are no audio files. `makeFx`, `makeAmb` and `makeTracks` generate everything when the game opens. Each effect
 has four variations, so that steps in a row don't sound the same.
 
 The footstep follows the exact floor under the foot: `floorAt`, at the end of `src/world.cpp`, returns linoleum, tile,
@@ -390,6 +391,29 @@ writes all four for comparison.
 
 After changing sounds, run `./cronolata --som som.wav`. The command warns if anything came out silent
 or clipped, and writes a sample to listen to.
+
+## Voices
+
+Everything someone says with a name on the caption is heard: tapes, films, radio, loudspeaker and V.A.L.D.I.R. The voices speak only English, like
+everything else in the world of the game; the captions follow the language of the menu. The thoughts of the player, without a name, are silent.
+
+The lines are read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a speech model under the Apache 2.0 license, through
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Neither goes into the game, only the recordings: `src/voices.bin`, 16 kHz in four bits per sample, which
+`src/speech.cpp` puts inside the executable, finds by the English text and unpacks when the line begins.
+
+**After changing or adding a spoken line** in `src/lang_en.cpp`, record it:
+
+1. Download and unpack, outside the repository, the shared Linux build of sherpa-onnx (`sherpa-onnx-v2.0.4-linux-x64-shared.tar.bz2`) and the voices (`kokoro-multi-lang-v1_0.tar.bz2`,
+   in the `tts-models` release). Call the folders `$P` and `$M`.
+2. `g++ -std=c++20 -O2 tools/speak.cpp -I$P/include -L$P/lib -lsherpa-onnx-c-api -Wl,-rpath,$P/lib -o build/speak`
+3. `python3 tools/voices.py build/speak $M`. It needs ffmpeg. Only what changed is read again; the recordings stay in `build/voices`.
+4. `python3 tests/vozes.py`, which says whether any line has no recording.
+
+`tools/voices.py` finds the lines by itself, in the source code, and `--list` shows who says what. In it are the voice, the speed and the treatment of each
+character (`CAST`): tape, film, loudspeaker, radio or robot, with a V.A.L.D.I.R. for each era. A name the dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
+
+A sentence put together from parts is recorded in parts. For V.A.L.D.I.R.'s card, `speech::pieces` cuts it at the quotes; the speaking clock on the radio joins its words
+one by one. Use `Game::sayf` for a spoken sentence with `{}`.
 
 ## Discord
 

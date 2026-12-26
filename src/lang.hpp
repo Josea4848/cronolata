@@ -23,4 +23,5 @@ bool logging(); void logText(float x, float y, float size, const std::string& s)
 struct WorldText : InTongue { WorldText(); };  // for drawing an object: in English, or in the reader's language when the text is being collected (read.cpp)
 struct KeepText { KeepText(); ~KeepText(); };  // while it exists, nothing is translated: it is what the player wrote
 void watchText(bool on);               // records what was requested and has no translation (tests)
+void noVoice(const std::string& s);    // a spoken line that has no recording: shown along with the missing texts
 int missingText();                     // shows what was recorded; returns how many

@@ -60,7 +60,7 @@ static std::string spoken(int m) {  // "nine hours and twenty minutes", in Portu
 // The lobby radio in 1957: the house station, Radio Clock, a soccer game and silence.
 void Game::turnDial() {
     dial = (dial + 1) % 4; radioOn = dial == 1; quiet(); A.play(S_DIAL); A.play(S_STATIC, .6f);
-    if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café atravessou o oceano escondido em um buquê de flores."); say("RÁDIO RELÓGIO", trf("Hora certa do Observatório: {}.", {spoken((int)clockMin(E57) + 5)})); A.play(S_OK, .3f, 1.4f); }
+    if (dial == 1) say("", "Rádio Aurora, 57 megaciclos."); else if (dial == 2) { say("RÁDIO RELÓGIO", "Tique, taque. Você sabia? O café atravessou o oceano escondido em um buquê de flores."); { const int m = (int)clockMin(E57) + 5; const char* f = "Hora certa do Observatório: {}."; std::string h = "|" + spokenEn(m) + "|"; for (char& c : h) if (c == ' ' || c == '-') c = '|'; /* put together word by word, like any speaking clock */ const auto en = [&] { const InTongue english(LG_EN); return trf(f, {h}); }; say("RÁDIO RELÓGIO", trf(f, {spoken(m)}), 0, en()); } A.play(S_OK, .3f, 1.4f); }
     else if (dial == 3) say("LOCUTOR ESPORTIVO", "Zero a zero, minha gente, e o goleiro já está lendo o jornal!"); else say("", "Rádio desligado.");
 }
 void Game::safeDials() { safe[0] = s.disco % 100; safe[1] = s.disco / 100 % 100; safe[2] = s.disco / 10000 % 100; facesDirty = true; }

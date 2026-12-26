@@ -26,6 +26,7 @@ static bool looksPt(std::string t) {
     static const char* const W[] = {"ã", "õ", "ç", "Ã", "Õ", "Ç", "ê", "Ê", "ú", "Ú", " de ", " da ", " que ", " não ", " uma ", " um ", " com ", " para ", " na ", "Ver ", "Ler ", "Usar ", "Olhar ", "Examinar ", "Abrir ", "Muda "};
     for (auto* w : W) if (t.find(w) != t.npos) return true; return t == "Examinar";
 }
+void noVoice(const std::string& s) { if (watching) { std::lock_guard<std::mutex> l(mx); miss.insert("(sem gravação) " + s); } }
 int missingText() { std::lock_guard<std::mutex> l(mx); for (auto& s : miss) printf("  sem tradução: %s\n", s.c_str()); return (int)miss.size(); }
 
 static const char* find(std::string_view s) {
