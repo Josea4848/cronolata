@@ -5,6 +5,7 @@
 static const float V = 11, BRAKE = 5.5f, STOP = 5.4f, ENGINE_OFF = 6.25f;  // speed, deceleration, when it stops and when the engine dies
 static const float CUT_B = 3.72f, CUT_C = 6.95f, CUT_D = 11.05f;           // passing by, stopping, getting out, walking to the gate
 static const float CUT_BOOTS = CUT_C + .80f;                                // the door is heard opening from afar; the picture only cuts to it for the boots
+static const float WALK = 1.10f;                                               // the boots stop short of the gate, which is shut: ARRIVE_DARK says when the picture goes
 static const vec3 PARK{1.2f, 0, 0};
 static float kz(float x) { const float k = sat((x + 9) / 10.2f); return roadZ(x) - 1.45f - 1.05f * k * k; }
 
@@ -22,7 +23,7 @@ Camera Game::arriveCam(float t) {
     else if (t < CUT_BOOTS) { const float k = smooth(CUT_B, CUT_BOOTS, t); c.pos = mix(vec3{6.6f, .52f, 40.4f}, vec3{5.9f, .60f, 40.0f}, k); look = mix(vec3{1.0f, .95f, 35.9f}, vec3{1.4f, .92f, 35.9f}, k); c.fov = .82f; }
     // From here on only the boots are in the picture, never what is above them
     else if (t < CUT_D) { const mat4 M = driveAt(99).M; const float k = smooth(CUT_BOOTS, CUT_D, t); c.pos = xpoint(M, mix(vec3{3.35f, .17f, -1.20f}, vec3{3.20f, .16f, -1.00f}, k)); look = xpoint(M, mix(vec3{1.20f, .165f, .16f}, vec3{1.24f, .155f, .05f}, k)); c.fov = .165f; }
-    else { const float u = t - CUT_D, z = 33.62f - 1.32f * std::max(0.f, u); const vec3 at{.95f, 0, z}; c.pos = at + vec3{-.46f, .16f, 1.22f}; look = at + vec3{.02f, .20f, 0}; c.fov = .42f; }
+    else { const float u = t - CUT_D, z = 33.62f - WALK * std::max(0.f, u); const vec3 at{.95f, 0, z}; c.pos = at + vec3{-.46f, .16f, 1.22f}; look = at + vec3{.02f, .20f, 0}; c.fov = .42f; }
     c.dir = normalize(look - c.pos); return c;
 }
 void Game::arriveStart() { bodyOk = false; vel = {}; gait = spd = 0; actP = driveAt(99).p; actYaw = 0; arrivePose(CUT_C); A.play(S_MOTOR); }
@@ -39,10 +40,10 @@ void Game::arrivePose(float t) {
 }
 void Game::arriveStep(float was, float d) {
     const float t = shotT; const auto at = [&](float x) { return was < x && t >= x; }; if ((was < CUT_B) != (t < CUT_B) || (was < CUT_BOOTS) != (t < CUT_BOOTS) || (was < CUT_D) != (t < CUT_D)) R.resetTAA = true;
-    if (at(CUT_C + .22f)) { A.play(S_HEAVY, .25f, 1.9f); A.play(S_SCREECH, .22f, .62f); } if (at(CUT_C + 1.70f)) A.step(S_STEP_RUBBLE, .9f); if (at(CUT_C + 3.30f)) A.step(S_STEP_RUBBLE, .8f); if (at(CUT_D + .12f)) { A.play(S_HEAVY, .5f, 1.35f); A.play(S_CLINK, .35f, .7f); } if (at(ARRIVE_END - 1.15f)) A.play(S_SCREECH, .45f, .50f); if (at(ARRIVE_END - .30f)) A.play(S_HEAVY, .6f, .9f);
+    if (at(CUT_C + .22f)) { A.play(S_HEAVY, .25f, 1.9f); A.play(S_SCREECH, .22f, .62f); } if (at(CUT_C + 1.70f)) A.step(S_STEP_RUBBLE, .9f); if (at(CUT_C + 3.30f)) A.step(S_STEP_RUBBLE, .8f); if (at(CUT_D + .12f)) { A.play(S_HEAVY, .5f, 1.35f); A.play(S_CLINK, .35f, .7f); } if (at(ARRIVE_DARK - .10f)) A.play(S_SCREECH, .45f, .50f); if (at(ARRIVE_END - .30f)) A.play(S_HEAVY, .6f, .9f);
     if (t < CUT_D) { if (t >= CUT_C) arrivePose(t); return; }
     // The walk is the player's own, only taken to another place
-    if (was < CUT_D) { actP = {.95f, .012f, 33.62f}; actYaw = 0; bodyOk = false; gait = 1; spd = 1.32f; stepPh = .15f; goDir = {0, 0, -1}; } actP.z -= 1.32f * d; const vec3 keep{s.x, s.y, s.z}; const float ky = s.yaw, kw = wish; s.x = actP.x; s.y = actP.y; s.z = actP.z; s.yaw = actYaw; vel = {0, 0, -1.32f}; wish = 1.32f; ground = true; const float ph = stepPh; stepPh += d * 1.32f / stride(1.32f); stepBody(); if (std::floor(stepPh) != std::floor(ph)) A.step(S_STEP_RUBBLE, .55f);
+    if (was < CUT_D) { actP = {.95f, .012f, 33.62f}; actYaw = 0; bodyOk = false; gait = 1; spd = WALK; stepPh = .15f; goDir = {0, 0, -1}; } actP.z -= WALK * d; const vec3 keep{s.x, s.y, s.z}; const float ky = s.yaw, kw = wish; s.x = actP.x; s.y = actP.y; s.z = actP.z; s.yaw = actYaw; vel = {0, 0, -WALK}; wish = WALK; ground = true; const float ph = stepPh; stepPh += d * WALK / stride(WALK); stepBody(); if (std::floor(stepPh) != std::floor(ph)) A.step(S_STEP_RUBBLE, .55f);
     s.x = keep.x; s.y = keep.y; s.z = keep.z; s.yaw = ky; wish = kw; vel = {};
 }
 void Game::arriveItems(std::vector<DynItem>& o) {
