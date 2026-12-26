@@ -152,6 +152,26 @@ falas
 olhar -5.73 0.62 -14.0
 usar Junta da bomba A
 falas
+# Standing up, near or far, the gasket and the wheel never get in each other's way
+camera 1977 -4.4 0 -15.8 270 -30
+olhar -5.80 0.62 -15.8
+usar Junta da bomba C
+olhar -5.68 0.88 -15.8
+usar Girar volante C
+usar Girar volante C
+camera 1977 -4.8 0 -15.8 270 -30
+olhar -5.80 0.62 -15.8
+usar Junta da bomba C
+olhar -5.68 0.88 -15.8
+usar Girar volante C
+usar Girar volante C
+camera 1977 -5.1 0 -15.8 270 -30
+olhar -5.80 0.62 -15.8
+usar Junta da bomba C
+olhar -5.68 0.88 -15.8
+usar Girar volante C
+usar Girar volante C
+conferir valves 4
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
 mao vistos
