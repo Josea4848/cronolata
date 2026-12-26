@@ -119,7 +119,7 @@ static void tomorrow(Canvas& c) {
     c.frame(0, 0, PW, PH, 22, CREAM); paper(c, 4, .08f, true);
 }
 
-// Set of Dr. Ferraz: the clock has his mustache, and his medals
+// Set of Dr. Fairfax: the clock has his mustache, and his medals
 static void rightTime(Canvas& c) {
     const vec3 BG{.95f, .73f, .16f}, SUIT{.11f, .14f, .20f}; c.fill(BG); if (!justText) { over(c, 0, 0, PW, PH, [&](float x, float y) { return v4({.99f, .86f, .42f}, .65f * smooth(620, 60, std::hypot(x - 470, y - 610))); }); }
     const float X = 512, Y = 640, R = 236; if (!justText) over(c, 0, 200, PW, PH, [&](float x, float y) -> vec4 { const float u = x - 64, v = y - 46, d = std::hypot(u - X, v - Y) - R - 38, s = std::max(890 - v + 260 * smooth(150, 430, std::fabs(u - X)) * std::fabs(u - X) / 430, std::fabs(u - X) - 425); return v4({.70f, .46f, .05f}, .55f * smooth(9, -9, std::min(d, s))); });

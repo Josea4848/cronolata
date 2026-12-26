@@ -20,7 +20,7 @@ struct State {  // everything that is saved
     int labOpen = 0, dirOpen = 0, ofiOpen = 0, coreOpen = 0;
     int muda = 0, bed = 0, bedEra = E57;             // seedling in hand; seedling in the bed and the era in which it was planted
     int safeOpen = 0, seed = 0;                      // 1 in hand, 2 in the tank, 3 on the floor
-    int disco = 31 + 65 * 100 + SAFE_CODE[2] * 10000;  // the three safe dials, as Dr. Ferraz left them: he never moves the third one
+    int disco = 31 + 65 * 100 + SAFE_CODE[2] * 10000;  // the three safe dials, as Dr. Fairfax left them: he never moves the third one
     int hacked = 0, shield = 0, crystal = 0;         // crystal: 1 in hand, 2 in the Cronotron, 3 on the floor
     int panel = 0, cell = CELL_BAY;
     int ring0 = 2, ring1 = 8, ring2 = 3, done = 0;   // position of each ring, in clock hours; valid only for those held by the brake

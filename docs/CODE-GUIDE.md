@@ -59,7 +59,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Posters | `src/prints.cpp`, one function per poster; `Build::poster` hangs them. See [Posters and magazines](#posters-and-magazines) |
 | Magazine covers | `src/covers.cpp`, twelve covers in three textures. `Props::cover` finds one; `Props::magRack` and `Props::loungeTable` choose which appear in 1957 and which after it |
 | People on the covers | `face`, `eye` and `neck`, in `src/covers.cpp`: flat drawings on a `Grid` measured by the eyes. `Look` has the colors, the eyes, the smile and the brows; hair and clothes are drawn cover by cover |
-| Pictures with people | `paintPortrait` (Dr. Ferraz's portrait) and `paintPhoto` (the four photos), in `src/portraits.cpp`. A person is a `Man`: place, where the body and the head turn, where each wrist is, and the smile. `man`, `valdir` and `rocket` are the models; `shoot` lights the scene; it then becomes brush strokes or sepia paper. The portrait's frame is `Props::giltFrame` |
+| Pictures with people | `paintPortrait` (Dr. Fairfax's portrait) and `paintPhoto` (the four photos), in `src/portraits.cpp`. A person is a `Man`: place, where the body and the head turn, where each wrist is, and the smile. `man`, `valdir` and `rocket` are the models; `shoot` lights the scene; it then becomes brush strokes or sepia paper. The portrait's frame is `Props::giltFrame` |
 | Door of the director's office | axis, height and color of the hinges in `HINGE*` (`src/world.hpp`); the fixed half is in `src/world.cpp` and the turning one is the part `P_HINGE` |
 | Safe | the dials are in `State::disco` and are saved on leaving. Whoever turns the third one sees a rust stain, left by the pointer, on the right number (`ST_SAFE`, in `Game::drawStation`): without it, the clue would be lost |
 | Puzzle rules | `Game::use`, in `src/game.cpp`, and `stationKey`, in `src/ui.cpp`; the Cronotron ones in `src/puzzle.cpp` |
@@ -213,9 +213,9 @@ reports text without a pair, unused pairs, repeated pairs, and a different numbe
 - What the player wrote goes inside a `KeepText`, which turns translation off.
 - On posters and signs, a longer translation is squeezed until it fits the width of the original. That applies to title letters
   (`fontDisp`). For small ones, prefer a shorter translation.
-- Passwords, numbers and symbols are the same in both languages, so that a puzzle does not change its answer. The words of the Valadão Panel are
+- Passwords, numbers and symbols are the same in both languages, so that a puzzle does not change its answer. The words of the Vaughn Panel are
   always the English ones, with seven letters.
-- Proper names stay: Aurora, Valadão, Tião, V.A.L.D.I.R.
+- Proper names stay: Aurora, Vaughn, Ted, V.A.L.D.I.R.
 
 **The world speaks English.** What is written on an object uses `WORLD_LANG`, whatever the language of the menus. Whatever draws an object opens a
 scope: `InTongue` for textures and meshes (`makeTextures`, `buildEra`, `buildPart`), `WorldText` for papers, panels, the Tin's screen and the title cards

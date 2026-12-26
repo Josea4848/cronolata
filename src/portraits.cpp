@@ -1,4 +1,4 @@
-// Pictures with people: the oil portrait of Dr. Ferraz and the four photographs in the director's office.
+// Pictures with people: the oil portrait of Dr. Fairfax and the four photographs in the director's office.
 // The figures are volumes (distance functions) lit right here, on the CPU. They then become brush strokes or photographic paper.
 // Measured in "heads": the skull has radius 1. Each person looks towards +z, with the origin at the middle of the head.
 #include "textures.hpp"
@@ -150,7 +150,7 @@ void paintPortrait(Canvas& c) {
             const float x = g.r(0, N), y = g.r(0, N); const vec3 k = b.get(x, y); const int X = std::clamp((int)x, 0, N - 1), Y = std::clamp((int)y, 0, N - 1); const unsigned char* q = &c.px[(Y * N + X) * 4]; const float diff = length(k - vec3{q[0] / 255.f, q[1] / 255.f, q[2] / 255.f}); if (r < 10 && diff < (r > 5 ? .045f : .030f)) continue;
             const float gx = lum(s.get(x + 2, y)) - lum(s.get(x - 2, y)), gy = lum(s.get(x, y + 2)) - lum(s.get(x, y - 2)), q2 = std::hypot(gx, gy); float an = q2 > .012f ? std::atan2(gx, -gy) : vnoise(x * .012f + 5, y * .012f) * 6.3f; an += g.r(-.22f, .22f); const float L = r * g.r(1.0f, 2.1f), cs = std::cos(an), sn = std::sin(an), br = g.r(-.030f, .030f);
             for (int j = -1; j <= 1; j++) { const float o = j * r * .30f; c.line(x - cs * L * .5f - sn * o, y - sn * L * .5f + cs * o, x + cs * L * .5f - sn * o, y + sn * L * .5f + cs * o, r * .42f, vmin(vmax(k + vec3{1, 1, 1} * (br + j * .010f + g.r(-.012f, .012f)), {0, 0, 0}), {1, 1, 1}), r < 5 ? .80f : .88f); } } }
-    c.text(fontUi(), 470, 462, 20, "A. Ferraz", {.62f, .42f, .14f}, 2, .9f, .8f);
+    c.text(fontUi(), 470, 462, 20, "A. Fairfax", {.62f, .42f, .14f}, 2, .9f, .8f);
 }
 
 // The four photos: 0 the ribbon, 1 the handshake, 2 the robot's class, 3 the rocket.

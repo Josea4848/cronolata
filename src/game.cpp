@@ -124,7 +124,7 @@ void Game::welcome() { say("", "2089. Serra da Aurora.", 3.5f); say("", "Os anti
 // Language change: menus, hints and captions. What is written in the world does not change (WORLD_LANG), and those who can't read English use Read.
 void Game::setLang(int l) { cfg.lang = l; lang = l; facesDirty = true; toastT = denyT = 0; }
 void Game::notify(const std::string& t) { toast = t; toastT = 3.6f; }
-void Game::say(const std::string& who, const std::string& text, float d) { const std::string t = tr(text); lines.push_back({who, text, d > 0 ? d : 2.0f + utf8len(t) * .052f}); if (lines.size() == 1) { lineT = lineV = 0; if (who == "V.A.L.D.I.R.") lineV = A.voice(std::min(22, utf8len(t) / 4 + 2), s.era == E57 || s.era == EFIM ? 1.f : s.era == E77 ? 1.08f : s.era == E89 ? .62f : .84f); else if (!who.empty()) { static const std::pair<const char*, float> TOM[] = {{"ÍRIS", 1.34f}, {"NEIDE", 1.50f}, {"TIÃO", .78f}, {"JURANDIR", .70f}, {"FERRAZ", .88f}, {"OPERADOR", 1.05f}, {"LOCUTOR", .94f}}; float p = 1.4f; int n = 3; for (auto& q : TOM) if (who == q.first) p = q.second, n = std::min(20, utf8len(t) / 4 + 2); const float q = A.voice(n, p); if (n > 3) lineV = q; } } }
+void Game::say(const std::string& who, const std::string& text, float d) { const std::string t = tr(text); lines.push_back({who, text, d > 0 ? d : 2.0f + utf8len(t) * .052f}); if (lines.size() == 1) { lineT = lineV = 0; if (who == "V.A.L.D.I.R.") lineV = A.voice(std::min(22, utf8len(t) / 4 + 2), s.era == E57 || s.era == EFIM ? 1.f : s.era == E77 ? 1.08f : s.era == E89 ? .62f : .84f); else if (!who.empty()) { static const std::pair<const char*, float> TOM[] = {{"IRIS", 1.34f}, {"NANCY", 1.50f}, {"TED", .78f}, {"JASPER", .70f}, {"FAIRFAX", .88f}, {"OPERADOR", 1.05f}, {"LOCUTOR", .94f}}; float p = 1.4f; int n = 3; for (auto& q : TOM) if (who == q.first) p = q.second, n = std::min(20, utf8len(t) / 4 + 2); const float q = A.voice(n, p); if (n > 3) lineV = q; } } }
 void Game::quiet() { lines.clear(); lineT = lineV = 0; A.hush(); }  // cuts the caption and the voice together
 
 int Game::room(vec3 p) const { if (p.z > -4 && p.z < 6 && std::fabs(p.x) < 18) return 1; if (p.x < -6 && p.z < -4 && p.z > -16) return 2; if (std::fabs(p.x) < 6 && p.z < -4) return 3; if (p.x > 6 && p.z < -4 && p.z > -14) return 4; if (p.x < -6 && p.z > 6 && p.z < 16) return 5; if (p.x > 6 && p.z > 6 && p.z < 18) return 6; return 0; }
@@ -174,7 +174,7 @@ void Game::use(const Interact& a) {
     case A_KEYPAD: openStation(ST_KEYPAD); break;
     case A_LABDOOR: say("", "Trancada. O teclado ao lado pede quatro dígitos."); A.play(S_ERR, .5f); break;
     case A_TLAB: openStation(ST_LAB); break; case A_TRECEP: openStation(ST_RECEP); break;
-    case A_TDIR: s.notes |= 1 << N_FERRAZ; openStation(ST_DIR); break;
+    case A_TDIR: s.notes |= 1 << N_FAIRFAX; openStation(ST_DIR); break;
     case A_PANEL: openStation(ST_PANEL); break; case A_CONSOLE: openStation(ST_CONSOLE); break;
     case A_SAFE: if (!s.safeOpen) openStation(ST_SAFE); else if (s.seed == 0) { s.seed = 1; A.play(S_CHIME); notify("Semente de cristal"); say("", "Pequena, morna e vibrando um pouco."); changed(); } else say("", "Só sobrou um sanduíche de 1957. Fresquinho."); break;
     case A_CART77: s.cart77 = 1; insertCart(E77); notify("Cartucho temporal: 1977"); changed(); break;
@@ -207,7 +207,7 @@ void Game::talkValdir() {
     }
     if (s.era == EFIM) { say(V, "Boas-vindas à Estação Aurora! Hoje é um dia normal. Em 1977 também foi."); say(V, "O relógio da parede e eu finalmente concordamos. Foi ele que cedeu."); say(V, "Eu me lembro das duas versões, sabia? Numa delas, esperei 283 anos pela visita da lata verde."); say(V, "Nesta, a visita chegou na hora. Guardei a frase mesmo assim. Posso dizer?"); say(V, "Obrigado por voltar."); credT = -1; raised = lamp = false; return; }
     const auto lore = [&] { const int e = s.era, k = chat[e]++ % 6; if (e == E57 && k == 1 && s.prog != 0x66 && cardOk(s.prog)) say(V, trf("Já cumpri o cartão de hoje: \"{} {}\". Amanhã cumpro de novo.", {taskSay(s.prog), ROOMS[s.prog & 15]})); else say(V, VALDIR_SAY[e][k]); };
-    if (s.era == E57) { if (!(s.hints & 8)) { s.hints |= 8; say(V, "Olá! Sou o V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção."); say(V, "Essa lata na sua mão é igualzinha à da Dra. Íris. Que coincidência: ela só termina de construir a dela amanhã."); } else lore(); }
+    if (s.era == E57) { if (!(s.hints & 8)) { s.hints |= 8; say(V, "Olá! Sou o V.A.L.D.I.R.: Veículo Autônomo de Limpeza, Diplomacia, Inspeção e Recepção."); say(V, "Essa lata na sua mão é igualzinha à da Dra. Iris. Que coincidência: ela só termina de construir a dela amanhã."); } else lore(); }
     else if (s.era == E77) { if (!(s.hints & 16)) { s.hints |= 16; say(V, "É você! De 1957! Não envelheceu nada. Já o prédio, em compensação..."); } else lore(); }
     else if (s.era == E89) { if (!(s.hints & 32)) { s.hints |= 32; say(V, "Bzzt... ainda... aqui. Bateria... 2%."); } else lore(); }
     else if (!(s.hints & 64)) { s.hints |= 64; const bool own = s.plant(E40) == PL_OLD; say(V, trf("Você demorou 283 anos. Não estou reclamando. Fiz amizade com {}", {s.ipe() ? "um ipê." : own && s.bed == MU_MANACA ? "um manacá." : own && s.bed == MU_DUMB ? "uma comigo-ninguém-pode. Conversa pouco." : "uma samambaia."})); openNote(N_VALDIR40); }

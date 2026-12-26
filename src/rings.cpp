@@ -55,9 +55,9 @@ void Game::pressButton() {
 void Game::usePaint() {
     if (s.risco) { say("", "O pincel endureceu dentro da lata. Só tinha uma demão para dar, e já deu."); A.play(S_UI, .4f); return; }
     if (s.lies(IT_BRUSH)) { say("", "A lata ficou sem pincel."); A.play(S_UI, .4f); return; }
-    s.pincel ^= 1; A.play(s.pincel ? S_PICK : S_CLINK, .8f); if (s.pincel) { notify("Pincel com tinta"); say("", "Tinta que brilha no escuro. A lata está aberta, e o Zeca ainda nem começou."); } changed();
+    s.pincel ^= 1; A.play(s.pincel ? S_PICK : S_CLINK, .8f); if (s.pincel) { notify("Pincel com tinta"); say("", "Tinta que brilha no escuro. A lata está aberta, e o Zeke ainda nem começou."); } changed();
 }
-void Game::paintRings() { s.pincel = 0; s.risco = 1; riscoT = 0; A.play(S_BRUSH); say("", "Um risco só, da base até o anel de dentro, atravessando os três. O Zeca vai culpar alguém."); changed(); }
+void Game::paintRings() { s.pincel = 0; s.risco = 1; riscoT = 0; A.play(S_BRUSH); say("", "Um risco só, da base até o anel de dentro, atravessando os três. O Zeke vai culpar alguém."); changed(); }
 
 // ---- What moves in the room ----
 mat4 Game::ringMat(int k) const { const float w = ringW[k]; return translate(POS_CORE) * rotY(std::sin(time * (1.1f + k * .4f) + k) * .045f * w) * rotX(std::sin(time * (1.6f + k * .3f)) * .04f * w) * rotZ(-ringA[k]); }
@@ -65,7 +65,7 @@ void Game::ringItems(int e, std::vector<DynItem>& o) {
     const vec4 ag = er[e].w.look.age; const auto add = [&](Part p, const mat4& M, float em = 1, bool sh = true) { o.push_back({&part[p], M, ag, em, sh}); };
     const auto mark = [&](int k) { return rotZ(-(PI - RING_SOL[k] * PI / 6)) * translate({0, RING_R[k], .121f}); };  // the stripe ends up at the bottom when the ring is at rest
     const float g = e == E57 && riscoT >= 0 ? riscoT / 1.5f : 1; const auto grown = [&](int i) { return scale({1, std::max(.001f, smooth(i * .25f, i * .25f + .22f, g)), 1}); };  // the brush stroke goes up from the base to the inner ring
-    add(P_RISCOB, translate({0, 0, POS_CORE.z}), e == E89 || e == E40 ? .35f : .55f, false);  // Zeca painted the base himself; the rings are still on the list
+    add(P_RISCOB, translate({0, 0, POS_CORE.z}), e == E89 || e == E40 ? .35f : .55f, false);  // Zeke painted the base himself; the rings are still on the list
     if (e == E57) {
         if (!s.pincel && !s.lies(IT_BRUSH)) add(P_BRUSH, translate(POS_TINTA)); for (int k = 0; k < 3; k++) for (int sd = -1; sd <= 1; sd += 2) { const mat4 A0 = translate(POS_CORE + vec3{sd * ARM_X0, ARM_Y[k], ARM_Z}); add(P_SHOE, A0); add(P_ROD, A0 * rotY(sd > 0 ? 0 : PI) * scale({2.68f - ARM_X0, 1, 1})); }
         if (s.risco) add(P_RISCO, translate({0, POS_CORE.y - 2.455f, POS_CORE.z + .2515f}) * scale({1, .34f, std::max(.001f, smooth(.1f, .3f, g))}), 1, false);  // the wooden wedge got paint on it too

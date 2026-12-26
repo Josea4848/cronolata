@@ -55,7 +55,7 @@ void Props::powerPole(vec3 p, float yaw, float lean) {
     push(translate(p) * rotY(yaw) * rotX(lean)); mat({.36f, .27f, .20f}, M_WOOD, .85f); cyl({0, -.3f, 0}, {0, 7.9f, 0}, .15f, .10f, 10); box({0, 7.35f, 0}, {.11f, .13f, 2.1f}, .01f); box({0, 6.6f, 0}, {.10f, .11f, 1.2f}, .01f); steel(); for (int k = -1; k <= 1; k += 2) cyl({.05f, 6.85f, 0}, {.05f, 7.32f, k * .6f}, .014f, .014f, 5, false); mat({.62f, .74f, .72f}, M_PAINT, .15f); for (int k = -1; k <= 1; k++) lathe({0, 7.42f, k * .8f}, {{.02f, 0}, {.06f, .04f}, {.05f, .10f}, {.065f, .13f}, {.03f, .20f}, {0, .20f}}, 10, false); mat({.45f, .47f, .46f}, M_PAINTMETAL, .5f); if (std::fabs(std::fmod(p.x, 46.f)) < 12) { cyl({.28f, 5.4f, 0}, {.28f, 6.2f, 0}, .22f, .22f, 14); } pop();
 }
 
-// ---------------------------------------------------------------- Seu Jurandir's seedlings
+// ---------------------------------------------------------------- Jasper's seedlings
 void Props::fern(vec3 p, float len, int n, vec3 c, bool dead) {  // arching fronds, with leaflets on both sides
     for (int k = 0; k < n; k++) {
         const float a = k * 2.39996f + g.r(-.2f, .2f), t = (k + .5f) / n, L = len * g.r(.78f, 1.08f) * mixf(.75f, 1, t); vec3 o{std::cos(a), 0, std::sin(a)}, d = normalize(o * mixf(.25f, .95f, t) + vec3{0, 1, 0}), q = p + o * (len * .03f); const vec3 cc = c * g.r(.72f, 1.1f); const int N = 9;

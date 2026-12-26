@@ -104,7 +104,7 @@ struct Props : MeshB {
     void papers(vec3 p, int n, float r);
     void boxes(vec3 p, float yaw, int n, uint32_t seed);
     void medCross(vec3 c, vec3 n);
-    // Dr. Ferraz's office (office.cpp).
+    // Dr. Fairfax's office (office.cpp).
     void fireplace(vec3 p, float w, float h, int fire);
     void award(vec3 p, int kind, float s);
     void chandelier(vec3 p, float drop, float r, float emis);

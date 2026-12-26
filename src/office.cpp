@@ -1,4 +1,4 @@
-// Dr. Ferraz's office: stone fireplace, chandelier, pendulum clock and the rest of the vanity.
+// Dr. Fairfax's office: stone fireplace, chandelier, pendulum clock and the rest of the vanity.
 #include "props.hpp"
 using namespace pal;
 
