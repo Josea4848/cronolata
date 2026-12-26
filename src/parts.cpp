@@ -111,6 +111,7 @@ MeshB buildPart(Part p) {
     case P_KNOB: b.mat({.11f, .11f, .11f}, M_PAINT, .35f, 0, 0, .3f); b.cyl({0, 0, 0}, {0, 0, .014f}, .0215f, .0190f, 30); for (int i = 0; i < 16; i++) { float a = i * PI / 8; b.cyl({std::cos(a) * .0208f, std::sin(a) * .0208f, .001f}, {std::cos(a) * .0190f, std::sin(a) * .0190f, .0135f}, .0020f, .0018f, 6); } b.mat({.95f, .90f, .72f}, M_PAINT, .3f, 0, 1.4f, 0); b.box({0, .012f, .0146f}, {.0028f, .013f, .0012f}, 0); break;
     case P_HAND: buildHand(b, HAND_LATA); break; case P_HANDR: buildHand(b, HAND_PINCH); break; case P_GLOVE: buildHand(b, HAND_FREE); break; case P_GRIP: buildHand(b, HAND_GRIP); break;
     case P_TORCH: torch(b); break; case P_TORCH1: buildHand(b, HAND_TORCH); break; case P_TORCH0: buildHand(b, HAND_TORCH_UP); break;
+    case P_GLOVE_CARD: buildHand(b, HAND_CARD); break; case P_GLOVE_ROUND: buildHand(b, HAND_ROUND); break; case P_GLOVE_POT: buildHand(b, HAND_POT); break; case P_GLOVE_FIST: buildHand(b, HAND_FIST); break; case P_GLOVE_COIL: buildHand(b, HAND_COIL); break;
     case P_BOOT: buildBoot(b); break;
     // Parts of the loose interactions (see toys.cpp)
     case P_TVON: b.art({0, 0, 0}, .475f, .385f, T_TV, 2.6f, {.02f, .10f}, {.98f, .90f}, 0); break;

@@ -20,6 +20,7 @@ const TextPair EN_TEXT[] = {
     {"Toneladas de laje. Nesta época não dá para passar.", "Tons of concrete slab. There is no way through in this era."},
     {"Entulho do chão ao teto. O laboratório fica do outro lado, mas não por aqui, não hoje.", "Rubble from floor to ceiling. The laboratory is on the other side, but not this way, and not today."},
     {"DIRETORIA. Trancada por dentro. O Dr. Ferraz não confia em ninguém, nem na maçaneta.", "DIRECTOR'S OFFICE. Locked from the inside. Dr. Ferraz trusts no one, not even the doorknob."},
+    {"Com a mão ocupada, a lanterna fica no bolso.", "With this hand full, the flashlight stays in the pocket."},
     {"Persiana de contenção baixada. Nem com maçarico.", "Containment shutter down. Not even with a blowtorch."},
     {"A porta da diretoria virou uma peça só com o batente. Ferrugem é uma cola muito boa.", "The door to the director's office has become one piece with its frame. Rust makes very good glue."},
     {"PORTA BLINDADA, sessenta centímetros de aço. Nenhuma maçaneta, nenhum botão, nenhuma fresta.", "BLAST DOOR, sixty centimeters of steel. No handle, no button, no gap."},

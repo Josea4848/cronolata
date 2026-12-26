@@ -304,6 +304,7 @@ void Game::viewModel(std::vector<DynItem>& o, const Camera& c) {
     if (freeCam || zoom > .5f || mode == G_MENU || mode == G_CREDITS || mode == G_FILM || endT >= 0) return;
     auto put = [&](Part p, const mat4& M, float age = .3f, float em = 1) { o.push_back({&part[p], M, {age, 0, 0, 0}, em, false, 2}); };
     if (cellA > 0) { const mat4 M = cellPose(c); put(P_CELL, M * scale({.62f, .62f, .62f}), .1f); put(P_GRIP, M * translate({0, .279f, 0}) * handAt(HAND_GRIP)); }
+    else if (holdA > 0 && cartT < 0) { const mat4 M = holdPlace(c); holdItem(M, [&](Part p, const mat4& L, float worn, float em) { put(p, L, worn, em); }); put(holdGlove(), M * handAt(HandPose(holdPose()))); }
     else if (torchA > 0 && cartT < 0) { const mat4 M = torchPose(c); const bool press = torchT > .04f; put(P_TORCH, M, .55f, lampK); put(press ? P_TORCH1 : P_TORCH0, M * handAt(press ? HAND_TORCH : HAND_TORCH_UP)); }
     if (!s.device) return; const mat4 M = lataPose(c); put(P_LATA, M, .52f); put(P_KNOB, M * translate({.098f, .050f, .0065f}) * rotZ(-knob)); put(P_HAND, M * handAt(HAND_LATA)); float away; mat4 H; const mat4 K = cartPose(c, H, away);
     for (int e : {E77, E40}) { const int has = e == E77 ? s.cart77 : s.cart40; if (has < 1) continue; if (cartT < 0 || e != cartE) { put(P_CART, M * translate(cartAt(e)) * cartLie(), .2f); continue; }
@@ -368,10 +369,10 @@ vec3 Game::storm(float t, float* start) {
     return r;
 }
 // Flashlight: the right hand rises, the thumb presses and only then does the light come on. To turn it off, it presses and then lowers.
-// With the hand busy (cell, cartridge or the Tin raised) it stays clipped to the chest and keeps shining.
+// With an item chosen on the bar there is no hand left for it: it goes out and only comes back with the hand empty. With a cartridge or the Tin raised it stays clipped to the chest and keeps shining.
 // The beam arrives a moment after the gaze, sways with the steps and weakens when the target is near, so it doesn't blow out.
 void Game::lampStep() {
-    const bool hold = cellA <= 0 && !(s.cell == CELL_HAND && holding(IT_CELL)) && cartT < 0 && !raised && station < 0; torchT = std::max(0.f, torchT - dt);
+    const bool hold = cellA <= 0 && holdA <= 0 && !(s.cell == CELL_HAND && holding(IT_CELL)) && cartT < 0 && !raised && station < 0; torchT = std::max(0.f, torchT - dt);
     if (lamp != lampOn && (!hold || !lamp || torchA > .86f)) { lampOn = lamp; torchT = .16f; A.play(S_KEY, .8f); }
     const bool up = hold && (lamp || torchT > 0); torchA = up ? std::min(1.f, torchA + dt / .30f) : std::max(0.f, torchA - dt / .34f);
     vec3 d = dir(), o = eye(); lampK = damp(lampK, lampOn ? 1.f : 0.f, lampOn ? 24 : 34, dt); lampD = dot(lampD, d) < .3f ? d : normalize(mix(lampD, d, 1 - std::exp(-17 * dt))); if (lampK < .01f) return;

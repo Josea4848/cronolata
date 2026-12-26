@@ -42,6 +42,20 @@ conferir ano 1977
 tecla F1
 esperar 1.5
 conferir ano 1957
+# With an item in the right hand the flashlight stays in the pocket, and picking an item puts it away
+tecla F
+conferir lanterna 1
+tecla 2
+esperar 1
+conferir lanterna 0
+tecla F
+conferir lanterna 0
+tecla 2
+esperar 1
+tecla F
+conferir lanterna 1
+tecla F
+conferir lanterna 0
 # The ITEMS tab of the Tin shows and changes the same selection
 tecla 1
 erguer 1

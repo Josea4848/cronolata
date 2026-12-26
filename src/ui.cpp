@@ -333,7 +333,8 @@ void Game::drawLoading() { Draw2D& d = hud; float vw = R.viewW(); d.v.clear(); d
 void Game::stepItems(float d) {
     int m = 0; for (auto& p : pockets()) m |= 1 << p.kind; for (int k = 0; k < IT_N; k++) { gotT[k] = std::max(0.f, gotT[k] - d); if (had >= 0 && m >> k & 1 && !(had >> k & 1)) gotT[k] = 2.4f; } had = m; stepDrop(d);  // what has just gone into the pocket blinks
     if (s.hand && !(m >> (s.hand - 1) & 1)) s.hand = 0;  // used, planted or handed over: the hand is empty again
-    if (s.cell != CELL_HAND) cellA = 0; else if (!holding(IT_CELL)) cellA = std::max(0.f, cellA - d / .22f); else if (torchA <= 0) cellA = std::min(1.f, cellA + d / .26f);  // waits for the flashlight to go down
+    if (s.cell != CELL_HAND) cellA = 0; else if (!holding(IT_CELL)) cellA = std::max(0.f, cellA - d / .22f); else if (torchA <= 0 && holdA <= 0) cellA = std::min(1.f, cellA + d / .26f);  // waits for whatever is in the hand to go down
+    if (s.hand) lamp = false; stepHold(d);
 }
 static void itemIcon(Draw2D& d, float x, float y, int kind, int arg, float a) {  // drawing of about 56 x 52
     const vec3 PAPR{.93f, .88f, .74f}, INK{.20f, .17f, .15f}, BRS{.82f, .60f, .24f}, BRD{.44f, .30f, .12f}; auto leaf = [&](float x0, float y0, float x1, float y1, float w, vec3 c) { for (int i = 0; i < 8; i++) { const float t = (i + .5f) / 8; d.dot(mixf(x0, x1, t), mixf(y0, y1, t), w * std::sin(t * PI) + 1, c, a); } };
@@ -414,7 +415,7 @@ void Game::action(int b) {
     if (mode != G_PLAY || endT >= 0 || talking()) return; if (cartT >= 0) { if (b == B_USE || b == B_LATA) skipCart(); return; } switch (b) {
     case B_USE: if (target >= 0) { if (raised) raised = false; use(er[s.era].w.acts[target]); } else if (target == -2) talkValdir(); else if (target <= -4) { raised = false; takeDrop(-4 - target); } else if (target == -3) { s.device = 1; sel = E57; raised = true; page = 0; A.play(S_PICK); A.play(S_RAISE); A.play(S_CHANNEL, .4f); notify("Crono-Lata"); say("", "Uma lata de biscoito com tela, antena e válvula. Está morna. Está apitando para VOCÊ."); changed(); } break;
     case B_LATA: if (s.device) { raised = !raised; A.play(raised ? S_RAISE : S_LOWER); snowT = .2f; waveDrag = -1; if (raised) { page = 0; lm = {224, 226}; if (sel == s.era || !available(sel)) for (int i = 0; i < 4; i++) if (ORD[i] != s.era && available(ORD[i])) { sel = ORD[i]; break; } } } break;
-    case B_LIGHT: lamp = !lamp; break; case B_READ: readToggle(); break; case B_DROP: dropItem(); break; case B_PAD: A.play(S_PAGE); padMute = .15f; setMode(G_PAD); break; case B_E1: case B_E2: case B_E3: case B_E4: if (s.device && !calibrating()) { sel = ORD[b - B_E1]; tryJump(sel); } break; default: break; }
+    case B_LIGHT: if (s.hand) { say("", "Com a mão ocupada, a lanterna fica no bolso."); A.play(S_UI, .4f); break; } lamp = !lamp; break; case B_READ: readToggle(); break; case B_DROP: dropItem(); break; case B_PAD: A.play(S_PAGE); padMute = .15f; setMode(G_PAD); break; case B_E1: case B_E2: case B_E3: case B_E4: if (s.device && !calibrating()) { sel = ORD[b - B_E1]; tryJump(sel); } break; default: break; }
 }
 void Game::text(const char* t) { if (mode == G_PAD && padMute <= 0 && pad[padPage].text.size() < 1600) { pad[padPage].text += t; A.play(S_PENCIL, .7f); } }
 void Game::mouseMove(float dx, float dy, float x, float y) {
