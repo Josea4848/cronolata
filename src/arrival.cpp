@@ -1,9 +1,10 @@
-// How a new game begins: the scrap car comes along the road, stops at the gate, and a pair of boots gets out of it. Only the legs are ever in the picture.
+// How a new game begins: the scrap car comes along the road, stops at the gate, and a pair of boots gets out of it. Only the boots are ever in the picture.
 // The car stays parked outside for the whole game, in 2089.
 #include "game.hpp"
 
 static const float V = 11, BRAKE = 5.5f, STOP = 5.4f, ENGINE_OFF = 6.25f;  // speed, deceleration, when it stops and when the engine dies
 static const float CUT_B = 3.72f, CUT_C = 6.95f, CUT_D = 11.05f;           // passing by, stopping, getting out, walking to the gate
+static const float CUT_BOOTS = CUT_C + .80f;                                // the door is heard opening from afar; the picture only cuts to it for the boots
 static const vec3 PARK{1.2f, 0, 0};
 static float kz(float x) { const float k = sat((x + 9) / 10.2f); return roadZ(x) - 1.45f - 1.05f * k * k; }
 
@@ -18,9 +19,10 @@ static float doorAt(float t) { const float u = t - CUT_C; return t >= CUT_D ? 0 
 
 Camera Game::arriveCam(float t) {
     Camera c; vec3 look; if (t < CUT_B) { const vec3 q = driveAt(t).p; c.pos = {-8.1f, .46f, 34.7f}; look = q + vec3{-.3f, .62f, 0}; c.fov = .84f; if (length(q - c.pos) < 6) c.pos.y += .006f * std::sin(t * 61); }
-    else if (t < CUT_C) { const float k = smooth(CUT_B, CUT_C, t); c.pos = mix(vec3{6.6f, .52f, 40.4f}, vec3{5.9f, .60f, 40.0f}, k); look = mix(vec3{1.0f, .95f, 35.9f}, vec3{1.4f, .92f, 35.9f}, k); c.fov = .82f; }
-    else if (t < CUT_D) { const mat4 M = driveAt(99).M; const float k = smooth(CUT_C, CUT_D, t); c.pos = xpoint(M, mix(vec3{3.40f, .27f, -1.25f}, vec3{3.25f, .26f, -1.00f}, k)); look = xpoint(M, mix(vec3{1.06f, .345f, .14f}, vec3{1.18f, .305f, .06f}, k)); c.fov = .36f; }
-    else { const float u = t - CUT_D, z = 33.62f - 1.32f * std::max(0.f, u); const vec3 at{.95f, 0, z}; c.pos = at + vec3{-.46f, .22f, 1.22f}; look = at + vec3{.02f, .34f, 0}; c.fov = .60f; }
+    else if (t < CUT_BOOTS) { const float k = smooth(CUT_B, CUT_BOOTS, t); c.pos = mix(vec3{6.6f, .52f, 40.4f}, vec3{5.9f, .60f, 40.0f}, k); look = mix(vec3{1.0f, .95f, 35.9f}, vec3{1.4f, .92f, 35.9f}, k); c.fov = .82f; }
+    // From here on only the boots are in the picture, never what is above them
+    else if (t < CUT_D) { const mat4 M = driveAt(99).M; const float k = smooth(CUT_BOOTS, CUT_D, t); c.pos = xpoint(M, mix(vec3{3.35f, .17f, -1.20f}, vec3{3.20f, .16f, -1.00f}, k)); look = xpoint(M, mix(vec3{1.20f, .165f, .16f}, vec3{1.24f, .155f, .05f}, k)); c.fov = .165f; }
+    else { const float u = t - CUT_D, z = 33.62f - 1.32f * std::max(0.f, u); const vec3 at{.95f, 0, z}; c.pos = at + vec3{-.46f, .16f, 1.22f}; look = at + vec3{.02f, .20f, 0}; c.fov = .42f; }
     c.dir = normalize(look - c.pos); return c;
 }
 void Game::arriveStart() { bodyOk = false; vel = {}; gait = spd = 0; actP = driveAt(99).p; actYaw = 0; arrivePose(CUT_C); A.play(S_MOTOR); }
@@ -36,7 +38,7 @@ void Game::arrivePose(float t) {
     for (int k = 0; k < 2; k++) { foot[k] = Foot(); foot[k].p = xpoint(M, f[k]); if (f[k].y < .01f) foot[k].p.y = .014f; foot[k].yaw = yawOf(a[k]); foot[k].pitch = pt[k]; foot[k].ank = ankleOf(foot[k]); }
 }
 void Game::arriveStep(float was, float d) {
-    const float t = shotT; const auto at = [&](float x) { return was < x && t >= x; }; if ((was < CUT_B) != (t < CUT_B) || (was < CUT_C) != (t < CUT_C) || (was < CUT_D) != (t < CUT_D)) R.resetTAA = true;
+    const float t = shotT; const auto at = [&](float x) { return was < x && t >= x; }; if ((was < CUT_B) != (t < CUT_B) || (was < CUT_BOOTS) != (t < CUT_BOOTS) || (was < CUT_D) != (t < CUT_D)) R.resetTAA = true;
     if (at(CUT_C + .22f)) { A.play(S_HEAVY, .25f, 1.9f); A.play(S_SCREECH, .22f, .62f); } if (at(CUT_C + 1.70f)) A.step(S_STEP_RUBBLE, .9f); if (at(CUT_C + 3.30f)) A.step(S_STEP_RUBBLE, .8f); if (at(CUT_D + .12f)) { A.play(S_HEAVY, .5f, 1.35f); A.play(S_CLINK, .35f, .7f); } if (at(ARRIVE_END - 1.15f)) A.play(S_SCREECH, .45f, .50f); if (at(ARRIVE_END - .30f)) A.play(S_HEAVY, .6f, .9f);
     if (t < CUT_D) { if (t >= CUT_C) arrivePose(t); return; }
     // The walk is the player's own, only taken to another place
