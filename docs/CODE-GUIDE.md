@@ -410,7 +410,7 @@ The lines are read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a
 4. `python3 tests/vozes.py`, which says whether any line has no recording.
 
 `tools/voices.py` finds the lines by itself, in the source code, and `--list` shows who says what. In it are the voice, the speed and the treatment of each
-character (`CAST`): tape, film, loudspeaker, radio or robot, with a V.A.L.D.I.R. for each era. A name the dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
+character (`CAST`): tape, film, loudspeaker, radio or robot, with a V.A.L.D.I.R. for each era. The distortion of each one is in `TAPE`, `FILM`, `HORN`, `WIRE` and `robot`; changing it does not need the voices to be read again. A name the dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
 
 A sentence put together from parts is recorded in parts. For V.A.L.D.I.R.'s card, `speech::pieces` cuts it at the quotes; the speaking clock on the radio joins its words
 one by one. Use `Game::sayf` for a spoken sentence with `{}`.

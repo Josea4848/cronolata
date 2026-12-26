@@ -22,20 +22,26 @@ SRC, WORK, RATE = ROOT / "src", ROOT / "build" / "voices", 16000
 
 # ---- Who has which voice ----------------------------------------------------------------------------------------------------------
 # speaker of the model, speed, dictionary, treatment
-TAPE = "highpass=f=95,lowpass=f=6800,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2,vibrato=f=0.8:d=0.035,vibrato=f=7:d=0.012,asoftclip=type=tanh:param=1.4"
-FILM = "highpass=f=230,lowpass=f=4300,acompressor=threshold=-24dB:ratio=5:attack=4:release=90:makeup=3,vibrato=f=1.6:d=0.03,asoftclip=type=tanh:param=1.8"
-HORN = "highpass=f=420,lowpass=f=3700,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=3,asoftclip=type=tanh:param=2.2,aecho=0.8:0.7:95|210|340:0.34|0.20|0.10"
-WIRE = "highpass=f=380,lowpass=f=3300,acompressor=threshold=-22dB:ratio=5:attack=4:release=90:makeup=2,asoftclip=type=tanh:param=1.9"
+# Worn tape: the level set too high, the reel that drags, the hiss, and spots where the oxide came off. Speech stays between 130 and 5200 Hz.
+TAPE = ("highpass=f=130,lowpass=f=5200,acompressor=threshold=-22dB:ratio=4:attack=5:release=110:makeup=3,volume=15dB,asoftclip=type=tanh:param=1.5,equalizer=f=2400:t=q:w=1.1:g=4,"
+        "vibrato=f=0.7:d=0.06,volume='1-0.45*gt(sin(2.3*t+1)*sin(11.7*t),0.86)':eval=frame,lowpass=f=4800[tape];anoisesrc=color=pink:amplitude=0.055:seed=7:r=24000,highpass=f=900[hiss];[tape][hiss]amix=inputs=2:duration=first:normalize=0")
+# Sound track of an old film: narrow, overloaded, beating with the 24 frames, with the crackle of the dust
+FILM = ("highpass=f=300,lowpass=f=3700,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=4,volume=19dB,asoftclip=type=atan:param=1.6,vibrato=f=1.4:d=0.05,tremolo=f=24:d=0.16,"
+        "aeval='val(0)+0.75*gt(random(0),0.9994)*(random(1)-0.5)+0.035*(random(2)-0.5)',lowpass=f=4200")
+# Loudspeaker on a pole: driven far past what the cone takes, ringing in the metal and coming back from the walls
+HORN = ("highpass=f=480,lowpass=f=3300,acompressor=threshold=-26dB:ratio=8:attack=2:release=70:makeup=4,volume=26dB,asoftclip=type=atan:param=2.4,acrusher=bits=6:mix=0.4:samples=2,equalizer=f=1150:t=q:w=3:g=7,equalizer=f=2300:t=q:w=4:g=5,"
+        "lowpass=f=3600,aecho=0.8:0.7:95|210|340:0.36|0.22|0.12")
+WIRE = "highpass=f=400,lowpass=f=3200,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=3,volume=18dB,asoftclip=type=atan:param=1.7,acrusher=bits=8:mix=0.2,lowpass=f=3400"
 
 
-def robot(pitch, dirt, room):
-    """The voice stays understandable under a second, monotone copy of itself and the ring of a tin body."""
+def robot(pitch, hum, dirt, room):
+    """Mostly machine: one fixed note in place of the melody of a voice, beaten by the hum of a motor and driven through a small tin speaker. A little of the clean voice stays below, for the words."""
     return (f"rubberband=pitch={pitch},asplit=3[a][b][c];"
-            "[a]highpass=f=120,equalizer=f=2600:t=q:w=1:g=3[n];"
+            "[a]highpass=f=250,equalizer=f=2600:t=q:w=1:g=5[n];"
             "[b]afftfilt=real='hypot(re,im)*cos(0)':imag='hypot(re,im)*sin(0)':win_size=512:overlap=0.75,highpass=f=180[m];"
-            "[c]highpass=f=300,aecho=0.7:0.9:6|11|17:0.6|0.45|0.3,tremolo=f=52:d=0.5[t];"
-            f"[n][m][t]amix=inputs=3:weights='1 0.55 0.45':normalize=0,{dirt}highpass=f=130,lowpass=f=6400,"
-            f"acompressor=threshold=-20dB:ratio=3:attack=6:release=110:makeup=2{room}")
+            f"[c]highpass=f=260,aeval='val(0)*sin(2*PI*{hum}*t)',aecho=0.7:0.9:6|11|17:0.6|0.45|0.3[t];"
+            f"[n][m][t]amix=inputs=3:weights='0.5 1 1.1':normalize=0,volume=19dB,asoftclip=type=atan:param=2,{dirt}highpass=f=220,lowpass=f=4600,"
+            f"acompressor=threshold=-20dB:ratio=4:attack=5:release=100:makeup=2{room}")
 
 
 ROOM = ",aecho=0.85:0.6:29|47|71:0.16|0.11|0.07"
@@ -43,8 +49,8 @@ CAST = {
     "IRIS": (21, .98, "gb", TAPE), "FAIRFAX": (25, .95, "gb", "rubberband=pitch=0.94," + TAPE), "TED": (16, .95, "us", "rubberband=pitch=0.93," + TAPE),
     "JASPER": (14, .84, "us", "rubberband=pitch=0.86," + TAPE), "NANCY": (9, 1.0, "us", TAPE), "OPERADOR": (18, 1.0, "us", TAPE), "LOCUTOR": (26, 1.04, "gb", FILM),
     "ALTO-FALANTE": (2, .92, "us", HORN), "RÁDIO RELÓGIO": (22, .95, "gb", WIRE), "LOCUTOR ESPORTIVO": (14, 1.14, "us", WIRE), "DR. FAIRFAX": (25, 1.0, "gb", "rubberband=pitch=0.94," + WIRE),
-    "V57": (11, .97, "us", robot(1.06, "", ROOM)), "V77": (11, .97, "us", robot(1.06, "acrusher=bits=9:mix=0.25,", ROOM)),
-    "V89": (11, .80, "us", robot(.84, "acrusher=bits=6:mix=0.4,tremolo=f=3.1:d=0.45,", ROOM)), "V40": (11, .90, "us", robot(.99, "acrusher=bits=9:mix=0.2,", ROOM)),
+    "V57": (11, .97, "us", robot(1.06, 46, "acrusher=bits=8:mix=0.25,", ROOM)), "V77": (11, .97, "us", robot(1.04, 52, "acrusher=bits=7:mix=0.4:samples=2,", ROOM)),
+    "V89": (11, .80, "us", robot(.84, 34, "acrusher=bits=5:mix=0.5:samples=3,tremolo=f=3.1:d=0.45,", ROOM)), "V40": (11, .90, "us", robot(.99, 42, "acrusher=bits=8:mix=0.35,", ROOM)),
 }
 
 # ---- How names and words that the dictionary lacks, or gets wrong here, are said ---------------------------------------------------
