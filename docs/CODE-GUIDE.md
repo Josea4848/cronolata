@@ -78,6 +78,10 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Controller | `src/gamepad.cpp` |
 | The player's body, stride and shadow | `src/body.cpp` |
 | Hands and the way of holding each object | `src/hands.cpp` |
+| Item shown in the right hand | `src/hold.cpp`: which part, place and grip for each `Item`. An item in the hand keeps the flashlight in the pocket |
+| Jump suits in the lockers | `src/suit.cpp` |
+| Windows of the workshop | `Build::shedWindow`, in `src/shed.cpp` |
+| Wall calendar of the director | `src/calendar.cpp`: page, picture and the mark on the 17th |
 | Blast door lever | box in `Props::doorLever`, arm in `P_LEVER`; `Game::animate` lowers the arm (`AN_LEVER`) and only then releases the door (`AN_BLAST`) |
 | Doors | position of each one in `Game::dynList` (`src/game.cpp`). None goes into the wall: the blast door and the sliding ones run in front of it (rails in `Build::core` and `Build::slideTrack`), the rolling ones disappear into their box (`Build::rollBox`, one slat per part, `P_SLAT`) and the director's one swings on the inner face. For a new leaf, add up half a wall (0.15 m), the jamb (0.035 m) and the handle before choosing the plane |
 | Material requisition | lists `MATERIAL`, `SETOR` and `CARIMBO`, and the format of `State::pedido`, in `src/story.hpp`; screen in `Game::drawForm`, replies in `Game::reply`, gasket in `Game::usePump` (`src/puzzle.cpp`); counter in `Props::formDesk` (`src/archive.cpp`) |
@@ -417,7 +421,8 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `barrado x z` | walks straight for three seconds and fails if it reaches the point |
 | `longe x z r` | fails if the player is less than `r` meters from the point |
 | `rodear x z radius` | walks into a round object from 32 sides, head-on and at an angle; fails if the player stops before touching it or gets inside |
-| `segurar button seconds` | with `--controle`, holds a button down |
+| `segurar key seconds` | holds a key down; with `--controle`, a button |
+| `virar dx dy` | moves the mouse, in pixels |
 | `olhar x y z` | aims at a point |
 | `usar text` | uses the interaction whose label contains the text |
 | `mao name` | selects an item with its number, or with RB on the controller: `muda`, `semente`, `celula`, `cristal`, `fio`, `fusivel`, `vistos`, `junta`, `cartao`, `pincel`, or `nada` for the empty hand |
