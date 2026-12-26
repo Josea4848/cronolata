@@ -31,8 +31,24 @@ tecla Return
 conferir modo 2
 conferir objetivo 1
 # Whole conversation. Talking again in the middle does not repeat it
+camera 1 1.6 0 0.4 200 -20
+olhar 3.15 0.4 1.75
 usar VALDIR
+# From the first line on nobody walks away: it stands still, turns to the robot and takes nothing out of its pockets
 esperar 2
+conferir encara 1
+conferir passo 200
+segurar W 0.6
+segurar D 0.6
+virar 600 200
+tecla F
+conferir lanterna 0
+tecla Space Tab 1
+conferir lata 0
+conferir passo 200
+conferir encara 1
+conferir objetivo 0
+foto travado
 tecla E
 falas
 esperar 1

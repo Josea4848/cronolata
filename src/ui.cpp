@@ -357,7 +357,7 @@ static void itemIcon(Draw2D& d, float x, float y, int kind, int arg, float a) { 
 }
 // The selected item. The numbers and the wheel choose it; going back to the same one, or past the ends, empties the hand.
 int Game::selAt() const { const auto I = pockets(); for (int i = 0; i < (int)I.size(); i++) if (holding(I[i].kind)) return i; return -1; }
-bool Game::barOn() const { return endT < 0 && (mode == G_PLAY ? raise <= .5f && !calibrating() && cartT < 0 : mode == G_STATION && (station == ST_RELAY || station == ST_FORM) && zoom > .9f); }  // two panels also take an item
+bool Game::barOn() const { return endT < 0 && !talking() && (mode == G_PLAY ? raise <= .5f && !calibrating() && cartT < 0 : mode == G_STATION && (station == ST_RELAY || station == ST_FORM) && zoom > .9f); }  // two panels also take an item
 void Game::setHand(int h) { if (h == s.hand) return; if (h == 1 + IT_VISTO || holding(IT_VISTO)) facesDirty = true; s.hand = h; s.hints |= 128; if (mode == G_STATION) stMsgT = 0; A.play(raised ? S_KEY : S_UI, .6f); }
 void Game::pick(int slot) { const auto I = pockets(); if (slot >= 0 && slot < (int)I.size()) setHand(holding(I[slot].kind) ? 0 : 1 + I[slot].kind); }
 void Game::stepHand(int k) { const auto I = pockets(); const int n = (int)I.size() + 1, i = (selAt() + 1 + k + n) % n; setHand(i ? 1 + I[i - 1].kind : 0); }
@@ -408,10 +408,10 @@ void Game::key(SDL_Scancode k, bool down, bool rep) {
     default: break;
     }
     if (rep && raised && (page == 1 || page == 2) && mode == G_PLAY && !calibrating() && (k == SDL_SCANCODE_DOWN || k == SDL_SCANCODE_UP)) { wheel(k == SDL_SCANCODE_UP ? 1.f : -1.f); return; } if (rep || endT >= 0) return; if (cartT >= 0) { if (k == SDL_SCANCODE_ESCAPE || k == SDL_SCANCODE_RETURN || k == SDL_SCANCODE_SPACE || cfg.bind[B_USE] == (int)k || cfg.bind[B_LATA] == (int)k) skipCart(); return; } if (k == SDL_SCANCODE_ESCAPE) { if (raised) { raised = false; A.play(S_LOWER); } else setMode(G_PAUSE); return; } if (raised && !calibrating()) { int p = page; if (k == SDL_SCANCODE_RIGHT) page = (page + 1) % 4; if (k == SDL_SCANCODE_LEFT) page = (page + 3) % 4; if (p != page) { snowT = .16f; A.play(S_STATIC); } if (k == SDL_SCANCODE_DOWN) wheel(-1); if (k == SDL_SCANCODE_UP) wheel(1); if (k == SDL_SCANCODE_RETURN) { if (page == 0) tryJump(sel); else if (page == 2) openEntry(arq); return; } }
-    bool any = false; for (int i = 0; i < B_N; i++) if (cfg.bind[i] == (int)k) any = true, action(i); if (!any && slot >= 0 && !calibrating()) pick(slot);
+    bool any = false; for (int i = 0; i < B_N; i++) if (cfg.bind[i] == (int)k) any = true, action(i); if (!any && slot >= 0 && !calibrating() && !talking()) pick(slot);
 }
 void Game::action(int b) {
-    if (mode != G_PLAY || endT >= 0) return; if (cartT >= 0) { if (b == B_USE || b == B_LATA) skipCart(); return; } switch (b) {
+    if (mode != G_PLAY || endT >= 0 || talking()) return; if (cartT >= 0) { if (b == B_USE || b == B_LATA) skipCart(); return; } switch (b) {
     case B_USE: if (target >= 0) { if (raised) raised = false; use(er[s.era].w.acts[target]); } else if (target == -2) talkValdir(); else if (target <= -4) { raised = false; takeDrop(-4 - target); } else if (target == -3) { s.device = 1; sel = E57; raised = true; page = 0; A.play(S_PICK); A.play(S_RAISE); A.play(S_CHANNEL, .4f); notify("Crono-Lata"); say("", "Uma lata de biscoito com tela, antena e válvula. Está morna. Está apitando para VOCÊ."); changed(); } break;
     case B_LATA: if (s.device) { raised = !raised; A.play(raised ? S_RAISE : S_LOWER); snowT = .2f; waveDrag = -1; if (raised) { page = 0; lm = {224, 226}; if (sel == s.era || !available(sel)) for (int i = 0; i < 4; i++) if (ORD[i] != s.era && available(ORD[i])) { sel = ORD[i]; break; } } } break;
     case B_LIGHT: lamp = !lamp; break; case B_READ: readToggle(); break; case B_DROP: dropItem(); break; case B_PAD: A.play(S_PAGE); padMute = .15f; setMode(G_PAD); break; case B_E1: case B_E2: case B_E3: case B_E4: if (s.device && !calibrating()) { sel = ORD[b - B_E1]; tryJump(sel); } break; default: break; }
@@ -422,7 +422,7 @@ void Game::mouseMove(float dx, float dy, float x, float y) {
     mouse = {x / std::max(W, 1) * R.viewW(), y / std::max(H, 1) * 1080};
     if (barDrag >= 0) { dragBar(); return; } if (reading) return;
     if (pointing()) { float k = .66f * 1080 / std::max(H, 1) * clampf(cfg.sens / 100.f, .4f, 2.5f); vec2 q = lm + vec2{dx, dy} * k; lm = {clampf(q.x, 0, 632), clampf(q.y, 0, 470)}; dx = (q.x - lm.x) / k; dy = (q.y - lm.y) / k; }  // at the edge of the screen, it turns the head again
-    if (mode == G_PLAY && !calibrating() && endT < 0) { float k = cfg.sens / 100.f * .0021f * (raise > .5f ? .6f : 1); s.yaw = wrapPi(s.yaw + dx * k); s.pitch = clampf(s.pitch - dy * k * (cfg.invY ? -1 : 1), -1.52f, 1.52f); } if (mode == G_STATION) stationHover(*this, false);
+    if (mode == G_PLAY && !calibrating() && endT < 0 && !talking()) { float k = cfg.sens / 100.f * .0021f * (raise > .5f ? .6f : 1); s.yaw = wrapPi(s.yaw + dx * k); s.pitch = clampf(s.pitch - dy * k * (cfg.invY ? -1 : 1), -1.52f, 1.52f); } if (mode == G_STATION) stationHover(*this, false);
     if (mode == G_PAD) { vec2 p{mouse.x - (R.viewW() / 2 - PADW / 2), mouse.y - 80}; auto& P = pad[padPage]; if (drawing && !P.st.empty()) { auto& q = P.st.back().p; p = {clampf(p.x, 0, PADW), clampf(p.y, 52, PADH)}; if (q.empty() || length(q.back() - p) > 3) { q.push_back(p); if (q.size() % 9 == 0) A.play(S_PENCIL); } } else if (held[B_RUN]) { for (size_t i = 0; i < P.st.size();) { bool hit = false; for (auto& v : P.st[i].p) hit |= length(v - p) < 22; if (hit) P.st.erase(P.st.begin() + i); else i++; } } }
 }
 void Game::mouseButton(int b, bool down) {
