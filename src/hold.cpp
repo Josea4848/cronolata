@@ -26,7 +26,7 @@ void Game::holdItem(const mat4& M, const std::function<void(Part, const mat4&, f
     case IT_CRYSTAL: put(P_CRYSTAL_L, M * translate({0, -.050f, 0}) * S(.20f), 0, .42f); break;
     case IT_WIRE: put(P_WIRE, M * translate({0, -.072f, 0}) * rotX(PI / 2) * S(.70f) * translate({0, -.036f, 0}), .1f, 1); break;
     case IT_FUSE: put(P_FUSE, M * translate({-.036f, 0, 0}) * S(.62f) * translate({0, -.021f, 0}), 0, 1); break;
-    case IT_VISTO: put(P_FORMS, M * rotZ(up - .10f) * translate({-.046f, .070f, -.006f}) * rotZ(PI) * rotX(PI / 2) * S(.62f), 0, 1); break;
+    case IT_VISTO: put(P_FORMS, M * rotZ(up - .10f) * translate({-.046f, .056f, -.006f}) * rotX(PI / 2) * S(.62f), 0, 1); break;
     case IT_JUNTA: { const float k = (.76f + .08f * s.junta) * .62f; put(P_GASKET, M * translate({-.010f - .094f * k, 0, -.009f}) * rotX(PI / 2) * scale({k, 1, k}), 0, 1); break; }
     case IT_CARD: { const mat4 C = M * rotZ(up - .06f) * translate({-.078f, .012f, 0}) * S(.56f); put(P_CARD, C, 0, 1); for (int i = 0; i < 8; i++) if ((s.card - 1) >> (7 - i) & 1) put(P_HOLE, C * translate({(266 + i % 4 * 100 - 416) * .48f / 832, (407 - (376 + i / 4 * 72)) * .48f / 832, 0}), 0, 1); break; }
     case IT_BRUSH: put(P_BRUSH, M * translate({-.075f, 0, 0}) * S(.80f) * translate({0, -.010f, 0}) * rotY(-.6f) * translate({-.02f, -.218f, -.01f}), 0, 1); break;
