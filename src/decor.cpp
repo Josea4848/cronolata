@@ -49,7 +49,7 @@ void Props::giltFrame(vec3 c, float w, float h) {
     pop();
 }
 void Props::framed(vec3 c, vec3 n, float w, float h, int layer, vec3 fr, float tilt, vec2 uv0, vec2 uv1) {
-    push(translate(c) * rotY(std::atan2(n.x, n.z)) * rotZ(tilt)); mat(fr, M_WOOD, .35f); for (int k = -1; k <= 1; k += 2) { box({k * (w / 2 + .02f), 0, .018f}, {.045f, h + .085f, .036f}, .006f); box({0, k * (h / 2 + .02f), .018f}, {w + .04f, .045f, .036f}, .006f); } mat({1, 1, 1}, M_DECAL, .5f, 0, 0, .5f); decal({0, 0, .012f}, {0, 0, 1}, {0, 1, 0}, w, h, layer, uv0, uv1); pop();
+    push(translate(c) * rotY(std::atan2(n.x, n.z)) * rotZ(tilt)); mat(fr, M_WOOD, .35f); for (int k = -1; k <= 1; k += 2) { box({k * (w / 2 + .02f), 0, .024f}, {.045f, h + .085f, .048f}, .006f); box({0, k * (h / 2 + .02f), .024f}, {w + .04f, .045f, .048f}, .006f); } mat({1, 1, 1}, M_DECAL, .5f, 0, 0, .5f); decal({0, 0, .026f}, {0, 0, 1}, {0, 1, 0}, w, h, layer, uv0, uv1); pop();  // in front of the metal rail of the wall (.018)
 }
 void Props::sputnik(vec3 p, float drop, float r, float em) {
     mat(brass, M_BRASS, .22f, 1); cyl(p, p - vec3{0, .04f, 0}, .08f, .07f, 16); cyl(p, p - vec3{0, drop, 0}, .012f, .012f, 8); vec3 c = p - vec3{0, drop, 0}; sphere(c, {r * .16f, r * .16f, r * .16f}, 18);
