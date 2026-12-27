@@ -26,6 +26,10 @@ All versions are in [Releases](https://github.com/Josea4848/cronolata/releases/l
 | **2089** | **2240** |
 | ![2089](imagens/2089.jpg) | ![2240](imagens/2240.jpg) |
 
+A new game starts with you driving up to the gate, in 2089. Esc skips it.
+
+![Arrival](imagens/chegada.jpg)
+
 The Station stands alone in a mountain valley. The garden is the same in all four eras: tended in
 1957, neglected in 1977, dead in 2089 and swallowed by the forest in 2240.
 
@@ -115,7 +119,7 @@ It opens in full screen. To open it in a window: `./cronolata --janela`. F11 swi
 The game is available in Portuguese and English. The first time, it follows the system language; after that, change it in
 Settings > Game > Language, even in the middle of a game. To open it directly in one of them: `./cronolata --idioma en` or `--idioma pt`.
 
-The language applies to menus, hints, speech and captions. The world always speaks English: the big sign, signs, posters, papers, books, panels
+The language applies to menus, hints and captions. The world always speaks English: the recorded voices, the big sign, signs, posters, papers, books, panels
 and the Chrono-Tin's screen. To read any of them in your own language, in plain type, use **Read** (R, or LT on a controller). It opens a
 black box on top of the object, and it also helps those who play in English and only want easier type.
 
@@ -233,13 +237,16 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/interior.cpp`, `src/benches.cpp` | objects of the lobby and the Cronotron; of the laboratory, workshop, greenhouse and director's office |
 | `src/rooms.cpp` | where each of those objects goes, in each era; reception partition and blinds |
 | `src/gate.cpp` | gatehouse, garage and the car on display |
+| `src/shed.cpp`, `src/suit.cpp`, `src/calendar.cpp` | workshop windows; jump suits; wall calendar and signed requisition |
+| `src/arrival.cpp`, `src/junker.cpp` | the arrival that opens a new game; the scrap car |
 | `src/toys.cpp`, `src/toys.hpp` | lines for examined objects, and machines that turn on |
 | `src/body.cpp` | the player's body: clothes, arms, stride and the silhouette of the shadow |
-| `src/hands.cpp` | hands, with fingers that close around what they hold |
+| `src/hands.cpp`, `src/hold.cpp` | hands, with fingers that close around what they hold; the selected item in the right hand |
 | `src/office.cpp` | the director's office: fireplace, chandelier, bust, globe, telescope, record player and so on |
 | `src/aurora.cpp` | the Station's big sign, with a font of its own |
 | `src/audio.cpp` | sounds and music, all synthesized |
 | `src/speech.cpp`, `src/voices.bin` | what the characters say, recorded by `tools/voices.py` |
+| `src/discord.cpp` | what your Discord profile shows |
 | `src/bot.cpp`, `tests/` | automatic player and its scripts |
 
 How it all fits together, and how to create puzzles and eras: [docs/CODE-GUIDE.md](docs/CODE-GUIDE.md).
@@ -279,7 +286,9 @@ These run the same way:
 | `tests/itens.txt` | selecting items with the wheel, the numbers, the Tin and the controller; the robot and the garden bed with and without the right item selected; and old settings files |
 | `tests/uso.txt` | every other place that takes an item: nothing happens until it is selected |
 | `tests/largar.txt` | drops every item with the key, with the Tin raised and with the controller: the unique ones stay on the floor through jumps and saves and can be picked up; the others can be obtained again |
+| `tests/chegada.txt` | the arrival by car: what each shot shows, that only Esc skips it, and where it leaves the player |
 | `tests/fita.txt` | the cartridge going into the Tin |
+| `tests/fitas.txt` | plays every tape to the end: each line has its recording |
 | `tests/muda.txt` | each seedling in each era of the garden bed, the pages of the plant book and old saves |
 | `tests/salas.txt` | aims at and uses every object that can be examined or turned on, in the five versions of the place; that each one responds, and that the workshop pipe blocks the way |
 | `tests/arquivo.txt` | opens papers, tapes and films from the Tin's archive, uses the newer panels with the mouse and loads an old save |
