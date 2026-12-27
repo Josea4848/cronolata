@@ -25,8 +25,10 @@ I looked at the rings through the viewport. Not one of them is where Zeke locked
 I used to think those yellow locks were so ugly. Tonight I'd give an arm for them.
 I'm going down.
 
-# The tin comes back: a burst of joy that does not come in the middle of a calm reading. This is the one that is heard, with the take that best matches the voice above.
-= IRIS | 21 | In her usual low voice, amazed that it worked. Breathless with surprise at first, then glad and amused, chuckling at the last words.
+# The first test, 1954: the tin vanishes, she counts, it comes back. One moment, read in one go, with more feeling than the calm reading above allows. These are the ones that are heard.
+= IRIS | 7 | In her usual low voice, amazed. Startled when the tin vanishes, then counting in suspense, holding her breath, then glad and amused that it came back, chuckling at the last words.
+Switching on. ... Where'd it go? | Switching on... Where'd it go?!
+One. Two. Three. Four. | One... Two... Three... Four...
 It's back. It's warm. And it's not empty anymore: there's a cookie in it. | It's back! It's warm! And it's not empty anymore! There's a cookie in it!
 
 = TED | 7 | Always the same man and the same voice. First relaxed and curious, chatting with a friend at the workbench; then tired, sad and low, saying goodbye on the night of an accident, firm and urgent only when he tells her to go home.
@@ -52,8 +54,10 @@ Then it's green. Switch it on.
 # Radio and intercom, 1977
 ...evacuate... I repeat, evacuate... and someone bring me the speech...
 
-# He does not shout in the middle of a calm reading, and a reading that shouts is shrill from the start: the line that is heard on the intercom is this one, with the take that best matches the voice above.
-= DR. FAIRFAX | 7 | Shouting orders in panic during an emergency with his deep, hoarse chest voice, loud and out of breath, never shrill; then suddenly worried about his speech.
+# The shout on the intercom. He speaks calmly first, as in the scenes above, so that the voice that shouts is his; only the last line is heard.
+= DR. FAIRFAX | 33 | Always the same man and the same deep voice. First calm and sure of himself. In the last line the alarm is ringing and he shouts the order down a microphone, loud, deep and hoarse, afraid.
+It held for twenty years. It can hold for one photograph.
+Then it's green. Switch it on.
 ...evacuate... I repeat, evacuate... and someone bring me the speech... | Evacuate! I repeat, evacuate! And someone bring me the speech!
 
 = OPERADOR | 7 | Reporting a problem to his boss, worried and polite, the same low voice throughout, a little more hesitant each time.

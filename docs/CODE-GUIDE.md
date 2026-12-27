@@ -417,13 +417,13 @@ The people and V.A.L.D.I.R. are read by [Qwen3-TTS](https://huggingface.co/Qwen/
 **People.** `ACTORS` says who each one is, and `tools/tones.txt` how they feel along the story. Everything a person says in the game is read in one go and cut apart afterwards (`cut`), so that they have a single
 voice from the first scene to the last; lines read one by one came out as different people. The number next to the name is the take: another number gives another voice. A new or changed line makes the tool
 read that person again from the start, so listen to all of their lines afterwards. `mood` keeps part of the difference in volume between the lines: a whisper stays below a shout. Fairfax's shout on the intercom
-and Iris's joy when the tin comes back are readings of their own, because a strong feeling in the middle changes the whole reading. A line that is under the same name twice is heard from the last group.
+and Iris's surprise when the tin vanishes and comes back are readings of their own, because a strong feeling in the middle changes the whole reading. Fairfax speaks calmly before he shouts, so that the voice that shouts is still his. A line that is under the same name twice is heard from the last group.
 
 **V.A.L.D.I.R.** is read with no feeling at all (`FLAT`) and said again by `tools/robot.cpp`, a talking machine of the seventies that keeps the sounds of the words and replaces the voice with a buzz on fixed notes.
 `ROBOT` has the speed, the notes and the treatment for each era.
 
-The distortion of tapes, films, loudspeaker and radio is in `TAPE`, `FILM`, `HORN` and `WIRE`, and the faults of the recordings in `wear`: the reel that drags, holes, lost treble, splices, scratches and static. None is
-longer than a syllable, so that the words survive. `RECORDED` says which lines of V.A.L.D.I.R. are heard from a tape or a video. Changing any of these, or `ROBOT`, does not need the voices to be read again. A name that Kokoro's dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
+The distortion of tapes, films, loudspeaker and radio is in `TAPE`, `FILM`, `HORN`, `WIRE` and `DESK` (the intercom of the director's office), and the faults of the recordings in `wear`: the reel that drags, holes, lost treble, splices, scratches and static. None is
+longer than a syllable, so that the words survive. `RECORDED` says which lines of V.A.L.D.I.R. are heard from a tape, a video or the intercom. Changing any of these, or `ROBOT`, does not need the voices to be read again. A name that Kokoro's dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
 
 A sentence put together from parts is recorded in parts. For V.A.L.D.I.R.'s card, `speech::pieces` cuts it at the quotes; the speaking clock on the radio joins its words
 one by one. Use `Game::sayf` for a spoken sentence with `{}`.

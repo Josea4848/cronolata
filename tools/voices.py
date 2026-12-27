@@ -34,6 +34,9 @@ FILM = ("highpass=f=300,lowpass=f=3700,acompressor=threshold=-24dB:ratio=6:attac
 HORN = ("highpass=f=480,lowpass=f=3300,acompressor=threshold=-26dB:ratio=8:attack=2:release=70:makeup=4,volume=26dB,asoftclip=type=atan:param=2.4,acrusher=bits=6:mix=0.4:samples=2,equalizer=f=1150:t=q:w=3:g=7,equalizer=f=2300:t=q:w=4:g=5,"
         "lowpass=f=3600,aecho=0.8:0.7:95|210|340:0.36|0.22|0.12")
 WIRE = "highpass=f=400,lowpass=f=3200,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=3,volume=18dB,asoftclip=type=atan:param=1.7,acrusher=bits=8:mix=0.2,lowpass=f=3400"
+# The intercom on the director's desk: a speaker the size of a coin, driven until it breaks up, with a peak that rings
+DESK = ("highpass=f=520,highpass=f=420,lowpass=f=2500,acompressor=threshold=-28dB:ratio=9:attack=2:release=60:makeup=4,volume=27dB,asoftclip=type=atan:param=2.6,acrusher=bits=5:mix=0.35:samples=2,"
+        "equalizer=f=980:t=q:w=3.5:g=7,equalizer=f=1850:t=q:w=4:g=5,lowpass=f=2700")
 
 
 ROOM = ",aecho=0.85:0.6:29|47|71:0.16|0.11|0.07"
@@ -58,7 +61,7 @@ ACTORS = {
     "NANCY": ("Female receptionist in her late forties, warm medium-pitched American voice. " + NATURAL, TAPE),
     "JASPER": ("Male gardener in his seventies, slow, deep and gentle voice, rural American accent. " + NATURAL, TAPE),
     "OPERADOR": ("Male control room technician in his thirties, light American voice. " + NATURAL, TAPE),
-    "FAIRFAX": (FAIRFAX, TAPE), "DR. FAIRFAX": (FAIRFAX, WIRE),
+    "FAIRFAX": (FAIRFAX, TAPE), "DR. FAIRFAX": (FAIRFAX, DESK),
     "LOCUTOR": ("Male 1950s newsreel narrator, clear resonant voice, mid-Atlantic accent, polished delivery. ", FILM),
     "LOCUTOR ESPORTIVO": ("Male 1970s radio football commentator, clear lively voice, quick delivery. ", WIRE),
 }
@@ -179,6 +182,7 @@ def lines():
     o.append(("RÁDIO RELÓGIO", t("Hora certa do Observatório: {}.").split("{}")[0].strip()))
     o.extend(("RÁDIO RELÓGIO", w) for w in SMALL + TENS[2:6] + "hour hours and minute minutes exactly".split())
     for who, s in re.findall(r"(VAL|\"ALTO-FALANTE\"|\"DR\. FAIRFAX\"), " + STR, toys): add("V40" if who == "VAL" else who.strip('"'), s)
+    for s in re.findall(r"G_INTERCOM, \w+, \w+, (?:VAL|\"[^\"]+\"), " + STR, toys): RECORDED[t(s)] = "desk"
     seen, r = set(), []
     for who, s in o:
         if s not in seen and re.sub(r"[\W_]", "", s): seen.add(s); r.append((who, s))
@@ -241,13 +245,13 @@ def mood(who, s):
 
 def wear(a, kind, seed):
     """The faults of a recording, always in the same places for the same line. The words must survive, so none lasts longer than a syllable.
-    tape: the reel drags, the oxide is gone in spots, dirt on the head takes the treble away; film: scratches, and frames missing at the splices; video and wire: bursts of static."""
+    tape: the reel drags, the oxide is gone in spots, dirt on the head takes the treble away; film: scratches, and frames missing at the splices; video and wire: bursts of static; desk: the same, more often, over a hiss that begins and ends with the button."""
     rng = random.Random(seed); n = len(a); noise = lambda: rng.random() * 2 - 1
     def every(sec, lo, hi):  # about one each sec seconds: (start, length) in samples
         t, r = rng.uniform(.2, sec) * RATE, []
         while t < n - .1 * RATE: d = int(rng.uniform(lo, hi) * RATE); r.append((int(t), d)); t += d + rng.uniform(.5, 1.5) * sec * RATE
         return r
-    drag = {"tape": every(3, .25, .5), "film": [], "video": [], "wire": []}[kind]; skip = every(3.2, .03, .055) if kind == "film" else []
+    drag = {"tape": every(3, .25, .5), "film": [], "video": [], "wire": [], "desk": []}[kind]; skip = every(3.2, .03, .055) if kind == "film" else []
     slow, wow = array.array("f", bytes(4 * n)), {"tape": .009, "film": .006}.get(kind, 0)
     for t, d in drag:
         deep = rng.uniform(.07, .14)
@@ -259,18 +263,24 @@ def wear(a, kind, seed):
             if p <= t < q: q += jump[t]; marks.append(len(o))
         p = q
     n = len(o); fade = RATE // 250
-    for t, d in every({"tape": 1.25, "film": 2.6, "video": 1.6, "wire": 1.5}[kind], .035, .1):  # the sound goes
+    for t, d in every({"tape": 1.25, "film": 2.6, "video": 1.6, "wire": 1.5, "desk": .9}[kind], .035, .1):  # the sound goes
         low = rng.uniform(.04, .3)
         for i in range(t, min(n, t + d)): o[i] *= 1 - (1 - low) * min(1, (i - t) / fade, (t + d - i) / fade)
     if kind == "tape":  # the treble goes
         for t, d in every(3.6, .25, .55):
             y = 0.
             for i in range(t, min(n, t + d)): y += .24 * (o[i] - y); m = min(1, (i - t) / 800, (t + d - i) / 800); o[i] += (1.25 * y - o[i]) * m
-    if kind in ("video", "wire"):  # static
-        for t, d in every(1.4, .05, .16):
+    if kind in ("video", "wire", "desk"):  # static
+        for t, d in every(.8 if kind == "desk" else 1.4, .05, .16):
             for i in range(t, min(n, t + d)): o[i] = o[i] * .6 + noise() * 5200 * min(1, (i - t) / fade, (t + d - i) / fade)
     if kind == "wire": o = [x + noise() * 420 for x in o]
-    for t in [t for t, _ in every({"tape": 1.5, "film": .3, "video": 1.2, "wire": .7}[kind], .001, .002)] + marks * 2:  # clicks and scratches
+    if kind == "desk":  # the button goes down, the line opens; at the end it closes with a crackle
+        a0, z = int(.16 * RATE), int(.22 * RATE); o = [0.] * a0 + list(o) + [0.] * z; n = len(o); y = 0.
+        for i in range(n):
+            y += .55 * (noise() - y); o[i] += y * (2600 if i > n - z * .55 else 1500) + 520 * math.sin(2 * math.pi * 120 * i / RATE) * (1 + .5 * math.sin(4 * math.pi * 120 * i / RATE))
+        for q, amp in ((int(.012 * RATE), 11000), (int(.034 * RATE), -7000), (n - int(.05 * RATE), 9000)):
+            for i in range(q, min(n, q + 160)): o[i] += amp; amp *= -.80 if (i - q) % 3 else .95
+    for t in [t for t, _ in every({"tape": 1.5, "film": .3, "video": 1.2, "wire": .7, "desk": .45}[kind], .001, .002)] + marks * 2:  # clicks and scratches
         x = rng.uniform(3500, 11000) * rng.choice((-1, 1))
         for i in range(t, min(n, t + 90)): o[i] += x; x *= -.86 if (i - t) % 3 else .93
     return array.array("h", (int(max(-32000, min(32000, x))) for x in o))
@@ -286,12 +296,12 @@ def clip(who, s, folder):
             elif isinstance(p, float): pcm.extend([0] * int(raw * p))
             elif who in ROBOT: pcm.frombytes(robot(flat(p), *ROBOT[who][:4]))
             else: pcm.frombytes(ffmpeg(["-i", str(folder / (key(who, p) + ".wav")), "-af", TRIM + ",apad=pad_dur=0.06", "-f", "s16le", "-ac", "1", "-ar", str(raw), "-"]))
-    fx = {**CAST, **ROBOT, **ACTORS}[who][-1]; out = array.array("h"); out.frombytes(ffmpeg(["-f", "s16le", "-ar", str(raw), "-ac", "1", "-i", "-", "-filter_complex", f"[0]apad=pad_dur=0.35,{fx},aresample={RATE},areverse,silenceremove=1:0:-50dB,areverse", "-f", "s16le", "-ac", "1", "-"], pcm.tobytes()))
+    fx = {**CAST, **ROBOT, **ACTORS}[who][-1] + ("," + DESK if who in ROBOT and RECORDED.get(s) == "desk" else ""); out = array.array("h"); out.frombytes(ffmpeg(["-f", "s16le", "-ar", str(raw), "-ac", "1", "-i", "-", "-filter_complex", f"[0]apad=pad_dur=0.35,{fx},aresample={RATE},areverse,silenceremove=1:0:-50dB,areverse", "-f", "s16le", "-ac", "1", "-"], pcm.tobytes()))
     loud = level(out)
     g = 4600 * mood(who, s) / max(loud, 1); fade = RATE // 100; n = len(out)
     for i in range(n):
         x = out[i] * g * min(1, i / fade, (n - i) / fade); a = abs(x); out[i] = int(x if a < 20000 else (20000 + 11000 * (1 - 1 / (1 + (a - 20000) / 11000))) * (1 if x > 0 else -1))
-    kind = RECORDED.get(s) or ({TAPE: "tape", FILM: "film", WIRE: "wire"}.get(ACTORS[who][-1]) if who in ACTORS else None)
+    kind = RECORDED.get(s) or ({TAPE: "tape", FILM: "film", WIRE: "wire", DESK: "desk"}.get(ACTORS[who][-1]) if who in ACTORS else None)
     return wear(out, kind, fnv(s)) if kind else out
 
 
