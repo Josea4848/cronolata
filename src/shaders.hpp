@@ -199,7 +199,7 @@ vec3 brdf(vec3 N,vec3 V,vec3 l,vec3 alb,vec3 F0,float rough,float metal){ vec3 H
 
 static const char* FS_LIGHT = R"(
 in vec2 uv; out vec4 o;
-uniform sampler2D uG0,uG1,uG2,uD,uAO,uHist; uniform mat4 uInvVP,uVP,uPrevVP; uniform float uNear; uniform int uSSR;
+uniform sampler2D uG0,uG1,uG2,uD,uAO,uHist; uniform mat4 uInvVP,uVP,uPrevVP; uniform float uNear; uniform int uSSR,uAOOn;
 vec3 pos(vec2 u,float d){vec4 h=uInvVP*vec4(u*2-1,d,1);return h.xyz/h.w;}
 // The player's body: capsules between the point and the light, with a penumbra that opens with distance. i0 skips the legs when the point belongs to them.
 uniform vec4 uBodyA[20],uBodyB[20],uBodyS; uniform int uBodyN; uniform float uBodyK;
@@ -214,29 +214,37 @@ void main(){
   if(d<=0.){ vec4 h=uInvVP*vec4(uv*2-1,.5,1); o=vec4(sky(normalize(h.xyz/h.w-uCam),true),1); return; }
   vec4 g0=texelFetch(uG0,ivec2(gl_FragCoord.xy),0),g1=texelFetch(uG1,ivec2(gl_FragCoord.xy),0); vec3 em=texelFetch(uG2,ivec2(gl_FragCoord.xy),0).rgb;
   vec3 P=pos(uv,d),N=normalize(g1.xyz),V=normalize(uCam-P); bool leaf=g1.w<0.; int own=g1.w>3.5?2:g1.w>1.5?1:0; float rough=max(abs(g1.w)-2.*float(own),.03); bool body=uBodyN>0&&own<2; int i0=own*6; vec3 alb=g0.rgb*g0.rgb; float metal=g0.a;
-  vec3 F0=mix(vec3(.04),alb,metal); float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float ao=texture(uAO,uv).r; float bias=uNear/d<.35?.15:1.;
-  vec3 c=em;
-  if(dot(uSunCol,vec3(1))>.001){ float nl=dot(N,uSunDir); if(nl>0.||leaf){ float s=sunVis(P,N*bias,rnd,8); if(body&&s>0.) s*=mix(1.,bodyVis(P,uSunDir,60.,.018,i0),uBodyK); if(s>0.){ if(leaf) c+=uSunCol*s*alb*(.32*sat(nl*.6+.4)+.55*pow(sat(dot(-V,uSunDir)),3.)+.1); else c+=uSunCol*s*brdf(N,V,uSunDir,alb,F0,rough,metal); } } }
+  vec3 F0=mix(vec3(.04),alb,metal); float rnd=fract(ign(gl_FragCoord.xy)+uFrame*.61803); float ao=texture(uAO,uv).r,touch=mix(1.,ao,.85); float bias=uNear/d<.35?.15:1.;
+  vec3 c=em;  // touch: the shadow maps are too coarse for the line where a mug meets the table, so the lamps, which are never points, lose part of their light there too
+  if(dot(uSunCol,vec3(1))>.001){ float nl=dot(N,uSunDir); if(nl>0.||leaf){ float s=sunVis(P,N*bias,rnd,8); if(body&&s>0.) s*=mix(1.,bodyVis(P,uSunDir,60.,.018,i0),uBodyK); s*=mix(1.,ao,.6); if(s>0.){ if(leaf) c+=uSunCol*s*alb*(.32*sat(nl*.6+.4)+.55*pow(sat(dot(-V,uSunDir)),3.)+.1); else c+=uSunCol*s*brdf(N,V,uSunDir,alb,F0,rough,metal); } } }
   int n=int(cnt.x);
   for(int i=0;i<n;i++){ vec3 l; float a=lightAtt(i,P,false,l); if(a<=0.0005) continue; float nl=dot(N,l); if(nl<=0.&&!leaf) continue; int si=int(L[i].lo.w); float s=1.; if(L[i].col.a>1.5){ s=lampVis(P,N,rnd,8); if(own==2) s*=.01; } else if(si>=0) s=cubeVis(si,L[i].pr.xyz,L[i].pr.w,P,N*bias,rnd); if(s<=0.) continue; if(body&&L[i].col.a<.5&&a*nl*dot(L[i].col.rgb,vec3(.34))>.006){ float D=distance(P,L[i].pr.xyz); s*=mix(1.,bodyVis(P,l,D,.09/max(D,.5),i0),uBodyK); }
-    c+=L[i].col.rgb*a*s*(leaf?alb*.25*sat(nl*.5+.5):brdf(N,V,l,alb,F0,rough,metal)); }
-  vec3 E=giE(P,N); if(body&&own==0) ao*=mix(1.,bodyAO(P,N),uBodyK); float nv=sat(dot(N,V)); vec3 R=reflect(-V,N); vec2 ab=vec2(-1.04,1.04)*(min((1.-rough)*(1.-rough),exp2(-9.28*nv))*(1.-rough)+.0425-.0275*rough)+vec2(1.04,0.)*0.+vec2(-.572,.022)*rough+vec2(1.,-.04)*1.; 
+    c+=L[i].col.rgb*a*s*touch*(leaf?alb*.25*sat(nl*.5+.5):brdf(N,V,l,alb,F0,rough,metal)); }
+  vec3 E=giE(P,N); if(uAOOn>0&&body&&own==0) ao*=mix(1.,bodyAO(P,N),uBodyK); float nv=sat(dot(N,V)); vec3 R=reflect(-V,N); vec2 ab=vec2(-1.04,1.04)*(min((1.-rough)*(1.-rough),exp2(-9.28*nv))*(1.-rough)+.0425-.0275*rough)+vec2(1.04,0.)*0.+vec2(-.572,.022)*rough+vec2(1.,-.04)*1.; 
   vec3 Fe=F0*sat(ab.x*.8+.1)+sat(.35*pow(1.-nv,5.)*(1.-rough)); vec3 spec=giS(P,N,R)/PI*1.4; float so=sat(pow(nv+ao,rough)-1.+ao);
   if(uSSR>0&&rough<.5&&!leaf){ // screen-space reflection
     vec3 rr=normalize(R+(vec3(h12(gl_FragCoord.xy+uFrame),h12(gl_FragCoord.yx+uFrame*1.7),h12(gl_FragCoord.xy*1.3+uFrame))-.5)*rough*rough*1.4); float t=.05+.12*rnd; float st=.10; 
     for(int i=0;i<26;i++){ vec3 q=P+N*.02+rr*t; vec4 h=uVP*vec4(q,1); if(h.w<uNear) break; vec2 u=h.xy/h.w*.5+.5; if(any(lessThan(u,vec2(0)))||any(greaterThan(u,vec2(1)))) break; float sd=uNear/max(texture(uD,u).r,1e-6); float dz=h.w-sd;
       if(dz>0.&&dz<.12+st*1.3&&sd>.35){ vec4 ph=uPrevVP*vec4(q,1); vec2 pu=ph.xy/ph.w*.5+.5; vec2 e=smoothstep(vec2(0),vec2(.08),pu)*smoothstep(vec2(1),vec2(.92),pu); vec3 hc=min(texture(uHist,pu).rgb,vec3(12)); spec=mix(spec,hc,e.x*e.y*smoothstep(.5,.25,rough)); so=max(so,.8); break; }
       t+=st; st*=1.17; } }
-  c+=E*alb*(1.-metal)*ao/PI*(leaf?1.25:1.)+spec*Fe*so;
+  vec3 many=max(vec3(ao),((ao*(2.0404*alb-.3324)-(4.7951*alb-.6417))*ao+2.7552*alb+.6903)*ao);  // in a light-coloured corner the light bounces several times: it darkens less, and in its own colour
+  c+=E*alb*(1.-metal)*many/PI*(leaf?1.25:1.)+spec*Fe*so;
   o=vec4(c,1);
 })";
 
+// Ambient occlusion by horizons (GTAO): in a few vertical planes through the point, how high the surroundings rise on each side; what is left open between the two
+// horizons, weighted by the slope of the surface, is how much of the ambient light arrives. The noise changes every frame and the temporal anti-aliasing averages it.
 static const char* FS_AO = R"(
-in vec2 uv; out float o; uniform sampler2D uG1,uD; uniform mat4 uInvVP,uVP; uniform float uNear,uFrame; uniform int uK;
-void main(){ float d=texture(uD,uv).r; if(d<=0.){o=1.;return;} vec4 h=uInvVP*vec4(uv*2-1,d,1); vec3 P=h.xyz/h.w,N=normalize(texture(uG1,uv).xyz); float vz=uNear/d; float R=min(.6,vz*.3);
-  float rnd=ign(gl_FragCoord.xy+5.588*mod(uFrame,64.))*6.283; vec3 t=normalize(abs(N.y)<.9?cross(N,vec3(0,1,0)):cross(N,vec3(1,0,0))),b=cross(N,t); float occ=0.; int K=uK;
-  for(int i=0;i<K;i++){ float a=rnd+float(i)*2.39996,u=(float(i)+.5)/float(K); float r=sqrt(u); vec3 s=t*cos(a)*r+b*sin(a)*r+N*sqrt(1.-u*.96); vec3 q=P+N*.012*min(vz,3.)+s*R*mix(.15,1.,fract(u*7.3+rnd)); vec4 c=uVP*vec4(q,1); vec2 su=c.xy/c.w*.5+.5; float sd=uNear/max(texture(uD,su).r,1e-6); float dz=c.w-sd; occ+=dz>.004*vz?smoothstep(1.,.0,dz/(R*2.)):0.; }
-  o=pow(sat(1.-occ/float(K)),1.5); })";
+in vec2 uv; out float o; uniform sampler2D uG1,uD; uniform mat4 uInvVP; uniform vec3 uEye,uRight,uUp; uniform vec2 uLens; uniform float uNear,uFrame;
+vec3 at(vec2 u,float d){ vec4 h=uInvVP*vec4(u*2-1,d,1); return h.xyz/h.w; }
+void main(){ float d=texture(uD,uv).r; if(d<=0.){o=1.;return;} vec3 P=at(uv,d),N=normalize(texture(uG1,uv).xyz),V=normalize(uEye-P); float vz=uNear/d,R=min(1.1,vz*.45); P+=N*.0025*vz;
+  vec2 px=1./vec2(textureSize(uD,0)); vec2 reach=min(R*uLens/vz,vec2(.22)); if(reach.y<px.y*2.){o=1.;return;}  // radius in fractions of the screen
+  float n1=ign(gl_FragCoord.xy+5.588*mod(uFrame,64.)),n2=fract(ign(gl_FragCoord.yx+vec2(17.3,3.1))+uFrame*.61803),vis=0.; const int SL=3,ST=5;
+  for(int i=0;i<SL;i++){ float f=(float(i)+n1)*PI/float(SL); vec2 w=vec2(cos(f),sin(f)); vec3 D=uRight*w.x+uUp*w.y,O=D-V*dot(D,V),A=normalize(cross(O,V)),Q=N-A*dot(N,A); float ql=length(Q)+1e-5; float cn=sat(dot(Q,V)/ql),n=sign(dot(O,Q))*acos(cn); vec2 low=cos(vec2(n+PI*.5,n-PI*.5)),hc=low;
+    for(int k=0;k<ST;k++){ float s=(float(k)+n2)/float(ST); s=s*s*.96+.04; vec2 of=w*reach*s; of+=sign(of)*px*.75;
+      for(int e=0;e<2;e++){ vec2 u=uv+(e==0?of:-of); if(any(lessThan(u,vec2(0)))||any(greaterThan(u,vec2(1)))) continue; vec3 q=at(u,max(textureLod(uD,u,0.).r,1e-7))-P; float l=length(q); float c=mix(low[e],dot(q/l,V),sat((R-l)/(R*.65))); hc[e]=max(hc[e],c); } }
+    float h0=n+max(-acos(clamp(hc.y,-1.,1.))-n,-PI*.5),h1=n+min(acos(clamp(hc.x,-1.,1.))-n,PI*.5),sn=sin(n); vis+=ql*.25*(cn+2.*h0*sn-cos(2.*h0-n)+cn+2.*h1*sn-cos(2.*h1-n)); }
+  o=pow(sat(vis/float(SL)),1.9); })";
 static const char* FS_AOBLUR = R"(
 in vec2 uv; out float o; uniform sampler2D uAO,uD; uniform float uNear;
 void main(){ vec2 px=1./vec2(textureSize(uAO,0)); float z=uNear/max(texture(uD,uv).r,1e-6),s=0.,w=0.; for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){ vec2 u=uv+(vec2(x,y)+.5)*px; float zz=uNear/max(texture(uD,u).r,1e-6); float k=max(0.,1.-abs(zz-z)/(z*.04+.01))+1e-4; s+=texture(uAO,u).r*k; w+=k; } o=s/w; })";

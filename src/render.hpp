@@ -91,7 +91,7 @@ struct Renderer {
     void resize(int w, int h, int ow, int oh);
     void setTexArray(const std::vector<Canvas>& layers);
     void setTexLayers(const std::vector<std::pair<int, Canvas>>& L);  // replaces some layers after the rest has been uploaded
-    bool setQuality(int shadow, bool refl, int light);  // 0 to 2; returns true if the shadows changed size
+    bool setQuality(int shadow, bool refl, bool occlusion, int fog);  // shadow and fog from 0 to 2; returns true if the shadows changed size
     void dropShadows(EraGpu& e);
     void prepareEra(EraGpu& e);                     // creates textures
     void uploadGI(EraGpu& e, const GIData& d);
@@ -113,7 +113,7 @@ struct Renderer {
     GLuint outFbo = 0;
 
   private:
-    int sunRes = 4096, cubeRes = 512, aoN = 12, fogN = 22; bool ssr = true;
+    int sunRes = 4096, cubeRes = 512, fogN = 22; bool ssr = true, ao = true;
     struct RT { int w = 0, h = 0; GLuint g0 = 0, g1 = 0, g2 = 0, d = 0, hdr = 0, ao = 0, ao2 = 0, fog = 0; GLuint fG = 0, fH = 0, fA = 0, fA2 = 0, fF = 0; } rt[2];
     void makeRT(RT& r, int w, int h, bool full); void freeRT(RT& r);
     void sceneUniforms(Shader& s, EraGpu& e, const Camera& cam); void bindEra(EraGpu& e);
