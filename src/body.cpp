@@ -13,22 +13,49 @@ static vec3 lft(float y) { return {-std::cos(y), 0, -std::sin(y)}; }
 static const vec3 UP{0, 1, 0};
 
 // ---------------------------------------------------------------- Rigid part: the foot of the boot (the hands are in hands.cpp)
-static float shoeW(float t) { float w = .036f + .013f * smooth(.35f, .70f, t); if (t > .70f) { float q = (t - .70f) / .30f; w *= std::sqrt(std::max(0.f, 1 - q * q)); } if (t < .14f) { float q = 1 - t / .14f; w *= std::sqrt(std::max(0.f, 1 - q * q * .96f)); } return w; }
-static float shoeH(float t) { float h = mixf(.112f, .050f, smooth(.26f, .72f, t)); if (t > .74f) { float q = (t - .74f) / .26f; h *= std::pow(std::max(0.f, 1 - q * q), .42f); } if (t < .10f) h *= std::sqrt(std::max(.02f, 1 - (1 - t / .10f) * (1 - t / .10f))); return h; }
+// Outline of the sole, seen from above: t goes from the heel to the toe
+static float shoeW(float t) { float w = .038f + .011f * smooth(.35f, .70f, t); if (t > .70f) { float q = (t - .70f) / .30f; w *= std::sqrt(std::max(0.f, 1 - q * q)); } if (t < .16f) { float q = 1 - t / .16f; w *= std::sqrt(std::max(0.f, 1 - q * q)); } return w; }
 static float shoeZ(float t) { return -.080f + .272f * t; }
-static void boot(Props& b) {  // origin at the ankle, sole at y = -.095
-    const vec3 lt{.36f, .19f, .10f}; const float y0 = -.072f, A = .095f;
-    b.mat(lt, M_SKIN, .42f, 0, 0, .45f); b.skin(44, 26, [&](float t, float w) { float a = PI * w, s = std::sin(a); return vec3{shoeW(t) * std::cos(a), y0 + shoeH(t) * std::pow(s, .72f), shoeZ(t)}; }, true);
-    b.mat(lt * .74f, M_SKIN, .34f, 0, 0, .4f); b.skin(16, 24, [&](float u, float w) { float t = .775f + .222f * u, a = PI * w; return vec3{(shoeW(t) + .0018f) * std::cos(a), y0 + (shoeH(t) + .0020f) * std::pow(std::sin(a), .72f), shoeZ(t) + .0015f}; }, true);  // toe cap
-    b.skin(10, 24, [&](float u, float w) { float t = .005f + .17f * u, a = PI * w; return vec3{(shoeW(t) + .0018f) * std::cos(a), y0 + (shoeH(t) * .62f + .0018f) * std::pow(std::sin(a), .5f), shoeZ(t) - .0015f}; }, true);  // heel counter
-    b.skin(5, 24, [&](float u, float w) { const float t = .005f, a = PI * w; return vec3{(shoeW(t) + .0018f) * std::cos(a) * u, y0 + (shoeH(t) * .62f + .0018f) * std::pow(std::sin(a), .5f) * u, shoeZ(t) - .0015f - .0040f * (1 - u * u)}; }, true);  // the round end that closes it behind
-    b.mat({.72f, .60f, .40f}, M_PAINT, .8f, 0, 0, .3f); b.skin(2, 48, [&](float u, float w) { float a = 2 * PI * w, t = .5f + .5f * std::sin(a), c = std::cos(a); float x = (shoeW(t) + .0075f) * (c < 0 ? -1.f : 1.f); if (std::fabs(c) < .04f) x *= std::fabs(c) / .04f; return vec3{x, y0 - .003f + u * .0065f, shoeZ(t) + (t - .5f) * .012f}; }, false);  // stitched welt
-    b.mat({.085f, .065f, .05f}, M_PAINT, .85f, 0, 0, .3f); b.skin(4, 48, [&](float u, float w) { float a = 2 * PI * w, t = .5f + .5f * std::sin(a), k = u < .5f ? 1.f : mixf(1, .82f, (u - .5f) * 2); float x = (shoeW(t) + .0062f) * (std::cos(a) < 0 ? -1.f : 1.f) * k; if (std::fabs(std::cos(a)) < .04f) x *= std::fabs(std::cos(a)) / .04f; float lift = t > .30f && t < .55f ? .010f * std::sin(PI * (t - .30f) / .25f) : 0; return vec3{x, u < .5f ? mixf(-A + lift, y0 + .003f, u * 2) : y0 + .003f, shoeZ(t) + (t - .5f) * .010f * k}; }, false);  // sole
-    b.skin(30, 6, [&](float t, float w) { const float lift = t > .30f && t < .55f ? .010f * std::sin(PI * (t - .30f) / .25f) : 0; return vec3{(shoeW(t) + .0060f) * (1 - 2 * w), -A + lift, shoeZ(t) + (t - .5f) * .010f}; }, true);  // underside, with its tread
-    b.mat({.055f, .042f, .033f}, M_PAINT, .9f, 0, 0, .3f); for (float t : {.08f, .15f, .22f, .60f, .67f, .74f, .81f, .88f}) b.box({0, -A - .0008f, shoeZ(t)}, {1.75f * shoeW(t), .0040f, .0075f}, .001f);
-    auto top = [&](float t, float x) { float w = shoeW(t), c = clampf(x / w, -1, 1); return vec3{x, y0 + shoeH(t) * std::pow(std::sqrt(1 - c * c), .72f) + .0026f, shoeZ(t)}; };
-    b.mat(lt * .55f, M_SKIN, .6f, 0, 0, .3f); b.skin(14, 6, [&](float u, float w) { return top(mixf(.30f, .62f, u), mixf(-.013f, .013f, w)) - vec3{0, .0012f, 0}; }, true);  // tongue
-    for (int i = 0; i < 5; i++) { float t = .34f + i * .058f; b.mat({.90f, .84f, .68f}, M_FABRIC, .9f, 0, 0, .3f); for (int s = -1; s <= 1; s += 2) b.tube({top(t, s * .019f), top(t + .02f, 0) + vec3{0, .0018f, 0}, top(t + .045f, -s * .019f)}, .0027f, 6); b.mat(brass, M_BRASS, .3f, 1, 0, .3f); for (int s = -1; s <= 1; s += 2) b.sphere(top(t, s * .0205f), {.0036f, .0024f, .0036f}, 8); }
+static vec2 rim(float t, float out) {  // the same outline moved outwards: (half the width, z)
+    const float a = std::max(0.f, t - .002f), b = std::min(1.f, t + .002f); const vec2 d{shoeW(b) - shoeW(a), shoeZ(b) - shoeZ(a)}; const float l = std::sqrt(d.x * d.x + d.y * d.y); const vec2 n = t < .0005f ? vec2{0, -1} : t > .9995f ? vec2{0, 1} : vec2{d.y / l, -d.x / l};
+    return {std::max(0.f, shoeW(t) + n.x * out), shoeZ(t) + n.y * out}; }
+static float join(float a, float b, float k) { const float h = std::max(k - std::fabs(a - b), 0.f) / k; return std::min(a, b) - h * h * k * .25f; }
+// The leather of the foot, from the toe cap to the ankle, as one surface; the shaft that bends (Game::body) is sewn on above it. Origin at the ankle, toes towards +z, sole at y = -.095.
+static float leather(vec3 p, int* piece = nullptr) {
+    const auto lump = [&](vec3 a, vec3 b, float ra, float rb, float wide) { const vec3 q{p.x / wide, p.y, p.z}, d = b - a, e = q - a; const float t = sat(dot(e, d) / dot(d, d)); return (length(e - d * t) - mixf(ra, rb, t)) * .92f; };
+    float d = join(lump({0, -.048f, -.0385f}, {0, -.020f, -.0200f}, .0375f, .0400f, .92f), lump({0, -.034f, -.010f}, {0, -.050f, .078f}, .0430f, .0385f, 1.02f), .030f);  // heel and instep
+    d = join(d, lump({0, -.059f, -.030f}, {0, -.058f, .080f}, .0300f, .0340f, 1.10f), .020f);                                                                               // sides, down to the welt
+    d = join(d, lump({0, -.057f, .092f}, {0, -.0575f, .1480f}, .0355f, .0335f, 1.40f), .024f);                                                                           // toes
+    { const float y = p.y, in = 1 - .34f * smooth(.004f, .040f, y), rx = .0415f * in, rz = .0512f * in, q = std::sqrt(p.x * p.x / (rx * rx) + (p.z + .0075f) * (p.z + .0075f) / (rz * rz)); d = join(d, std::max(std::max((q - 1) * rx, y - .040f), -.012f - y), .036f); }  // ankle
+    // the pieces of leather sewn on top, with an edge that shows
+    const float up = p.y + .072f, cap = p.z - (.1060f - 9.f * p.x * p.x), heel = -.0100f - p.z - up * up * 15.f, side = p.z - (.040f - .30f * up); const auto edge = [](float w) { return smooth(-.0007f, .0007f, w); };
+    if (piece) *piece = cap > 0 ? 1 : heel > 0 && p.y < .02f ? 2 : 0;
+    if (d < .006f) { d -= .0016f * edge(cap) + (p.y < .02f ? .0016f * edge(heel) : 0); if (cap < 0 && std::fabs(p.x) > .017f) d += .0011f * std::exp(-side * side / 7e-7f) * smooth(.017f, .021f, std::fabs(p.x)); d += .0007f * std::exp(-std::pow((cap + .016f + .003f * std::sin(p.x * 160)) / .0028f, 2.f)) + .0006f * std::exp(-std::pow((cap + .029f - .002f * std::sin(p.x * 210)) / .0030f, 2.f)); }  // the last two: where the toes bend
+    return std::max(d, -.0745f - p.y);
+}
+static void boot(Props& b) {
+    const vec3 lt{.36f, .19f, .10f}, thread{.80f, .68f, .46f}, rubber{.060f, .050f, .044f};
+    skinField(b, [](vec3 p) { return leather(p); }, {-.058f, -.079f, -.086f}, {.058f, .046f, .196f}, .0021f, false, [&](vec3 p, vec3, float ao) { int k; leather(p, &k); return mk((k ? lt * .70f : lt) * (.35f + .65f * ao), M_GLOVE, k ? .38f : .45f, 0, 0, .3f); });
+    // Thread: finds the leather from outside, along dir, and sews from one point to the next
+    const auto touch = [](vec3 p, vec3 dir) { for (int i = 0; i < 60; i++) { const float d = leather(p); if (d < .0003f) break; p = p + dir * std::min(d * .8f, .01f); } return p; };
+    const auto sew = [&](int n, const std::function<vec3(float)>& f) { b.mat(thread, M_FABRIC, .9f, 0, 0, .2f); for (int i = 0; i < n; i++) { const vec3 p = f((i + .18f) / n), q = f((i + .82f) / n); if (leather(p) < .001f && leather(q) < .001f && length(p - q) < .012f) b.tube({p, q}, .00075f, 5); } };
+    for (float o : {.0035f, .0065f}) sew(30, [&](float u) { const float x = mixf(-.052f, .052f, u), z = .1060f - 9 * x * x + o; const vec3 dir = normalize(vec3{-x * 14, -1, -.12f}); return touch(vec3{x, -.050f, z} - dir * .09f, dir); });
+    for (int s = -1; s <= 1; s += 2) for (float o : {.0032f, .0060f}) sew(16, [&](float u) { const float up = .006f + .060f * u, z = -.0100f - up * up * 15.f - o; return touch(vec3{s * .09f, up - .072f, z}, {(float)-s, 0, 0}); });
+    // Tongue, eyelets and the first crossings of the laces; the shaft carries on from there
+    const auto top = [&](float a, float x) { const vec3 d{0, std::sin(a), std::cos(a)}, c{x, -.055f, .015f}; return touch(c + d * .16f, d * -1.f) + d * .0016f; };
+    b.mat(lt * .50f, M_GLOVE, .6f, 0, 0, .3f); b.skin(16, 6, [&](float u, float w) { return top(mixf(rad(34), rad(64), u), mixf(-.0135f, .0135f, w)) - vec3{0, .0006f, 0}; }, true);
+    for (int i = 0; i < 4; i++) { const float a = rad(36 + i * 9.5f); b.mat({.90f, .84f, .68f}, M_FABRIC, .9f, 0, 0, .3f); for (int s = -1; s <= 1; s += 2) if (i < 3) b.tube({top(a, s * .0185f), top(a + rad(4.7f), 0) + vec3{0, .0016f, .0016f}, top(a + rad(9.5f), -s * .0185f)}, .0025f, 6); if (!i) b.tube({top(a, -.0185f), top(a, 0) + vec3{0, .0010f, 0}, top(a, .0185f)}, .0025f, 6); b.mat(brass, M_BRASS, .3f, 1, 0, .3f); for (int s = -1; s <= 1; s += 2) b.sphere(top(a, s * .0205f), {.0036f, .0030f, .0036f}, 8); }
+    // Sole: plates cut from the outline between t0 and t1, closed on every side
+    const auto plate = [&](float t0, float t1, float lo, float hi, float grow) {
+        const int N = 26; const auto T = [&](float u) { return mixf(t0, t1, .5f - .5f * std::cos(PI * u)); }; const auto at = [&](float t, float s, float y) { const vec2 r = rim(t, grow); return vec3{s * r.x, y, r.y}; };
+        for (int s = -1; s <= 1; s += 2) b.skin(N, 2, [&](float u, float w) { return at(T(u), (float)s, mixf(lo, hi, w)); }, s < 0);
+        for (int e = 0; e < 2; e++) b.skin(2, 8, [&](float u, float w) { return at(e ? t1 : t0, 1 - 2 * w, mixf(lo, hi, u)); }, e == 0);
+        b.skin(N, 6, [&](float u, float w) { return at(T(u), 1 - 2 * w, lo); }, true); b.skin(N, 6, [&](float u, float w) { return at(T(u), 1 - 2 * w, hi); }, false); };
+    b.mat({.60f, .44f, .27f}, M_PAINT, .75f, 0, 0, .3f); plate(0, 1, -.0790f, -.0735f, .0072f);                                                                              // welt
+    b.mat({.20f, .125f, .075f}, M_PAINT, .7f, 0, 0, .3f); plate(0, 1, -.0830f, -.0788f, .0060f); for (int i = 0; i < 2; i++) plate(0, .300f, -.0872f + i * .0021f, -.0852f + i * .0021f, i ? .0056f : .0062f);  // midsole and the lifts of the heel
+    b.mat(rubber, M_PAINT, .88f, 0, 0, .3f); plate(0, .296f, -.0925f, -.0871f, .0060f); plate(.430f, 1, -.0915f, -.0829f, .0064f);
+    for (float t : {.055f, .125f, .195f, .262f, .47f, .535f, .60f, .665f, .73f, .795f, .86f, .925f}) for (int s = -1; s <= 1; s += 2) { const float w = shoeW(t); if (w > .012f) b.box({s * w * .52f, -.0932f, shoeZ(t)}, {w * .86f, .0036f, .0105f}, .001f); }  // tread
+    b.mat({.86f, .74f, .52f}, M_FABRIC, .9f, 0, 0, .2f); for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 46; i++) { const auto q = [&](float k) { const float t = .5f - .5f * std::cos(PI * mixf(.05f, .95f, k / 46)); const vec2 r = rim(t, .0050f); return vec3{s * r.x, -.0732f, r.y}; }; b.tube({q(i + .15f), q(i + .80f)}, .0008f, 5); }  // thread of the welt
 }
 void buildBoot(Props& b) { boot(b); }
 
@@ -174,10 +201,10 @@ void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
     if (!showBody && !arriving() && c.dir.y > -.10f && cloth[0].g.vao) return;  // looking ahead, the body does not show
 
     // ---- legs: trousers tucked in, boot shaft and laces
-    static const Curve lr{{{-.07f, .098f, .104f, 0}, {0, .102f, .110f, 0}, {.12f, .098f, .104f, 0}, {.24f, .090f, .094f, 0}, {.35f, .082f, .086f, 0}, {.41f, .079f, .084f, 0}, {.48f, .078f, .083f, 0}, {.55f, .083f, .090f, 0}, {.595f, .089f, .095f, 0}, {.622f, .084f, .089f, 0}, {.640f, .062f, .066f, 0}}}; const float PE = .640f;
+    static const Curve lr{{{-.07f, .098f, .104f, 0}, {0, .102f, .110f, 0}, {.12f, .098f, .104f, 0}, {.24f, .090f, .094f, 0}, {.35f, .082f, .086f, 0}, {.41f, .079f, .084f, 0}, {.48f, .078f, .083f, 0}, {.53f, .082f, .089f, 0}, {.572f, .088f, .094f, 0}, {.597f, .081f, .086f, 0}, {.612f, .062f, .066f, 0}, {.640f, .056f, .060f, 0}}}; const float PE = .640f;
     std::vector<Limb> lg; for (int k = 0; k < 2; k++) { vec3 m = (hip[k] + ank[k]) * .5f, pole = knee[k] - m; if (length(pole) < .02f) pole = fwd(hy); lg.push_back(Limb(hip[k], knee[k], ank[k], pole, .075f)); }
     Sew w(cloth[0], at, 1, eyeP);
-    auto leg = [&](int k, float s, float a, float out, float& shd) { const Limb& l = lg[k]; const float fl = l.flex(); const auto& m = w.keep([&]() -> Sew::Keep { vec3 r = lr.at(s); float q = s - THIGH, g = std::exp(-q * q / .0055f), fr = std::max(0.f, std::cos(a)), bk = .5f - .5f * std::cos(a), n = vnoise(std::cos(a) * 1.5f + 11 * k + s * 7, std::sin(a) * 1.5f + 4) - .5f, low = smooth(.42f, .60f, s);
+    auto leg = [&](int k, float s, float a, float out, float& shd) { const Limb& l = lg[k]; const float fl = l.flex(); const auto& m = w.keep([&]() -> Sew::Keep { vec3 r = lr.at(s); float q = s - THIGH, g = std::exp(-q * q / .0055f), fr = std::max(0.f, std::cos(a)), bk = .5f - .5f * std::cos(a), n = vnoise(std::cos(a) * 1.5f + 11 * k + s * 7, std::sin(a) * 1.5f + 4) - .5f, low = smooth(.42f, .57f, s) * smooth(.612f, .585f, s);
             return {std::sin(a), std::cos(a), r.x, r.y, .016f * n * (.45f + .55f * low) + .0048f * g * fr * fr + (.0035f + .006f * low) * std::sin(s * 58 + 2.4f * std::sin(a + k * 2.1f) + 2 * n) * (.25f + .75f * vnoise(s * 11 + k * 4, a * .8f + 9)), .012f * g * fr * fr + .013f * g * bk * std::sin(q * 125 + 1.4f * std::sin(a)), .10f * bk * g}; });
         float d = m[4] + fl * m[5]; shd = 1 + 15 * d - fl * m[6]; return l.pt(s, m[0], m[1], m[2] + d + out, m[3] + d + out); };
     for (int k = 0; k < 2; k++) { const float sd = k ? -1.f : 1.f; w.sheet(60, 36, pant, M_CLOTH, .95f, [&](float u, float v, float& q, vec2& uv) { float s = -.07f + (PE + .07f) * u, a = 2 * PI * v; uv = {v * .56f, s}; return leg(k, s, a, 0, q); });
@@ -186,7 +213,9 @@ void Game::poseBody(std::vector<DynItem>& o, const Camera& cam) {
         // shaft: the bottom follows the foot, the top follows the shin
         const Foot& f = foot[k]; vec3 fz = fwd(f.yaw), fx = lft(f.yaw), fu = UP * std::cos(f.pitch) + fz * std::sin(f.pitch); fz = cross(fx, fu); if (dot(fz, fwd(f.yaw)) < 0) fz = fz * -1.f; vec3 su = lg[k].d2 * -1.f, sz = normalize(fz - su * dot(fz, su)), sx = cross(su, sz); if (dot(sx, fx) < 0) sx = sx * -1.f;
         auto shaft = [&](float h, float a, float out) { float t = smooth(-.02f, .10f, h); vec3 ax = normalize(mix(fu, su, t)), z = normalize(mix(fz, sz, t)), x = normalize(mix(fx, sx, t)), p = ank[k] + (h < 0 ? fu * h : mix(fu, su, .5f * t + .5f) * h) - z * mixf(.010f, .004f, t); float rx = mixf(.052f, .066f, smooth(.02f, .19f, h)) + out, rz = mixf(.064f, .071f, smooth(.02f, .19f, h)) + out, cr = .0035f * lg[k].flex() * std::sin(h * 120) * smooth(.09f, .02f, h); (void)ax; return p + x * (std::sin(a) * (rx + cr)) + z * (std::cos(a) * (rz + cr)); };
-        w.sheet(20, 32, hide, M_HIDE, .45f, [&](float u, float v, float& q, vec2& uv) { float h = -.030f + .225f * u, a = 2 * PI * v; uv = {v * .40f, h}; q = 1 - .18f * smooth(.03f, -.02f, h); return shaft(h, a, 0); });
+        w.sheet(20, 32, hide, M_HIDE, .45f, [&](float u, float v, float& q, vec2& uv) { float h = .008f + .187f * u, a = 2 * PI * v; uv = {v * .40f, h}; q = 1 - .30f * smooth(.018f, .008f, h); return shaft(h, a, 0); });
+        w.sheet(6, 32, hide * .80f, M_HIDE, .45f, [&](float u, float v, float&, vec2& uv) { float a = 2 * PI * v, q = u * PI; uv = {v * .42f, u * .02f}; return shaft(.0115f - .0050f * std::cos(q), a, -.001f + .0042f * std::sin(q)); });  // where it is sewn to the foot
+        for (int e = 0; e < 3; e++) { const float a0 = e == 2 ? PI - .26f : e ? -.66f : .27f, a1 = e == 2 ? PI + .26f : e ? -.27f : .66f; w.sheet(14, 4, hide * .70f, M_HIDE, .42f, [&](float u, float v, float&, vec2& uv) { const float h = .014f + .170f * u; uv = {v * .07f, h}; return shaft(h, mixf(a0, a1, v), v == 0 || v == 1 ? -.0004f : .0019f); }, false, sz * std::cos((a0 + a1) / 2) + sx * std::sin((a0 + a1) / 2)); }  // strips of the eyelets and up the back
         w.sheet(6, 32, hide * .72f, M_HIDE, .5f, [&](float u, float v, float&, vec2& uv) { float a = 2 * PI * v, q = u * PI; uv = {v * .42f, u * .03f}; return shaft(.190f + .010f * std::cos(q), a, .001f + .0075f * std::sin(q)); });  // padded collar
         w.sheet(12, 8, hide * .55f, M_HIDE, .6f, [&](float u, float v, float&, vec2& uv) { float h = .012f + .185f * u; uv = {v * .05f, h}; return shaft(h, mixf(-.26f, .26f, v), .0022f); }, false, sz);
         for (int i = 0; i < 6; i++) { float h = .022f + i * .029f; for (int e = -1; e <= 1; e += 2) w.tube({shaft(h, e * .36f, .003f), shaft(h + .013f, 0, .0072f), shaft(h + .027f, -e * .36f, .003f)}, .0030f, {.90f, .84f, .68f}, M_CLOTH, .9f); for (int e = -1; e <= 1; e += 2) w.knob(shaft(h, e * .40f, .001f), normalize(shaft(h, e * .40f, .02f) - shaft(h, e * .40f, 0)), .0050f, brass, M_BRASS, .3f); }

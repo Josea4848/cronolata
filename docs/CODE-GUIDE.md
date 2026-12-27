@@ -310,7 +310,7 @@ It is in `src/body.cpp` and has two parts:
 - `Game::stepBody` takes care of the stride. The supporting foot stays fixed to the ground of the world (`Foot`) and the other one goes to the next
   foothold. `stride` gives the length of the step for each speed. Whatever moves the character all at once must set
   `bodyOk = false`, so the feet go along.
-- `Game::poseBody` dresses the body. The boots are ready-made parts (`buildBoot`). Jacket, trousers and sleeves are cloth
+- `Game::poseBody` dresses the body. The boots are ready-made parts (`buildBoot`): the leather is one distance field from toe to ankle (`leather`), turned into a mesh by the same `skinField` as the hands, and the seams, the welt and the sole follow its surface. A stitch that would miss the leather is left out. Jacket, trousers and sleeves are cloth
   rebuilt every frame by `Sew` and uploaded by `GpuMesh::stream`. Jacket and trousers are only rebuilt when the player looks
   down.
 
