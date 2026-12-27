@@ -80,7 +80,7 @@ std::string Game::signature(int e) const {
 }
 // A whole era takes tens of milliseconds to build: that happens in another thread, the upload to the GPU is sliced, and the swap is instant.
 std::shared_ptr<Game::Build> Game::make(int e, State st, std::string sig) {
-    auto b = std::make_shared<Build>(); b->era = e; b->sig = std::move(sig); buildEra((Era)e, st, b->w); b->w.col.push_back({POS_VALDIR - vec3{.33f, 0, .33f}, POS_VALDIR + vec3{.33f, 1.6f, .33f}}); b->w.mesh.split(5); return b;
+    auto b = std::make_shared<Build>(); b->era = e; b->sig = std::move(sig); buildEra((Era)e, st, b->w); b->w.col.push_back({POS_VALDIR - vec3{.33f, 0, .33f}, POS_VALDIR + vec3{.33f, 1.6f, .33f}}); b->w.survey(); b->w.mesh.split(5); return b;
 }
 void Game::install() {
     int e = ready->era; std::swap(er[e].w, ready->w); std::swap(er[e].g.mesh, stage); stage.free(); er[e].sig = ready->sig; ready.reset(); sent = 0; for (auto& l : er[e].w.lights) if (l.anim == 2) l.cosO = -1.5f; er[e].g.lights = er[e].w.lights; er[e].g.look = er[e].w.look; R.prepareEra(er[e].g); queueGI(e);

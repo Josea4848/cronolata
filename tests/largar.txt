@@ -236,3 +236,76 @@ mao cartao
 usar VALDIR
 conferir card 0
 conferir prog 98
+# Outside, the item lies on top of the paving, the soil and the tall grass, and never among the plants of a flower bed
+estado visto 1
+camera 1977 0.6 0 9.5 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 1977 3.5 0 12 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 1977 -3 0 14 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 1977 0 0 20 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 1977 -12 0 21 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 2089 0.6 0 12 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 2240 -6 0 24.6 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1
+estado visto 1
+camera 2240 9 0 27 0 -45
+esperar .3
+mao vistos
+largar
+esperar .5
+achar vistos
+usar Requisições assinadas
+conferir visto 1

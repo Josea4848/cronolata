@@ -24,21 +24,24 @@ void Game::dropItem() {
     vec3 at = pos(); float far = -1; for (float a : {0.f, .5f, -.5f, 1.f, -1.f, 1.6f, -1.6f, 2.4f, -2.4f}) {
         const vec3 f{std::sin(s.yaw + a), 0, -std::cos(s.yaw + a)}; vec3 q = pos(); for (float r = .05f; r < .76f && !blocked(s.era, pos() + f * r); r += .05f) q = pos() + f * r;
         float d = 9; for (int i = 0; i < FL_N; i++) if (i != k && s.fallen(i) && s.drop[i].e == s.era) d = std::min(d, length(vec2{q.x - s.drop[i].x * .01f, q.z - s.drop[i].z * .01f}));
-        if (d > far + .02f) at = q, far = d; if (far > .30f) break; }
+        if (thicket(s.era, q.x, q.z)) d *= .01f; if (d > far + .02f) at = q, far = d; if (far > .30f) break; }
+    if (thicket(s.era, at.x, at.z)) clear(at);
     s.drop[k] = {s.era, (int)std::lround(at.x * 100), (int)std::lround(at.z * 100)}; const vec3 f{std::sin(s.yaw), 0, -std::cos(s.yaw)}; fallK = k; fallT = 0; fallP = eye() + f * .42f - vec3{0, .55f, 0}; s.hand = 0;
     if (k < FL_LOOSE) { (k == FL_CELL ? s.cell : k == FL_SEED ? s.seed : k == FL_CRYS ? s.crystal : s.wire) = k == FL_CELL ? (int)CELL_FLOOR : k == FL_WIRE ? 2 : 3; say("", ONE[k].say); }
     else { int& c = carried(it); s.drop[k].k = it; s.drop[k].v = c; c = 0; if (it == IT_VISTO) facesDirty = true;
         say("", it == IT_MUDA ? "A muda fica no chão, de pé." : it == IT_FUSE ? "O fusível fica no chão. O vidro aguentou." : it == IT_VISTO ? "As requisições ficam no chão, com visto e tudo." : it == IT_JUNTA ? "A junta fica no chão, deitada." : it == IT_CARD ? "O cartão fica no chão, com os furos para cima." : "O pincel fica no chão, ainda brilhando."); }
     changed();
 }
+// The nearest free spot of the same room, away from the flower beds, where nothing is seen again
+bool Game::clear(vec3& p) const {
+    for (float r = .15f; r < 4; r += .1f) for (int i = 0; i < 16; i++) { const vec3 q = p + vec3{std::cos(i * PI / 8) * r, 0, std::sin(i * PI / 8) * r}; if (room(q) == room(p) && !blocked(s.era, q) && !thicket(s.era, q.x, q.z)) { p = q; return true; } } return false;
+}
 // Where an item on the floor lies: on top of whatever is under it, no higher than one step.
 vec3 Game::dropAt(int k) const {
-    vec3 p{s.drop[k].x * .01f, 0, s.drop[k].z * .01f}; for (auto& b : er[s.drop[k].e].w.col) if (p.x > b.lo.x && p.x < b.hi.x && p.z > b.lo.z && p.z < b.hi.z && b.hi.y < .75f) p.y = std::max(p.y, b.hi.y); return p;
+    vec3 p{s.drop[k].x * .01f, 0, s.drop[k].z * .01f}; p.y = std::max(0.f, er[s.drop[k].e].w.topAt(p.x, p.z)); if (tallGrass(s.drop[k].e, p.x, p.z) && !(k >= FL_LOOSE && s.drop[k].k == IT_MUDA)) p.y += .42f; for (auto& b : er[s.drop[k].e].w.col) if (p.x > b.lo.x && p.x < b.hi.x && p.z > b.lo.z && p.z < b.hi.z && b.hi.y < .75f) p.y = std::max(p.y, b.hi.y); return p;
 }
-// The place may have changed since (a tree, a fallen wall): the item goes to the nearest free spot of the same room.
-void Game::settleDrops() {
-    for (int k = 0; k < FL_N; k++) { auto& d = s.drop[k]; if (!s.fallen(k) || d.e != s.era) continue; const vec3 p = dropAt(k); bool ok = !blocked(d.e, p);
-        for (float r = .15f; !ok && r < 4; r += .1f) for (int i = 0; i < 16 && !ok; i++) { const vec3 q = p + vec3{std::cos(i * PI / 8) * r, 0, std::sin(i * PI / 8) * r}; if (room(q) == room(p) && !blocked(d.e, q)) { d.x = (int)std::lround(q.x * 100); d.z = (int)std::lround(q.z * 100); ok = true; } } }
+void Game::settleDrops() {  // the place may have changed since (a tree, a fallen wall)
+    for (int k = 0; k < FL_N; k++) { auto& d = s.drop[k]; if (!s.fallen(k) || d.e != s.era) continue; vec3 p = dropAt(k); if ((blocked(d.e, p) || thicket(d.e, p.x, p.z)) && clear(p)) { d.x = (int)std::lround(p.x * 100); d.z = (int)std::lround(p.z * 100); } }
 }
 int Game::aimDrop(vec3 o, vec3 d, float reach, float& score) const {  // the item on the floor under the aim, or -1
     int hit = -1; for (int k = 0; k < FL_N; k++) if (s.fallen(k) && s.drop[k].e == s.era && fallK != k) { const bool pot = k >= FL_LOOSE && s.drop[k].k == IT_MUDA; const vec3 p = dropAt(k); const float r = k == FL_CELL ? .24f : .18f; AABB b; b.grow(p - vec3{r, .02f, r}); b.grow(p + vec3{r, pot ? .55f : k == FL_CELL ? .30f : .20f, r}); const float t = rayBox(o, d, b); if (t < 0 || t > 3 || t > reach + .12f) continue; if (t + .05f < score) score = t + .05f, hit = k; } return hit;

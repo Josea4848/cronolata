@@ -64,7 +64,11 @@ struct Round { vec2 c; float r, y0, y1; };  // round collision: stops the player
 struct EraWorld {
     MeshB mesh; std::vector<AABB> col, walls; std::vector<Round> rounds; std::vector<Light> lights; Look look;  // walls repeats only the walls: the aim does not go through them
     std::vector<Interact> acts; std::vector<Sign> signs; std::vector<Emitter> emits; std::vector<Station> stations;
+    std::vector<uint8_t> top;  // height of whatever covers the ground (paving, mats, soil, rubble), up to 34 cm, on a grid of 5 cm
+    void survey(); float topAt(float x, float z) const;  // survey needs the mesh, which leaves for the light baking as soon as the era is ready
 };
+bool tallGrass(int era, float x, float z);  // the garden of 2240: what is dropped here lies on the grass, not under it
+bool thicket(int era, float x, float z);  // among the plants of a flower bed: whatever falls here is not seen again
 Look eraLook(Era e);
 void buildEra(Era e, const State& s, EraWorld& out);
 bool legible(const Sign& g);  // has something written on it (read.cpp)

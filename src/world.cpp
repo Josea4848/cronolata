@@ -417,6 +417,24 @@ void buildEra(Era e, const State& s, EraWorld& out) {
     out.mesh.v = std::move(b.v); out.mesh.i = std::move(b.i); out.mesh.glass = std::move(b.glass); for (auto& g : b.signs) if (legible(g)) out.signs.push_back(g);
 }
 
+static constexpr float TOP_X = -18.5f, TOP_Z = -18.5f, TOP_C = .05f, TOP_LO = -.04f, TOP_S = .0015f; static constexpr int TOP_W = 740, TOP_H = 1100;
+void EraWorld::survey() {
+    top.assign(TOP_W * TOP_H, 0); for (size_t k = 0; k + 2 < mesh.i.size(); k += 3) {
+        const Vtx &a = mesh.v[mesh.i[k]], &b = mesh.v[mesh.i[k + 1]], &c = mesh.v[mesh.i[k + 2]]; if (a.m[0] == M_LEAF || a.n.y + b.n.y + c.n.y < 1.f) continue;
+        const float lo = std::min({a.p.y, b.p.y, c.p.y}), hi = std::max({a.p.y, b.p.y, c.p.y}); if (hi < TOP_LO || lo > .34f) continue;
+        const float area = (b.p.x - a.p.x) * (c.p.z - a.p.z) - (c.p.x - a.p.x) * (b.p.z - a.p.z); if (std::fabs(area) < 1e-7f) continue;
+        const auto cell = [](float v, float o, int n) { return std::clamp((int)std::floor((v - o) / TOP_C), 0, n - 1); };
+        const int x0 = cell(std::min({a.p.x, b.p.x, c.p.x}), TOP_X, TOP_W), x1 = cell(std::max({a.p.x, b.p.x, c.p.x}), TOP_X, TOP_W), z0 = cell(std::min({a.p.z, b.p.z, c.p.z}), TOP_Z, TOP_H), z1 = cell(std::max({a.p.z, b.p.z, c.p.z}), TOP_Z, TOP_H);
+        for (int j = z0; j <= z1; j++) for (int i = x0; i <= x1; i++) {
+            const float x = TOP_X + (i + .5f) * TOP_C, z = TOP_Z + (j + .5f) * TOP_C, u = ((x - a.p.x) * (c.p.z - a.p.z) - (c.p.x - a.p.x) * (z - a.p.z)) / area, w = ((b.p.x - a.p.x) * (z - a.p.z) - (x - a.p.x) * (b.p.z - a.p.z)) / area; if (u < 0 || w < 0 || u + w > 1) continue;
+            const float y = a.p.y + (b.p.y - a.p.y) * u + (c.p.y - a.p.y) * w; if (y < TOP_LO || y > .34f) continue; uint8_t& t = top[j * TOP_W + i]; t = std::max(t, (uint8_t)std::min(255.f, 1 + (y - TOP_LO) / TOP_S)); } }
+}
+float EraWorld::topAt(float x, float z) const {  // the highest point of a hand's width: a sheet of paper does not sink into the joint between two stones
+    int m = 0; const int i = (int)std::floor((x - TOP_X) / TOP_C), j = (int)std::floor((z - TOP_Z) / TOP_C); if (!top.empty()) for (int b = j - 1; b <= j + 1; b++) for (int a = i - 1; a <= i + 1; a++) if (a >= 0 && a < TOP_W && b >= 0 && b < TOP_H) m = std::max(m, (int)top[b * TOP_W + a]);
+    return m ? TOP_LO + m * TOP_S : 0;
+}
+bool tallGrass(int era, float x, float z) { return era == E40 && z > 6.3f && z < 30 && std::fabs(x) > 1.5f && lawn(x, z); }
+bool thicket(int era, float x, float z) { if (era == E89) return false; for (auto& b : BEDS) if (inBed(b, x, z, .15f)) return true; const float dx = x + 7.6f, dz = z - 22; return dx * dx + dz * dz < 2.4f * 2.4f; }
 Floor floorAt(int era, vec3 p, int& cover) {
     const float x = p.x, z = p.z, y = p.y; auto in = [&](float x0, float x1, float z0, float z1) { return x > x0 && x < x1 && z > z0 && z < z1; }; const bool ruin = era == E89 || era == E40; cover = era == E89 ? 1 : era == E40 ? 2 : 0;
     if (era != E89 && std::fabs(x) < 1.15f && y < .12f && (std::fabs(z - 7.25f) < .575f || std::fabs(z - 4.75f) < .575f)) return F_CARPET;  // entrance doormats
