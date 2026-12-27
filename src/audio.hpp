@@ -20,7 +20,7 @@ struct Audio {
     void quit();
     void play(Sfx id, float vol = 1, float pitch = 1, float pan = 0);
     void step(Sfx base, float vol, Sfx over = S_N, float overVol = 0);  // step with variation; over: what covers the floor (sand, moss)
-    float speak(const std::vector<int>& clips);     // recorded speech, one clip after the other (src/speech.hpp); returns how many seconds it lasts
+    float speak(const std::vector<int>& clips, float from = 0);  // recorded speech, one clip after the other (src/speech.hpp), starting at from seconds; returns how many seconds all of it lasts
     void hush(std::initializer_list<Sfx> what = {S_VOICE});  // silences, in a few milliseconds, whatever is still playing or queued
     void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // call every frame
     void reel(int kind);                            // what a recording has under the voice, without a break between lines: 0 nothing, 1 tape, 2 film, 3 video

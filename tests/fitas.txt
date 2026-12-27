@@ -12,3 +12,44 @@ camera 1977 3.6 1.62 -6.0 0 0
 olhar 4.03 0.85 -6.72
 usar Ouvir
 esperar 40
+# A screen on top of a line stops the voice; it goes on when the screen closes. V.A.L.D.I.R.'s first words in 2240 open a note at once.
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 coreOpen 1 jumps 9
+camera 2240 1.9 0 0.2 0 0
+olhar 3.25 1.1 1.6
+usar VALDIR
+conferir voz 0
+esperar 2
+tecla Escape
+conferir modo 2
+conferir voz 1
+# The pause, in the middle of the line, and the notepad
+esperar 2
+conferir voz 1
+tecla Escape
+conferir modo 3
+conferir voz 0
+esperar 1
+tecla Escape
+conferir modo 2
+conferir voz 1
+esperar 1
+tecla N
+conferir voz 0
+tecla Escape
+conferir voz 1
+esperar 12
+conferir voz 0
+# The first words in the other years
+camera 1957 1.9 0 0.2 0 0
+olhar 3.25 1.1 1.6
+usar VALDIR
+conferir voz 1
+camera 1977 1.9 0 0.2 0 0
+olhar 3.25 1.1 1.6
+usar VALDIR
+conferir voz 1
+camera 2089 1.9 0 0.2 0 0
+olhar 3.25 1.1 1.6
+usar VALDIR
+conferir voz 1

@@ -428,6 +428,8 @@ longer than a syllable, so that the words survive. `RECORDED` says which lines o
 A sentence put together from parts is recorded in parts. For V.A.L.D.I.R.'s card, `speech::pieces` cuts it at the quotes; the speaking clock on the radio joins its words
 one by one. Use `Game::sayf` for a spoken sentence with `{}`.
 
+A screen opened on top of a line, such as a note or the pause, stops the caption and the voice. When it closes, `Game::lineVoice` starts the voice again from where the caption is, so a line may open a screen right after `say`.
+
 ## Discord
 
 The player's profile shows a line of text, the time since the game was opened and the icon. `Game::presence` gives the text, and an empty one takes

@@ -188,11 +188,11 @@ bool Audio::init() {
 void Audio::quit() { if (th.joinable()) th.join(); if (st) SDL_DestroyAudioStream(st); st = nullptr; }
 void Audio::play(Sfx id, float vol, float pitch, float pan) { if (!on) return; static uint32_t k = 1; k = k * 1103515245 + 12345; if (id == S_ERR) vol *= .5f; if (st) SDL_LockAudioStream(st); for (auto& x : v) if (!x.b) { x = {&fx[id][(k >> 16) % VAR], 0, pitch, vol * std::sqrt(.5f * (1 - pan)) * 1.3f, vol * std::sqrt(.5f * (1 + pan)) * 1.3f, 0}; break; } if (st) SDL_UnlockAudioStream(st); }
 void Audio::step(Sfx b, float vol, Sfx over, float ov) { static uint32_t k = 7; k = k * 1103515245 + 12345; float r = ((k >> 16) & 255) / 255.f; static int side = 0; side ^= 1; float pan = side ? .12f : -.12f; if (vol > 0) play(b, vol * (.8f + .3f * r), .93f + .14f * r, pan); if (over != S_N) play(over, ov * (1.1f - .3f * r), 1.07f - .14f * r, pan); }
-float Audio::speak(const std::vector<int>& clips) {
-    if (clips.empty()) return 0; float len = 0; for (int k : clips) len += speech::length(k) + (k == clips.back() ? 0 : .05f); if (!on) return len;
+float Audio::speak(const std::vector<int>& clips, float from) {
+    if (clips.empty()) return 0; float len = 0; for (int k : clips) len += speech::length(k) + (k == clips.back() ? 0 : .05f); if (!on || from >= len) return len;
     Buf& b = said[saidNow = (saidNow + 1) % 3]; if (st) SDL_LockAudioStream(st); for (auto& x : v) if (x.b == &b) x.b = nullptr; if (st) SDL_UnlockAudioStream(st);
     b.d.clear(); for (int k : clips) { speech::decode(k, b.d); if (k != clips.back()) b.d.resize(b.d.size() + speech::RATE / 20); }
-    if (st) SDL_LockAudioStream(st); for (auto& x : v) if (!x.b) { x = {&b, 0, (float)speech::RATE / SR, 1.15f, 1.15f, 0}; break; } if (st) SDL_UnlockAudioStream(st); return len;
+    if (st) SDL_LockAudioStream(st); for (auto& x : v) if (!x.b) { x = {&b, (double)from * speech::RATE, (float)speech::RATE / SR, 1.15f, 1.15f, 0}; break; } if (st) SDL_UnlockAudioStream(st); return len;
 }
 bool Audio::talking() const { for (auto& x : v) if (x.b >= said && x.b < said + 3) return true; return false; }
 void Audio::hush(std::initializer_list<Sfx> what) {
