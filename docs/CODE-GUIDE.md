@@ -68,7 +68,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Brake, paint and wiring | models in `src/brakes.cpp`: shoes, rods, stripe, cans, big board, button conduit and green cable |
 | Shutdown circuit board | `Game::circuit` (what lights up), in `src/rings.cpp`; drawing in `Props::stopBoard` and `boardPiece` (`src/brakes.cpp`); plates in `T_ANNUN` |
 | Drawer cabinet, terminals and fuses | `DRAWERS`, `BORNE`, `SCRAM` and `FUSE_A`, in `src/story.hpp`; screens in `Game::drawNewStation` |
-| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), voice of each character in `CAST` (`tools/voices.py`); see [Voices](#voices) |
+| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), voice of each character in `ACTORS` (`tools/voices.py`) and tone of the lines in `tools/tones.txt`; see [Voices](#voices) |
 | Films | shots in `FILMS` (`src/films.cpp`), place in `FILM_AT` (`src/archive.hpp`), film look in `uFilm` (`src/shaders.hpp`) |
 | The Tin's archive | `Game::archive` and `Game::openEntry`, in `src/films.cpp` |
 | V.A.L.D.I.R.'s conversation | `VALDIR_SAY`, in `src/story.hpp`. These are stories, never advice |
@@ -140,7 +140,7 @@ tells what went wrong. And keep at least two paths open at the same time: the ma
 ## Adding a tape or a film
 
 - **Tape:** name in `Tape_` and speech in `TAPES` (`src/story.hpp`, up to eight lines per tape), place in `TAPE_AT` (`src/archive.hpp`). The recorder,
-  the reels and the entry in the Tin's archive come by themselves. Whoever speaks for the first time needs a voice in `CAST`, in `tools/voices.py`.
+  the reels and the entry in the Tin's archive come by themselves. Whoever speaks for the first time needs a voice in `ACTORS`, in `tools/voices.py`, and the new lines need a tone in `tools/tones.txt`.
 - **Film:** name in `Film_` and a list of shots in `FILMS` (`src/films.cpp`). Each shot says where the camera starts, where it ends, where
   it looks, how long it lasts and its caption. A shot with a longer speech waits for it (`Game::shotDur`). Only Esc, B or the right button close the film. The shots are filmed in the era's own scenery, in whatever state the game is in. To
   choose the framing, use `filme`, `plano` and `foto` in the automatic player.
@@ -397,20 +397,30 @@ or clipped, and writes a sample to listen to.
 Everything someone says with a name on the caption is heard: tapes, films, radio, loudspeaker and V.A.L.D.I.R. The voices speak only English, like
 everything else in the world of the game; the captions follow the language of the menu. The thoughts of the player, without a name, are silent.
 
-The lines are read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a speech model under the Apache 2.0 license, through
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Neither goes into the game, only the recordings: `src/voices.bin`, 16 kHz in four bits per sample, which
+The people and V.A.L.D.I.R. are read by [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), the loudspeaker of the siren and the speaking clock by
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Neither goes into the game, only the recordings: `src/voices.bin`, 16 kHz in four bits per sample, which
 `src/speech.cpp` puts inside the executable, finds by the English text and unpacks when the line begins.
 
-**After changing or adding a spoken line** in `src/lang_en.cpp`, record it:
+**After changing or adding a spoken line** in `src/lang_en.cpp`, record it. Everything downloaded stays outside the repository.
 
-1. Download and unpack, outside the repository, the shared Linux build of sherpa-onnx (`sherpa-onnx-v2.0.4-linux-x64-shared.tar.bz2`) and the voices (`kokoro-multi-lang-v1_0.tar.bz2`,
-   in the `tts-models` release). Call the folders `$P` and `$M`.
-2. `g++ -std=c++20 -O2 tools/speak.cpp -I$P/include -L$P/lib -lsherpa-onnx-c-api -Wl,-rpath,$P/lib -o build/speak`
-3. `python3 tools/voices.py build/speak $M`. It needs ffmpeg. Only what changed is read again; the recordings stay in `build/voices`.
-4. `python3 tests/vozes.py`, which says whether any line has no recording.
+- **People and V.A.L.D.I.R.:** build `qwen-tts` from [qwentts.cpp](https://github.com/ServeurpersoCom/qwentts.cpp), with its `buildcpu.sh`, and download `qwen-talker-1.7b-voicedesign-Q8_0.gguf` and
+  `qwen-tokenizer-12hz-Q8_0.gguf`. Put the line under whoever says it in `tools/tones.txt`, then `python3 tools/voices.py qwen build/qwen-tts TALKER.gguf TOKENIZER.gguf`.
+- **Loudspeaker and clock:** download the shared Linux build of [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (`sherpa-onnx-v2.0.4-linux-x64-shared.tar.bz2`) and the voices (`kokoro-multi-lang-v1_0.tar.bz2`,
+  in the `tts-models` release); call the folders `$P` and `$M`. `g++ -std=c++20 -O2 tools/speak.cpp -I$P/include -L$P/lib -lsherpa-onnx-c-api -Wl,-rpath,$P/lib -o build/speak`, then
+  `python3 tools/voices.py kokoro build/speak $M`.
+- `python3 tests/vozes.py` says whether any line has no recording.
 
-`tools/voices.py` finds the lines by itself, in the source code, and `--list` shows who says what. In it are the voice, the speed and the treatment of each
-character (`CAST`): tape, film, loudspeaker, radio or robot, with a V.A.L.D.I.R. for each era. The distortion of each one is in `TAPE`, `FILM`, `HORN`, `WIRE` and `robot`; changing it does not need the voices to be read again. A name the dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
+`tools/voices.py` needs ffmpeg and a C++ compiler. It finds the lines by itself, in the source code, and `--list` shows who says what. Only what changed is read again; the recordings stay in `build/voices`.
+
+**People.** `ACTORS` says who each one is, and `tools/tones.txt` how they feel along the story. Everything a person says in the game is read in one go and cut apart afterwards (`cut`), so that they have a single
+voice from the first scene to the last; lines read one by one came out as different people. The number next to the name is the take: another number gives another voice. A new or changed line makes the tool
+read that person again from the start, so listen to all of their lines afterwards. `mood` keeps part of the difference in volume between the lines: a whisper stays below a shout. Fairfax's shout on the intercom
+is a reading of its own, because one shout in the middle made the whole reading shrill.
+
+**V.A.L.D.I.R.** is read with no feeling at all (`FLAT`) and said again by `tools/robot.cpp`, a talking machine of the seventies that keeps the sounds of the words and replaces the voice with a buzz on fixed notes.
+`ROBOT` has the speed, the notes and the treatment for each era.
+
+The distortion of tapes, films, loudspeaker and radio is in `TAPE`, `FILM`, `HORN` and `WIRE`; changing it, or `ROBOT`, does not need the voices to be read again. A name that Kokoro's dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
 
 A sentence put together from parts is recorded in parts. For V.A.L.D.I.R.'s card, `speech::pieces` cuts it at the quotes; the speaking clock on the radio joins its words
 one by one. Use `Game::sayf` for a spoken sentence with `{}`.

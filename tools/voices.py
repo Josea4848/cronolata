@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Records what the characters say, in English, into src/voices.bin.
 
-Usage: python3 tools/voices.py SPEAK MODEL_FOLDER     (records what changed and rebuilds the file)
-       python3 tools/voices.py --list                 (shows who says what, without recording)
+Usage: python3 tools/voices.py qwen PROGRAM TALKER CODEC     (the people, in the tone tools/tones.txt asks for, and V.A.L.D.I.R., read by Qwen3-TTS)
+       python3 tools/voices.py kokoro SPEAK MODEL_FOLDER     (the loudspeaker and the speaking clock, read by Kokoro)
+       python3 tools/voices.py --list                        (shows who says what, without recording)
 
-It finds the spoken lines in the source code, takes their English from src/lang_en.cpp, turns them into phonemes with the model's
-dictionary, reads them with tools/speak.cpp, makes them sound like a tape, a film, a loudspeaker or a robot with ffmpeg and packs
-everything. Recordings are kept in build/voices, so only the lines that changed are read again. See docs/CODE-GUIDE.md, "Voices".
+It finds the spoken lines in the source code, takes their English from src/lang_en.cpp, has them read, makes them sound like a tape,
+a film, a loudspeaker or a robot with ffmpeg and packs everything. Each command does its own lines and keeps the others as they are in
+src/voices.bin. Recordings stay in build/voices, so only the lines that changed are read again. See docs/CODE-GUIDE.md, "Voices".
 """
 import array
 import hashlib
+import os
 import re
 import struct
 import subprocess
@@ -34,29 +36,51 @@ HORN = ("highpass=f=480,lowpass=f=3300,acompressor=threshold=-26dB:ratio=8:attac
 WIRE = "highpass=f=400,lowpass=f=3200,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=3,volume=18dB,asoftclip=type=atan:param=1.7,acrusher=bits=8:mix=0.2,lowpass=f=3400"
 
 
-def robot(pitch, hum, dirt, room):
-    """Mostly machine: one fixed note in place of the melody of a voice, beaten by the hum of a motor and driven through a small tin speaker. A little of the clean voice stays below, for the words."""
-    return (f"rubberband=pitch={pitch},asplit=3[a][b][c];"
-            "[a]highpass=f=250,equalizer=f=2600:t=q:w=1:g=5[n];"
-            "[b]afftfilt=real='hypot(re,im)*cos(0)':imag='hypot(re,im)*sin(0)':win_size=512:overlap=0.75,highpass=f=180[m];"
-            f"[c]highpass=f=260,aeval='val(0)*sin(2*PI*{hum}*t)',aecho=0.7:0.9:6|11|17:0.6|0.45|0.3[t];"
-            f"[n][m][t]amix=inputs=3:weights='0.5 1 1.1':normalize=0,volume=19dB,asoftclip=type=atan:param=2,{dirt}highpass=f=220,lowpass=f=4600,"
-            f"acompressor=threshold=-20dB:ratio=4:attack=5:release=100:makeup=2{room}")
-
-
 ROOM = ",aecho=0.85:0.6:29|47|71:0.16|0.11|0.07"
 CAST = {
-    "IRIS": (21, .98, "gb", TAPE), "FAIRFAX": (25, .95, "gb", "rubberband=pitch=0.94," + TAPE), "TED": (16, .95, "us", "rubberband=pitch=0.93," + TAPE),
-    "JASPER": (14, .84, "us", "rubberband=pitch=0.86," + TAPE), "NANCY": (9, 1.0, "us", TAPE), "OPERADOR": (18, 1.0, "us", TAPE), "LOCUTOR": (26, 1.04, "gb", FILM),
-    "ALTO-FALANTE": (2, .92, "us", HORN), "RÁDIO RELÓGIO": (22, .95, "gb", WIRE), "LOCUTOR ESPORTIVO": (14, 1.14, "us", WIRE), "DR. FAIRFAX": (25, 1.0, "gb", "rubberband=pitch=0.94," + WIRE),
-    "V57": (11, .97, "us", robot(1.06, 46, "acrusher=bits=8:mix=0.25,", ROOM)), "V77": (11, .97, "us", robot(1.04, 52, "acrusher=bits=7:mix=0.4:samples=2,", ROOM)),
-    "V89": (11, .80, "us", robot(.84, 34, "acrusher=bits=5:mix=0.5:samples=3,tremolo=f=3.1:d=0.45,", ROOM)), "V40": (11, .90, "us", robot(.99, 42, "acrusher=bits=8:mix=0.35,", ROOM)),
+    "ALTO-FALANTE": (2, .92, "us", HORN), "RÁDIO RELÓGIO": (22, .95, "gb", WIRE),
 }
+
+# V.A.L.D.I.R.: a reading with no feeling at all, which tools/robot.cpp says again on fixed notes. Speed, notes in hertz, frames each sound is frozen for, how equal the loudness, and the treatment
+FLAT = "A machine reading words from a list. Male voice, low and completely flat monotone, no emotion, no melody, no emphasis, the same pitch, volume and pace on every syllable."
+TIN = "highpass=f=170,lowpass=f=4400,"
+ROBOT = {
+    "V57": (1, "84", 1, .7, TIN + "acrusher=bits=9:mix=0.2" + ROOM), "V77": (1, "84", 1, .7, TIN + "acrusher=bits=8:mix=0.3" + ROOM),
+    "V89": (.82, "66", 3, .7, TIN + "acrusher=bits=5:mix=0.4:samples=3,tremolo=f=3.1:d=0.45" + ROOM), "V40": (.95, "79", 1, .7, TIN + "acrusher=bits=7:mix=0.3" + ROOM),
+}
+
+# The people: who they are, for the voice, and the treatment
+NATURAL = "Natural and conversational, like a good film actor. "
+FAIRFAX = "Male director in his sixties, rich low baritone, educated British accent, a little vain. " + NATURAL
+ACTORS = {
+    "IRIS": ("Female scientist in her early forties, low warm alto voice, soft British accent. " + NATURAL, TAPE),
+    "TED": ("Male workshop mechanic in his late fifties, slightly gravelly low American voice, friendly. " + NATURAL, TAPE),
+    "NANCY": ("Female receptionist in her late forties, warm medium-pitched American voice. " + NATURAL, TAPE),
+    "JASPER": ("Male gardener in his seventies, slow, deep and gentle voice, rural American accent. " + NATURAL, TAPE),
+    "OPERADOR": ("Male control room technician in his thirties, light American voice. " + NATURAL, TAPE),
+    "FAIRFAX": (FAIRFAX, TAPE), "DR. FAIRFAX": (FAIRFAX, WIRE),
+    "LOCUTOR": ("Male 1950s newsreel narrator, clear resonant voice, mid-Atlantic accent, polished delivery. ", FILM),
+    "LOCUTOR ESPORTIVO": ("Male 1970s radio football commentator, clear lively voice, quick delivery. ", WIRE),
+}
+
+
+SPELL = {}  # (who, line) -> the same line with another punctuation, for the voice
+
+
+def tones():
+    """[(who, take, tone, [lines])], one for each person, from tools/tones.txt"""
+    r = []
+    for l in (ROOT / "tools" / "tones.txt").read_text(encoding="utf-8").splitlines():
+        if l[:2] == "= ": who, k, how = (x.strip() for x in l[2:].split("|")); r.append((who, k, how, []))
+        elif l and l[0] != "#":
+            s, _, spelled = l.partition(" | "); r[-1][3].append(s)
+            if spelled: SPELL[who, s] = spelled
+    return r
+
 
 # ---- How names and words that the dictionary lacks, or gets wrong here, are said ---------------------------------------------------
 SAY = {
-    "a": "ɐ", "i": "I", "valdir": "v æ l d ˈ ɪ ɹ", "fairfax": "f ˈ ɛ ɹ f ˌ æ k s", "vaughn": "v ˈ ɔ n",
-    "iris": "ˈ I ɹ ɪ s", "ipê": "i p ˈ A", "manacá": "m ˌ æ n ə k ˈ ɑ", "cronotron": "k ɹ ˈ ɑ n ə t ɹ ˌ ɑ n", "tock": "t ˈ ɑ k", "where'd": "w ˈ ɛ ː d",
+    "a": "ɐ", "i": "I", "valdir": "v æ l d ˈ ɪ ɹ",     "iris": "ˈ I ɹ ɪ s", "ipê": "i p ˈ A", "manacá": "m ˌ æ n ə k ˈ ɑ", "cronotron": "k ɹ ˈ ɑ n ə t ɹ ˌ ɑ n", "tock": "t ˈ ɑ k", "where'd": "w ˈ ɛ ː d",
 }
 SMALL = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -128,7 +152,7 @@ def lines():
     read = lambda n: (SRC / n).read_text(encoding="utf-8")
     en = dict(re.findall(r"\{" + STR + r",\s*" + STR + r"\}", read("lang_en.cpp"))); t = lambda s: en.get(s, s).replace('\\"', '"').replace("\\n", " ")
     o, add = [], lambda who, s: o.append((who, t(s)))
-    story, films, game, toys, puzzle = (read(n) for n in ("story.hpp", "films.cpp", "game.cpp", "toys.cpp", "puzzle.cpp")); names = "|".join(sorted(CAST, key=len, reverse=True))
+    story, films, game, toys, puzzle = (read(n) for n in ("story.hpp", "films.cpp", "game.cpp", "toys.cpp", "puzzle.cpp")); names = "|".join(sorted([*CAST, *ROBOT, *ACTORS], key=len, reverse=True))
     for who, s in re.findall(r"\{\"(" + names + r")\", " + STR + r"\}", story[story.index("TAPES[TP_N] = {"):]): add(who, s)
     for who, s in re.findall(r'"(LOCUTOR|V\.A\.L\.D\.I\.R\.)", ' + STR, films): add("V77" if who[0] == "V" else who, s)
     say = story[story.index("VALDIR_SAY[4][6] = {"):]; say = re.findall(STR, say[say.index("{") + 1:say.index("}};")])
@@ -180,16 +204,47 @@ def buzz(rate, sec=.38):
     return o
 
 
+TRIM = "silenceremove=1:0:-46dB,areverse,silenceremove=1:0:-46dB,areverse"
+
+
+def flat(s):
+    """The file with a sentence of V.A.L.D.I.R. read without feeling. The two Brazilian plants are spelled as they sound."""
+    return WORK / (name((FLAT, plain(s).replace("ipê", "ee-peh").replace("manacá", "mahna-kah"))) + ".wav")
+
+
+def robot(f, speed, notes, hold, even):
+    """The reading of f, said by the talking machine, at 24 kHz. No pause lasts more than 0.7 s."""
+    said = ffmpeg(["-i", str(f), "-af", f"{TRIM},silenceremove=stop_periods=-1:stop_duration=0.7:stop_threshold=-46dB,atempo={speed}", "-f", "s16le", "-ac", "1", "-ar", "10000", "-"])
+    said = subprocess.run([str(WORK / "robot"), notes, str(hold), str(even)], input=said, capture_output=True, check=True).stdout
+    return ffmpeg(["-f", "s16le", "-ar", "10000", "-ac", "1", "-i", "-", "-af", "apad=pad_dur=0.06", "-f", "s16le", "-ac", "1", "-ar", "24000", "-"], said)
+
+
+def level(a, n=800):
+    """How loud a recording is: its louder half, so that pauses do not count."""
+    top = sorted((sum(x * x for x in a[i:i + n]) / n for i in range(0, max(1, len(a) - n), n)), reverse=True); top = top[:max(1, len(top) // 2)]
+    return (sum(top) / len(top)) ** .5
+
+
+def mood(who, s):
+    """How much louder or softer than the rest a person says this line: a good part of the difference stays, within what can still be heard."""
+    if who not in ACTORS: return 1
+    f = take(who, s); a, b = (level(array.array("h", ffmpeg(["-i", str(x), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"]))) for x in (f, f.with_name(f.name.rsplit("-", 1)[0] + ".wav")))
+    return min(1.45, max(.62, (a / max(b, 1)) ** .7))
+
+
 def clip(who, s, folder):
     """The finished line, at RATE, in 16 bits."""
     pcm = array.array("h"); raw = 24000
-    for p in parts(who, s):
-        if p == "buzz": pcm.extend(buzz(raw))
-        elif isinstance(p, float): pcm.extend([0] * int(raw * p))
-        else: pcm.frombytes(ffmpeg(["-i", str(folder / (key(who, p) + ".wav")), "-af", "silenceremove=1:0:-46dB,areverse,silenceremove=1:0:-46dB,areverse,apad=pad_dur=0.06", "-f", "s16le", "-ac", "1", "-ar", str(raw), "-"]))
-    out = array.array("h"); out.frombytes(ffmpeg(["-f", "s16le", "-ar", str(raw), "-ac", "1", "-i", "-", "-filter_complex", f"[0]apad=pad_dur=0.35,{CAST[who][3]},aresample={RATE},areverse,silenceremove=1:0:-50dB,areverse", "-f", "s16le", "-ac", "1", "-"], pcm.tobytes()))
-    top = sorted((sum(x * x for x in out[i:i + 800]) / 800 for i in range(0, max(1, len(out) - 800), 800)), reverse=True); loud = (sum(top[:max(1, len(top) // 2)]) / max(1, len(top) // 2)) ** .5
-    g = 4600 / max(loud, 1); fade = RATE // 100; n = len(out)
+    if who in ACTORS: pcm.frombytes(ffmpeg(["-i", str(take(who, s)), "-af", TRIM, "-f", "s16le", "-ac", "1", "-ar", str(raw), "-"]))
+    else:
+        for p in parts(who, s):
+            if p == "buzz": pcm.extend(buzz(raw))
+            elif isinstance(p, float): pcm.extend([0] * int(raw * p))
+            elif who in ROBOT: pcm.frombytes(robot(flat(p), *ROBOT[who][:4]))
+            else: pcm.frombytes(ffmpeg(["-i", str(folder / (key(who, p) + ".wav")), "-af", TRIM + ",apad=pad_dur=0.06", "-f", "s16le", "-ac", "1", "-ar", str(raw), "-"]))
+    fx = {**CAST, **ROBOT, **ACTORS}[who][-1]; out = array.array("h"); out.frombytes(ffmpeg(["-f", "s16le", "-ar", str(raw), "-ac", "1", "-i", "-", "-filter_complex", f"[0]apad=pad_dur=0.35,{fx},aresample={RATE},areverse,silenceremove=1:0:-50dB,areverse", "-f", "s16le", "-ac", "1", "-"], pcm.tobytes()))
+    loud = level(out)
+    g = 4600 * mood(who, s) / max(loud, 1); fade = RATE // 100; n = len(out)
     for i in range(n):
         x = out[i] * g * min(1, i / fade, (n - i) / fade); a = abs(x); out[i] = int(x if a < 20000 else (20000 + 11000 * (1 - 1 / (1 + (a - 20000) / 11000))) * (1 if x > 0 else -1))
     return out
@@ -217,42 +272,114 @@ def name(x): return hashlib.sha1(repr(x).encode()).hexdigest()[:16]
 def key(who, s): return name((CAST[who][:2], LEX.phonemes(s, CAST[who][2])))  # what is read, and by whom
 
 
+def aloud(who, s): return plain(SPELL.get((who, s), s))
+
+
+def reading(g, k=None):
+    """The file with everything a person says, read in one go: take k, or the one chosen in tools/tones.txt."""
+    who, chosen, how, said = g; return WORK / (name((ACTORS[who][0], how, [aloud(who, s) for s in said], str(k or chosen))) + ".wav")
+
+
+def take(who, s, k=None):
+    """The file with a single line of a person, cut from the reading."""
+    g = next(g for g in tones() if g[0] == who and s in g[3]); f = reading(g, k); return f.with_name(f"{f.stem}-{g[3].index(s)}.wav")
+
+
+def cut(f, who, said, least=10):
+    """Cuts a reading into its lines. The sentences are laid over the stretches of sound so that each one lasts about as long as its letters ask for and long pauses fall between sentences. Returns the seconds of each line."""
+    a = array.array("h"); a.frombytes(ffmpeg(["-i", str(f), "-f", "s16le", "-ac", "1", "-ar", "24000", "-"])); H = 240
+    e = [sum(x * x for x in a[i:i + H:4]) for i in range(0, len(a) - H, H)]; top = sorted(e)[-max(1, len(e) // 50)]; on = [x > top * 10 ** -3.6 for x in e]; i0, i1 = on.index(True), len(on) - on[::-1].index(True)
+    gaps, i = [(i0, i0)], i0  # the pauses, in hundredths of a second
+    while i < i1:
+        j = i
+        while not on[j]: j += 1
+        if j - i >= least: gaps.append((i, j))
+        i = j + 1
+    gaps.append((i1, i1)); part = [(n, len(x)) for n, s in enumerate(said) for x in re.split(r"(?<=[.?!:])[ .]+", aloud(who, s)) if re.search(r"\w", x)]
+    talk = i1 - i0 - sum(y - x for x, y in gaps); unit = talk / sum(8 + 6.5 * n for _, n in part); need = [unit * (8 + 6.5 * n) for _, n in part]; long = lambda g: min(gaps[g][1] - gaps[g][0], 80) / 100
+    best = {(0, 0): (0, None)}  # (sentences read, pause reached): (cost, where from)
+    for i in range(1, len(part) + 1):
+        for g in range(1, len(gaps)):
+            for k in range(max(0, i - 4), i):
+                if part[k][0] != part[i - 1][0]: continue  # sentences said without a pause are allowed, but only inside a line
+                want = sum(need[k:i])
+                for h in range(g):
+                    if (k, h) not in best: continue
+                    inside = range(h + 1, g); last = gaps[g][0] - gaps[h][1] - sum(gaps[q][1] - gaps[q][0] for q in inside)
+                    c = best[k, h][0] + ((last - want) / (25 + .2 * want)) ** 2 + 1.5 * (i - k - 1) + sum(4 * long(q) for q in inside) - 2 * long(g)
+                    if c < best.get((i, g), (1e9,))[0]: best[i, g] = (c, (k, h))
+    at = (len(part), len(gaps) - 1); edge = [i1]
+    if at not in best: return cut(f, who, said, least - 3) if least > 4 else sys.exit(f"{f.name}: fewer pauses than lines")  # said in a hurry: shorter pauses will do
+    while at != (0, 0):
+        k, h = best[at][1]
+        if k and part[k][0] != part[k - 1][0]: edge.append(sum(gaps[h]) // 2)
+        at = (k, h)
+    edge = [i0] + edge[::-1] if len(said) > 1 else [i0, i1]; import wave
+    for n in range(len(said)):
+        with wave.open(str(f.with_name(f"{f.stem}-{n}.wav")), "wb") as w: w.setparams((1, 2, 24000, 0, "NONE", "")); w.writeframes(a[max(0, edge[n] - 8) * H:(edge[n + 1] + 8) * H].tobytes())
+    return [(y - x) / 100 for x, y in zip(edge, edge[1:])]
+
+
 def fnv(s):
     h = 2166136261
     for b in s.encode(): h = (h ^ b) * 16777619 & 0xFFFFFFFF
     return h
 
 
-def main():
-    all_ = lines()
-    if "--list" in sys.argv: print("\n".join(f"{w:18} {s}" for w, s in all_)); print(len(all_), "lines"); return
-    global LEX, _pack; speak, model = sys.argv[1:3]; WORK.mkdir(parents=True, exist_ok=True); LEX = Lexicon(model); todo = {}
+def read_qwen(all_, program, talker, codec, takes=None):
+    """The people and V.A.L.D.I.R. Two readings at a time, three threads each, without the graphics card: about two and a half seconds for each second of speech."""
+    from queue import Empty, SimpleQueue
+    jobs = [(reading(g, k), str(k or g[1]), ".75", ACTORS[g[0]][0] + g[2], "\n".join(aloud(g[0], s) for s in g[3]), g) for k in takes or [None] for g in sorted(tones(), key=lambda g: -sum(map(len, g[3]))) if not take(g[0], g[3][-1], k).exists()]
+    jobs += {f: (f, "7", ".6", FLAT, plain(p), None) for who, s in all_ if who in ROBOT for p in parts(who, s) if isinstance(p, str) and p != "buzz" for f in [flat(p)] if not f.exists()}.values(); q = SimpleQueue()
+    for j in jobs: q.put(j)
+    def work(cpus):
+        while True:
+            try: f, seed, heat, how, text, said = q.get_nowait()
+            except Empty: return
+            r = subprocess.run(["nice", "-n", "19", "taskset", "-c", cpus, program, "--model", talker, "--codec", codec, "--lang", "English", "--seed", seed, "--temp", heat, "--sub-temp", ".8", "--max-new", "1800", "--instruct", how, "-o", str(f)], input=text.encode(), capture_output=True)
+            if r.returncode: f.unlink(missing_ok=True); sys.exit(r.stderr.decode(errors="replace")[-600:])
+            print(seed, *([f"{len(s.split()) / x:.1f}" for s, x in zip(said[3], cut(f, said[0], said[3]))] + ["words/s"] if said else []), "|", text[:50].replace("\n", " / "), flush=True)
+    with ThreadPoolExecutor(2) as ex: list(ex.map(work, ("0-2", "3-5")))
+    return len(jobs)
+
+
+def read_kokoro(all_, speak, model):
+    global LEX; LEX = Lexicon(model); todo = {}
     for who, s in all_:
-        for p in parts(who, s):
+        for p in parts(who, s) if who in CAST else []:
             if isinstance(p, str) and p != "buzz":
                 f = WORK / (key(who, p) + ".wav"); ph = LEX.phonemes(p, CAST[who][2])
                 if not f.exists(): todo[f] = f"{CAST[who][0]}\t{CAST[who][1]}\t{f}\t{ph}"
     if LEX.missing: sys.exit("not in the dictionary, add to SAY: " + ", ".join(sorted(LEX.missing)))
-    if todo:
-        jobs = list(todo.values()); run = lambda k: subprocess.run([speak, model], input="\n".join(jobs[k::3]) + "\n", text=True, stdout=subprocess.DEVNULL).returncode
-        with ThreadPoolExecutor(3) as ex:
-            if any(ex.map(run, range(min(3, len(jobs))))): sys.exit("some line was not read")
-    def pack(l):
-        f = WORK / (name(([p if not isinstance(p, str) or p == "buzz" else key(l[0], p) for p in parts(*l)], CAST[l[0]][3])) + ".ima")
-        if not f.exists(): p = clip(*l, WORK); f.write_bytes(struct.pack("<I", len(p)) + adpcm(p))
-        return f.read_bytes()
-    from multiprocessing import get_context
-    _pack = pack
-    with get_context("fork").Pool(4) as pool: clips = pool.map(_call, all_)
-    head, body = b"", b""; at = 12 + 12 * len(all_)
-    for (who, s), c in sorted(zip(all_, clips), key=lambda x: fnv(x[0][1])):
-        head += struct.pack("<III", fnv(s), at + len(body), struct.unpack("<I", c[:4])[0]); body += c[4:]
-    assert len({fnv(s) for _, s in all_}) == len(all_)
+    jobs = list(todo.values()); run = lambda k: subprocess.run([speak, model], input="\n".join(jobs[k::3]) + "\n", text=True, stdout=subprocess.DEVNULL).returncode
+    with ThreadPoolExecutor(3) as ex:
+        if jobs and any(ex.map(run, range(min(3, len(jobs))))): sys.exit("some line was not read")
+    return len(todo)
+
+
+def unpack():
+    """{hash of the line: the finished clip} of src/voices.bin"""
+    f = SRC / "voices.bin"; d = f.read_bytes() if f.exists() else b"FALA" + bytes(8); r = {}
+    for i in range(struct.unpack("<I", d[4:8])[0]): h, at, n = struct.unpack("<III", d[12 + i * 12:24 + i * 12]); r[h] = struct.pack("<I", n) + d[at:at + (n + 1) // 2]
+    return r
+
+
+def main():
+    all_ = lines()
+    if "--list" in sys.argv: print("\n".join(f"{w:18} {s}" for w, s in all_)); print(len(all_), "lines"); return
+    if len(sys.argv) < 4 or sys.argv[1] not in ("qwen", "kokoro"): sys.exit(__doc__)
+    WORK.mkdir(parents=True, exist_ok=True); who_ = {**ACTORS, **ROBOT} if sys.argv[1] == "qwen" else CAST; old = unpack()
+    subprocess.run([os.environ.get("CXX", "c++"), "-O2", "-o", str(WORK / "robot"), str(ROOT / "tools" / "robot.cpp")], check=True)
+    toned = {(g[0], s) for g in tones() for s in g[3]}; lost = [s for w, s in all_ if w in ACTORS and (w, s) not in toned]
+    if lost: sys.exit("without a tone in tools/tones.txt: " + " / ".join(lost))
+    read = (read_qwen if sys.argv[1] == "qwen" else read_kokoro)(all_, *sys.argv[2:5])
+    with ThreadPoolExecutor(4) as ex: new = list(ex.map(lambda l: (lambda p: struct.pack("<I", len(p)) + adpcm(p))(clip(*l, WORK)) if l[0] in who_ else old.get(fnv(l[1])), all_))
+    lost = [s for (_, s), c in zip(all_, new) if c is None]
+    if lost: sys.exit("not recorded yet, use the other command first: " + " / ".join(lost))
+    assert len({fnv(s) for _, s in all_}) == len(all_); head, body = b"", b""; at = 12 + 12 * len(all_)
+    for (_, s), c in sorted(zip(all_, new), key=lambda x: fnv(x[0][1])): head += struct.pack("<III", fnv(s), at + len(body), struct.unpack("<I", c[:4])[0]); body += c[4:]
     (SRC / "voices.bin").write_bytes(b"FALA" + struct.pack("<II", len(all_), RATE) + head + body)
-    print(f"{len(all_)} lines, {len(todo)} read now, {sum(struct.unpack('<I', c[:4])[0] for c in clips) / RATE:.0f} s, {(len(head) + len(body)) / 1e6:.1f} MB")
-
-
-def _call(l): return _pack(l)
+    print(f"{len(all_)} lines, {read} read now, {sum(struct.unpack('<I', c[:4])[0] for c in new) / RATE:.0f} s, {(len(head) + len(body)) / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":
