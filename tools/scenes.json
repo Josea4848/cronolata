@@ -1,0 +1,165 @@
+{
+"takes": {
+ "iris54-opening": {"cast": "iris", "seed": 1, "read": [
+  "[speaking quickly, offhand, throwing the words away] Okay, so this is August third fifty-four, test number twelve, and I've got one cookie tin and it's empty, obviously.",
+  "Switching on."
+ ]},
+ "iris54-count": {"cast": "iris", "seed": 1, "read": [
+  "[offhand] Switching on. [gasps] Where... where'd it go?",
+  "[shaken, hurried, under her breath] Okay, okay, count, just count. One... two... [inhales] three... four...",
+  "[gasps] It's back! It's warm. And it's not empty anymore, there's a... [chuckles] there's a cookie in it!"
+ ]},
+ "iris54-end": {"cast": "iris_lab", "seed": 1, "read": [
+  "[a tired scientist alone at night, talking to her tape recorder; bored at first, then stunned, then thrilled] August third, fifty-four. Test, uh... twelve. One cookie tin... empty.",
+  "Switching on... [gasps] Where... where'd it go?",
+  "One... two... three... four...",
+  "It's back! It's warm. And it's not empty anymore, there's a... [chuckles] there's a cookie in it!",
+  "Don't tell Fairfax. He'll want to build a big one."
+ ]},
+ "workshop57": {"cast": {"TED": "ted", "IRIS": "iris"}, "seed": 12, "read": [
+  "TED: [teasing an old friend, relaxed, quick] You know, Doctor, you really could have picked a prettier box.",
+  "IRIS: [dry, quick, busy with her hands, half smiling] Pretty things get stolen, Ted. The worst anyone does to a cookie tin is open it.",
+  "TED: [chuckles] Fair enough. And the, uh, the tube? Where'd that come from?",
+  "IRIS: [caught out, a little guilty] Uh... it's my mother's radio. No, don't touch it! [chuckles] She's still looking for it.",
+  "TED: [curious, thinking aloud] Huh. And how does it... I mean, how does it know where to go?",
+  "IRIS: [warm, fond, explaining something she loves] Well, every year has its own wave. So without the cartridge, that year just doesn't exist. [short pause] Not to the tin, anyway."
+ ]},
+ "dictation57": {"cast": "fairfax", "seed": 1, "read": [
+  "[bored, offhand, dictating to a typist] Right, memorandum. Doctor Vaughn requests a further six months. Denied. [pause] The capital switches on its reactor this year, and I was not born to come second.",
+  "[patient, faintly amused] She also requests that the red button be connected before the party, and I replied that the button is for the photograph.",
+  "[brisk] New paragraph. All station clocks to be set by the one in my office. [proud, warmly] It is a family heirloom.",
+  "[long pause] [muttering, thinking] Hm... actually, strike the part about the six months."
+ ]},
+ "greenhouse57": {"cast": {"JASPER": "jasper", "IRIS": "iris"}, "seed": 1, "read": [
+  "JASPER: [gentle, content, chatting while he works with his hands] [exhales] You know, plants aren't in a hurry, Doctor. [short pause] People are.",
+  "IRIS: [playful, innocent, hiding a smile] And what about clocks, Jasper?",
+  "JASPER: [matter-of-fact, easygoing] Oh, the clocks I set every Monday, by the one in the director's office. 'Cause it's the prettiest.",
+  "IRIS: [softly, holding back a laugh] And is it right?",
+  "JASPER: [long pause] [kind, deadpan] Well... it sure is pretty."
+ ]},
+ "newsreel57-a": {"cast": "narrator", "seed": 1, "read": [
+  "[cheerful, warm newsreel narrator, flowing, enjoying himself] High in the mountains, May nineteen fifty-seven. Where yesterday there was only fog, today stands Aurora Station!",
+  "[light, amused] In the lobby, an automaton greets visitors, serves coffee and takes out the trash. [dry aside] Not necessarily in that order.",
+  "[softer, respectful] Doctor Iris Vaughn looks after the crystal growing in the tank, and when asked about her work, she replied: [short pause] I wait."
+ ]},
+ "newsreel57-b": {"cast": "narrator", "seed": 1, "read": [
+  "[grand, delighted newsreel narrator, flowing] And behold, the Cronotron! Three rings of steel and twelve million in public funds! [curious] And what is it for? [short pause] [dry] Doctor Fairfax assures us that we shall soon know.",
+  "[warm, admiring] The director himself sets every clock in the house by the pendulum clock in his office, inherited from his grandfather. Precision runs in the family.",
+  "[conversational, smiling, winding down] The blueprints are the doctor's own, and show the machine as seen from behind. That, she says, is the best view of it."
+ ]},
+ "training57": {"cast": "narrator", "seed": 1, "read": [
+  "[calm, friendly instructor, close to the microphone, easy pace] The operator raises the first lever and waits for the rumble. [pause] [reassuring] The rumble is normal.",
+  "[brisk, pleasant] Now the second. The green lamp comes on, which means the order has been sent. The operator, satisfied, asks no further questions.",
+  "[satisfied] And the last one. One at a time, the rings have left their rest position. [pause] [quieter, careful, very polite] From now on, it is best not to look at the core."
+ ]},
+ "cronotron77-operator": {"cast": "operator", "seed": 2, "read": [
+  "[frightened, breathless, urgent, trying to keep his voice down] Oh no, no, no, this isn't right, this isn't right at all. Sir? Sir, the cell is at nineteen percent!",
+  "[very worried, talking faster] Yes, sir, but I... I don't like the look of the, uh, the vacuum needle!",
+  "[shaken, pleading] Well, yes, it is, but..."
+ ]},
+ "cronotron77-fairfax": {"cast": "fairfax_brisk", "seed": 1, "read": [
+  "[brisk, impatient, talking fast] Just a moment, everybody, keep smiling, we're nearly there! Oh, it's held for twenty years, it can hold for one photograph.",
+  "Not now, man, not in front of the guests, is the lamp green?",
+  "Well, there you are, then, what are we waiting for? Then it's green, switch it on."
+ ]},
+ "cronotron77-lamp": {"cast": "fairfax_brisk", "seed": 2, "read": [
+  "[impatient, exasperated, sharp questions, voice rising at the end of each one] Is something on fire? Is anybody dead? Well? Is the lamp green?! Can you see it from there? Is the lamp green?!"
+ ]},
+ "football77": {"cast": null, "seed": 2, "read": [
+  "[amused, dry, talking a little louder over the crowd, quick] So it goes back to the halfway line, and sideways again, and back again, and still nobody wants it. It's still nil-nil, folks, [chuckles] and the goalkeeper is already reading the newspaper!"
+ ]},
+ "intercom77": {"cast": "fairfax_brisk", "seed": 1, "read": [
+  "[panicked, out of breath, rushing, talking very fast] Come on, come on, everybody out, quickly, this way, never mind your coats! Evacuate, I repeat, evacuate, and someone, someone bring me the speech!"
+ ]},
+ "iris77": {"cast": "iris", "seed": 2, "read": [
+  "[shaken, short of breath, trying to stay calm] [inhales] It's, uh... it's twenty-three thirty-one by the clock in here. [bitter] Fairfax went out for some air.",
+  "[quick, uneasy] I looked at the rings through the viewport, and not one... [short pause] not one of them is where Zeke locked it back in fifty-seven.",
+  "[quiet, remembering, sad smile] You know, I used to think those yellow locks were so ugly. [exhales] Tonight I'd give an arm for them.",
+  "[long pause] [calm, decided, quiet] [inhales] Okay. I'm going down."
+ ]},
+ "gatehouse77-nancy": {"cast": "nancy", "seed": 1, "read": [
+  "[warm, relaxed, chatting] Quiet night down here, I was just about to make some coffee. Ted... where are you off to with that cookie tin?",
+  "[gentle, serious, lower voice] But it's... it's going to rain. You'll catch your death out there, and you know it.",
+  "[calm, serious, lower voice, slow] And what about Doctor Iris?"
+ ]},
+ "gatehouse77": {"cast": {"NANCY": "nancy_short", "TED": "ted"}, "seed": 4, "read": [
+  "NANCY: [relaxed, friendly, chatting] Quiet night down here, I was just about to make some coffee. Ted... where are you off to with that cookie tin?",
+  "TED: [tired, evasive] Far, Nancy. As far as it'll take me.",
+  "NANCY: [worried, hesitating] But it's... it's going to rain.",
+  "TED: [kind, firm] Go home, Nancy. Take Zeke, take... take everybody.",
+  "NANCY: [afraid to ask] And what about Doctor Iris?",
+  "TED: [long pause] [grieving, slow] [sighs] She went down there."
+ ]}
+},
+"scenes": [
+ {"id": "iris54", "where": "Iris, laboratory, 1954", "chain": "tape", "wear": 0.45, "seed": 291, "room": [0.42, 0.9, -47], "bed": [["hum", -46]], "events": [["switch", 1, 0.98, -4], ["travel", 1, 1.12, -2], ["travel", 3, -0.95, -2]], "lines": [
+  {"who": "IRIS", "text": "Okay, so this is August third, fifty-four, test number twelve, and I've got one cookie tin and it's empty, obviously.", "gap": 0, "at": [0.3, 0, 0], "cut": [["iris54-opening", 0, 8.04]]},
+  {"who": "IRIS", "text": "Switching on. ... Where'd it go?", "gap": 0.9, "at": [0.35, 0, 0], "cut": [["iris54-opening", 8.51, 9.39], 1.05, ["iris54-count", 1.2, 3.37]]},
+  {"who": "IRIS", "text": "Okay, okay, count, just count. One. Two. Three. Four.", "gap": 0.45, "at": [0.4, -2, 0], "cut": [["iris54-count", 3.8, 10.83]]},
+  {"who": "IRIS", "text": "It's back. It's warm. And it's not empty anymore: there's a cookie in it.", "gap": 1.25, "at": [0.3, 0, 0], "cut": [["iris54-count", 11.13, 19.37]]},
+  {"who": "IRIS", "text": "Don't tell Fairfax. He'll want to build a big one.", "gap": 0.85, "at": [0.12, -3, 0], "cut": [["iris54-end", 27.25, 31.2]]}
+ ]},
+ {"id": "workshop57", "where": "Iris and Ted, workshop, 1957", "chain": "tape", "wear": 0.5, "seed": 390, "room": [0.6, 1.5, -46], "bed": [["hum", -44]], "events": [["tin", 0, -0.35, -9], ["tin", 3, 1.9, -12]], "lines": [
+  {"who": "TED", "text": "You know, Doctor, you really could have picked a prettier box.", "gap": 0, "at": [1, 0, 0], "cut": [["workshop57", 0, 4.28]]},
+  {"who": "IRIS", "text": "Pretty things get stolen, Ted. The worst anyone does to a cookie tin is open it.", "gap": 0.4, "at": [0.8, -0.5, 0], "cut": [["workshop57", 4.86, 10.83]]},
+  {"who": "TED", "text": "Fair enough. And the tube? Where'd that come from?", "gap": 0.45, "at": [0.75, 0, 0], "cut": [["workshop57", 11.33, 17.5]]},
+  {"who": "IRIS", "text": "Uh... it's my mother's radio. No, don't touch it! She's still looking for it.", "gap": 0.8, "at": [0.8, -0.5, 0], "cut": [["workshop57", 18.03, 25.14]]},
+  {"who": "TED", "text": "Huh. And how does it... I mean, how does it know where to go?", "gap": 0.95, "at": [1, 0, 0], "cut": [["workshop57", 25.57, 31.12]]},
+  {"who": "IRIS", "text": "Well, every year has its own wave. So without the cartridge, that year just doesn't exist. Not to the tin, anyway.", "gap": 0.75, "at": [0.7, 0, 0], "cut": [["workshop57", 31.54, 40.83]]}
+ ]},
+ {"id": "dictation57", "where": "Dr. Fairfax, dictation, 1957", "chain": "tape", "wear": 0.4, "seed": 348, "room": [0.45, 0.9, -47], "bed": [["clock", -25]], "events": [["switch", 3, 5.75, -9]], "lines": [
+  {"who": "FAIRFAX", "text": "Right, memorandum. Dr. Vaughn requests a further six months. Denied. The capital switches on its reactor this year, and I was not born to come second.", "gap": 0, "at": [0.15, 0, 0], "cut": [["dictation57", 0, 15.98]]},
+  {"who": "FAIRFAX", "text": "She also requests that the red button be connected before the party, and I replied that the button is for the photograph.", "gap": 1.1, "at": [0.15, 0, 0], "cut": [["dictation57", 16.51, 26.85]]},
+  {"who": "FAIRFAX", "text": "New paragraph. All station clocks to be set by the one in my office. It is a family heirloom.", "gap": 1.0, "at": [0.3, -1, 7000], "cut": [["dictation57", 27.13, 37.43]]},
+  {"who": "FAIRFAX", "text": "Hm... actually, strike the part about the six months.", "gap": 2.1, "at": [0.1, -2, 0], "cut": [["dictation57", 38.24, 43.66]]}
+ ]},
+ {"id": "greenhouse57", "where": "Jasper and Iris, greenhouse, 1957", "chain": "tape", "wear": 0.45, "seed": 349, "room": [0.7, 2, -45], "bed": [["birds", -27]], "events": [["pot", 0, -0.45, -7], ["pot", 2, 2.6, -13]], "lines": [
+  {"who": "JASPER", "text": "You know, plants aren't in a hurry, Doctor. People are.", "gap": 0, "at": [1.3, 0, 0], "cut": [["greenhouse57", 0, 6.09]]},
+  {"who": "IRIS", "text": "And what about clocks, Jasper?", "gap": 0.65, "at": [0.6, -1, 0], "cut": [["greenhouse57", 6.58, 8.72]]},
+  {"who": "JASPER", "text": "Oh, the clocks I set every Monday, by the one in the director's office. 'Cause it's the prettiest.", "gap": 0.6, "at": [1.3, 0, 0], "cut": [["greenhouse57", 9.09, 16.18]]},
+  {"who": "IRIS", "text": "And is it right?", "gap": 0.3, "at": [0.6, -1, 0], "cut": [["greenhouse57", 16.68, 17.84]]},
+  {"who": "JASPER", "text": "Well... it sure is pretty.", "gap": 1.5, "at": [1.3, 0, 0], "cut": [["greenhouse57", 18.49, 20.91]]}
+ ]},
+ {"id": "newsreel57", "where": "Aurora Newsreel no. 1 (1957)", "chain": "film", "wear": 0.5, "seed": 471, "room": [0.2, 0.8, -52], "bed": [], "events": [], "lines": [
+  {"who": "LOCUTOR", "text": "High in the mountains, May 1957. Where yesterday there was only fog, today stands Aurora Station!", "gap": 0, "at": [0.2, 0, 0], "cut": [["newsreel57-a", 0, 9.79]]},
+  {"who": "LOCUTOR", "text": "In the lobby, an automaton greets visitors, serves coffee and takes out the trash. Not necessarily in that order.", "gap": 0.7, "at": [0.2, 0, 0], "cut": [["newsreel57-a", 9.97, 19.97]]},
+  {"who": "LOCUTOR", "text": "Dr. Iris Vaughn looks after the crystal growing in the tank, and when asked about her work, she replied: \"I wait.\"", "gap": 0.85, "at": [0.2, 0, 0], "cut": [["newsreel57-a", 20.6, 29.01], 0.55, ["newsreel57-a", 29.21, 30.12]]},
+  {"who": "LOCUTOR", "text": "And behold, the Cronotron! Three rings of steel and twelve million in public funds! And what is it for? Dr. Fairfax assures us that we shall soon know.", "gap": 0.9, "at": [0.2, 0, 0], "cut": [["newsreel57-b", 0, 15.97]]},
+  {"who": "LOCUTOR", "text": "The director himself sets every clock in the house by the pendulum clock in his office, inherited from his grandfather. Precision runs in the family.", "gap": 0.8, "at": [0.2, 0, 0], "cut": [["newsreel57-b", 16.36, 28.18]]},
+  {"who": "LOCUTOR", "text": "The blueprints are the doctor's own, and show the machine as seen from behind. That, she says, is the best view of it.", "gap": 0.8, "at": [0.2, 0, 0], "cut": [["newsreel57-b", 28.81, 38.56]]}
+ ]},
+ {"id": "training57", "where": "Training film no. 3 (1957)", "chain": "film", "wear": 0.5, "seed": 519, "room": [0.2, 0.8, -52], "bed": [["rumble", -31]], "events": [], "lines": [
+  {"who": "LOCUTOR", "text": "The operator raises the first lever and waits for the rumble. The rumble is normal.", "gap": 0, "at": [0.17, 0, 0], "cut": [["training57", 0, 7.83]]},
+  {"who": "LOCUTOR", "text": "Now the second. The green lamp comes on, which means the order has been sent. The operator, satisfied, asks no further questions.", "gap": 0.95, "at": [0.17, 0, 0], "cut": [["training57", 8.03, 19.96]]},
+  {"who": "LOCUTOR", "text": "And the last one. One at a time, the rings have left their rest position. From now on, it is best not to look at the core.", "gap": 1.05, "at": [0.17, 0, 0], "cut": [["training57", 20.09, 31.39]]}
+ ]},
+ {"id": "cronotron77", "where": "Cronotron room, 1977, 23:12", "chain": "tape", "wear": 0.55, "seed": 301, "room": [1.2, 2.2, -44], "bed": [["party", -31], ["hum", -36]], "events": [["switch", 5, 2.5, -5]], "louder": {"cronotron77-lamp": 1}, "lines": [
+  {"who": "OPERADOR", "text": "Sir? Sir, the cell is at nineteen percent!", "gap": 0, "at": [0.4, -1.5, 0], "cut": [["cronotron77-operator", 4.04, 7.28]]},
+  {"who": "FAIRFAX", "text": "Oh, it's held for twenty years, it can hold for one photograph.", "gap": 0.15, "at": [1.7, 0, 0], "cut": [["cronotron77-fairfax", 3.56, 7.8]]},
+  {"who": "OPERADOR", "text": "Yes, sir, but I... I don't like the look of the vacuum needle!", "gap": 0.3, "at": [0.4, -1.5, 0], "cut": [["cronotron77-operator", 7.79, 12.42]]},
+  {"who": "FAIRFAX", "text": "Is the lamp green?", "gap": 0.1, "at": [1.7, 0, 0], "cut": [["cronotron77-lamp", 3.44, 4.7]]},
+  {"who": "OPERADOR", "text": "Well, yes, it is, but...", "gap": 0.45, "at": [0.4, -2, 0], "cut": [["cronotron77-operator", 12.97, 14.92]]},
+  {"who": "FAIRFAX", "text": "Then it's green. Switch it on.", "gap": 0.02, "at": [1.7, -2, 0], "cut": [["cronotron77-fairfax", 14.92, 16.85]]}
+ ]},
+ {"id": "football77", "where": "Football on the radio, 1977", "chain": "radio", "wear": 0.5, "seed": 381, "room": [0.3, 0.8, -50], "bed": [["crowd", -14]], "events": [], "lines": [
+  {"who": "LOCUTOR ESPORTIVO", "text": "It's still nil-nil, folks, and the goalkeeper is already reading the newspaper!", "gap": 0, "at": [0.06, 0, 0], "cut": [["football77", 8.86, 15.8]]}
+ ]},
+ {"id": "intercom77", "where": "Dr. Fairfax on the intercom, 1977", "chain": "desk", "wear": 0.5, "seed": 446, "room": [0.8, 0.9, -45], "bed": [["siren", -19]], "events": [], "lines": [
+  {"who": "DR. FAIRFAX", "text": "...evacuate... I repeat, evacuate... and someone bring me the speech...", "gap": 0, "at": [0.08, 0, 0], "cut": [["intercom77", 4.87, 10.32]]}
+ ]},
+ {"id": "iris77", "where": "Iris, 1977, 23:31", "chain": "tape", "wear": 0.7, "seed": 291, "room": [0.42, 0.9, -46], "bed": [["siren", -33], ["rumble", -33]], "events": [], "lines": [
+  {"who": "IRIS", "text": "It's... it's twenty-three thirty-one by the clock in here. Fairfax went out for some air.", "gap": 0, "at": [0.17, 0, 0], "cut": [["iris77", 0, 9.51]]},
+  {"who": "IRIS", "text": "I looked at the rings through the viewport, and not one... not one of them is where Zeke locked it back in fifty-seven.", "gap": 1.15, "at": [0.17, 0, 0], "cut": [["iris77", 9.69, 18.48]]},
+  {"who": "IRIS", "text": "You know, I used to think those yellow locks were so ugly. Tonight I'd give an arm for them.", "gap": 1.35, "at": [0.15, -1.5, 0], "cut": [["iris77", 18.76, 27.38]]},
+  {"who": "IRIS", "text": "Okay. I'm going down.", "gap": 1.9, "at": [0.15, -2.5, 0], "cut": [["iris77", 27.66, 29.72]]}
+ ]},
+ {"id": "gatehouse77", "where": "Nancy, gatehouse, 1977, 23:40", "chain": "tape", "wear": 0.6, "seed": 327, "room": [0.5, 1.7, -45], "bed": [["siren", -35], ["wind", -28]], "events": [], "lines": [
+  {"who": "NANCY", "text": "Ted... where are you off to with that cookie tin?", "gap": 0, "at": [0.5, 0, 0], "cut": [["gatehouse77-nancy", 4.74, 7.88]]},
+  {"who": "TED", "text": "Far, Nancy. As far as it'll take me.", "gap": 0.8, "at": [1.3, 5, 0], "cut": [["gatehouse77", 8.23, 13.7]]},
+  {"who": "NANCY", "text": "But it's... it's going to rain.", "gap": 0.7, "at": [0.45, -1, 0], "cut": [["gatehouse77-nancy", 8.66, 11.08]]},
+  {"who": "TED", "text": "Go home, Nancy. Take Zeke, take... take everybody.", "gap": 0.55, "at": [1.2, 4, 0], "cut": [["gatehouse77", 17.26, 23.76]]},
+  {"who": "NANCY", "text": "And what about Dr. Iris?", "gap": 0.25, "at": [0.45, -1, 0], "cut": [["gatehouse77-nancy", 15.26, 17.27]]},
+  {"who": "TED", "text": "She went down there.", "gap": 1.7, "at": [1.1, 8.5, 0], "cut": [["gatehouse77", 27.0, 29.84]]}
+ ]}
+]
+}

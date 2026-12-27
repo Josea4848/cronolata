@@ -68,7 +68,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Brake, paint and wiring | models in `src/brakes.cpp`: shoes, rods, stripe, cans, big board, button conduit and green cable |
 | Shutdown circuit board | `Game::circuit` (what lights up), in `src/rings.cpp`; drawing in `Props::stopBoard` and `boardPiece` (`src/brakes.cpp`); plates in `T_ANNUN` |
 | Drawer cabinet, terminals and fuses | `DRAWERS`, `BORNE`, `SCRAM` and `FUSE_A`, in `src/story.hpp`; screens in `Game::drawNewStation` |
-| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), voice of each character in `ACTORS` (`tools/voices.py`) and tone of the lines in `tools/tones.txt`; see [Voices](#voices) |
+| Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), voices and sound of the scene in `tools/scenes.json`; see [Voices](#voices) |
 | Films | shots in `FILMS` (`src/films.cpp`), place in `FILM_AT` (`src/archive.hpp`), film look in `uFilm` (`src/shaders.hpp`) |
 | The Tin's archive | `Game::archive` and `Game::openEntry`, in `src/films.cpp` |
 | V.A.L.D.I.R.'s conversation | `VALDIR_SAY`, in `src/story.hpp`. These are stories, never advice |
@@ -93,7 +93,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Rest position of the rings | `RING_SOL`, in `src/textures.hpp`. The stripe painted in 1957 breaks and joins by itself from it. `pullLever` never lets a ring stop in the right position by luck |
 | Items in the pockets | `Game::pockets` (`src/ui.cpp`) builds the list, for the Tin's ITEMS tab and for the bar at the bottom of the screen (`Game::itemBar`). The selected one is `State::hand`: 1 + `Item`, or 0 for the empty hand. A new item needs a name in `Item` (`src/game.hpp`), a drawing in `itemIcon`, and `holding(IT_...)` in the rule and in the label of every place that uses it |
 | Dropping an item | `src/drop.cpp`. Whatever is dropped stays on the floor: `State::drop` keeps the era and the spot, in centimeters. The first four places (`Fallen`, in `src/world.hpp`) belong to the items in `ONE`, whose own state says they are on the floor; from `FL_LOOSE` on, a place takes any other item and also keeps which one it is and its value (`Game::carried` gives the matching pocket). A new item of this kind needs its model in `Game::dropItems`, its name in `Game::dropName` and, if it can be taken from only one place, a check with `State::lies` there. `Game::settleDrops` moves an item out of a spot that has been blocked since. `Game::dropAt` gives the height: the garden paving, the mats and the soil are above zero, so `EraWorld::survey` keeps the height of whatever covers the ground, taken from the mesh itself. In the garden of 2240 the item lies on the grass (`tallGrass`), and nothing stays among the plants of a flower bed (`thicket`): it falls beside it. On the floor, an item is aimed at as `target` -4 and below |
-| Captions and voices | `Audio::speak` plays the recording and returns how long it lasts, `Game::startLine` keeps the caption on screen until the end of it, and `captionLines` (`src/panel.hpp`) releases the letters over that time. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
+| Captions and voices | `Audio::speak` plays the recording and returns how long it lasts, `Game::startLine` keeps the caption on screen until the end of it, and `captionLines` (`src/panel.hpp`) releases the letters over that time. Lines of a recorded scene (`speech::talk` above 0) follow one another with the silences of the recording; any other line leaves 0.8 s before the next. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
 | Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
 | Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
 | The ipê's hole in 2240 | `Build::breach`, in `src/world.cpp` |
@@ -140,7 +140,7 @@ tells what went wrong. And keep at least two paths open at the same time: the ma
 ## Adding a tape or a film
 
 - **Tape:** name in `Tape_` and speech in `TAPES` (`src/story.hpp`, up to eight lines per tape), place in `TAPE_AT` (`src/archive.hpp`). The recorder,
-  the reels and the entry in the Tin's archive come by themselves. Whoever speaks for the first time needs a voice in `ACTORS`, in `tools/voices.py`, and the new lines need a tone in `tools/tones.txt`.
+  the reels and the entry in the Tin's archive come by themselves. What people say in it is a scene in `tools/scenes.json`.
 - **Film:** name in `Film_` and a list of shots in `FILMS` (`src/films.cpp`). Each shot says where the camera starts, where it ends, where
   it looks, how long it lasts and its caption. A shot with a longer speech waits for it (`Game::shotDur`). Only Esc, B or the right button close the film. The shots are filmed in the era's own scenery, in whatever state the game is in. To
   choose the framing, use `filme`, `plano` and `foto` in the automatic player.
@@ -403,30 +403,43 @@ or clipped, or if the noise of a recording gets too close to the voice, and writ
 Everything someone says with a name on the caption is heard: tapes, films, radio, loudspeaker and V.A.L.D.I.R. The voices speak only English, like
 everything else in the world of the game; the captions follow the language of the menu. The thoughts of the player, without a name, are silent.
 
-The people and V.A.L.D.I.R. are read by [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), the loudspeaker of the siren and the speaking clock by
-[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Neither goes into the game, only the recordings: `src/voices.bin`, 16 kHz in four bits per sample, which
+The people are read by [Drama 3](https://huggingface.co/fishaudio/drama-3), V.A.L.D.I.R. by [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), the loudspeaker of the siren and the speaking clock by
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). None of them goes into the game, only the recordings: `src/voices.bin`, 16 kHz in four bits per sample, which
 `src/speech.cpp` puts inside the executable, finds by the English text and unpacks when the line begins.
 
 **After changing or adding a spoken line** in `src/lang_en.cpp`, record it. Everything downloaded stays outside the repository.
 
-- **People and V.A.L.D.I.R.:** build `qwen-tts` from [qwentts.cpp](https://github.com/ServeurpersoCom/qwentts.cpp), with its `buildcpu.sh`, and download `qwen-talker-1.7b-voicedesign-Q8_0.gguf` and
-  `qwen-tokenizer-12hz-Q8_0.gguf`. Put the line under whoever says it in `tools/tones.txt`, then `python3 tools/voices.py qwen build/qwen-tts TALKER.gguf TOKENIZER.gguf`.
+- **People:** download a build of [llama.cpp](https://github.com/ggml-org/llama.cpp) with speech and the two files of [Drama 3 in GGUF](https://huggingface.co/LattifAI/Drama-3-GGUF), then start
+  `llama-server -m drama3-4bpw-k256.gguf -mm mmproj-drama3-q8_0.gguf -ngl 99 --n-cpu-moe 38 -c 4096 -np 1 -fit off --port 9931`. With 8 GB of video memory, fewer than 38 layers in the processor's memory make the graphics card give up. Write the new take
+  and its cuts in `tools/scenes.json` and run `python3 tools/voices.py people http://127.0.0.1:9931`. Without the address, it only mixes the scenes again, in seconds.
+- **V.A.L.D.I.R.:** build `qwen-tts` from [qwentts.cpp](https://github.com/ServeurpersoCom/qwentts.cpp), with its `buildcpu.sh`, and download `qwen-talker-1.7b-voicedesign-Q8_0.gguf` and
+  `qwen-tokenizer-12hz-Q8_0.gguf`. Then `python3 tools/voices.py qwen build/qwen-tts TALKER.gguf TOKENIZER.gguf`.
 - **Loudspeaker and clock:** download the shared Linux build of [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (`sherpa-onnx-v2.0.4-linux-x64-shared.tar.bz2`) and the voices (`kokoro-multi-lang-v1_0.tar.bz2`,
   in the `tts-models` release); call the folders `$P` and `$M`. `g++ -std=c++20 -O2 tools/speak.cpp -I$P/include -L$P/lib -lsherpa-onnx-c-api -Wl,-rpath,$P/lib -o build/speak`, then
   `python3 tools/voices.py kokoro build/speak $M`.
 - `python3 tests/vozes.py` says whether any line has no recording.
 
-`tools/voices.py` needs ffmpeg and a C++ compiler. It finds the lines by itself, in the source code, and `--list` shows who says what. Only what changed is read again; the recordings stay in `build/voices`.
+`tools/voices.py` needs ffmpeg and a C++ compiler. It finds the lines by itself, in the source code, and `--list` shows who says what. Only what is missing is read; the recordings stay in `build/voices`, outside the repository: `takes` and `cast` are the people's, and without them their scenes cannot be mixed again.
 
-**People.** `ACTORS` says who each one is, and `tools/tones.txt` how they feel along the story. Everything a person says in the game is read in one go and cut apart afterwards (`cut`), so that they have a single
-voice from the first scene to the last; lines read one by one came out as different people. The number next to the name is the take: another number gives another voice. A new or changed line makes the tool
-read that person again from the start, so listen to all of their lines afterwards. `mood` keeps part of the difference in volume between the lines: a whisper stays below a shout. Fairfax's shout on the intercom
-and Iris's surprise when the tin vanishes and comes back are readings of their own, because a strong feeling in the middle changes the whole reading. Fairfax speaks calmly before he shouts, so that the voice that shouts is still his. A line that is under the same name twice is heard from the last group.
+**People.** They act scenes, not lines. `tools/scenes.json` has what was read (`takes`) and what the player hears (`scenes`); the head of `tools/scenes.py` explains each field. What makes them sound like people:
+
+- **One take for the whole scene**, or for everything a person says in it. Lines read one by one came out as different people with the same rhythm.
+- **Sentences people would say**, joined, with an "uh" or a repeated word here and there. A list of short sentences sounds dictated, whatever the cue asks for.
+- **A sentence before the first line**, cut off afterwards (Nancy talks about coffee): the voice arrives in the scene already in the mood.
+- **Cues in brackets**, few and contained. "Whispering", "afraid" or "calling" on their own turn the voice thin.
+- **The voice copies the pace of its sample**, not only the timbre. Fairfax dragged his lines until his sample was played 1.35 times faster, at the same pitch (`fairfax_brisk`).
+
+A take is chosen by ear, and so are its cuts: seconds inside the take, and the silence before each line (`gap`), which is what makes one person interrupt another.
+
+`tools/scene.cpp` puts the lines of a scene in one room, in front of one microphone, with what goes on around (siren, party, crowd, wind), and only then passes everything through the machine that recorded it: tape, film, radio or intercom, with its faults.
+`tools/travel.cpp` is the noise of the Crono-Lata travelling, for the night of 1954; it repeats the formulas of `S_CHANNEL` and `S_WARP` in `src/audio.cpp`. The hiss of the reel is not in the clips: the game adds it (`Audio::reel`).
+
+The scene is then cut into one clip for each caption, with the silences inside, and `src/voices.bin` says when the voice of each one stops (`speech::talk`). Each clip goes on for `speech::JOIN` under the next, so that the background has no holes.
 
 **V.A.L.D.I.R.** is read with no feeling at all (`FLAT`) and said again by `tools/robot.cpp`, a talking machine of the seventies that keeps the sounds of the words and replaces the voice with a buzz on fixed notes.
 `ROBOT` has the speed, the notes and the treatment for each era.
 
-The distortion of tapes, films, loudspeaker and radio is in `TAPE`, `FILM`, `HORN`, `WIRE` and `DESK` (the intercom of the director's office), and the faults of the recordings in `wear`: the reel that drags, holes, lost treble, splices, scratches and static. None is
+The distortion of the loudspeaker, the speaking clock and the director's intercom is in `HORN`, `WIRE` and `DESK`, and the faults of V.A.L.D.I.R.'s recordings in `wear`: the reel that drags, holes, lost treble and static. None is
 longer than a syllable, so that the words survive. `RECORDED` says which lines of V.A.L.D.I.R. are heard from a tape, a video or the intercom. Changing any of these, or `ROBOT`, does not need the voices to be read again. A name that Kokoro's dictionary lacks stops the tool, and goes into `SAY` with its phonemes.
 
 A sentence put together from parts is recorded in parts. For V.A.L.D.I.R.'s card, `speech::pieces` cuts it at the quotes; the speaking clock on the radio joins its words

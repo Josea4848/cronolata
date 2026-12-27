@@ -133,7 +133,9 @@ void Game::sayf(const std::string& who, const char* f, std::initializer_list<std
 // The line at the front of the queue begins: whoever has a name speaks, in English, and the caption waits for the voice.
 void Game::startLine() {
     lineT = lineV = 0; voiced = false; if (lines.empty() || lines.front().who.empty()) return; Line& l = lines.front(); const auto k = speech::pieces(l.said); if (k.empty()) { noVoice(l.said); return; }
-    for (int c : k) lineV += speech::length(c) + .05f; l.dur = std::max(l.dur, lineV + .8f); if (mode == G_PLAY) lineVoice();
+    for (int c : k) lineV += speech::length(c) + .05f; if (mode == G_PLAY) lineVoice();
+    if (const float t = speech::talk(k[0]); t <= 0) l.dur = std::max(l.dur, lineV + .8f);
+    else { l.dur = lines.size() > 1 ? speech::length(k[0]) - speech::JOIN : std::max(l.dur, lineV); lineV = t; }  // the people of a scene answer each other as recorded: its clips already have the silences
 }
 // The voice of the line on screen, from where the caption is. A screen opened on top (a note, the pause, a panel) stops both; when it closes, setMode calls this and both go on.
 void Game::lineVoice() { if (lines.empty() || lineT >= lineV) return; A.speak(speech::pieces(lines.front().said), std::max(0.f, lineT - .3f)); voiced = true; }

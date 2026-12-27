@@ -21,8 +21,8 @@ static const Film FILMS[FM_CHEGADA + 1] = {
         {SH_CARTAZ, {}, {}, {}, {}, 1, 3.6f, "CINEJORNAL AURORA", "Nº 1 · maio de 1957"},
         {SH_CENA, {-4.6f, 1.7f, 25.5f}, {-2.6f, 2.0f, 21.5f}, {2, 3.6f, 6}, {1, 4.0f, 6}, 1.0f, 6.5f, "LOCUTOR", "Alto da serra, maio de 1957. Onde ontem só havia neblina, ergue-se hoje a Estação Aurora."},
         {SH_CENA, {-1.6f, 1.75f, 5.1f}, {.4f, 1.8f, 4.4f}, {3.6f, 1.3f, 1.6f}, {3.5f, 1.2f, 1.6f}, .80f, 6.5f, "LOCUTOR", "No saguão, um autômato recebe as visitas, serve café e recolhe o lixo. Não necessariamente nessa ordem."},
-        {SH_CENA, {-11.4f, 1.6f, -7.6f}, {-12.6f, 1.65f, -8.6f}, {-15.6f, 1.3f, -12.4f}, {-15.6f, 1.2f, -12.4f}, .85f, 7.0f, "LOCUTOR", "A doutora Iris Vaughn cuida do cristal que cresce no tanque. Perguntada sobre o seu trabalho, respondeu: \"Eu espero.\""},
-        {SH_CENA, {-3.6f, 1.5f, -5.2f}, {-2.2f, 1.7f, -6.4f}, {0, 2.4f, -12.2f}, {0, 3.0f, -12.2f}, 1.05f, 6.5f, "LOCUTOR", "E eis o Cronotron! Três anéis de aço e doze milhões em dinheiro público. Para que serve? O doutor Fairfax garante que logo se saberá."},
+        {SH_CENA, {-11.4f, 1.6f, -7.6f}, {-12.6f, 1.65f, -8.6f}, {-15.6f, 1.3f, -12.4f}, {-15.6f, 1.2f, -12.4f}, .85f, 7.0f, "LOCUTOR", "A doutora Iris Vaughn cuida do cristal que cresce no tanque e, perguntada sobre o seu trabalho, respondeu: \"Eu espero.\""},
+        {SH_CENA, {-3.6f, 1.5f, -5.2f}, {-2.2f, 1.7f, -6.4f}, {0, 2.4f, -12.2f}, {0, 3.0f, -12.2f}, 1.05f, 6.5f, "LOCUTOR", "E eis o Cronotron! Três anéis de aço e doze milhões em dinheiro público! E para que serve? O doutor Fairfax garante que logo se saberá."},
         {SH_CENA, {9.0f, 1.6f, -9.2f}, {8.1f, 1.6f, -9.6f}, {6.4f, 1.7f, -9.9f}, {6.4f, 1.8f, -9.9f}, .70f, 7.0f, "LOCUTOR", "É pelo pêndulo da diretoria, herança do avô, que o próprio diretor acerta todos os relógios da casa. Precisão é coisa de família."},
         {SH_CENA, {2.4f, 1.6f, -6.9f}, {2.9f, 1.55f, -7.2f}, {4.4f, 1.2f, -7.0f}, {4.4f, 1.25f, -7.0f}, .75f, 6.0f, "LOCUTOR", "As plantas da máquina são da própria doutora, que preferiu desenhá-la vista pelos fundos. Segundo ela, é de lá que se enxerga melhor."},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 3.4f, "FIM", "Aurora: o amanhã, com hora marcada"}}},
@@ -30,7 +30,7 @@ static const Film FILMS[FM_CHEGADA + 1] = {
         {SH_CARTAZ, {}, {}, {}, {}, 1, 3.6f, "TREINAMENTO Nº 3", "A partida"},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 4.4f, "ANTES DE COMEÇAR", "Lave as mãos. Tire o relógio do pulso."},
         {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.4f, "LOCUTOR", "O operador levanta a primeira alavanca e espera o ronco. O ronco é normal.", 0},
-        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.8f, "LOCUTOR", "Agora, a segunda. Acende-se a lâmpada verde: a ordem foi enviada. O operador, contente, não pergunta mais nada.", 1},
+        {SH_ALAVANCA, {}, {}, {}, {}, 1, 5.8f, "LOCUTOR", "Agora, a segunda. Acende-se a lâmpada verde, sinal de que a ordem foi enviada. O operador, contente, não pergunta mais nada.", 1},
         {SH_ALAVANCA, {}, {}, {}, {}, 1, 6.6f, "LOCUTOR", "E a última. Os anéis já deixaram o repouso, um de cada vez. A partir de agora não convém olhar para o núcleo.", 2},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 4.4f, "E PARA DESLIGAR?", "Consulte o manual. A verba deste filme acabou aqui."},
         {SH_CARTAZ, {}, {}, {}, {}, 1, 2.8f, "FIM", "A Estação Aurora agradece a atenção"}}},
@@ -61,9 +61,9 @@ Camera Game::exitCam(float t) {
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
 int Game::filmReel() const { return FILMS[film].look == 2 ? 3 : 2; }  // the videos hiss, the films crackle
-void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = 0; if (q.kind == SH_CARTAZ || !*q.text) return; std::string en; { const InTongue english(LG_EN); en = tr(q.text); } const auto k = speech::pieces(en); if (k.empty()) noVoice(en); filmV = A.speak(k); }
+void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = filmL = 0; if (q.kind == SH_CARTAZ || !*q.text) return; std::string en; { const InTongue english(LG_EN); en = tr(q.text); } const auto k = speech::pieces(en); if (k.empty()) noVoice(en); filmV = filmL = A.speak(k); if (const float t = k.empty() ? 0 : speech::talk(k[0]); t > 0) { filmV = t; filmL -= speech::JOIN; } else if (filmL > 0) filmL += .9f; }
 // A shot waits for whoever is speaking in it.
-float Game::shotDur() const { return std::max(FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)].dur, filmV > 0 ? filmV + .9f : 0); }
+float Game::shotDur() const { return std::max(FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)].dur, filmL); }
 void Game::startFilm(int id) {
     if (id >= FM_N) { quiet(); film = id; shot = 0; shotT = 0; filmTip = 4; raised = false; setMode(G_FILM); R.resetTAA = true; if (id == FM_CHEGADA) arriveStart(); return; }
     s.films |= 1 << id; save(); quiet(); film = id; shot = 0; shotT = 0; filmTip = 3; raised = false; ensure(filmEra()); setMode(G_FILM); R.resetTAA = true; A.play(S_LEVER, .6f, 1.4f); if (FILMS[id].look == 2) A.play(S_CHANNEL, .7f); else A.play(S_CLICK, .6f); filmVoice();
@@ -106,7 +106,7 @@ void Game::drawFilm() {
         const int sec = q.n + (int)shotT; char b[64]; snprintf(b, 64, "%02d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60); if (!q.n) snprintf(b, 64, "--:--:--"); const vec3 g{.62f, 1, .90f}; const bool boom = q.kind == SH_CLARAO; const vec3 c = boom ? vec3{.03f, .10f, .08f} : g; const WorldText world; d.term = true; d.text(110, 84, 40, "OLHO 1", c, 0, 1); d.text(vw - 110, 84, 40, "16/05/1977", c, 2, 1); d.text(vw - 110, 132, 56, b, c, 2, 1); if (std::fmod(time, 1.f) < .6f) d.dot(92, 108, 9, boom ? c : vec3{1, .3f, .2f}); d.term = false;
         if (q.kind == SH_NADA) for (int i = 0; i < 160; i++) { const float u = hash21(i, (int)(time * 30)), v2 = hash21(i + 500, (int)(time * 30) + 7); d.rect(u * vw, v2 * 1080, u * vw + 30 * hash21(i, 3) + 4, v2 * 1080 + 3, g, .10f + .16f * hash21(i, 11)); } d.line(cx - 26, 540, cx - 8, 540, 2, c); d.line(cx + 8, 540, cx + 26, 540, 2, c); d.line(cx, 514, cx, 532, 2, c); d.line(cx, 548, cx, 566, 2, c);
     }
-    if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, filmV > 0 ? shotT / filmV : 1); }
+    if (q.kind != SH_CARTAZ && *q.text) { auto w = wrapText(fontUi(), q.text, 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, filmV > 0 ? shotT / std::min(filmV, shotDur() - .6f) : 1); }
     if (q.kind == SH_CARTAZ && f.look == 1 && lang != WORLD_LANG) {  // the card is in English; the caption goes below it
         auto w = wrapText(fontUi(), tr(std::string(q.who)) + (*q.text ? ". " + tr(std::string(q.text)) : ""), 34, 1180); const float h = w.size() * 46.f; float y = 1008 - h, mw = 0; for (auto& l : w) mw = std::max(mw, textWidth(fontUi(), l.c_str(), 34)); d.rect(cx - mw / 2 - 28, y - 10, cx + mw / 2 + 28, y + h + 6, {.01f, .012f, .012f}, .62f * on); captionLines(d, w, cx, y, 34, 46, W0, on, 1); }
     if (filmTip > 0) d.text(vw - 40, 1034, 22, joyOn ? joyLabel(SDL_GAMEPAD_BUTTON_EAST, gp) + tr(" sair") : "[ESC] sair", W0, 2, .55f * sat(filmTip * 2));
