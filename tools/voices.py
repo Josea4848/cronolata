@@ -11,7 +11,9 @@ src/voices.bin. Recordings stay in build/voices, so only the lines that changed 
 """
 import array
 import hashlib
+import math
 import os
+import random
 import re
 import struct
 import subprocess
@@ -24,12 +26,10 @@ SRC, WORK, RATE = ROOT / "src", ROOT / "build" / "voices", 16000
 
 # ---- Who has which voice ----------------------------------------------------------------------------------------------------------
 # speaker of the model, speed, dictionary, treatment
-# Worn tape: the level set too high, the reel that drags, the hiss, and spots where the oxide came off. Speech stays between 130 and 5200 Hz.
-TAPE = ("highpass=f=130,lowpass=f=5200,acompressor=threshold=-22dB:ratio=4:attack=5:release=110:makeup=3,volume=15dB,asoftclip=type=tanh:param=1.5,equalizer=f=2400:t=q:w=1.1:g=4,"
-        "vibrato=f=0.7:d=0.06,volume='1-0.45*gt(sin(2.3*t+1)*sin(11.7*t),0.86)':eval=frame,lowpass=f=4800[tape];anoisesrc=color=pink:amplitude=0.055:seed=7:r=24000,highpass=f=900[hiss];[tape][hiss]amix=inputs=2:duration=first:normalize=0")
-# Sound track of an old film: narrow, overloaded, beating with the 24 frames, with the crackle of the dust
-FILM = ("highpass=f=300,lowpass=f=3700,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=4,volume=19dB,asoftclip=type=atan:param=1.6,vibrato=f=1.4:d=0.05,tremolo=f=24:d=0.16,"
-        "aeval='val(0)+0.75*gt(random(0),0.9994)*(random(1)-0.5)+0.035*(random(2)-0.5)',lowpass=f=4200")
+# Worn tape: the level set too high. Speech stays between 130 and 4800 Hz. The hiss is in the game (Audio::reel), so that it does not stop between lines; the faults are in wear.
+TAPE = ("highpass=f=130,lowpass=f=5200,acompressor=threshold=-22dB:ratio=4:attack=5:release=110:makeup=3,volume=16dB,asoftclip=type=tanh:param=1.6,equalizer=f=2400:t=q:w=1.1:g=4,lowpass=f=4800")
+# Sound track of an old film: narrow, overloaded, beating with the 24 frames
+FILM = ("highpass=f=300,lowpass=f=3700,acompressor=threshold=-24dB:ratio=6:attack=3:release=80:makeup=4,volume=19dB,asoftclip=type=atan:param=1.6,tremolo=f=24:d=0.2,lowpass=f=4000")
 # Loudspeaker on a pole: driven far past what the cone takes, ringing in the metal and coming back from the walls
 HORN = ("highpass=f=480,lowpass=f=3300,acompressor=threshold=-26dB:ratio=8:attack=2:release=70:makeup=4,volume=26dB,asoftclip=type=atan:param=2.4,acrusher=bits=6:mix=0.4:samples=2,equalizer=f=1150:t=q:w=3:g=7,equalizer=f=2300:t=q:w=4:g=5,"
         "lowpass=f=3600,aecho=0.8:0.7:95|210|340:0.36|0.22|0.12")
@@ -64,7 +64,7 @@ ACTORS = {
 }
 
 
-SPELL = {}  # (who, line) -> the same line with another punctuation, for the voice
+SPELL = {}  # (tone, line) -> the same line with another punctuation, for the voice
 
 
 def tones():
@@ -74,7 +74,7 @@ def tones():
         if l[:2] == "= ": who, k, how = (x.strip() for x in l[2:].split("|")); r.append((who, k, how, []))
         elif l and l[0] != "#":
             s, _, spelled = l.partition(" | "); r[-1][3].append(s)
-            if spelled: SPELL[who, s] = spelled
+            if spelled: SPELL[how, s] = spelled
     return r
 
 
@@ -147,14 +147,21 @@ class Lexicon:
 STR = r'"((?:\\.|[^"\\\n])*)"'
 
 
+RECORDED = {}  # line -> what V.A.L.D.I.R. is heard from, when it is a recording
+
+
 def lines():
     """(voice, English text) of everything that is heard, in the order of the code."""
     read = lambda n: (SRC / n).read_text(encoding="utf-8")
     en = dict(re.findall(r"\{" + STR + r",\s*" + STR + r"\}", read("lang_en.cpp"))); t = lambda s: en.get(s, s).replace('\\"', '"').replace("\\n", " ")
     o, add = [], lambda who, s: o.append((who, t(s)))
     story, films, game, toys, puzzle = (read(n) for n in ("story.hpp", "films.cpp", "game.cpp", "toys.cpp", "puzzle.cpp")); names = "|".join(sorted([*CAST, *ROBOT, *ACTORS], key=len, reverse=True))
-    for who, s in re.findall(r"\{\"(" + names + r")\", " + STR + r"\}", story[story.index("TAPES[TP_N] = {"):]): add(who, s)
-    for who, s in re.findall(r'"(LOCUTOR|V\.A\.L\.D\.I\.R\.)", ' + STR, films): add("V77" if who[0] == "V" else who, s)
+    for who, s in re.findall(r"\{\"(" + names + r"|V\.A\.L\.D\.I\.R\.)\", " + STR + r"\}", story[story.index("TAPES[TP_N] = {"):]):
+        add("V40" if who[:2] == "V." else who, s)
+        if who[:2] == "V.": RECORDED[t(s)] = "tape"
+    for who, s in re.findall(r'"(LOCUTOR|V\.A\.L\.D\.I\.R\.)", ' + STR, films):
+        add("V77" if who[0] == "V" else who, s)
+        if who[0] == "V": RECORDED[t(s)] = "video"
     say = story[story.index("VALDIR_SAY[4][6] = {"):]; say = re.findall(STR, say[say.index("{") + 1:say.index("}};")])
     for i, s in enumerate(say): add(("V57", "V77", "V89", "V40")[i // 6], s)
     # The conversation: the era in force is the last one the code asked about
@@ -232,6 +239,43 @@ def mood(who, s):
     return min(1.45, max(.62, (a / max(b, 1)) ** .7))
 
 
+def wear(a, kind, seed):
+    """The faults of a recording, always in the same places for the same line. The words must survive, so none lasts longer than a syllable.
+    tape: the reel drags, the oxide is gone in spots, dirt on the head takes the treble away; film: scratches, and frames missing at the splices; video and wire: bursts of static."""
+    rng = random.Random(seed); n = len(a); noise = lambda: rng.random() * 2 - 1
+    def every(sec, lo, hi):  # about one each sec seconds: (start, length) in samples
+        t, r = rng.uniform(.2, sec) * RATE, []
+        while t < n - .1 * RATE: d = int(rng.uniform(lo, hi) * RATE); r.append((int(t), d)); t += d + rng.uniform(.5, 1.5) * sec * RATE
+        return r
+    drag = {"tape": every(3, .25, .5), "film": [], "video": [], "wire": []}[kind]; skip = every(3.2, .03, .055) if kind == "film" else []
+    slow, wow = array.array("f", bytes(4 * n)), {"tape": .009, "film": .006}.get(kind, 0)
+    for t, d in drag:
+        deep = rng.uniform(.07, .14)
+        for i in range(t, min(n, t + d)): slow[i] = deep * math.sin(math.pi * (i - t) / d) ** 2
+    o, p, jump = [], 0., {t: d for t, d in skip}; marks = []
+    while p < n - 1:
+        i = int(p); f = p - i; o.append(a[i] * (1 - f) + a[i + 1] * f); q = p + 1 - slow[i] + wow * (math.sin(3.8 * i / RATE) + .4 * math.sin(46 * i / RATE))
+        for t in jump:
+            if p <= t < q: q += jump[t]; marks.append(len(o))
+        p = q
+    n = len(o); fade = RATE // 250
+    for t, d in every({"tape": 1.25, "film": 2.6, "video": 1.6, "wire": 1.5}[kind], .035, .1):  # the sound goes
+        low = rng.uniform(.04, .3)
+        for i in range(t, min(n, t + d)): o[i] *= 1 - (1 - low) * min(1, (i - t) / fade, (t + d - i) / fade)
+    if kind == "tape":  # the treble goes
+        for t, d in every(3.6, .25, .55):
+            y = 0.
+            for i in range(t, min(n, t + d)): y += .24 * (o[i] - y); m = min(1, (i - t) / 800, (t + d - i) / 800); o[i] += (1.25 * y - o[i]) * m
+    if kind in ("video", "wire"):  # static
+        for t, d in every(1.4, .05, .16):
+            for i in range(t, min(n, t + d)): o[i] = o[i] * .6 + noise() * 5200 * min(1, (i - t) / fade, (t + d - i) / fade)
+    if kind == "wire": o = [x + noise() * 420 for x in o]
+    for t in [t for t, _ in every({"tape": 1.5, "film": .3, "video": 1.2, "wire": .7}[kind], .001, .002)] + marks * 2:  # clicks and scratches
+        x = rng.uniform(3500, 11000) * rng.choice((-1, 1))
+        for i in range(t, min(n, t + 90)): o[i] += x; x *= -.86 if (i - t) % 3 else .93
+    return array.array("h", (int(max(-32000, min(32000, x))) for x in o))
+
+
 def clip(who, s, folder):
     """The finished line, at RATE, in 16 bits."""
     pcm = array.array("h"); raw = 24000
@@ -247,7 +291,8 @@ def clip(who, s, folder):
     g = 4600 * mood(who, s) / max(loud, 1); fade = RATE // 100; n = len(out)
     for i in range(n):
         x = out[i] * g * min(1, i / fade, (n - i) / fade); a = abs(x); out[i] = int(x if a < 20000 else (20000 + 11000 * (1 - 1 / (1 + (a - 20000) / 11000))) * (1 if x > 0 else -1))
-    return out
+    kind = RECORDED.get(s) or ({TAPE: "tape", FILM: "film", WIRE: "wire"}.get(ACTORS[who][-1]) if who in ACTORS else None)
+    return wear(out, kind, fnv(s)) if kind else out
 
 
 STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767]
@@ -272,20 +317,23 @@ def name(x): return hashlib.sha1(repr(x).encode()).hexdigest()[:16]
 def key(who, s): return name((CAST[who][:2], LEX.phonemes(s, CAST[who][2])))  # what is read, and by whom
 
 
-def aloud(who, s): return plain(SPELL.get((who, s), s))
+def aloud(how, s): return plain(SPELL.get((how, s), s))
 
 
 def reading(g, k=None):
     """The file with everything a person says, read in one go: take k, or the one chosen in tools/tones.txt."""
-    who, chosen, how, said = g; return WORK / (name((ACTORS[who][0], how, [aloud(who, s) for s in said], str(k or chosen))) + ".wav")
+    who, chosen, how, said = g; return WORK / (name((ACTORS[who][0], how, [aloud(how, s) for s in said], str(k or chosen))) + ".wav")
+
+
+def piece(g, s, k=None): f = reading(g, k); return f.with_name(f"{f.stem}-{g[3].index(s)}.wav")
 
 
 def take(who, s, k=None):
-    """The file with a single line of a person, cut from the reading."""
-    g = next(g for g in tones() if g[0] == who and s in g[3]); f = reading(g, k); return f.with_name(f"{f.stem}-{g[3].index(s)}.wav")
+    """The file with a single line of a person, cut from the reading. A line that appears again further down is heard from there."""
+    return piece(next(g for g in reversed(tones()) if g[0] == who and s in g[3]), s, k)
 
 
-def cut(f, who, said, least=10):
+def cut(f, how, said, least=10):
     """Cuts a reading into its lines. The sentences are laid over the stretches of sound so that each one lasts about as long as its letters ask for and long pauses fall between sentences. Returns the seconds of each line."""
     a = array.array("h"); a.frombytes(ffmpeg(["-i", str(f), "-f", "s16le", "-ac", "1", "-ar", "24000", "-"])); H = 240
     e = [sum(x * x for x in a[i:i + H:4]) for i in range(0, len(a) - H, H)]; top = sorted(e)[-max(1, len(e) // 50)]; on = [x > top * 10 ** -3.6 for x in e]; i0, i1 = on.index(True), len(on) - on[::-1].index(True)
@@ -295,7 +343,7 @@ def cut(f, who, said, least=10):
         while not on[j]: j += 1
         if j - i >= least: gaps.append((i, j))
         i = j + 1
-    gaps.append((i1, i1)); part = [(n, len(x)) for n, s in enumerate(said) for x in re.split(r"(?<=[.?!:])[ .]+", aloud(who, s)) if re.search(r"\w", x)]
+    gaps.append((i1, i1)); part = [(n, len(x)) for n, s in enumerate(said) for x in re.split(r"(?<=[.?!:])[ .]+", aloud(how, s)) if re.search(r"\w", x)]
     talk = i1 - i0 - sum(y - x for x, y in gaps); unit = talk / sum(8 + 6.5 * n for _, n in part); need = [unit * (8 + 6.5 * n) for _, n in part]; long = lambda g: min(gaps[g][1] - gaps[g][0], 80) / 100
     best = {(0, 0): (0, None)}  # (sentences read, pause reached): (cost, where from)
     for i in range(1, len(part) + 1):
@@ -309,7 +357,7 @@ def cut(f, who, said, least=10):
                     c = best[k, h][0] + ((last - want) / (25 + .2 * want)) ** 2 + 1.5 * (i - k - 1) + sum(4 * long(q) for q in inside) - 2 * long(g)
                     if c < best.get((i, g), (1e9,))[0]: best[i, g] = (c, (k, h))
     at = (len(part), len(gaps) - 1); edge = [i1]
-    if at not in best: return cut(f, who, said, least - 3) if least > 4 else sys.exit(f"{f.name}: fewer pauses than lines")  # said in a hurry: shorter pauses will do
+    if at not in best: return cut(f, how, said, least - 3) if least > 4 else sys.exit(f"{f.name}: fewer pauses than lines")  # said in a hurry: shorter pauses will do
     while at != (0, 0):
         k, h = best[at][1]
         if k and part[k][0] != part[k - 1][0]: edge.append(sum(gaps[h]) // 2)
@@ -329,7 +377,7 @@ def fnv(s):
 def read_qwen(all_, program, talker, codec, takes=None):
     """The people and V.A.L.D.I.R. Two readings at a time, three threads each, without the graphics card: about two and a half seconds for each second of speech."""
     from queue import Empty, SimpleQueue
-    jobs = [(reading(g, k), str(k or g[1]), ".75", ACTORS[g[0]][0] + g[2], "\n".join(aloud(g[0], s) for s in g[3]), g) for k in takes or [None] for g in sorted(tones(), key=lambda g: -sum(map(len, g[3]))) if not take(g[0], g[3][-1], k).exists()]
+    jobs = [(reading(g, k), str(k or g[1]), ".75", ACTORS[g[0]][0] + g[2], "\n".join(aloud(g[2], s) for s in g[3]), g) for k in takes or [None] for g in sorted(tones(), key=lambda g: -sum(map(len, g[3]))) if not piece(g, g[3][-1], k).exists()]
     jobs += {f: (f, "7", ".6", FLAT, plain(p), None) for who, s in all_ if who in ROBOT for p in parts(who, s) if isinstance(p, str) and p != "buzz" for f in [flat(p)] if not f.exists()}.values(); q = SimpleQueue()
     for j in jobs: q.put(j)
     def work(cpus):
@@ -338,7 +386,7 @@ def read_qwen(all_, program, talker, codec, takes=None):
             except Empty: return
             r = subprocess.run(["nice", "-n", "19", "taskset", "-c", cpus, program, "--model", talker, "--codec", codec, "--lang", "English", "--seed", seed, "--temp", heat, "--sub-temp", ".8", "--max-new", "1800", "--instruct", how, "-o", str(f)], input=text.encode(), capture_output=True)
             if r.returncode: f.unlink(missing_ok=True); sys.exit(r.stderr.decode(errors="replace")[-600:])
-            print(seed, *([f"{len(s.split()) / x:.1f}" for s, x in zip(said[3], cut(f, said[0], said[3]))] + ["words/s"] if said else []), "|", text[:50].replace("\n", " / "), flush=True)
+            print(seed, *([f"{len(s.split()) / x:.1f}" for s, x in zip(said[3], cut(f, said[2], said[3]))] + ["words/s"] if said else []), "|", text[:50].replace("\n", " / "), flush=True)
     with ThreadPoolExecutor(2) as ex: list(ex.map(work, ("0-2", "3-5")))
     return len(jobs)
 

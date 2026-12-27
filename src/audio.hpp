@@ -23,6 +23,7 @@ struct Audio {
     float speak(const std::vector<int>& clips);     // recorded speech, one clip after the other (src/speech.hpp); returns how many seconds it lasts
     void hush(std::initializer_list<Sfx> what = {S_VOICE});  // silences, in a few milliseconds, whatever is still playing or queued
     void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // call every frame
+    void reel(int kind);                            // what a recording has under the voice, without a break between lines: 0 nothing, 1 tape, 2 film, 3 video
     bool tileSamples(const char* dir);              // the options for the step on tile, one per WAV file
     bool report(const char* wav);                   // without playing anything: measures everything and writes a demo to a WAV file
     bool ready() const { return tracksReady; }
@@ -32,6 +33,6 @@ struct Audio {
     struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; float g = 1, out = 0; };  // out: how much g drops per sample once silenced
     struct Loop { const Buf* b = nullptr; double pos = 0; float vol = 0, target = 0, lp = 1, zl = 0, zr = 0; };
     static constexpr int SR = 32000, VAR = 4;
-    Buf fx[S_N][VAR], amb[5], tr[M_COUNT], hum, said[3]; int saidNow = 0;  /* said: the last lines spoken, unpacked */ bool talking() const; Voice v[40]; Loop la[5], lm[M_COUNT], lh; float insideNow = 0; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, stop{false};
+    Buf fx[S_N][VAR], amb[5], reels[3], tr[M_COUNT], hum, said[3]; int saidNow = 0;  /* said: the last lines spoken, unpacked */ bool talking() const; Voice v[40]; Loop la[5], lr[3], lm[M_COUNT], lh; float insideNow = 0; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, stop{false};
     static void SDLCALL cb(void* u, SDL_AudioStream* s, int need, int total); void mix(float* out, int n); void makeFx(); void makeAmb(); void makeTracks();
 };

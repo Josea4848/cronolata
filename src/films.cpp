@@ -60,6 +60,7 @@ Camera Game::exitCam(float t) {
 // What time the wall clocks show in the current shot. The robot's is right; the ones in the building run five minutes late.
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
+int Game::filmReel() const { return FILMS[film].look == 2 ? 3 : 2; }  // the videos hiss, the films crackle
 void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = 0; if (q.kind == SH_CARTAZ || !*q.text) return; std::string en; { const InTongue english(LG_EN); en = tr(q.text); } const auto k = speech::pieces(en); if (k.empty()) noVoice(en); filmV = A.speak(k); }
 // A shot waits for whoever is speaking in it.
 float Game::shotDur() const { return std::max(FILMS[film].s[std::min(shot, (int)FILMS[film].s.size() - 1)].dur, filmV > 0 ? filmV + .9f : 0); }

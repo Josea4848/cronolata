@@ -147,6 +147,17 @@ void Audio::makeAmb() {
         if (e == 3) { for (int k = 0; k < 40; k++) chirp(g.r(0, D), 4300, 60, .035f, .018f, .3f + .4f * g.f(), 7, .055f); for (int k = 0; k < 12; k++) chirp(g.r(0, D), g.r(500, 900), 700, .06f, .06f, g.f(), 1, 1); for (int k = 0; k < 5; k++) chirp(g.r(0, D), g.r(260, 420), 40, .3f, .05f, g.f(), 2, .42f); }
         fin(amb[e], L, R, e == 1 ? .75f : .6f);
     }
+    // The reels: hiss and hum that never stop, plus dirt, creases and scratches that pass at random. The faults in the voice itself are in tools/voices.py.
+    for (int k = 0; k < 3; k++) {
+        std::vector<float> L(n + (size_t)SRf); uint32_t s = 900 + k; LP lo, hi, deep, pop; float crack = 0, crease = 0, creaseT = 0;
+        for (size_t i = 0; i < L.size(); i++) { const float t = i / SRf, r = nrnd(s), hiss = hi(r - lo(r, k ? 700 : 1100), k == 1 ? 3800 : 6200), hum60 = std::sin(2 * PI * 60 * t) + .6f * std::sin(2 * PI * 120 * t) + .35f * std::sin(2 * PI * 180 * t), chance = std::fabs(nrnd(s));
+            if (chance > (k == 1 ? .99955f : .99988f)) crack = (nrnd(s) > 0 ? 1 : -1) * (.35f + .65f * std::fabs(nrnd(s))); crack *= -.80f;
+            if ((creaseT -= 1 / SRf) < 0) { crease = .5f + .5f * std::fabs(nrnd(s)); creaseT = (k == 1 ? .9f : 1.3f) + 2.2f * std::fabs(nrnd(s)); } crease *= 1 - (k == 1 ? 22 : 11) / SRf;
+            float x = hiss * (.8f + .2f * std::sin(2 * PI * (k == 1 ? 1.5f : .55f) * t)) + crease * hiss * (k == 2 ? 3.2f : 2.2f) + pop(crack, 5200) * (k == 1 ? 4.2f : 3.2f);
+            if (k == 0) x += hum60 * .035f + deep(r, 70) * 2.4f * (.6f + .4f * std::sin(2 * PI * 1.1f * t)); if (k == 1) x += hum60 * .05f + deep(r, 110) * 2.6f * (.55f + .45f * std::sin(2 * PI * 24 * t)); if (k == 2) x += (std::fmod(t * 60, 1.f) - .5f) * .16f + deep(r, 80) * 1.2f;
+            L[i] = x; }
+        std::vector<float> R = L; fin(reels[k], L, R, .7f);
+    }
     std::vector<float> h = gen(4, 9, [](float t, float, uint32_t&) { float o = 0; for (int k = 1; k < 6; k++) o += std::sin(2 * PI * 50 * k * t) / k; return o * (.7f + .3f * std::sin(2 * PI * 1.5f * t)) + .25f * std::sin(2 * PI * 731 * t) * (.5f + .5f * std::sin(2 * PI * .75f * t)); }); hum.d = toS(h, .6f);
 }
 void Audio::makeTracks() {
@@ -168,10 +179,10 @@ void Audio::mix(float* o, int n) {
     auto at = [](const Buf& b, double p, int c) { size_t i = (size_t)p, len = b.d.size() / b.ch; float f = (float)(p - i); size_t j = i + 1 < len ? i + 1 : 0; int k = std::min(c, b.ch - 1); return mixf(b.d[i * b.ch + k], b.d[j * b.ch + k], f) / 32768.f; };
     for (auto& x : v) { if (!x.b) continue; size_t len = x.b->d.size() / x.b->ch; for (int i = 0; i < n; i++) { if (x.delay > 0) { x.delay -= 1; continue; } if (x.pos + 1 >= len || (x.g -= x.out) <= 0) { x.b = nullptr; break; } float s = at(*x.b, x.pos, 0) * sfx * master * x.g; o[i * 2] += s * x.l; o[i * 2 + 1] += s * x.r; x.pos += x.rate; } }
     auto loop = [&](Loop& l, float g) { if (!l.b || l.b->d.empty() || (l.vol < 1e-4f && l.target < 1e-4f)) return; size_t len = l.b->d.size() / l.b->ch; float a = 1 - std::exp(-2 * PI * mixf(500, 14000, l.lp * l.lp) / SR); for (int i = 0; i < n; i++) { l.vol += (l.target - l.vol) * .00006f; l.zl += a * (at(*l.b, l.pos, 0) - l.zl); l.zr += a * (at(*l.b, l.pos, 1) - l.zr); o[i * 2] += l.zl * l.vol * g; o[i * 2 + 1] += l.zr * l.vol * g; l.pos += 1; if (l.pos >= len) l.pos -= len; } };
-    for (auto& l : la) loop(l, sfx * master); loop(lh, sfx * master); if (tracksReady) for (auto& l : lm) loop(l, music * master); for (int i = 0; i < n * 2; i++) o[i] = std::tanh(o[i]);
+    for (auto& l : la) loop(l, sfx * master); for (auto& l : lr) loop(l, sfx * master); loop(lh, sfx * master); if (tracksReady) for (auto& l : lm) loop(l, music * master); for (int i = 0; i < n * 2; i++) o[i] = std::tanh(o[i]);
 }
 bool Audio::init() {
-    makeFx(); makeAmb(); for (int i = 0; i < 5; i++) la[i].b = &amb[i]; for (int i = 1; i < M_COUNT; i++) lm[i].b = &tr[i]; lh.b = &hum; th = std::thread([this] { makeTracks(); });
+    makeFx(); makeAmb(); for (int i = 0; i < 5; i++) la[i].b = &amb[i]; for (int i = 0; i < 3; i++) lr[i].b = &reels[i]; for (int i = 1; i < M_COUNT; i++) lm[i].b = &tr[i]; lh.b = &hum; th = std::thread([this] { makeTracks(); });
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) return false; SDL_AudioSpec sp{SDL_AUDIO_F32, 2, SR}; st = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &sp, cb, this); if (!st) return false; on = true; SDL_ResumeAudioStreamDevice(st); return true;
 }
 void Audio::quit() { if (th.joinable()) th.join(); if (st) SDL_DestroyAudioStream(st); st = nullptr; }
@@ -191,6 +202,7 @@ void Audio::scene(int era, float inside, int track, float dt, float radio, float
     if (!on) return; insideNow = damp(insideNow, inside, 4, dt); if (st) SDL_LockAudioStream(st); if (talking()) duck *= .5f;  /* everything else steps back while someone speaks */ for (int i = 0; i < 5; i++) { la[i].target = i == era ? (era == 1 ? .42f : .55f) * mixf(1, .55f, insideNow) * duck : 0; la[i].lp = mixf(1, .32f, insideNow); }
     for (int i = 1; i < M_COUNT; i++) { lm[i].target = i == track ? (i == M_57 ? mixf(.10f, .62f, radio) : i == M_77 ? .34f : .42f) * mixf(.35f, 1, duck) : 0; lm[i].lp = i == M_57 ? mixf(.28f, .55f, radio) : 1; } lh.target = core * .5f; lh.lp = 1; if (st) SDL_UnlockAudioStream(st);
 }
+void Audio::reel(int kind) { if (!on) return; if (st) SDL_LockAudioStream(st); for (int i = 0; i < 3; i++) lr[i].target = i + 1 != kind ? 0 : i ? .28f : .21f; if (st) SDL_UnlockAudioStream(st); }
 static bool saveWav(const char* path, const std::vector<short>& out) { SDL_IOStream* f = SDL_IOFromFile(path, "wb"); if (!f) return false; uint32_t n = (uint32_t)(out.size() * 2), u; uint16_t h; auto w = [&](const void* p, size_t k) { SDL_WriteIO(f, p, k); }; w("RIFF", 4); u = 36 + n; w(&u, 4); w("WAVEfmt ", 8); u = 16; w(&u, 4); h = 1; w(&h, 2); h = 2; w(&h, 2); u = (uint32_t)SRf; w(&u, 4); u = (uint32_t)SRf * 4; w(&u, 4); h = 4; w(&h, 2); h = 16; w(&h, 2); w("data", 4); w(&n, 4); w(out.data(), n); SDL_CloseIO(f); return true; }
 // The options for the step on tile, one file each: passo-1.wav to passo-4.wav.
 bool Audio::tileSamples(const char* dir) {
@@ -198,11 +210,15 @@ bool Audio::tileSamples(const char* dir) {
     return true;
 }
 bool Audio::report(const char* path) {
-    makeFx(); makeAmb(); for (int i = 0; i < 5; i++) la[i].b = &amb[i]; for (int i = 1; i < M_COUNT; i++) lm[i].b = &tr[i]; lh.b = &hum; makeTracks(); on = true;
+    makeFx(); makeAmb(); for (int i = 0; i < 5; i++) la[i].b = &amb[i]; for (int i = 0; i < 3; i++) lr[i].b = &reels[i]; for (int i = 1; i < M_COUNT; i++) lm[i].b = &tr[i]; lh.b = &hum; makeTracks(); on = true;
     bool ok = true; auto line = [&](const char* kind, int id, const Buf& q) { double e = 0; int pk = 0; size_t clip = 0; for (short x : q.d) { int a = std::abs((int)x); pk = std::max(pk, a); e += (double)x * x; clip += a >= 32760; } double rms = std::sqrt(e / std::max<size_t>(1, q.d.size())) / 32768; double ce = 0, pw = 0; if (kind[0] == 'e') { size_t n = std::min<size_t>(q.d.size(), SR * 2 / 5); for (double hz = 60; hz < 9000; hz *= 1.09) { double re = 0, im = 0, c = 2 * PI * hz / SR; for (size_t i = 0; i < n; i++) { re += q.d[i] * std::cos(c * i); im += q.d[i] * std::sin(c * i); } double p = (re * re + im * im) * hz; ce += p * std::log2(hz); pw += p; } ce = std::exp2(ce / std::max(1., pw)); } bool bad = q.d.empty() || pk < 300 || clip > q.d.size() / 1000; ok &= !bad; printf("%-9s %2d  %6.2f s  pico %.2f  media %.3f  centro %4.0f Hz%s\n", kind, id, (double)q.d.size() / q.ch / SR, pk / 32768., rms, ce, bad ? "  <-- conferir" : ""); };
-    for (int i = 0; i < S_N; i++) line("efeito", i, fx[i][0]); for (int i = 0; i < 5; i++) line("ambiente", i, amb[i]); for (int i = 1; i < M_COUNT; i++) line("musica", i, tr[i]);
+    for (int i = 0; i < S_N; i++) line("efeito", i, fx[i][0]); for (int i = 0; i < 5; i++) line("ambiente", i, amb[i]); for (int i = 0; i < 3; i++) line("rolo", i, reels[i]); for (int i = 1; i < M_COUNT; i++) line("musica", i, tr[i]);
     { float sec = 0, quiet = 1, loud = 0; for (int k = 0; k < speech::count(); k++) { Buf q; speech::decode(k, q.d); double e = 0; int pk = 0; for (short x : q.d) pk = std::max(pk, std::abs((int)x)), e += (double)x * x; const float rms = (float)std::sqrt(e / std::max<size_t>(1, q.d.size())) / 32768; sec += speech::length(k); quiet = std::min(quiet, rms); loud = std::max(loud, pk / 32768.f); if (rms < .04f || pk > 32700) { ok = false; printf("fala     %3d  %6.2f s  pico %.2f  media %.3f  <- RUIM\n", k, speech::length(k), pk / 32768.f, rms); } } printf("falas    %3d  %6.0f s  pico ate %.2f  media a partir de %.3f\n", speech::count(), sec, loud, quiet); ok &= speech::count() > 0; }
     std::vector<short> out; std::vector<float> b(1024); const int tk[5] = {M_57, M_77, M_89, M_40, M_END}; const Sfx gr[5] = {S_STEP_TILE, S_STEP_METAL, S_STEP_RUBBLE, S_STEP_GRASS, S_STEP_STONE}; const int ord[5] = {2, 0, 1, 3, 4}; float worst = 0;
     for (int q = 0; q < 5; q++) { int e = ord[q]; float pk = 0; double en = 0; size_t n0 = out.size(); play(S_CHANNEL); play(S_WARP); for (int i = 0; i < SR * 9 / 512; i++) { float t = i * 512.f / SR, dt = 512.f / SR; scene(e, .5f, tk[e], dt, .6f, e == 1 ? .6f : 0, 1); if (t > 2 && std::fmod(t, .5f) < dt) step(gr[e], .5f); if (t > 4 && t - dt <= 4) speak({q * speech::count() / 5}); std::fill(b.begin(), b.end(), 0.f); mix(b.data(), 512); for (float x : b) { pk = std::max(pk, std::fabs(x)); en += x * x; out.push_back((short)(x * 32767)); } } worst = std::max(worst, pk); printf("mistura   %2d  pico %.2f  media %.3f\n", e, pk, std::sqrt(en / (out.size() - n0))); }
+    // The same with a tape, a film and a video playing: how far the voice stands above the noise under it
+    const struct { const char *kind, *line; int era; } rec[3] = {{"fita", "It's back. It's warm. And it's not empty anymore: there's a cookie in it.", 0}, {"filme", "The operator raises the first lever and waits for the rumble. The rumble is normal.", 1}, {"video", "Dr. Fairfax went out for some air. He forgot his hat.", 1}};
+    for (int k = 0; k < 3; k++) { const float len = speak(speech::pieces(rec[k].line)); hush(); float pk = 0; double noise = 0, both = 0; int nn = 0, nb = 0; scene(rec[k].era, 1, 0, 9, 0, 0, k ? .25f : 1); for (int i = 0; i < SR * (len + 5) / 512; i++) { const float t = i * 512.f / SR, dt = 512.f / SR; const bool run = t > .5f && t < len + 4.2f; reel(run ? k + 1 : 0); scene(rec[k].era, 1, 0, dt, 0, 0, k ? .25f : 1); if (t > 3 && t - dt <= 3) speak(speech::pieces(rec[k].line)); std::fill(b.begin(), b.end(), 0.f); mix(b.data(), 512); for (float x : b) { pk = std::max(pk, std::fabs(x)); if (t > 2 && t < 2.9f) noise += x * x, nn++; if (t > 3.1f && t < len + 2.9f) both += x * x, nb++; out.push_back((short)(x * 32767)); } }
+        const double above = 10 * std::log10(std::max(1e-9, both / std::max(1, nb) / std::max(1e-12, noise / std::max(1, nn)))); const bool bad = len <= 0 || above < 8 || above > 24; ok &= !bad; worst = std::max(worst, pk); printf("gravacao  %-6s %5.2f s  pico %.2f  voz %4.1f dB acima do ruido%s\n", rec[k].kind, len, pk, above, bad ? "  <- RUIM" : ""); }
     ok &= worst < .995f; if (!saveWav(path, out)) return false; printf(ok ? "som ok\n" : "som com problema\n"); return ok;
 }
