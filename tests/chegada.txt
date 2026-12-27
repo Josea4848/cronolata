@@ -6,10 +6,20 @@ conferir filme 4
 tecla Space
 conferir modo 10
 esperar 2.6
+# Nobody is in the picture until it cuts to the boots
+conferir corpo 0
 foto estrada
-esperar 1.8
+esperar 1.5
+conferir corpo 0
+foto chegando
+esperar .3
 foto portao
-esperar 4.2
+conferir corpo 0
+esperar 2.6
+conferir corpo 0
+foto porta
+esperar 1.6
+conferir corpo 1
 foto botas
 esperar 2.4
 foto andando

@@ -26,6 +26,7 @@ Camera Game::arriveCam(float t) {
     else { const float u = t - CUT_D, z = 33.62f - WALK * std::max(0.f, u); const vec3 at{.95f, 0, z}; c.pos = at + vec3{-.46f, .16f, 1.22f}; look = at + vec3{.02f, .20f, 0}; c.fov = .42f; }
     c.dir = normalize(look - c.pos); return c;
 }
+bool Game::bootsOut() const { return arriving() && shotT >= CUT_BOOTS; }  // before that the body waits at the spot where the car will stop, and must not be drawn: it would sit there on its own
 void Game::arriveStart() { bodyOk = false; vel = {}; gait = spd = 0; actP = driveAt(99).p; actYaw = 0; arrivePose(CUT_C); A.play(S_MOTOR); }
 void Game::arriveEnd() { film = -1; R.resetTAA = true; bodyOk = false; vel = {}; gait = spd = 0; stepPh = 0; hipYaw = s.yaw; A.hush({S_MOTOR, S_DOOR, S_SCREECH, S_HEAVY}); setMode(G_PLAY); welcome(); }
 
