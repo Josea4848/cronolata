@@ -54,7 +54,7 @@ struct Game {
     // Chrono-Tin
     bool raised = false; float raise = 0, knob = 0, snowT = 0; float cartT = -1; int cartE = E77;  /* cartridge being inserted */ int page = 0, sel = E57; int transOld = -1; float transT = 0; std::string denyMsg; float denyT = 0; float wave[3] = {.3f, .3f, .3f}, waveOk = 0, waveHold[3] = {}; vec2 lm{224, 226}; int waveDrag = -1, barDrag = -1; bool entNear = false;  /* mouse pointer on the Tin's screen, 640 x 480 */ int lastJump = 0;
     // Loose interactions (src/toys.cpp)
-    ToyRt toy[ERA_N][TOY_N]; int gagN[GAG_N] = {}, toySaid[TOY_N] = {}; float tri[2] = {}, triTo[2] = {}, triZ[2] = {}; float cradleAmp(const ToyRt& r) const; void useToy(int t); void useGag(int id); void toyStep(); void toyItems(int e, std::vector<DynItem>& o); void toyLights(std::vector<Light>& o) const; void toyParticles(int e, vec3 cam);
+    ToyRt toy[ERA_N][TOY_N]; int gagN[GAG_N] = {}, toySaid[TOY_N] = {}; float tri[2] = {}, triTo[2] = {}, triZ[2] = {}; float cradleAmp(const ToyRt& r) const; void useToy(int t); void useGag(int id); void toyStep(); void toyItems(int e, std::vector<DynItem>& o); void futureItems(std::vector<DynItem>& o); void toyLights(std::vector<Light>& o) const; void toyParticles(int e, vec3 cam);
     // Fixed screens
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {31, 65, 8}, form[3] = {}, punch = 0, dial = 0;  /* safe dials; requisition fields; holes of the card; radio station in 1957 */ std::string stMsg; float stMsgT = 0; int noteOpen = -1, bookPage = 0, bookId = -1; int bookPages() const; float bookT = 0; int bookDir = 1;
     // Interface

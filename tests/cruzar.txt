@@ -1,0 +1,7 @@
+# The repaired 2089: what is new goes through nothing that was there, and the train and the flying watering cans have a clear way
+novo
+estado device 1 done 1 stops 3 coreOpen 1 labOpen 1 dirOpen 1 ofiOpen 1 cell 4 crystal 2 cart77 2 cart40 2 valves 4 junta 5
+cruzar
+# The same with the ipê planted in 1957, which changes the roof of the lobby
+estado bed 1 bedEra 0
+cruzar
