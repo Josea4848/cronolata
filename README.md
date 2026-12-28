@@ -116,6 +116,8 @@ cmake --build build -j
 
 It opens in full screen. To open it in a window: `./cronolata --janela`. F11 switches between the window and the full mode in use.
 
+On laptops with two graphics cards, the game asks for the dedicated one. The FPS counter, in the settings, also shows the name of the card in use. To leave the choice to the system: `./cronolata --placa-do-sistema`.
+
 The game is available in Portuguese and English. The first time, it follows the system language; after that, change it in
 Settings > Game > Language, even in the middle of a game. To open it directly in one of them: `./cronolata --idioma en` or `--idioma pt`.
 
@@ -230,6 +232,7 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/gamepad.cpp` | controller: buttons, sticks, vibration |
 | `src/icons.cpp` | controller buttons drawn in the hints |
 | `src/render.cpp`, `src/shaders.hpp`, `src/bake.cpp` | graphics |
+| `src/gpu.cpp` | picks the dedicated card on Linux laptops with two of them |
 | `src/textures.cpp`, `src/parts.cpp`, `src/props.cpp` | textures, parts and objects |
 | `src/portraits.cpp` | the director's portrait and the photos on the wall: solid figures, lit and turned into a painting or a photograph |
 | `src/prints.cpp`, `src/covers.cpp` | posters; magazine covers and the people drawn on them |

@@ -382,6 +382,19 @@ The target is to stay under 5.5 ms per frame at 1920x1080, the time of a 180 Hz 
 
 To measure, use `perfil`, `cadencia`, `percurso` and `refazer` in the automatic player.
 
+### Laptops with two graphics cards
+
+On Windows, two exports in `src/main.cpp` ask the drivers for the fast card. On Linux there is no such thing, and OpenGL goes to the card
+in the processor, so `src/gpu.cpp` reads the list of cards of the kernel and, when the screen hangs from the weaker one, tries the ways to the other:
+
+- NVIDIA's driver: `x11` (also through XWayland, the way its manual describes), then `wayland`. Cards drawn by Mesa: `DRI_PRIME` with the address of the card.
+- `gpu::right` checks that the card in use is the one asked for. If it is not, or if there is no window, `gpu::next` starts the program again
+  on the next way: the OpenGL libraries choose the driver once per process. The last way is always `off`, whatever the system gives.
+- `gpu.txt`, in the folder of the save, keeps the way that worked. A way that took the game down stays there as `try` and is skipped the next time.
+  The line only counts for the same card and the same driver version.
+- Whoever has already chosen with `DRI_PRIME`, `SDL_VIDEO_DRIVER` or `__NV_PRIME_RENDER_OFFLOAD=0` is left alone.
+- To test it without such a laptop, point `CRONOLATA_PCI` to a folder that imitates `/sys/bus/pci/devices`. It has never run on a real NVIDIA card here.
+
 ### Loading
 
 A slow laptop must reach the menu in a few seconds, on the first run too: nothing is kept on the disk from one run to the next.

@@ -45,7 +45,7 @@ struct Cloth { MeshData d; GpuMesh g; size_t n = 0; std::vector<std::array<float
 // Inserting the cartridge, in seconds: the hand arrives, starts to push, the click, the end (and the calibration opens).
 const float CART_PUSH = .86f, CART_IN = 1.32f, CART_END = 2.35f;
 struct Game {
-    Renderer R; Audio A; Config cfg; State s; Mode mode = G_LOADING, back = G_MENU; std::string pref; bool quit = false, headless = false; float time = 0, dt = 0; float boltT = -1, thunderT = 0, thunderPan = 0; static vec3 storm(float t, float* start = nullptr); int W = 0, H = 0;
+    Renderer R; Audio A; Config cfg; State s; Mode mode = G_LOADING, back = G_MENU; std::string pref, card; bool quit = false, headless = false; float time = 0, dt = 0; float boltT = -1, thunderT = 0, thunderPan = 0; static vec3 storm(float t, float* start = nullptr); int W = 0, H = 0;
     // Eras
     struct EraRt { EraWorld w; EraGpu g; std::string sig; int gen = 0; } er[ERA_N]; GpuMesh part[P_N]; float an[AN_N] = {};
     int loadStage = -1; float loadPct = 0; std::string loadMsg; bool lit[ERA_N] = {}, early = true; enum { GO_MENU, GO_ON, GO_NEW }; int goTo = GO_MENU;  /* early: the menu opens with one era lit (the tests wait for all of them); goTo: what the loading ends in */ void loadStep(); bool settled() const; void start(int go);
