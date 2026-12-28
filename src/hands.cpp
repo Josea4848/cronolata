@@ -58,7 +58,10 @@ const Grasp& grasp(HandPose p) {
         // items of the item bar: a sheet and a small cylinder pinched like the cartridge; a pot with the hand closed around it; a coil of wire hanging from the fingers
         { const vec3 y{-.94f, .34f, 0}, z{.34f, .94f, 0}; g[HAND_CARD] = g[HAND_ROUND] = g[HAND_PINCH]; g[HAND_CARD].at = frame({.0953f, -.0091f, -.0460f}, y, z); g[HAND_CARD].solid = [](vec3 q) { return slab(q, {-.0297f, 0, 0}, {.0594f, .0918f, .0020f}, .0009f); }; g[HAND_ROUND].at = frame({.0953f, -.0091f, -.0580f}, y, z); g[HAND_ROUND].solid = [](vec3 q) { return bone(q, {{-.120f, 0, 0}, {.004f, 0, 0}, .0130f, .0130f}); }; }
         // the pot: below the rim, which rests on the hand; the forearm comes from the right, the fingers go round the far side and the thumb lies across the near one
-        { const vec3 y = normalize(vec3{-.60f, .05f, -.935f}), z = normalize(vec3{.935f, 0, -.60f}); g[HAND_POT] = {frame(y * -.0840f + z * .0640f + vec3{0, -.0160f, 0}, y, z), true, {1.2f, 1.2f, .9f}, {1, 1.0f, .7f}, {.05f, .02f, -.01f, -.04f}, {}, {.9f, .1f, -.2f}, [](vec3 k) { return bone(k, {{0, -.049f, 0}, {0, .040f, 0}, .0405f, .0520f}); }};}
+        { const vec3 y = normalize(vec3{-.58f, .14f, -.86f}), z0{.86f, 0, -.58f}, z = normalize(z0 - y * dot(z0, y)); g[HAND_POT] = {frame(y * -.0840f + z * .0660f + vec3{0, -.0220f, 0}, y, z), true, {1.2f, 1.2f, .9f}, {1, 1.0f, .7f}, {.05f, .02f, -.01f, -.04f}, {}, {.9f, .1f, -.2f}, [](vec3 k) {
+            const float r = std::hypot(k.x, k.z); return std::min({bone(k, {{0, -.049f, 0}, {0, .036f, 0}, .0405f, .0532f}), std::max(r - .0607f, std::fabs(k.y - .0418f) - .0077f), slab(k, {0, .004f, .0515f}, {.040f, .020f, .004f}, .001f)}); }}; }  // clay, rim and label
+        // the brush: the fist closes around the handle, and the thumb lies along it, pointing to the bristles
+        { const vec3 y = normalize(vec3{0, .34f, -.94f}), z{1, 0, 0}; g[HAND_BRUSH] = {frame(y * -.0790f + z * .0300f, y, z), true, {1.5f, 1.75f, 1.1f}, {1, 1.15f, .8f}, {.03f, .01f, 0, .01f}, {}, {.8f, -.2f, -.6f}, [](vec3 k) { return bone(k, {{0, -.080f, 0}, {0, .104f, 0}, .0106f, .0084f}); }}; }
         // the crystal: it stands in the open hand, palm up, and the fingers rise between the shards; the forearm comes from below, on the right
         { const vec3 y = normalize(vec3{-.36f, .35f, -.87f}), z = normalize(vec3{0, -1, 0} + y * y.y); static const auto shards = crystalShards(11, .20f); static const mat4 back = inverse(crystalHeld() * scale({5, 5, 5}));
           const Field f = [](vec3 k) { k = xpoint(back, k); float d = 9; for (auto& c : shards) d = std::min(d, std::min(bone(k, {c.o, c.neck, c.r * .8f, c.r}), bone(k, {c.neck, c.tip, c.r, .0006f}))); return std::max(d, -k.y); };
@@ -66,9 +69,12 @@ const Grasp& grasp(HandPose p) {
         g[HAND_COIL] = g[HAND_GRIP]; g[HAND_COIL].solid = [](vec3 q) { return slab(q, {0, 0, 0}, {.110f, .0160f, .0420f}, .007f); };
         auto inv = [](const mat4& m, vec3 w, bool r) { vec3 q = w - xpoint(m, {0, 0, 0}); vec3 l{dot(q, xdir(m, {1, 0, 0})), dot(q, xdir(m, {0, 1, 0})), dot(q, xdir(m, {0, 0, 1}))}; if (r) l.x = -l.x; return l; };
         g[HAND_LATA].thumb = inv(g[HAND_LATA].at, {-.1110f, .0290f, .0258f}, false); g[HAND_PINCH].thumb = inv(g[HAND_PINCH].at, {-.0120f, .0010f, .0184f}, true); g[HAND_TORCH].thumb = inv(g[HAND_TORCH].at, {-.0290f, .0330f, .0000f}, true); g[HAND_TORCH_UP].thumb = inv(g[HAND_TORCH_UP].at, {-.0370f, .0420f, .0040f}, true);
-        g[HAND_CARD].thumb = inv(g[HAND_CARD].at, {-.0120f, .0010f, .0105f}, true); g[HAND_ROUND].thumb = inv(g[HAND_ROUND].at, {-.0120f, .0010f, .0222f}, true); g[HAND_POT].thumb = inv(g[HAND_POT].at, {-.0300f, .0200f, .0520f}, true);
-        // the thumb comes in from the side until it rests on the crystal
-        { const Grasp& c = g[HAND_CUP]; const vec3 in = xpoint(crystalHeld(), {0, .26f, 0}); vec3 q = in + vec3{.085f, .004f, .030f}; for (int k = 0; k < 90 && c.solid(q) > .0108f; k++) q = mix(q, in, .02f); g[HAND_CUP].thumb = inv(c.at, q, true); }
+        g[HAND_CARD].thumb = inv(g[HAND_CARD].at, {-.0120f, .0010f, .0105f}, true); g[HAND_ROUND].thumb = inv(g[HAND_ROUND].at, {-.0120f, .0010f, .0222f}, true);
+        // the thumb comes in from one side until it rests on the object, and its joint bends away from it
+        auto settle = [&](HandPose p, vec3 from, vec3 to) { Grasp& c = g[p]; for (int k = 0; k < 120 && c.solid(from) > .0108f; k++) from = mix(from, to, .02f); c.thumb = inv(c.at, from, true); const vec3 ax = normalize(c.thumb - T0), u = normalize(c.pole - ax * dot(c.pole, ax)), v = cross(ax, u); float best = -9; vec3 pole = u;
+            for (int k = -9; k <= 9; k++) { const float a = k * .175f; const vec3 q = u * std::cos(a) + v * std::sin(a), e = elbow(T0, c.thumb, .046f, .058f, q); float room = .001f; for (int n = 3; n <= 10; n++) for (int s = 0; s < 2; s++) { vec3 w = s ? mix(e, c.thumb, n * .1f) : mix(T0, e, n * .1f); w.x = -w.x; room = std::min(room, c.solid(xpoint(c.at, w)) - (s ? mixf(.0142f, .0104f, n * .1f) : mixf(.0165f, .0135f, n * .1f))); } if (const float worth = room - .0004f * std::fabs(a); worth > best) best = worth, pole = q; }
+            c.pole = pole; };
+        settle(HAND_CUP, xpoint(crystalHeld(), {0, .26f, 0}) + vec3{.085f, .004f, .030f}, xpoint(crystalHeld(), {0, .26f, 0})); settle(HAND_POT, {.004f, .012f, .110f}, {-.004f, .012f, 0}); settle(HAND_BRUSH, {.016f, .079f, .060f}, {0, .079f, 0});
         return g; }();
     return G[p];
 }
@@ -92,6 +98,7 @@ Hand pose(HandPose which) {
 
 mat4 handAt(HandPose p) { return grasp(p).at; }
 mat4 crystalHeld() { return translate({0, -.050f, 0}) * rotZ(.10f) * scale({.20f, .20f, .20f}); }
+mat4 brushHeld() { return rotY(1.25f) * rotZ(-PI / 2) * scale({.80f, .80f, .80f}) * translate({-.110f, -.0090f, 0}) * rotY(-.6f) * translate({-.02f, -.218f, -.01f}); }  // the mesh lies across the mouth of the can (paintBrush); here the bristles point to +y
 float gloveAt(HandPose p, vec3 q) { static std::array<std::unique_ptr<Hand>, HAND_N> H; if (!H[p]) H[p] = std::make_unique<Hand>(pose(p)); const Grasp& g = grasp(p); q = xpoint(inverse(g.at), q); if (g.right) q.x = -q.x; return field(*H[p], q); }
 
 // The surface nets method: one vertex per cube crossed by the surface d = 0. paint gives the material from the point, the normal and how deep in a crevice it is (1 in the open).

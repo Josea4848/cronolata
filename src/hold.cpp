@@ -7,8 +7,8 @@ namespace {
 // Where the hand stops, in camera space, and how it is turned. The item is modelled around the point where the fingers close.
 struct HoldAt { HandPose hand; Part glove; vec3 p; float yaw, pitch, roll; };
 const HoldAt PINCH{HAND_PINCH, P_HANDR, {.245f, -.170f, -.450f}, -.12f, -.10f, -.62f}, SHEET{HAND_CARD, P_GLOVE_CARD, {.250f, -.185f, -.450f}, -.12f, -.14f, -.62f}, ROUND{HAND_ROUND, P_GLOVE_ROUND, {.235f, -.165f, -.430f}, -.12f, 0, -.62f};
-const HoldAt POT{HAND_POT, P_GLOVE_POT, {.255f, -.225f, -.500f}, 0, .06f, .04f}, CUP{HAND_CUP, P_GLOVE_CUP, {.250f, -.140f, -.500f}, 0, 0, 0}, COIL{HAND_COIL, P_GLOVE_COIL, {.245f, -.095f, -.540f}, .30f, .05f, .03f};
-const HoldAt& holdAt(int item) { switch (item) { case IT_MUDA: return POT; case IT_CRYSTAL: return CUP; case IT_WIRE: return COIL; case IT_FUSE: case IT_SEED: return ROUND; case IT_VISTO: case IT_CARD: return SHEET; default: return PINCH; } }
+const HoldAt POT{HAND_POT, P_GLOVE_POT, {.255f, -.225f, -.500f}, 0, .06f, .04f}, BRUSH{HAND_BRUSH, P_GLOVE_BRUSH, {.250f, -.180f, -.470f}, .28f, -.06f, .38f}, CUP{HAND_CUP, P_GLOVE_CUP, {.250f, -.140f, -.500f}, 0, 0, 0}, COIL{HAND_COIL, P_GLOVE_COIL, {.245f, -.095f, -.540f}, .30f, .05f, .03f};
+const HoldAt& holdAt(int item) { switch (item) { case IT_MUDA: return POT; case IT_CRYSTAL: return CUP; case IT_BRUSH: return BRUSH; case IT_WIRE: return COIL; case IT_FUSE: case IT_SEED: return ROUND; case IT_VISTO: case IT_CARD: return SHEET; default: return PINCH; } }
 }
 
 int Game::holdPose() const { return holdAt(holdK).hand; }
@@ -29,7 +29,7 @@ void Game::holdItem(const mat4& M, const std::function<void(Part, const mat4&, f
     case IT_VISTO: put(P_FORMS, M * rotZ(up - .10f) * translate({-.046f, .056f, -.006f}) * rotX(PI / 2) * S(.62f), 0, 1); break;
     case IT_JUNTA: { const float k = (.76f + .08f * s.junta) * .62f; put(P_GASKET, M * translate({-.010f - .094f * k, 0, -.009f}) * rotX(PI / 2) * scale({k, 1, k}), 0, 1); break; }
     case IT_CARD: { const mat4 C = M * rotZ(up - .06f) * translate({-.078f, .012f, 0}) * S(.56f); put(P_CARD, C, 0, 1); for (int i = 0; i < 8; i++) if ((s.card - 1) >> (7 - i) & 1) put(P_HOLE, C * translate({(266 + i % 4 * 100 - 416) * .48f / 832, (407 - (376 + i / 4 * 72)) * .48f / 832, 0}), 0, 1); break; }
-    case IT_BRUSH: put(P_BRUSH, M * translate({-.075f, 0, 0}) * S(.80f) * translate({0, -.010f, 0}) * rotY(-.6f) * translate({-.02f, -.218f, -.01f}), 0, 1); break;
+    case IT_BRUSH: put(P_BRUSH, M * brushHeld(), 0, 1); break;
     default: break; }
 }
 // Changing items lowers the one that was up before raising the next. With the Tin raised, at a panel or with a cartridge in the fingers, the hand is out of sight.

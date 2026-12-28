@@ -5,7 +5,7 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
-- **The crystal stands in the open hand.** Before, it went through the fingers and the arm came in sideways (1.3.1).
+- **Items sit properly in the hand.** The crystal, the brush and the plant pot no longer go through the fingers (1.3.1 and 1.3.2).
 - **Much faster start.** The menu opens in a few seconds, even on a laptop, and the other eras are prepared behind it.
 - **Linux laptops with two graphics cards:** the game now asks for the dedicated one. The FPS counter, in Settings, shows the name of the card in use.
 - **New voices** for the tapes, films and intercom, recorded again with more expression. The background music now stops while a recording plays.

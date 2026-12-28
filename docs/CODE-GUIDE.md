@@ -347,7 +347,7 @@ The hands are in `src/hands.cpp`. Each pose (`HandPose`) is a distance field tur
 The fingers close until they touch the object. For a new pose, describe in `grasp` the object (`solid`), the position of the wrist
 (`at`) and where the thumb rests (`thumb`). The thumb phalanges are oval (`oval`), with the nail facing away from the object. Whatever draws the hand multiplies the object's matrix by `handAt(pose)`.
 To check a pose, select the item in a script of the automatic player and use `luva 3`: it fails if the item goes more than 3 mm into the glove, or does not touch it.
-The crystal uses its real shards as `solid` (`crystalShards`), and stands in the open hand (`HAND_CUP`).
+The crystal uses its real shards as `solid` (`crystalShards`), and stands in the open hand (`HAND_CUP`). For the crystal, the pot and the brush, `settle` finds where the thumb rests and which way its joint bends.
 
 The body sits behind the eyes (`bodyBack`), a little more when the field of view is wider. The head only exists for the
 outside photos of the command `vista`.
