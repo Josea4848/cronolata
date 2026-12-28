@@ -384,8 +384,11 @@ conferir cell 1
 saltar_nao 1977
 ir 5.2 0.6 0.4
 olhar 5.22 0.8 -0.82
+conferir lids 1
 usar Cápsula
 conferir cell 2
+conferir lids 0
+esperar 1.6
 foto capsula_1957
 # The machine assembled in 1957, at rest, and what was left of it later
 ir 3.4 -6.4 0.3
@@ -464,6 +467,10 @@ esperar 3
 conferir luzes 2
 ir 5.2 0.6 0.4
 olhar 5.22 0.8 -0.82
+usar Cápsula
+conferir lids 2
+esperar 1.5
+foto capsula_1977
 usar Cápsula
 conferir cell 1
 ir -2.5 -6.7 0.35

@@ -30,7 +30,7 @@ std::string joyLabel(int code, SDL_Gamepad* gp);  // name of the button accordin
 enum Item { IT_MUDA, IT_SEED, IT_CELL, IT_CRYSTAL, IT_WIRE, IT_FUSE, IT_VISTO, IT_JUNTA, IT_CARD, IT_BRUSH, IT_N };
 constexpr float CRED_T = 46;  // length of the credits
 enum Mode { G_LOADING, G_MENU, G_PLAY, G_PAUSE, G_SETTINGS, G_BINDS, G_STATION, G_PAPER, G_PAD, G_CREDITS, G_FILM };
-enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_ENT, AN_LEVER, AN_N };
+enum Anim { AN_LAB, AN_DIR, AN_BLAST, AN_OFI, AN_SAFE, AN_SHIELD, AN_ENT, AN_LEVER, AN_CAP57, AN_CAP77, AN_N };
 
 struct Panel {  // power board: turn pieces until the current reaches both outputs
     static constexpr int W = 5, H = 4; int rot[W * H]; int cx = 0, cy = 0; Panel(); int bits(int x, int y) const; std::vector<bool> flow(bool& a, bool& b) const; static int solution(int i);

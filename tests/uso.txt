@@ -30,7 +30,7 @@ mao junta
 usar Junta da bomba C
 conferir junta 5
 # Crystal and cell in the machine. The cell comes in the hand; put away, it still weighs and still blocks the jump
-estado crystal 1 cell 3
+estado crystal 1 cell 3 lids 0
 ir 2.5 -6.7 0.35
 olhar 2.5 1.0 -7.9
 usar ristal
@@ -40,6 +40,15 @@ usar ristal
 conferir crystal 2
 ir 5.2 0.6 0.4
 olhar 5.22 0.8 -0.82
+# In 1977 the capsule is closed: the first time the lid opens, and only then the cell can be taken
+conferir lids 0
+usar Cápsula
+conferir cell 3
+conferir lids 2
+usar Cápsula
+conferir cell 3
+esperar 1.5
+foto capsula_aberta
 usar Cápsula
 conferir cell 1
 conferir mao 3

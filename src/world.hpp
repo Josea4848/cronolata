@@ -22,7 +22,7 @@ struct State {  // everything that is saved
     int safeOpen = 0, seed = 0;                      // 1 in hand, 2 in the tank, 3 on the floor
     int disco = 31 + 65 * 100 + SAFE_CODE[2] * 10000;  // the three safe dials, as Dr. Fairfax left them: he never moves the third one
     int hacked = 0, shield = 0, crystal = 0;         // crystal: 1 in hand, 2 in the Cronotron, 3 on the floor
-    int panel = 0, cell = CELL_BAY;
+    int panel = 0, cell = CELL_BAY, lids = 1;        // lids: time capsule open in 1957 (1) and in 1977 (2)
     int ring0 = 2, ring1 = 8, ring2 = 3, done = 0;   // position of each ring, in clock hours; valid only for those held by the brake
     int stops = 0, pincel = 0, risco = 0;            // rings held by the brake, from the outside in (0 to 3); brush with paint in hand; stripe of paint applied in 1957
     int wire = 0, relay = 0, fuse = 0, fuseIn = 0;   // wire: 1 in hand, 2 on the floor; terminal it is on (1 to 6, see BORNE); fuse in hand (1 to 3, see FUSE_A); 1 = circuit 7 repaired
@@ -35,6 +35,7 @@ struct State {  // everything that is saved
     float time = 0;
     bool fallen(int k) const { return k == FL_CELL ? cell == CELL_FLOOR : k == FL_SEED ? seed == 3 : k == FL_CRYS ? crystal == 3 : k == FL_WIRE ? wire == 2 : drop[k].v > 0; }
     bool lies(int item, int v = 0) const { for (int k = FL_LOOSE; k < FL_N; k++) if (drop[k].v && drop[k].k == item && (!v || drop[k].v == v)) return true; return false; }
+    bool stored() const { return cell == CELL_CAP57 || cell == CELL_CAP77 || cell == CELL_CORE || (cell == CELL_HAND ? era : cell == CELL_FLOOR ? drop[FL_CELL].e : E57) == E77; }  // in 1957 the cell is still in the capsule, whatever is done with it twenty years later
     bool ipe() const { return bed == MU_IPE && bedEra == E57; }  // only this one breaks the wall of the director's office
     static constexpr int JUNTA_C = 3, JUNTA_OK = 5;  // the J-14, the only one that fits pump C
     bool vacuum() const { return valves == 4 && junta == JUNTA_OK; }  // only pump C was closed, and its gasket wore out
@@ -79,7 +80,7 @@ Floor floorAt(int era, vec3 p, int& cover);
 
 // Moving parts (single meshes, transformed every frame).
 constexpr vec3 HINGE{7.218f, 0, -4.204f}, HINGE_C{.78f, .56f, .24f}; constexpr float HINGE_Y[3] = {.28f, 1.24f, 2.20f};  // axis of the director's office door and the height of its three hinges
-enum Part { P_DOOR, P_HINGE, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_SLAT, P_SLATLOW, P_HANGER, P_CARD, P_HOLE, P_SHOE, P_ROD, P_RISCO, P_RISCOB, P_BRUSH, P_WIRE, P_FUSE, P_GASKET, P_FORMS, P_GLOVE_CARD, P_GLOVE_ROUND, P_GLOVE_POT, P_GLOVE_FIST, P_GLOVE_COIL, P_JUNK, P_JUNKDOOR, P_JUNKWHEEL, P_REEL2, P_N };  // P_TORCH0 and 1: the flashlight hand with the thumb raised and pressing
+enum Part { P_DOOR, P_HINGE, P_BLAST, P_RING0, P_RING1, P_RING2, P_ORB, P_VBODY, P_VHEAD, P_VARM, P_SAFEDOOR, P_CART, P_SEED, P_CRYSTAL_S, P_CRYSTAL_M, P_CRYSTAL_L, P_CELL, P_POT, P_MUDA1, P_MUDA2, P_MUDA3, P_MUDA4, P_VASO1, P_VASO2, P_VASO3, P_VASO4, P_SECA1, P_SECA2, P_SECA3, P_SECA4, P_MATA1, P_MATA2, P_MATA3, P_MATA4, P_SHIELD, P_BEACON, P_LATA, P_KNOB, P_HAND, P_VEYE, P_FLAG, P_GLASSDOOR, P_BOOT, P_GLOVE, P_GRIP, P_HANDR, P_GUARD, P_TORCH, P_TORCH0, P_TORCH1, P_TVON, P_BLADES, P_ROTOR, P_TRIPOD, P_WHEELS, P_CHUCK, P_HOIST, P_ROPE, P_BALL, P_NEEDLE, P_HANDWHEEL, P_REEL, P_LEVER, P_HOURH, P_MINH, P_SLAT, P_SLATLOW, P_HANGER, P_CARD, P_HOLE, P_SHOE, P_ROD, P_RISCO, P_RISCOB, P_BRUSH, P_WIRE, P_FUSE, P_GASKET, P_FORMS, P_GLOVE_CARD, P_GLOVE_ROUND, P_GLOVE_POT, P_GLOVE_FIST, P_GLOVE_COIL, P_JUNK, P_JUNKDOOR, P_JUNKWHEEL, P_REEL2, P_CAPLID, P_CAPARM, P_N };  // P_TORCH0 and 1: the flashlight hand with the thumb raised and pressing
 MeshB buildPart(Part p);
 // The player's car, in its own space: front and back axles, hinge of the driver's door (JUNK_X, JUNK_HZ)
 constexpr float JUNK_ZF = 1.42f, JUNK_ZR = -1.38f, JUNK_X = .90f, JUNK_HZ = .64f;
@@ -93,4 +94,6 @@ mat4 boardAt(bool ruin);
 const vec3 POS_TINTA{-4.45f, 0, -8.95f};  // open can of paint, in 1957
 
 // Places used by both the construction and the logic.
+// Time capsule, from POS_CAPS: hinge of the lid, guide of the bar that holds it, and how far from the hinge the bar is attached
+inline const vec3 CAP_HINGE{0, 1.245f, -.415f}, CAP_GUIDE{.425f, 1.12f, -.14f}; constexpr float CAP_EAR = .26f;
 inline const vec3 POS_CORE{0, 3.35f, -12.2f}, POS_VAT{-15.6f, 0, -12.4f}, POS_CAPS{5.22f, 0, -.82f}, POS_VALDIR{3.4f, 0, 1.6f}, POS_BAY{-14.6f, 0, 15.35f}, POS_SAFE{16.6f, 0, -13.35f}, POS_FORMS{12.08f, .8118f, -11.10f};
