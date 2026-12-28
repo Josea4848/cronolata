@@ -17,7 +17,7 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_READ, B_DROP, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, ao = 1, light = 2, filter = 2, lang = LG_PT, resW = 0, resH = 0, bright = 100, discord = 1;  // filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own; bright: 50 to 150%
+    int full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, ao = 1, light = 2, aa = 2, filter = 2, lang = LG_PT, resW = 0, resH = 0, bright = 100, discord = 1;  // aa: 0 off, 1 FXAA, 2 TAA; filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own; bright: 50 to 150%
     int bind[B_N];  // SDL key code, or 1000 + mouse button
     int joy[B_N];   // controller button, or JOY_AXIS + trigger axis; -1 = none
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const; bool operator==(const Config&) const = default;

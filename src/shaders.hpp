@@ -280,13 +280,25 @@ void main(){ float r=length(q); float a; int t=int(k.x+.5); if(t==0) a=smoothste
 
 // ---------------------------------------------------------------- Post
 static const char* FS_TAA = R"(
-in vec2 uv; out vec4 o; uniform sampler2D uCur,uHist,uD; uniform mat4 uInvVP,uPrevVP; uniform vec2 uJit; uniform float uReset,uNear,uFast;
+in vec2 uv; out vec4 o; uniform sampler2D uCur,uHist,uD; uniform mat4 uInvVP,uPrevVP; uniform float uReset,uNear,uFast,uNew;  // uNew: how much more of the new frame is kept, for a sharper picture when the camera does not jitter
 vec3 tm(vec3 c){return c/(1.+luma(c));} vec3 itm(vec3 c){return c/max(1.-luma(c),1e-4);}
 void main(){ vec2 px=1./vec2(textureSize(uCur,0)); vec3 c=tm(texture(uCur,uv).rgb),m=c,m2=c*c; float dm=texture(uD,uv).r; vec2 du=vec2(0);
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ if(x==0&&y==0) continue; vec2 u=uv+vec2(x,y)*px; vec3 s=tm(texture(uCur,u).rgb); m+=s; m2+=s*s; float d=texture(uD,u).r; if(d>dm){dm=d;du=vec2(x,y)*px;} }
   m/=9.; vec3 sg=sqrt(max(m2/9.-m*m,0.)); float d=max(dm,1e-5); vec2 hu; if(uNear/d<.34) hu=uv; else { vec4 h=uInvVP*vec4((uv+du)*2-1,d,1); vec4 p=uPrevVP*vec4(h.xyz/h.w,1); hu=p.xy/p.w*.5+.5-du; }
   if(uReset>.5||any(lessThan(hu,vec2(0)))||any(greaterThan(hu,vec2(1)))){ o=vec4(max(itm(c),0.),1); return; }
-  vec3 H=tm(texture(uHist,hu).rgb); H=clamp(H,m-sg*1.25,m+sg*1.25); float vel=length((hu-uv)/px); float k=mix(.07,.16,sat(vel*.04)); if(uNear/d<.34) k=.2; if(uFast>.5) k=max(k,dm<=0.?.6:.3); o=vec4(max(itm(mix(H,c,k)),0.),1); if(any(isnan(o))) o=vec4(0,0,0,1); })";
+  vec3 H=tm(texture(uHist,hu).rgb); H=clamp(H,m-sg*1.25,m+sg*1.25); float vel=length((hu-uv)/px); float k=mix(.07,.16,sat(vel*.04))*uNew; if(uNear/d<.34) k=.2; if(uFast>.5) k=max(k,dm<=0.?.6:.3); o=vec4(max(itm(mix(H,c,k)),0.),1); if(any(isnan(o))) o=vec4(0,0,0,1); })";
+
+// FXAA: looks for edges in the finished frame alone, by brightness as the eye will see it (already exposed), walks along each one to its two ends, and mixes the pixel with its neighbor across the edge.
+static const char* FS_FXAA = R"(
+in vec2 uv; out vec4 o; uniform sampler2D uCur,uExpo; float ex=1.; vec2 px;
+vec3 tm(vec3 c){return c/(1.+luma(c));} vec3 itm(vec3 c){return c/max(1.-luma(c),1e-4);} float L(vec2 u){ float l=luma(texture(uCur,u).rgb)*ex; return sqrt(l/(1.+l)); }
+void main(){ px=1./vec2(textureSize(uCur,0)); vec3 c=max(texture(uCur,uv).rgb,0.); o=any(isnan(c))?vec4(0,0,0,1):vec4(c,1); ex=texture(uExpo,vec2(.5)).r; if(!(ex>0.)) ex=1.;
+  float M=L(uv),N=L(uv+vec2(0,px.y)),S=L(uv-vec2(0,px.y)),E=L(uv+vec2(px.x,0)),W=L(uv-vec2(px.x,0)),hi=max(M,max(max(N,S),max(E,W))),lo=min(M,min(min(N,S),min(E,W))),rg=hi-lo; if(!(rg>max(.035,hi*.11))) return;
+  float NE=L(uv+px),SW=L(uv-px),NW=L(uv+vec2(-px.x,px.y)),SE=L(uv+vec2(px.x,-px.y)); bool hz=abs(NW+SW-2.*W)+2.*abs(N+S-2.*M)+abs(NE+SE-2.*E)>=abs(NW+NE-2.*N)+2.*abs(W+E-2.*M)+abs(SW+SE-2.*S);
+  float a=hz?N:E,b=hz?S:W,ga=abs(a-M),gb=abs(b-M); vec2 ac=(hz?vec2(0,px.y):vec2(px.x,0))*(ga>=gb?1.:-1.),al=hz?vec2(px.x,0):vec2(0,px.y); float mid=.5*((ga>=gb?a:b)+M),g=.25*max(ga,gb);
+  float dp=0.,dn=0.,ep=0.,en=0.; bool fp=false,fn=false; for(int i=0;i<10&&!(fp&&fn);i++){ float st=i<5?1.:i<8?2.:4.; if(!fp){ dp+=st; vec2 u=uv+al*dp; ep=.5*(L(u)+L(u+ac))-mid; fp=abs(ep)>=g; } if(!fn){ dn+=st; vec2 u=uv-al*dn; en=.5*(L(u)+L(u+ac))-mid; fn=abs(en)>=g; } }
+  float k=(((dp<dn?ep:en)<0.)!=(M-mid<0.))?.5-min(dp,dn)/(dp+dn):0.,sp=sat(abs((2.*(N+S+E+W)+NE+NW+SE+SW)/12.-M)/rg); sp=sp*sp*(3.-2.*sp); k=max(k,sp*sp*.75);
+  vec3 r=itm(mix(tm(c*ex),tm(max(texture(uCur,uv+ac).rgb,0.)*ex),k))/ex; if(!any(isnan(r))) o=vec4(r,1); })";
 
 static const char* FS_DOWN = R"(
 in vec2 uv; out vec4 o; uniform sampler2D uS; uniform float uFirst;

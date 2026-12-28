@@ -301,7 +301,7 @@ The save stores the era as a number. Putting the new one in the middle of the en
 | Geometry and shadows | sun with a map of up to 4096, lamps with cube shadows |
 | Ambient occlusion | how much each point is closed in by its surroundings, at half resolution, from the depth of the picture (`FS_AO`) |
 | Lighting | materials, screen-space reflections, volumetric fog |
-| Finishing | temporal anti-aliasing, bloom, automatic exposure, color of the era |
+| Finishing | average with the previous frames, anti-aliasing, bloom, automatic exposure, color of the era |
 | Jump | analog TV channel change, with VHS tape glitches |
 
 The jump is the function `channel`, in `src/game.cpp`. It takes the time since the start and returns four
@@ -309,7 +309,9 @@ strengths: `stat` (static), `sync` (tilted, torn picture), `roll` (rolling frame
 color, ghost and VHS bands). The drawing is in `FS_FINAL`. The era changes at `TV_CUT`, hidden
 by the static, so the static must be at its maximum at that moment. The sound is `S_CHANNEL`.
 
-The options for shadows, reflections, ambient occlusion and fog come in through `Renderer::setQuality`.
+The options for shadows, reflections, ambient occlusion, fog and anti-aliasing come in through `Renderer::setQuality`.
+
+The average with the previous frames (`FS_TAA`) runs in every anti-aliasing mode, because shadows, fog and occlusion use few samples per frame and rely on it to look clean. With the TAA, the camera also shifts by a fraction of a pixel per frame, and the average smooths the edges. With the FXAA it does not shift, and `FS_FXAA` smooths the edges afterwards, which keeps textures sharper.
 
 The occlusion takes all of the ambient light it finds and also part of the direct light (`touch`, in `FS_LIGHT`): the shadow maps are too coarse for the line where a small object meets the table.
 With the option off, the pass is skipped, its texture is cleared to white and the player's body stops darkening the floor around the feet (`bodyAO`). It costs about 0.9 ms at 1920×1080 on a Radeon RX 6650 XT.

@@ -91,7 +91,7 @@ struct Renderer {
     void resize(int w, int h, int ow, int oh);
     void setTexArray(const std::vector<Canvas>& layers);
     void setTexLayers(const std::vector<std::pair<int, Canvas>>& L);  // replaces some layers after the rest has been uploaded
-    bool setQuality(int shadow, bool refl, bool occlusion, int fog);  // shadow and fog from 0 to 2; returns true if the shadows changed size
+    bool setQuality(int shadow, bool refl, bool occlusion, int fog, int smooth);  // shadow and fog from 0 to 2; smooth: 0 no anti-aliasing, 1 FXAA, 2 TAA; returns true if the shadows changed size
     void dropShadows(EraGpu& e);
     void prepareEra(EraGpu& e);                     // creates textures
     void uploadGI(EraGpu& e, const GIData& d);
@@ -113,16 +113,16 @@ struct Renderer {
     GLuint outFbo = 0;
 
   private:
-    int sunRes = 4096, cubeRes = 512, fogN = 22; bool ssr = true, ao = true;
+    int sunRes = 4096, cubeRes = 512, fogN = 22, aa = 2; bool ssr = true, ao = true;
     struct RT { int w = 0, h = 0; GLuint g0 = 0, g1 = 0, g2 = 0, d = 0, hdr = 0, ao = 0, ao2 = 0, fog = 0; GLuint fG = 0, fH = 0, fA = 0, fA2 = 0, fF = 0; } rt[2];
     void makeRT(RT& r, int w, int h, bool full); void freeRT(RT& r);
     void sceneUniforms(Shader& s, EraGpu& e, const Camera& cam); void bindEra(EraGpu& e);
     void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
     void drawChunks(const GpuMesh& m, const vec4* planes, vec3 eye, float radius);  // only what is visible, from near to far
     GLsync fence = nullptr; std::vector<std::pair<float, const Chunk*>> vis; std::vector<GLsizei> mdN; std::vector<const void*> mdO;
-    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sTAA, sDown, sUp, sExpo, sFinal, s2D;
+    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sTAA, sFXAA, sDown, sUp, sExpo, sFinal, s2D;
     GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
-    GLuint hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
+    GLuint fxaa = 0, fFxaa = 0, hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
     std::vector<GLuint> bloom, fBloom; std::vector<std::pair<int, int>> bloomSz;
     mat4 VP, prevVP, invVP; float nearZ = 0.006f;  // 32-bit reversed depth: a plane this close costs no precision, and the hand isn't clipped with a wide field of view
 };

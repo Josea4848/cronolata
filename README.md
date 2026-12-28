@@ -193,7 +193,7 @@ or discard, and discarding brings back what was there before. Q and E, or LB and
 | Tab | Options |
 |---|---|
 | Screen | display mode (window, borderless or full screen); resolution (in full screen, the ones your monitor offers; in the other two, it is the size of the window); resolution scale, with the size the 3D is really drawn at beside it; brightness, on a bar you can drag, with the scene showing behind while you adjust it; VSync, maximum FPS, show FPS |
-| Graphics | shadows, reflections, ambient occlusion (on or off), fog, image filter, field of view |
+| Graphics | shadows, reflections, ambient occlusion (on or off), fog, anti-aliasing (off, FXAA or TAA), image filter, field of view |
 | Game | language; mouse and controller sensitivity, on bars you can drag; invert vertical axis, walking sway, screen shake, vibration, show on Discord |
 | Sound | master, music and effects volume, on bars you can drag with the mouse; the arrows move them one by one, and holding keeps going |
 | Controls | keys and buttons |
