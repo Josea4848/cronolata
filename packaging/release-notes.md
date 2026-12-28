@@ -5,6 +5,8 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
+- **The ending shows its years indoors too.** The lobby of the repaired station has gates of light, train and event screens, a globe of light, lit beams and a counter of accident-free days over the door, all in sight during the last conversation (1.7.0).
+- **Fixed:** dotted shadows on the kerbs of the flower beds and on the water lilies (1.7.0).
 - **The Tin's archive is sorted** into manuals, papers, tapes and films, and its screen shows when a tape is playing (1.6.0).
 - **Tape recorders sound from where they are:** the voice fades as you walk away, comes from its side and is muffled behind walls (1.6.0).
 - **More graphics options:** anti-aliasing (off, FXAA or TAA), detail distance, distant textures and glow of the lights. On a weak computer, start with the resolution scale, on the Screen tab (1.5.0).
@@ -16,7 +18,6 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 - **New voices** for the tapes, films and intercom, recorded again with more expression. The background music now stops while a recording plays.
 - **The time capsule closes and opens**, with its lid, its sound and what is inside.
 - **2240 aged properly:** furniture gave way, and what fell in 2089 is still on the ground.
-- **The ending** shows a little more of what changed.
 - **Remodeled:** the player's boots, tape recorders, lab coats, hats and coat racks.
 - **Fixed:** every object that stands on the floor now stops the player, and the scaffold ladder and the garden tools no longer go through anything.
 
