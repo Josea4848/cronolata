@@ -5,6 +5,8 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
+- **The Tin's archive is sorted** into manuals, papers, tapes and films, and its screen shows when a tape is playing (1.6.0).
+- **Tape recorders sound from where they are:** the voice fades as you walk away, comes from its side and is muffled behind walls (1.6.0).
 - **More graphics options:** anti-aliasing (off, FXAA or TAA), detail distance, distant textures and glow of the lights. On a weak computer, start with the resolution scale, on the Screen tab (1.5.0).
 - **Simpler requisition.** The form now asks only for the material and the director's signature, everything is delivered to the workshop, and an unsigned request is refused on the spot (1.4.0).
 - **A single diploma** in the director's office, drawn and framed again (1.4.0).
