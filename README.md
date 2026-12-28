@@ -32,6 +32,7 @@ A new game starts with you driving up to the gate, in 2089. Esc skips it.
 
 The Station stands alone in a mountain valley. The garden is the same in all four eras: tended in
 1957, neglected in 1977, dead in 2089 and swallowed by the forest in 2240.
+The night of the accident, in 1977, is a thunderstorm: the rain wets the floor, the windows and the Tin, and sounds muffled indoors.
 
 | Garden | Plaza |
 |---|---|
@@ -310,6 +311,7 @@ These run the same way:
 | `tests/idioma.txt` | changes the language in the middle of a game, and checks that the notepad is not translated |
 | `tests/ler.txt` | opens Read on a book, manual, sign, panel, drawer cabinet, requisition and the Tin, in both languages, with keys and with the button on screen |
 | `tests/piso.txt` | the footstep sound of each floor |
+| `tests/chuva.txt` | the rain of 1977 falls only where there is no roof; the Tin gets wet outside, dries inside and arrives wet in another year |
 | `tests/colisao.txt` | walks into the reactor, the laboratory tank and the rocket statue from 32 sides and in every era: no invisible barrier around them |
 | `tests/carga.txt` | the menu opens with one era lit, and playing waits for the others (needs `--rapido`) |
 | `tests/atravessar.txt` | sweeps the building in every era: nothing that stands on the floor can be walked through |

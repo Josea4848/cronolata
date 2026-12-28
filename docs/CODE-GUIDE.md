@@ -102,6 +102,9 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Captions and voices | `Audio::speak` plays the recording and returns how long it lasts, `Game::startLine` keeps the caption on screen until the end of it, and `captionLines` (`src/panel.hpp`) releases the letters over that time. Lines of a recorded scene (`speech::talk` above 0) follow one another with the silences of the recording; any other line leaves 0.8 s before the next. To silence someone, use `Game::quiet`, which cuts the caption and the voice together. Clearing only `lines` leaves the voice alone |
 | Cartridge animation | times `CART_*` in `src/game.hpp`, `Game::insertCart` and `Game::viewModel` in `src/game.cpp`, screen in `Game::drawLata` |
 | Lightning of 1977 | `Game::storm`, in `src/game.cpp` (when and where), and `bolt`, in `src/shaders.hpp` (the drawing) |
+| Rain of 1977 | `Look::rain` and `Look::rainDir`, in `eraLook` (how much and which way), and `src/rain.cpp`: `Renderer::rainMap` looks at the world from where the drops come and keeps the first thing each one hits, so it never rains under a roof; `Renderer::drawRain` draws the drops, the rings, the splashes and the eaves (`EAVES`) after the anti-aliasing, which would erase them. `GLSL_RAIN`, in `src/shaders.hpp`, wets floor, plants, metal and glass. V.A.L.D.I.R.'s film is dry on purpose: it was recorded before the storm |
+| Drops on the Tin and on what is in the hand | `Game::rainStep`, in `src/rain.cpp`, fills `wetA` in the rain and dries it under a roof; `beads`, in `src/shaders.hpp`, draws them |
+| Sound of the rain | `Audio::rain`, in `src/audio.cpp`, mixes three loops (open rain, roof heard from below, glass) and muffles them; `Game::rainStep` gives the mix of each room and `Game::sheltered` says where there is a roof |
 | The ipê's hole in 2240 | `Build::breach`, in `src/world.cpp` |
 | Garden bed and seedlings | `State::plant` in `src/world.hpp` (what each seedling becomes in each era), `Game::useBed` in `src/game.cpp` (planting, swapping, pulling out), `Build::bedPlant` in `src/world.cpp` (the grown plants) and texts `BED_*` in `src/story.hpp` |
 | Greenhouse bench | the seedlings of 1957 are `Props::seedling`, those of the other eras are `Props::potted`, in `src/garden.cpp`; `Game::dynList` places the pots and removes the plant that was taken |
@@ -592,6 +595,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `foto name` | saves an image in the output folder |
 | `piso year x z name` | checks which floor the game recognizes at that point |
 | `raio` | moves the clock forward to the next strong lightning of 1977 |
+| `chuva` | compares, every half meter of 1977, the rule that says where there is a roof (`Game::sheltered`) with where the drops really fall; fails if they disagree. `conferir molhada` is how wet the Tin is, in percent |
 | `corpo year x z turn distance turn tilt name` | photographs the player's body from outside, standing still |
 | `vista distance turn tilt name` | photographs the body from outside as it is at that moment, walking or not |
 | `idioma en`, `idioma pt` | changes the language; `conferir idioma n` tells which one is in use (0 Portuguese, 1 English) |

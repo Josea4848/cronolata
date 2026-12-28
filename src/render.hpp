@@ -45,19 +45,20 @@ struct Look {  // climate and color grading of an era
     vec3 sunDir{0.4f, 0.8f, 0.3f}, sunCol{5, 5, 5}, zen, hor, gnd; vec4 sky{0.4f, 0, 0, 1};
     vec4 age; vec3 dust{0.4f, 0.3f, 0.2f}; vec4 fog{0.02f, 0.2f, 1, 1}; vec3 fogCol{1, 1, 1};
     vec3 lift{0, 0, 0}, gain{1, 1, 1}; float gamma = 1, satu = 1, expoMin = 0.4f, expoMax = 2, expoKey = 0.2f, amb = 1, vig = 0.45f, bloom = 0.06f, wind = 0.6f;
+    float rain = 0; vec3 rainDir{0, -1, 0};  // how hard it rains and which way the drops fall
     vec4 burn{0, 0, 0, -1};  // shadow burned onto a wall that faces -x: center and texture layer (-1: none)
 };
 
 struct Particle { vec3 p; float size; vec3 c; float a; float type, rot, stretch, lit; };  // a < 0: additive
 
-struct DynItem { const GpuMesh* mesh; mat4 M; vec4 age; float emis = 1; bool shadow = true; int own = 0; };  // own: 1 the player's legs, 2 hands and Tin (they don't receive their own shadow)
+struct DynItem { const GpuMesh* mesh; mat4 M; vec4 age; float emis = 1; bool shadow = true; int own = 0; float wet = 0; };  // own: 1 the player's legs, 2 hands and Tin (they don't receive their own shadow); wet: how long those have been out in the rain
 
 struct GIData { int nx, ny, nz; vec3 org, size; std::vector<float> r, g, b; };
 GIData bakeGI(const MeshData& mesh, const std::vector<Light>& lights, const Look& look, std::atomic<bool>* cancel = nullptr, const std::atomic<bool>* gentle = nullptr);  // gentle: during play, few threads and low priority
 
 struct EraGpu {  // everything an era needs on the GPU
     GpuMesh mesh; std::vector<Light> lights; Look look;
-    GLuint sunTex = 0, cubeTex = 0, gi[3] = {0, 0, 0}; vec3 giOrg, giSize; bool shadowDirty = true; std::vector<vec4> moved; int cubes = 0;  // moved: spheres where something moved, to redo only the shadows nearby
+    GLuint sunTex = 0, cubeTex = 0, rainTex = 0, gi[3] = {0, 0, 0}; std::vector<float> rainPx; vec3 giOrg, giSize; bool shadowDirty = true; std::vector<vec4> moved; int cubes = 0;  // moved: spheres where something moved, to redo only the shadows nearby; rainPx: the rain map read back, for the tests
 };
 
 struct Camera { vec3 pos; vec3 dir{0, 0, -1}, up{0, 1, 0}; float fov = 1.2f; };
@@ -83,6 +84,8 @@ struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // internal and output resolution
     std::vector<std::pair<const char*, float>> prof; uint64_t profT = 0; bool profOn = false; void mark(const char* n);  // time of each stage, for the "perfil" command
     vec3 storm{0, 0, 0};  // lightning of 1977: flash, drawing, direction
+    int roofed = 0;  // 1 the camera is under a roof: the drops close to it would not be seen, so more of them fall farther out; 2 no view of the sky from there: none fall
+    float rain = 1;  // turns the rain of the era off (the evening before the accident, in V.A.L.D.I.R.'s memory)
     GLuint lampTex = 0; mat4 lampVP;
     vec4 bodyA[20], bodyB[20], bodyS; int bodyN = 0; float bodyK = 1;  // capsules of the body (radius in w), the sphere around it, strength of the shadow
     float time = 0; int frame = 0; int activeScreen = -1; bool resetTAA = true; float quality = 1;
@@ -99,6 +102,9 @@ struct Renderer {
     void updateShadows(EraGpu& e, const std::vector<DynItem>& dyn);
     void lampShadow(EraGpu& e, const std::vector<DynItem>& dyn, const Light& l);  // the flashlight moves with the player: redone on every frame in which it is on
     void depthOnly(EraGpu& e, const std::vector<DynItem>& dyn, const mat4& vp, vec3 lp, float r);
+    void rainMap(EraGpu& e, const std::vector<DynItem>& dyn);  // rain.cpp: what the drops hit first; redone with the shadows
+    float openSky(EraGpu& e, vec3 p);  // the same question the shaders ask the rain map, for the tests: 1 = the drops reach p
+    void drawRain(EraGpu& e, const Camera& cam, GLuint fbo, int w, int h, GLuint depth, GLuint g1);  // falling drops, splashes and dripping eaves, over a finished picture
     void pace();  // at the end of the frame: at most one frame queued on the GPU
     // Draws the era's scene into a target (0 main, 1 peek).
     void scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, const std::vector<Particle>& parts, const Camera& cam, const std::vector<Light>& extra);
@@ -121,9 +127,10 @@ struct Renderer {
     void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
     void drawChunks(const GpuMesh& m, const vec4* planes, vec3 eye, float radius, float fine = 1e6f);  // only what is visible, from near to far; fine: how far the small pieces go
     GLsync fence = nullptr; std::vector<std::pair<float, const Chunk*>> vis; std::vector<GLsizei> mdN; std::vector<const void*> mdO;
-    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sTAA, sFXAA, sDown, sUp, sExpo, sFinal, s2D;
+    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sRain, sTAA, sFXAA, sDown, sUp, sExpo, sFinal, s2D;
     GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
-    GLuint fxaa = 0, fFxaa = 0, hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
+    EraGpu* wetEra = nullptr; Camera wetCam; void rainUniforms(Shader& s, EraGpu& e);  // the era on screen, when it rains there: the drops go in after the TAA, which would wipe them out
+    GLuint fxaa = 0, fFxaa = 0, wetTex = 0, fWet = 0, hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
     std::vector<GLuint> bloom, fBloom; std::vector<std::pair<int, int>> bloomSz;
     mat4 VP, prevVP, invVP; float nearZ = 0.006f;  // 32-bit reversed depth: a plane this close costs no precision, and the hand isn't clipped with a wide field of view
 };

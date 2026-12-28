@@ -1,0 +1,48 @@
+# The rain of 1977: it falls only where there is no roof, and it wets what is in the hand.
+novo
+estado device 1 cart77 2 cart40 2 jumps 9
+chuva
+camera 1957 0 0 21 0 0
+esperar 3
+conferir molhada 0
+camera 1977 0 0 21 0 0
+esperar 3
+entre molhada 50 70
+foto fora
+esperar 3
+conferir molhada 100
+# Under the canopy and then in the lobby it dries
+camera 1977 0 0 7.4 180 0
+esperar 4
+entre molhada 65 85
+foto marquise
+camera 1977 0 0 3 180 0
+esperar 13
+conferir molhada 0
+foto saguao
+camera 1977 12 0 9.5 180 20
+esperar 2
+conferir molhada 0
+foto estufa
+camera 1977 4.6 0 -6.5 0 0
+esperar 1
+conferir molhada 0
+# Except under the chimney of the Cronotron
+camera 1977 .8 0 -15.4 180 0
+esperar 2
+entre molhada 30 50
+foto chamine
+# The Tin arrives wet in another year, where it does not rain
+camera 1977 -6 0 22 90 0
+esperar 6
+conferir molhada 100
+camera 2240 -6 0 22 90 0
+esperar 4
+entre molhada 65 85
+foto chegou_molhada
+# The ipê breaks the roof of the lobby: the rain comes in there too
+estado bed 1 bedEra 0
+chuva
+camera 1977 9.0 0 .8 25 30
+esperar 1
+foto ipe
