@@ -49,6 +49,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | What is read when examining an object | table `GAGS`, in `src/toys.cpp` |
 | Machines that turn on | `TOYS`, in `src/toys.hpp`, and `Game::useToy`, `toyStep`, `toyItems`, `toyLights` and `toyParticles`, in `src/toys.cpp` |
 | Terrain, road and forest | `landY`, `roadZ` and `Build::ground`, in `src/world.cpp` |
+| Woods around the station | the three belts at the end of `Build::ground`: undergrowth and trees up to 62 m, simpler trees up to 112 m and five-leaf ones on the hills. `belt` spreads them over a loose grid, `room` lowers a tree until it is clear of the road, the wires, the poles, the view of the train and the garden's sun, and `wired` drops any with a branch on the power lines. They have their own dice, so changing them moves nothing else. In 2089 they are dead trunks. Cost: about 0.15 ms of a 3.5 ms frame outdoors at 1920 × 1080 (RX 6650 XT) |
 | Garden | `BEDS` (garden beds) and `Build::garden`, in `src/world.cpp`; the plants are in `src/garden.cpp` |
 | Director's office | `Build::diretoria` (walls, ceiling, wallpaper) and `Build::furnish` (furniture), in `src/world.cpp`; the models are in `src/office.cpp` |
 | The Station's big sign and font | `src/aurora.cpp` |

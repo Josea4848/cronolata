@@ -35,8 +35,8 @@ void Props::araucaria(vec3 p, float h, uint32_t seed, vec3 leaf, bool dead) {  /
 void Props::farTree(vec3 p, float h, vec3 leaf, int n, Rng& q) {
     mat({.26f, .20f, .15f}, M_BARK, .95f); cyl(p, p + vec3{0, h * .5f, 0}, h * .022f, h * .012f, 4, false); vec3 c = p + vec3{0, h * .56f, 0}; for (int k = 0; k < n; k++) { vec3 d = q.dir(); d.y = std::fabs(d.y) * .8f - .1f; vec3 o = d * vec3{h * .27f, h * .32f, h * .27f}; mat(leaf * (.74f + .34f * sat(d.y + .3f)) * q.r(.85f, 1.1f), M_LEAF, .8f, 0, 0, 0); leafQuad(c + o, normalize(d + vec3{q.r(-.5f, .5f), q.r(-.1f, .6f), q.r(-.5f, .5f)}), h * q.r(.36f, .52f), q.r(0, 6), T_LEAF, normalize(d + vec3{0, .55f, 0})); }
 }
-void Props::snag(vec3 p, float h, Rng& q) {
-    mat({.24f, .18f, .13f}, M_BARK, .95f); vec3 d = normalize(vec3{q.r(-.12f, .12f), 1, q.r(-.12f, .12f)}); cyl(p, p + d * h, h * .032f, h * .008f, 5, false); for (int k = 0; k < 4; k++) { float t = q.r(.35f, .85f); vec3 b = p + d * (h * t), e = b + normalize(q.dir() + vec3{0, .5f, 0}) * (h * .3f * (1.1f - t)); cyl(b, e, h * .011f, h * .003f, 4, false); }
+void Props::snag(vec3 p, float h, Rng& q, float lean) {
+    mat({.24f, .18f, .13f}, M_BARK, .95f); vec3 d = normalize(vec3{q.r(-lean, lean), 1, q.r(-lean, lean)}); cyl(p, p + d * h, h * .032f, h * .008f, 5, false); for (int k = 0; k < 4; k++) { float t = q.r(.35f, .85f); vec3 b = p + d * (h * t), e = b + normalize(q.dir() + vec3{0, .5f, 0}) * (h * .3f * (1.1f - t)); cyl(b, e, h * .011f, h * .003f, 4, false); }
 }
 void Props::hedge(vec3 a, vec3 b, float w, float h, vec3 leaf, float wild, bool dead) {
     vec3 d = b - a; float L = length(d); d = d / L; vec3 s = cross(d, {0, 1, 0}); if (dead) { int n = (int)(L * 5); for (int k = 0; k < n; k++) { vec3 p = a + d * (g.f() * L) + s * g.r(-w / 2, w / 2), u = normalize(vec3{g.r(-.5f, .5f), 1, g.r(-.5f, .5f)}); mat({.32f, .24f, .16f}, M_BARK, .95f); cyl(p, p + u * g.r(.2f, h), .010f, .003f, 4, false); } return; }

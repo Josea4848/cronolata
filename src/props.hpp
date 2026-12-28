@@ -148,7 +148,7 @@ struct Props : MeshB {
     void palm(vec3 p, float h, float r, uint32_t seed, vec3 leaf, int state);  // 0 alive, 1 neglected, 2 dead
     void araucaria(vec3 p, float h, uint32_t seed, vec3 leaf, bool dead);
     void farTree(vec3 p, float h, vec3 leaf, int n, Rng& q);
-    void snag(vec3 p, float h, Rng& q);  // dry trunk, cheap
+    void snag(vec3 p, float h, Rng& q, float lean = .12f);  // dry trunk, cheap
     void hedge(vec3 a, vec3 b, float w, float h, vec3 leaf, float wild, bool dead);
     void topiary(vec3 p, float r, int balls, vec3 leaf, bool dead);
     void lilyPad(vec3 p, float r, vec3 c);
