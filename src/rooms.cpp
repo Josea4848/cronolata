@@ -17,7 +17,7 @@ bool Build::stands(int ax, float c, float a0, float a1, float y, float h, float 
 }
 // Is there still a ceiling above this point? The same gaps as in each roof().
 bool Build::roofed(float x, float z) const {
-    if (z > -4 && z < 6) { if (x > -11.2f && x < 11.2f && z > -.8f && z < 2.8f) return false; if (n89) return vnoise(x * .22f + 3, z * .3f + 8) < .58f; if (n40) return vnoise(x * .2f + 3, z * .28f + 8) < .46f && length(vec2{x - 10.8f, z + 2.6f}) > 3.f; if (s.ipe() && (n77 || fim)) return length(vec2{x - 10.8f, z + 2.4f}) > 2.4f; return true; }
+    if (z > -4 && z < 6) { if (x > -11.2f && x < 11.2f && z > -.8f && z < 2.8f) return false; if (ruin && vnoise(x * .22f + 3, z * .3f + 8) >= .58f) return false; if (n89) return true; if (n40) return vnoise(x * .2f + 3, z * .28f + 8) < .46f && length(vec2{x - 10.8f, z + 2.6f}) > 3.f; if (s.ipe() && (n77 || fim)) return length(vec2{x - 10.8f, z + 2.4f}) > 2.4f; return true; }
     if (z < -4 && std::fabs(x) < 6) return length(vec2{x, z + 12.2f}) > (ruin ? 5.9f : 3.2f); if (!ruin) return true; const float k = x < 0 && z < 0 ? vnoise(x * .3f + 31, z * .3f + 5) : x > 0 && z < 0 ? vnoise(x * .3f + 60, z * .3f + 15) : vnoise(x * .3f + 11, z * .3f + 25); return k < (n89 ? .60f : .52f);
 }
 // Goes from a to b in steps and calls f only on the stretches where ok(point) holds: ducts and pipes that time brought down.

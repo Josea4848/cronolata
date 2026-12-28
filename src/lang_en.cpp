@@ -19,6 +19,7 @@ const TextPair EN_TEXT[] = {
     {"Morreu abraçado a uma lata de biscoito que apita. No crachá: TED, OFICINA.", "He died hugging a cookie tin that beeps. His badge reads: TED, WORKSHOP."},
     {"Está de jaleco da Aurora, com uma caneta e um cartucho nas mãos. Ficou no laboratório até o fim.", "In an Aurora lab coat, holding a pen and a cartridge. Stayed in the laboratory until the end."},
     {"Toneladas de laje. Nesta época não dá para passar.", "Tons of fallen concrete. There's no getting through in this era."},
+    {"O que sobrou da marquise. Alguém abriu passagem até a porta, pedra por pedra, e empilhou tudo por tamanho.", "What is left of the canopy. Someone cleared a way to the door, stone by stone, and stacked it all by size."},
     {"Entulho do chão ao teto. O laboratório fica do outro lado, mas hoje não dá para passar por aqui.", "Rubble from floor to ceiling. The laboratory is on the other side, but not this way, and not today."},
     {"DIRETORIA. Trancada por dentro. O Dr. Fairfax não confia em ninguém, nem na maçaneta.", "DIRECTOR'S OFFICE. Locked from the inside. Dr. Fairfax trusts no one, not even the doorknob."},
     {"Com a mão ocupada, a lanterna fica no bolso.", "With your hand full, the flashlight stays in your pocket."},

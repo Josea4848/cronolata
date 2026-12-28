@@ -162,6 +162,10 @@ tells what went wrong. And keep at least two paths open at the same time: the ma
 In the ruins, `stands()` tells whether the wall still exists at that point, and `roofed()`, whether there is still a ceiling. Ask both
 before hanging anything, or the object will float in 2089 and 2240.
 
+Nothing repairs itself between 2089 and 2240. Whatever fell in 2089 is still on the ground in 2240, in more pieces, sunk and overgrown.
+The canopy over the entrance is the largest case: `Build::canopyRuin`, in `src/world.cpp`. V.A.L.D.I.R. cleared a passage there; keep it
+free between x = -1.3 and 1.3, because it is the only way into the building in that era.
+
 ### Making the object respond
 
 - **Examine only:** create a `G_` in `src/toys.hpp`, a row in `GAGS` with the lines for each era, and call `gag(...)`
