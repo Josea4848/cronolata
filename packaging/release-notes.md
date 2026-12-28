@@ -5,6 +5,9 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
+- **It rains on the night of the accident.** In 1977 the rain wets the floor, the plants and the windows, leaves drops on the Tin, which dry indoors, and sounds muffled inside the station (1.8.0).
+- **Denser woods around the station,** with roots and branches on the nearest trees (1.8.0).
+- **Fixed:** the handrail, the lamp wires and the counter glass in the lobby of the ending (1.8.0).
 - **The ending shows its years indoors too.** The lobby of the repaired station has gates of light, train and event screens, a globe of light, lit beams and a counter of accident-free days over the door, all in sight during the last conversation (1.7.0).
 - **Fixed:** dotted shadows on the kerbs of the flower beds and on the water lilies (1.7.0).
 - **The Tin's archive is sorted** into manuals, papers, tapes and films, and its screen shows when a tape is playing (1.6.0).
