@@ -5,13 +5,14 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
-- **Voices.** The tapes, the films, the director's intercom, the alarm and V.A.L.D.I.R. now speak, always in English, with captions in your language.
-- **A new opening.** You arrive at the Station in a scrap car.
-- **Better light.** Ambient occlusion darkens corners and the places where objects touch. It has its own switch in Settings > Graphics, and so does the fog.
-- **The selected item is in your right hand**, including the gasket, the card and the signed form.
-- **Remodeled:** the workshop windows, the jump suits, the wall calendar and the player's boots.
-- **Clearer texts.** Papers, posters and speech were revised in both languages, and the characters have English names.
-- **Fixed:** the aim on the valves tells the gasket from the wheel, items dropped outside stay in sight, sensitivity changes one by one, and pipes, wires and helmets no longer cross or float.
+- **Much faster start.** The menu opens in a few seconds, even on a laptop, and the other eras are prepared behind it.
+- **Linux laptops with two graphics cards:** the game now asks for the dedicated one. The FPS counter, in Settings, shows the name of the card in use.
+- **New voices** for the tapes, films and intercom, recorded again with more expression. The background music now stops while a recording plays.
+- **The time capsule closes and opens**, with its lid, its sound and what is inside.
+- **2240 aged properly:** furniture gave way, and what fell in 2089 is still on the ground.
+- **The ending** shows a little more of what changed.
+- **Remodeled:** the player's boots, tape recorders, lab coats, hats and coat racks.
+- **Fixed:** every object that stands on the floor now stops the player, and the scaffold ladder and the garden tools no longer go through anything.
 
 Your saved game from an earlier version still works.
 
