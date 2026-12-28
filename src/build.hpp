@@ -19,6 +19,21 @@ struct Build : Props {
     void colC(vec3 c, vec3 sz) { col(c - sz * .5f, c + sz * .5f); }
     // Round object, with its base at c: the disc stops the player, and three boxes that fit inside it serve the aim and the flashlight.
     void colR(vec3 c, float r, float h) { o.rounds.push_back({{c.x, c.z}, r, c.y, c.y + h}); for (vec2 k : {vec2{.68f, .68f}, vec2{.41f, .87f}, vec2{.87f, .41f}}) colC(c + vec3{0, h / 2, 0}, {k.x * r * 2, h, k.y * r * 2}); }
+    // What stands on the floor stops the player: the model and its collision always go together, wherever it is put. `body` measures the triangles drawn since the index n.
+    void body(size_t n); template <class F> void placed(F draw) { const size_t n = i.size(); draw(); body(n); }
+    void stool(vec3 p, vec3 c) { placed([&] { Props::stool(p, c); }); }
+    void chair(vec3 p, float yaw, vec3 c, bool fallen = false) { placed([&] { Props::chair(p, yaw, c, fallen); }); }
+    void trashCan(vec3 p, vec3 c, bool lying) { placed([&] { Props::trashCan(p, c, lying); }); }
+    void mopBucket(vec3 p, float yaw) { placed([&] { Props::mopBucket(p, yaw); }); }
+    void suitcase(vec3 p, float yaw, vec3 c) { placed([&] { Props::suitcase(p, yaw, c); }); }
+    void plantPot(vec3 p, float k, int leaf, vec3 c, bool dead) { placed([&] { Props::plantPot(p, k, leaf, c, dead); }); }
+    void potStack(vec3 p, int n) { placed([&] { Props::potStack(p, n); }); }
+    void wateringCan(vec3 p, float yaw, vec3 c) { placed([&] { Props::wateringCan(p, yaw, c); }); }
+    void toolbox(vec3 p, float yaw, vec3 c, bool open) { placed([&] { Props::toolbox(p, yaw, c, open); }); }
+    void boxes(vec3 p, float yaw, int n, uint32_t seed) { placed([&] { Props::boxes(p, yaw, n, seed); }); }
+    void paintCans(vec3 p, int n) { placed([&] { Props::paintCans(p, n); }); }
+    void skeleton(const mat4& pose) { placed([&] { Props::skeleton(pose); }); }
+    void rubble(vec3 c, vec3 e, int n, float s0, float s1, vec3 k);  // the edge of the heap can be climbed, its middle cannot
     void act(Act a, int arg, vec3 c, vec3 sz, const std::string& l) { AABB x; x.grow(c - sz * .5f); x.grow(c + sz * .5f); o.acts.push_back({a, arg, x, l}); }
     void look(int id, vec3 c, vec3 sz, const std::string& l = "Examinar") { act(A_LOOK, id, c, sz, l); }
     void light(vec3 p, float r, vec3 c, int anim, vec3 lo, vec3 hi, bool shadow = true) { Light l; l.pos = p; l.radius = r; l.color = c; l.anim = anim; l.lo = lo; l.hi = hi; l.shadow = shadow; o.lights.push_back(l); }

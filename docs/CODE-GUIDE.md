@@ -151,7 +151,10 @@ tells what went wrong. And keep at least two paths open at the same time: the ma
 1. Write the model as a method of `Props`: origin on the floor, front facing +z.
 2. Place it in the function of the room, in `src/rooms.cpp`. `keep(id)` decides whether it still exists in the ruins and `tilt(id)` makes
    pictures crooked; the same `id` gives the same result in 2089 and 2240.
-3. Register the collision with `solid(...)` and check that the way is clear: run `tests/partida.txt`. The player
+3. Register the collision. `Build` has its own version of the common floor objects (`stool`, `chair`, `trashCan`, `suitcase`, `boxes`,
+   `plantPot` and others, in `src/build.hpp`), which measures the model and creates the collision with it. For anything else, draw it inside
+   `placed([&] { ... })`, or use `solid(...)`. Then run `tests/atravessar.txt`, which fails if something can be walked through, and
+   `tests/partida.txt`, to check that the way is clear. The player
    climbs steps of up to 46 cm without doing anything, and does not jump. The shape of the object decides what to use:
    - Collision boxes are always axis-aligned, so a single box around a large diagonal object would leave an invisible barrier around it. Use `solidRing(...)`, which follows the outline with small boxes and fills the core.
    - A curved shape needs narrow strips, like those of the reception counter, in `src/world.cpp`.
@@ -487,6 +490,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `barrado x z` | walks straight for three seconds and fails if it reaches the point |
 | `longe x z r` | fails if the player is less than `r` meters from the point |
 | `rodear x z radius` | walks into a round object from 32 sides, head-on and at an angle; fails if the player stops before touching it or gets inside |
+| `atravessar year [list]` | sweeps the whole building in that era (1 is the repaired 2089) and fails if the player can walk through something with a body, from the shin to the chest; leaves, dry twigs and what glows do not count. With `list` it only prints everything it finds, with place, size, material and color |
 | `segurar key seconds` | holds a key down; with `--controle`, a button |
 | `virar dx dy` | moves the mouse, in pixels |
 | `olhar x y z` | aims at a point |

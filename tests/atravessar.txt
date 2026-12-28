@@ -1,0 +1,8 @@
+# Everything that stands on the floor stops the player: no era may have an object with a body that can be walked through.
+novo
+estado device 1 cart77 2 cart40 2 coreOpen 1 labOpen 1 ofiOpen 1
+atravessar 1957
+atravessar 1977
+atravessar 2089
+atravessar 2240
+atravessar 1
