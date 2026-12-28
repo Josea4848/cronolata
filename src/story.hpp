@@ -206,14 +206,11 @@ static const char* const BED_LATE89 = "Um graveto seco. Muda nenhuma vinga na te
 
 // ---------------------------------------------------------------- Material requisition: sent in 1957, answered by 1977
 static const char* const MATERIAL[6] = {"Junta J-10", "Junta J-12", "Junta J-14", "Junta J-16", "Café em pó, 1 kg", "Clipes, 1 caixa"};
-static const char* const SETOR[5] = {"Recepção", "Laboratório", "Oficina", "Diretoria", "Estufa"};
-static const char* const CARIMBO[4] = {"", "APROVADO", "URGENTE", "VOLTE AMANHÃ"};
-// s.pedido: 0 nothing; otherwise 1 + item + department * 8 + stamp * 64, plus the bits below
-enum { PED_VISTO = 256, PED_PEGO = 512, SET_OFICINA = 2, CAR_APROVADO = 1 };
+// s.pedido: 0 nothing; otherwise 1 + item, plus PED_PEGO once the parcel has been opened. Only signed requisitions leave the counter, and everything goes to the workshop.
+enum { PED_PEGO = 512 };
+const float FORM_Y = 206, FORM_DY = 130;  // rows of the form, on a face of 832 x 624 (Game::drawForm)
 inline int pedMat(int p) { return (p - 1) % 8; }
-inline int pedSet(int p) { return (p - 1) / 8 % 8; }
-inline int pedCar(int p) { return (p - 1) / 64 % 4; }
-inline bool pedOk(int p) { return p && pedMat(p) < 4 && pedSet(p) == SET_OFICINA && pedCar(p) == CAR_APROVADO && ((p - 1) & PED_VISTO); }  // the parcel reached the workshop
+inline bool pedOk(int p) { return p && pedMat(p) < 4; }  // a gasket: the parcel reached the workshop
 inline bool pedPego(int p) { return p && ((p - 1) & PED_PEGO); }
 
 // ---------------------------------------------------------------- V.A.L.D.I.R.'s cards: one row of holes for the task, another for the room (8 4 2 1)

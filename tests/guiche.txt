@@ -1,4 +1,4 @@
-# Requisition counter: all the storeroom's replies, the wrong gaskets, and the two newer panels with the mouse
+# Requisition counter: nothing leaves without the signature, the storeroom's replies, the wrong gaskets, and the two newer panels with the mouse
 novo
 estado device 1 jumps 6 cart77 2 cart40 2 labOpen 1 ofiOpen 1 coreOpen 1
 camera 1977 -4.42 0 -2.7 0 0
@@ -6,11 +6,26 @@ olhar -4.42 1.72 -3.6
 usar Ver corresp
 conferir modo 2
 falas
+# Without the signed ones in the hand, nothing is sent: not with none, nor with them in the pocket
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
 usar Preencher
 esperar .6
-requisicao 4 0 0
+foto em_branco
+requisicao 2
+conferir pedido 0
+conferir modo 6
+foto nao_aprovada
+estado visto 1
+requisicao 4
+conferir pedido 0
+tecla Escape
+camera 1957 -2.95 0 -2.75 0 -20
+olhar -2.965 1.05 -3.58
+mao vistos
+usar Preencher
+esperar .6
+requisicao 4
 conferir pedido 5
 tecla Escape
 camera 1977 -4.42 0 -2.7 0 0
@@ -21,122 +36,17 @@ foto cafe
 tecla Escape
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
+mao vistos
 usar Preencher
 esperar .6
-requisicao 5 4 2
-conferir pedido 166
+requisicao 5
+conferir pedido 6
 tecla Escape
 camera 1977 -4.42 0 -2.7 0 0
 olhar -4.42 1.72 -3.6
 usar Ver corresp
 conferir modo 7
 foto clipes
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 1 2 0
-conferir pedido 18
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto sem_carimbo
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 2 2 2
-conferir pedido 147
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto urgente
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 2 2 3
-conferir pedido 211
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto volte_amanha
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 2 2 1
-conferir pedido 83
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto sem_visto
-tecla Escape
-estado visto 1
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-mao vistos
-usar Preencher
-esperar .6
-requisicao 2 0 1
-conferir pedido 323
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto recepcao
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 2 1 1
-conferir pedido 331
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto laboratorio
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 2 3 1
-conferir pedido 347
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto diretoria
-tecla Escape
-camera 1957 -2.95 0 -2.75 0 -20
-olhar -2.965 1.05 -3.58
-usar Preencher
-esperar .6
-requisicao 2 4 1
-conferir pedido 355
-tecla Escape
-camera 1977 -4.42 0 -2.7 0 0
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-conferir modo 7
-foto estufa
 tecla Escape
 # With no gasket, wheel C only whistles
 camera 1977 -4.0 0 -15.8 270 -14
@@ -177,8 +87,8 @@ olhar -2.965 1.05 -3.58
 mao vistos
 usar Preencher
 esperar .6
-requisicao 0 2 1
-conferir pedido 337
+requisicao 0
+conferir pedido 1
 tecla Escape
 camera 1977 -4.42 0 -2.7 0 0
 olhar -4.42 1.72 -3.6
@@ -190,7 +100,7 @@ camera 1977 -7.9 0 10.3 90 -30
 olhar -6.72 0.98 10.3
 usar Abrir encomenda
 conferir junta 1
-conferir pedido 849
+conferir pedido 513
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
 mao junta
@@ -202,8 +112,8 @@ olhar -2.965 1.05 -3.58
 mao vistos
 usar Preencher
 esperar .6
-requisicao 1 2 1
-conferir pedido 338
+requisicao 1
+conferir pedido 2
 tecla Escape
 camera 1977 -4.42 0 -2.7 0 0
 olhar -4.42 1.72 -3.6
@@ -215,7 +125,7 @@ camera 1977 -7.9 0 10.3 90 -30
 olhar -6.72 0.98 10.3
 usar Abrir encomenda
 conferir junta 2
-conferir pedido 850
+conferir pedido 514
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
 mao junta
@@ -227,8 +137,8 @@ olhar -2.965 1.05 -3.58
 mao vistos
 usar Preencher
 esperar .6
-requisicao 3 2 1
-conferir pedido 340
+requisicao 3
+conferir pedido 4
 tecla Escape
 camera 1977 -4.42 0 -2.7 0 0
 olhar -4.42 1.72 -3.6
@@ -240,7 +150,7 @@ camera 1977 -7.9 0 10.3 90 -30
 olhar -6.72 0.98 10.3
 usar Abrir encomenda
 conferir junta 4
-conferir pedido 852
+conferir pedido 516
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
 mao junta
@@ -253,8 +163,8 @@ olhar -2.965 1.05 -3.58
 mao vistos
 usar Preencher
 esperar .6
-requisicao 2 2 1
-conferir pedido 339
+requisicao 2
+conferir pedido 3
 tecla Escape
 camera 1977 -4.42 0 -2.7 0 0
 olhar -4.42 1.72 -3.6
@@ -266,7 +176,7 @@ camera 1977 -7.9 0 10.3 90 -30
 olhar -6.72 0.98 10.3
 usar Abrir encomenda
 conferir junta 3
-conferir pedido 851
+conferir pedido 515
 camera 1977 -4.2 0 -15.8 270 -20
 olhar -5.73 0.62 -15.9
 mao junta
@@ -280,17 +190,16 @@ olhar -5.73 0.62 -15.9
 usar Junta da bomba C
 conferir junta 5
 falas
-# Requisition with the mouse: item to the right, stamp to the right, send
+# Requisition with the mouse: material to the right, send
 camera 1957 -2.95 0 -2.75 0 -20
 olhar -2.965 1.05 -3.58
 mao vistos
 usar Preencher
 esperar 1.5
 clicar 1448 420
-clicar 1448 634
 foto mouse_requisicao
 clicar 957 838
-conferir pedido 404
+conferir pedido 4
 tecla Escape
 # The robot's manual, left on the floor behind the workshop generator: two double pages, which turn both ways and stop at the ends
 camera 1957 -8.2 0 10.0 180 0

@@ -130,10 +130,10 @@ olhar -2.965 1.05 -3.58
 usar Preencher
 esperar 1
 foto em_branco
-requisicao 2 2 1
-conferir pedido 83
+requisicao 2
+conferir pedido 0
 mao vistos
 foto assinada
-requisicao 2 2 1
-conferir pedido 339
+requisicao 2
+conferir pedido 3
 tecla Escape

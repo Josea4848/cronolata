@@ -411,31 +411,21 @@ esperar 1
 ir 0 -5.6 0.3
 olhar 0 3.35 -12.2
 foto aneis_repouso
-# Gasket requisition: first unstamped, then right
+# Gasket requisition: first unsigned, which is refused, then right
 ir -2.95 -2.75 0.2
 olhar -2.965 1.05 -3.58
+mao nada
+usar Preencher
+esperar 1
+requisicao 2
+conferir pedido 0
+foto nao_aprovada
+tecla Escape
 mao vistos
 usar Preencher
 esperar 1
-requisicao 2 2 0
-conferir pedido 275
-tecla Escape
-saltar 1977
-esperar 1.5
-ir -4.42 -2.7 0.2
-olhar -4.42 1.72 -3.6
-usar Ver corresp
-foto resposta_sem_carimbo
-tecla Escape
-ir -2.95 -2.75 0.2
-saltar 1957
-esperar 1.5
-olhar -2.965 1.05 -3.58
-mao vistos
-usar Preencher
-esperar 1
-requisicao 2 2 1
-conferir pedido 339
+requisicao 2
+conferir pedido 3
 foto requisicao
 tecla Escape
 saltar 1977

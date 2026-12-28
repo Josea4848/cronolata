@@ -31,12 +31,9 @@ void Game::usePump(int k) {
 }
 // The storeroom's reply in 1977 to what was requested in 1957. It complains about one thing at a time, like every storeroom.
 std::string Game::reply() const {
-    const int p = s.pedido; if (!p) return "Nada consta."; const std::string h = trf("Pedido: {}. Entregar em: {}.\n", {MATERIAL[pedMat(p)], SETOR[pedSet(p)]});
-    if (pedMat(p) == 4) return h + tr("Atendido em onze minutos, sem carimbo, sem visto e sem fila. Café não se discute."); if (pedMat(p) == 5) return h + tr("Atendido em 1957. Vieram todos presos uns nos outros. Ninguém conseguiu soltar um só, e a corrente hoje vai até a estufa.");
-    switch (pedCar(p)) { case 0: return h + tr("Devolvido. Pedido sem carimbo é carta, e carta é com a Nancy."); case 2: return h + tr("Incluído na fila dos urgentes. Posição atual: 212. O que não é urgente a gente entrega na hora, porque não tem fila."); case 3: return h + tr("Voltamos no dia seguinte, como mandava o carimbo. No dia seguinte o carimbo dizia a mesma coisa. Voltamos todo dia por três anos. Arquivado em 1960."); default: break; }
-    if (!((p - 1) & PED_VISTO)) return h + tr("Aprovado por quem? Sem o visto do diretor, isto é só um papel com uma opinião.");
-    switch (pedSet(p)) { case 0: return h + tr("Entregue em 1958. A recepção informa que serve muito bem de descanso de xícara."); case 1: return h + tr("1958: aguarda verba.\n1964: aguarda verba.\n1970: aguarda verba.\n1976: aguarda verba. O laboratório pergunta se pode ao menos aguardar sentado."); case 3: return h + tr("Entregue em 1958. O Dr. Fairfax mandou emoldurar e quis saber de que congresso era."); case 4: return h + tr("Entregue em 1958. O Jasper plantou. Não pegou."); default: break; }
-    return h + tr("Entregue em março de 1971. O almoxarifado se orgulha: catorze anos, e a previsão era de vinte.");
+    const int p = s.pedido; if (!p) return "Nada consta."; const std::string h = trf("Pedido: {}.\n", {MATERIAL[pedMat(p)]});
+    if (pedMat(p) == 4) return h + tr("Atendido em onze minutos, sem fila. Café não se discute."); if (pedMat(p) == 5) return h + tr("Atendido em 1957. Vieram todos presos uns nos outros. Ninguém conseguiu soltar um só, e a corrente hoje vai até a estufa.");
+    return h + tr("Entregue na oficina em março de 1971. O almoxarifado se orgulha: catorze anos, e a previsão era de vinte.");
 }
 std::string Game::noteBody(int id) const {
     if (id == N_RESPOSTA) return reply(); if (id != N_VALDIR40 || !cardOk(s.prog)) return NOTES[id].body;
@@ -118,15 +115,15 @@ bool Game::drawNewStation(int st, bool live) {
     }
     return false;
 }
-// Material requisition: three fields to choose, the stamp the player has or not, and the tube.
+// Material requisition: the material to choose, the director's signature the player has or not, and the tube.
 void Game::drawForm(bool live) {
-    Draw2D& d = d1; const int cur = live ? cursor : -1; const vec3 BL{.12f, .18f, .42f}; d.rect(0, 0, 832, 624, PAP); d.frame(16, 16, 816, 608, 3, IK); d.text(44, 28, 36, "REQUISIÇÃO DE MATERIAL", IK, 0, 1, true); d.text(788, 36, 24, "nº 0412", EN_RED, 2); d.rect(16, 86, 816, 89, IK); d.text(44, 100, 23, "Via única, pelo tubo. A resposta fica no escaninho da recepção,", IK2); d.text(44, 130, 23, "quando houver resposta.", IK2);
-    static const char* const LB[4] = {"MATERIAL", "ENTREGAR EM", "CARIMBO", "VISTO DO DIRETOR"}; for (int i = 0; i < 4; i++) {
-        const float y = 176 + i * 78.f; const bool on = i == cur && i < 3; if (on) d.rect(268, y + 4, 792, y + 70, SEL, .55f); d.text(44, y + 22, 22, LB[i], IK2); const InTongue mine(lang);  /* the titles are printed on the paper; what is filled in follows the reader */ d.rect(276, y + 64, 784, y + 66, IK); if (on) d.text(286, y + 14, 34, "◄", EN_RED), d.text(774, y + 14, 34, "►", EN_RED, 2); if (i == 0) d.text(530, y + 14, 34, MATERIAL[form[0]], BL, 1); if (i == 1) d.text(530, y + 14, 34, SETOR[form[1]], BL, 1);
-        if (i == 2) { if (form[2]) { const float w = textWidth(fontUi(), CARIMBO[form[2]], 34) / 2 + 16; d.frame(530 - w, y + 8, 530 + w, y + 58, 4, EN_RED); d.text(530, y + 13, 34, CARIMBO[form[2]], EN_RED, 1); } else d.text(530, y + 20, 25, "sem carimbo", IK2 * 1.2f, 1); }
-        if (i == 3) { if (s.visto && holding(IT_VISTO)) { vec2 o{430, y + 46}; for (int k = 1; k <= 60; k++) { const float t = k / 60.f; const vec2 q{430 + 210 * t + 10 * std::sin(t * 40), y + 40 - 20 * std::sin(t * 23) * (1 - t * .6f)}; d.line(o.x, o.y, q.x, q.y, 3, BL); o = q; } d.line(420, y + 56, 660, y + 48, 2.5f, BL); } else d.text(530, y + 20, 25, "em branco", IK2 * 1.2f, 1); }
+    Draw2D& d = d1; const int cur = live ? cursor : -1; const vec3 BL{.12f, .18f, .42f}; const bool say = live && stMsgT > 0 && !logging(), bad = say && stMsg[0] == '!';
+    d.rect(0, 0, 832, 624, PAP); d.frame(16, 16, 816, 608, 3, IK); d.text(44, 28, 36, "REQUISIÇÃO DE MATERIAL", IK, 0, 1, true); d.text(788, 36, 24, "nº 0412", EN_RED, 2); d.rect(16, 86, 816, 89, IK); d.text(44, 100, 23, "Via única, pelo tubo. O material é entregue na oficina.", IK2); d.text(44, 130, 23, "A resposta, quando houver, fica no escaninho da recepção.", IK2);
+    static const char* const LB[2] = {"MATERIAL", "VISTO DO DIRETOR"}; for (int i = 0; i < 2; i++) {
+        const float y = FORM_Y + i * FORM_DY; const bool on = i == cur && i == 0; if (on) d.rect(268, y + 4, 792, y + 70, SEL, .55f); d.text(44, y + 22, 22, LB[i], IK2); const InTongue mine(lang);  /* the titles are printed on the paper; what is filled in follows the reader */ d.rect(276, y + 64, 784, y + 66, IK); if (on) d.text(286, y + 14, 34, "◄", EN_RED), d.text(774, y + 14, 34, "►", EN_RED, 2); if (i == 0) { d.text(530, y + 14, 34, MATERIAL[form], BL, 1); continue; }
+        if (s.visto && holding(IT_VISTO)) { vec2 o{430, y + 46}; for (int k = 1; k <= 60; k++) { const float t = k / 60.f; const vec2 q{430 + 210 * t + 10 * std::sin(t * 40), y + 40 - 20 * std::sin(t * 23) * (1 - t * .6f)}; d.line(o.x, o.y, q.x, q.y, 3, BL); o = q; } d.line(420, y + 56, 660, y + 48, 2.5f, BL); } else d.text(530, y + 20, 25, "em branco", IK2 * 1.2f, 1);
     }
-    d.rect(236, 500, 596, 556, cur == 3 ? SEL : BR2); d.rect(241, 505, 591, 551, cur == 3 ? SEL : BR); d.text(416, 508, 30, "Mandar pelo tubo", IK, 1); if (live && stMsgT > 0 && !logging()) { const InTongue mine(lang); d.rect(140, 494, 692, 562, EN_TEAL); d.text(416, 508, 28, stMsg, PAP, 1); } if (live && !logging()) { const InTongue mine(lang); d.text(416, 570, 21, hintText("[SETAS] escolher · [ENTER] confirmar · [ESC] sair"), IK2, 1); }
+    d.rect(236, 500, 596, 556, cur == 1 ? SEL : BR2); d.rect(241, 505, 591, 551, cur == 1 ? SEL : BR); d.text(416, 508, 30, "Mandar pelo tubo", IK, 1); if (say) { const InTongue mine(lang); d.rect(100, 494, 732, 562, bad ? EN_RED : EN_TEAL); d.text(416, 510, 27, bad ? stMsg.substr(1) : stMsg, PAP, 1); } if (live && !logging()) { const InTongue mine(lang); d.text(416, 570, 21, hintText("[SETAS] escolher · [ENTER] confirmar · [ESC] sair"), IK2, 1); }
 }
 // Card punch: a blank card, eight positions and no caption. What each row means is in the robot's manual.
 void Game::drawPunch(bool live) {
@@ -150,8 +147,9 @@ bool Game::newStationKey(SDL_Scancode k) {
         if (s.relay == cursor + 1) { s.relay = 0; s.wire = 1; s.hand = 1 + IT_WIRE; /* it stays in the fingers */ A.play(S_CLINK); msg("Solto"); } else if (!s.relay && !(s.wire == 1 && holding(IT_WIRE))) { A.play(S_ERR, .7f); msg("!A ponta é curta demais. Não alcança."); return true; } else { s.relay = cursor + 1; s.wire = 0; A.play(S_CLINK); A.play(S_LEVER, .5f, 1.4f); msg("Emendado"); } changed(); return true;
     }
     if (station == ST_FORM) {
-        static const int N[3] = {6, 5, 4}; if (up) cursor = (cursor + 3) % 4; if (dn) cursor = (cursor + 1) % 4; if (up || dn) A.play(S_KEY, .7f); if ((lf || rt) && cursor < 3) { form[cursor] = (form[cursor] + (rt ? 1 : N[cursor] - 1)) % N[cursor]; A.play(cursor == 2 ? S_STAMP : S_PENCIL, .6f); facesDirty = true; } if (!ok) return true; if (cursor < 3) { cursor++; A.play(S_KEY); return true; }
-        s.pedido = 1 + form[0] + form[1] * 8 + form[2] * 64 + (s.visto && holding(IT_VISTO) ? PED_VISTO : 0); A.play(S_WHOOSH); msg("Fuuup. O tubo engoliu o papel."); changed(); return true;
+        if (up || dn) cursor ^= 1, A.play(S_KEY, .7f); if ((lf || rt) && !cursor) { form = (form + (rt ? 1 : 5)) % 6; A.play(S_PENCIL, .6f); facesDirty = true; } if (!ok) return true; if (!cursor) { cursor = 1; A.play(S_KEY); return true; }
+        if (!s.visto || !holding(IT_VISTO)) { A.play(S_ERR, .7f); msg("!Requisição não aprovada."); return true; }
+        s.pedido = 1 + form; A.play(S_WHOOSH); msg("Fuuup. O tubo engoliu o papel."); changed(); return true;
     }
     if (station == ST_PUNCH) {
         const int o = cursor, c = cursor % 4; int row = cursor / 4; if (up || dn) { row = (row + (dn ? 1 : 2)) % 3; cursor = row * 4 + (row < 2 ? c : 0); } if ((lf || rt) && row < 2) cursor = row * 4 + (c + (rt ? 1 : 3)) % 4; if (o != cursor) A.play(S_KEY, .7f); if (!ok) return true;  // 0 to 7: positions; 8: button

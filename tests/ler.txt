@@ -152,8 +152,7 @@ olhar -6.16 1.62 13.02
 conferir placa 1
 tecla R
 conferir lendo 1
-trecho Oficina
-trecho APROVADO
+trecho VISTO DO DIRETOR
 trecho Junta J-1…
 foto requisicao_ler
 tecla R

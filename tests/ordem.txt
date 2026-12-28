@@ -100,11 +100,11 @@ ir -14.2 -11.4 0.4
 olhar -15.6 1.2 -12.4
 usar Tanque
 conferir crystal 1
-# Vacuum without the gasket, and a game saved in the middle: everything comes back as it was
+# Vacuum without the gasket, and a game saved in the middle: everything comes back as it was. The requisition is written the old way, with department, stamp and signature, and has to be understood
 estado junta 2 card 99 visto 1 pedido 338
 continuar
 conferir junta 2
 conferir card 99
 conferir prog 98
 conferir visto 1
-conferir pedido 338
+conferir pedido 2
