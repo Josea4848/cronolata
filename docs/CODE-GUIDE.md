@@ -425,11 +425,16 @@ The people are read by [Drama 3](https://huggingface.co/fishaudio/drama-3), V.A.
 
 - **One take for the whole scene**, or for everything a person says in it. Lines read one by one came out as different people with the same rhythm.
 - **Sentences people would say**, joined, with an "uh" or a repeated word here and there. A list of short sentences sounds dictated, whatever the cue asks for.
-- **A sentence before the first line**, cut off afterwards (Nancy talks about coffee): the voice arrives in the scene already in the mood.
+- **A voice described in words, when copying fails.** Nearly all the readings of Iris and Nancy that copied a sample sounded robotic, and nearly all the ones the model made up from a description sounded like people. With `"cast": null` each
+  reading is a new voice, so everything the person says in the whole game has to be in the same take: `iris` goes from the laboratory of 1954 to the accident of 1977, with a cue for the mood in front of each line.
+- **Written pauses and second thoughts** (`[pause]`, "count... count the seconds"), at the pace of someone thinking. Shortening the pauses or playing the sample faster to sound lively gave a voice "at double speed".
+- **A sentence before the first line**, cut off afterwards (Fairfax asks everybody to keep smiling): the voice arrives in the scene already in the mood.
 - **Cues in brackets**, few and contained. "Whispering", "afraid" or "calling" on their own turn the voice thin.
 - **The voice copies the pace of its sample**, not only the timbre. Fairfax dragged his lines until his sample was played 1.35 times faster, at the same pitch (`fairfax_brisk`).
 
-A take is chosen by ear, and so are its cuts: seconds inside the take, and the silence before each line (`gap`), which is what makes one person interrupt another.
+The sampling cannot be adjusted: llama.cpp fixes it for this model, at the values of the model card, and ignores the ones in the request.
+
+A take is chosen by ear, never by measurement: takes with better numbers for pace, melody and breath have sounded worse. So are its cuts: seconds inside the take, and the silence before each line (`gap`), which is what makes one person interrupt another. A cut has to begin and end in silence, or it eats the start of a word.
 
 `tools/scene.cpp` puts the lines of a scene in one room, in front of one microphone, with what goes on around (siren, party, crowd, wind), and only then passes everything through the machine that recorded it: tape, film, radio or intercom, with its faults.
 `tools/travel.cpp` is the noise of the Crono-Lata travelling, for the night of 1954; it repeats the formulas of `S_CHANNEL` and `S_WARP` in `src/audio.cpp`. The hiss of the reel is not in the clips: the game adds it (`Audio::reel`).

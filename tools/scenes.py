@@ -1,7 +1,7 @@
 """The recordings with people in them: what was read, by which voice, and how the readings become scenes. tools/voices.py uses it.
 
 tools/scenes.json has two parts:
-- takes: what was read in one go. cast: the voice it copies (a name in build/voices/cast, one for each person of a conversation, or null for a voice the model makes up);
+- takes: what was read in one go. cast: the voice it copies (a name in build/voices/cast, one for each person of a conversation, or null for a voice the model makes up from the first cue); frames: the longest the reading may be, when over 1400 (65 s);
   read: the lines, with the cues for the voice in brackets. In a conversation each line begins with who says it.
 - scenes: what the player hears. chain, wear and room: the machine that recorded it and the place; bed: what goes on around, in dB; events: [sound, line, seconds from its start, dB];
   lines: the caption (text), the silence before it (gap), where the person stands (at: meters, dB, muffle in Hz) and the stretches of the takes it is made of (cut: [take, from, to], or seconds of silence).
@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK, R = ROOT / "build" / "voices", 24000
 RATE, JOIN = 16000, .06  # of the finished clips; seconds each clip goes on under the next one, which has to be speech::JOIN in src/speech.hpp
 DATA = json.loads((ROOT / "tools" / "scenes.json").read_text(encoding="utf-8"))
-SAMPLE = {"temperature": 1.0, "top_p": .9, "top_k": 30, "min_p": 0.}  # as the model card asks. The server's own values are for text and make the speech flat
 
 
 def ffmpeg(args, data=None): return subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", *args], input=data, capture_output=True, check=True).stdout
@@ -44,7 +43,7 @@ def fade(a, i, o):
 # ---- Reading ----------------------------------------------------------------------------------------------------------------------
 def read(name, url, f):
     """Has a take read by llama-server, which has Drama 3 loaded. The voice copies the timbre and also the pace of the recording in cast."""
-    t = DATA["takes"][name]; cast = t["cast"]; body = {"seed": t["seed"], "n_predict": 1400, **SAMPLE}
+    t = DATA["takes"][name]; cast = t["cast"]; body = {"seed": t["seed"], "n_predict": t.get("frames", 1400)}  # nothing about sampling: for this model llama.cpp fixes it at the values of the model card and ignores any other
     if isinstance(cast, dict):  # a conversation: the voices go in one after the other, each one with its number
         who = list(cast); a, said = array.array("h"), []
         for i, w in enumerate(who): v = load(WORK / "cast" / f"{cast[w]}.wav"); a += gain(v, -21 - loud(v)) + quiet(.35); said.append(f"<|speaker:{i}|> " + (WORK / "cast" / f"{cast[w]}.txt").read_text().strip())
