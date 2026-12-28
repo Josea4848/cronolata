@@ -60,6 +60,10 @@ tecla Down Left
 conferir bordas 1
 tecla Left
 conferir bordas 0
+tecla Down Left Left Down Left Left Down Left
+conferir detalhes 0
+conferir texturas 0
+conferir brilholuz 0
 tecla Down Left Left
 conferir filtro 0
 foto minimo
@@ -80,6 +84,9 @@ conferir salvo_sombra 0
 conferir salvo_oclusao 0
 conferir salvo_filtro 0
 conferir salvo_bordas 0
+conferir salvo_detalhes 0
+conferir salvo_texturas 0
+conferir salvo_brilholuz 0
 conferir salvo_fpsmax 75
 conferir salvo_brilho 52
 tecla Escape
@@ -91,10 +98,13 @@ conferir fpsmax 0
 conferir brilho 100
 conferir sombra 0
 clicar 712 158
-clicar 600 651
+clicar 600 825
 conferir sombra 2
 conferir oclusao 1
 conferir bordas 2
+conferir detalhes 2
+conferir texturas 2
+conferir brilholuz 1
 conferir filtro 2
 tecla Escape Return
 conferir modo 3

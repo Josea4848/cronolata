@@ -22,7 +22,7 @@ struct Vtx {
 };
 static_assert(sizeof(Vtx) == 40);
 
-struct Chunk { AABB box; uint32_t first, count; };  // piece of the mesh that can be culled whole
+struct Chunk { AABB box; uint32_t first, count; bool fine = false; };  // piece of the mesh that can be culled whole; fine: only triangles under 3 cm, which can be left out from afar
 struct MeshData {
     std::vector<Vtx> v; std::vector<uint32_t> i, glass; std::vector<Chunk> chunks; AABB box;
     void split(float cell);  // groups the triangles by proximity; doesn't use the GPU, so it can run in another thread

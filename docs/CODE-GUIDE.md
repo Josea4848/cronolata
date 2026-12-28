@@ -311,7 +311,19 @@ by the static, so the static must be at its maximum at that moment. The sound is
 
 The options for shadows, reflections, ambient occlusion, fog and anti-aliasing come in through `Renderer::setQuality`.
 
-The average with the previous frames (`FS_TAA`) runs in every anti-aliasing mode, because shadows, fog and occlusion use few samples per frame and rely on it to look clean. With the TAA, the camera also shifts by a fraction of a pixel per frame, and the average smooths the edges. With the FXAA it does not shift, and `FS_FXAA` smooths the edges afterwards, which keeps textures sharper.
+The average with the previous frames (`FS_TAA`) runs in every anti-aliasing mode, because shadows, reflections, fog and occlusion use few samples per frame and rely on it to look clean. With the TAA, the camera also shifts by a fraction of a pixel per frame, and the average smooths the edges. With the FXAA it does not shift, and `FS_FXAA` smooths the edges afterwards, which keeps textures sharper.
+
+Detail distance, distant textures and glow come in through `Renderer::setDetail`. `MeshData::split` separates the triangles under 3 cm of each block of scenery, and only those disappear from afar, so no wall or hill is ever missing. Measured on an RX 6650 XT at 1920 × 1080, the three together save 0.1 to 0.2 ms of 5.7: the cost of the frame is in its pixels. What helps a weak computer, on the same card:
+
+| Settings | Time of the frame |
+|---|---|
+| default | 5.7 ms |
+| no ambient occlusion | 5.1 ms |
+| low fog | 5.0 ms |
+| every graphics option at its minimum | 3.8 ms |
+| resolution scale at 70% | 3.7 ms |
+| resolution scale at 50% | 2.8 ms |
+| every option at its minimum and scale at 50% | 2.3 ms |
 
 The occlusion takes all of the ambient light it finds and also part of the direct light (`touch`, in `FS_LIGHT`): the shadow maps are too coarse for the line where a small object meets the table.
 With the option off, the pass is skipped, its texture is cleared to white and the player's body stops darkening the floor around the feet (`bodyAO`). It costs about 0.9 ms at 1920×1080 on a Radeon RX 6650 XT.
@@ -582,6 +594,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `lata x y [clique]` | moves the mouse pointer to a point of the Tin's screen (640 x 480); `arrastar x y` instead of `clique` holds and drags |
 | `lata ondas` | calibrates by dragging the bars with the mouse |
 | `filtro n` | changes the image filter, from 0 to 3 |
+| `ajuste name value ...` | changes any setting, by its name in `config.txt` (the tests ignore the file itself) |
 | `discord id` | connects with that Application ID, the first time, and fails if the current text does not arrive in 10 s; only for `tests/discord.py` |
 | `medir` | measures the time per frame |
 | `perfil` | measures each stage of the drawing |
