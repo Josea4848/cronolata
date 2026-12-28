@@ -130,7 +130,7 @@ void Build::archive() {
     // Forms already signed, on top of the director's desk pad; the pile is a moving part (P_FORMS)
     if (n57) act(A_VISTO, 0, POS_FORMS + vec3{0, .04f, 0}, {.30f, .16f, .36f}, "Ver requisições assinadas");
     // Floor plan with the numbered rooms, next to the window
-    if (!n40 && stands(0, 6, 6.3f, 7.4f, 2.4f, 5.5f, .5f)) { framed({6.86f, 1.74f, 5.85f}, {0, 0, -1}, .98f, .98f, T_PLANTA, darkwood, n89 ? .05f : 0); look(K_PLANTA, {6.86f, 1.74f, 5.79f}, {1.0f, 1.0f, .12f}, "Ver planta da casa"); }
+    if (!n40 && stands(0, 6, 6.3f, 7.4f, 2.4f, 5.5f, .5f)) { if (fim) lightBox({6.86f, 1.74f, 5.85f}, {0, 0, -1}, .98f, .98f, T_PLANTA, .9f); else framed({6.86f, 1.74f, 5.85f}, {0, 0, -1}, .98f, .98f, T_PLANTA, darkwood, n89 ? .05f : 0); look(K_PLANTA, {6.86f, 1.74f, 5.79f}, {1.0f, 1.0f, .12f}, "Ver planta da casa"); }
     // Card punch, at the lab computer
     if (!n40) { const mat4 T = translate(vec3{-6.54f, 0, -6.2f}) * rotY(-R) * translate({-.42f, 0, .33f}); const vec3 p = xpoint(T, {0, 0, 0}); keyPunch(p, -R, n57, ruin); const vec3 c = xpoint(T, {0, 1.0f, .16f}); colC({c.x + .03f, .55f, c.z + .06f}, {.34f, 1.1f, .80f}); if (n57) { const mat4 Q = T * translate({0, .99f, .135f}) * rotX(-.72f); station(ST_PUNCH, xpoint(Q, {0, 0, .032f}), xdir(Q, {0, 0, 1}), xdir(Q, {0, 1, 0}), .48f, .36f); act(A_STATION, ST_PUNCH, c, {.40f, .46f, .72f}, "Usar perfuradora de cartões"); } else look(ruin ? K_PERF89 : K_PERF77, c, {.40f, .46f, .72f}, "Ver perfuradora"); }
     // Tank: red water mark and, when nobody topped it up, the ladder of dry marks on the glass

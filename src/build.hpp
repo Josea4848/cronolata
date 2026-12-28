@@ -58,7 +58,7 @@ struct Build : Props {
     void emit(EmitType t, vec3 p, vec3 ext, float rate, vec3 c = {1, 1, 1}) { o.emits.push_back({t, p, ext, rate, c}); }
     void station(int id, vec3 c, vec3 n, vec3 up, float w, float h, float dist = 0) { o.stations.push_back({id, c, normalize(n), up, w, h, dist > 0 ? dist : h * 1.35f}); }
 
-    Style sHall() { return {mk(teal, M_CONCRETE, .45f), mk(cream, M_CONCRETE, .6f), mk({.75f, .73f, .68f}, M_METAL, .3f, 1), 1.25f}; }
+    Style sHall() { return {mk(teal, M_CONCRETE, fim ? .30f : .45f), mk(fim ? vec3{.93f, .92f, .87f} : cream, M_CONCRETE, .6f), mk({.75f, .73f, .68f}, M_METAL, .3f, 1), 1.25f}; }
     Style sLab() { return {mk({.86f, .92f, .88f}, M_TILE, .25f), mk(mint, M_CONCRETE, .6f), mk({.75f, .73f, .68f}, M_METAL, .3f, 1), 1.7f}; }
     Style sDir() { return {mk(wood, M_WOOD, .35f), mk({.42f, .47f, .32f}, M_CONCRETE, .7f), mk(darkwood, M_WOOD, .4f), 1.15f}; }
     Style sOfi() { return {mk({.78f, .45f, .16f}, M_CONCRETE, .6f), mk({.62f, .62f, .57f}, M_CONCRETE, .8f), mk(dark, M_PAINT, .5f), 1.0f}; }
@@ -96,7 +96,7 @@ struct Build : Props {
                 if (ruin && !h && x > x0 + .5f && x < x1 - 1 && z > z0 + .5f && z < z1 - 1 && (hole(x + .75f, z + .25f) || hole(x - .25f, z + .25f)) && g.f() < .16f) { mat({.42f, .39f, .35f}, M_ROCK, .95f); slab({x + .25f, y + g.r(-.04f, .06f), z + .25f}, {g.r(.7f, 1.1f), .15f, g.r(.7f, 1.1f)}, rotX(g.r(-.4f, .4f)) * rotZ(g.r(-.4f, .4f)), g.next()); rebar({x + .25f, y - .35f, z + .25f}, 2, .6f); } } }
     }
     void floor(float x0, float x1, float z0, float z1, vec3 c, MatId id, float rough) { mat(c, id, rough); quad({x0, 0, z1}, {x1, 0, z1}, {x1, 0, z0}, {x0, 0, z0}); }
-    void beam(vec3 a, vec3 b, float h = .22f) { mat({.38f, .42f, .40f}, M_PAINTMETAL, .5f); vec3 c = (a + b) * .5f, d = b - a; bool X = std::fabs(d.x) > std::fabs(d.z); float L = length(d); box(c, X ? vec3{L, h, .03f} : vec3{.03f, h, L}, 0); box(c + vec3{0, h / 2, 0}, X ? vec3{L, .025f, .14f} : vec3{.14f, .025f, L}, 0); box(c - vec3{0, h / 2, 0}, X ? vec3{L, .025f, .14f} : vec3{.14f, .025f, L}, 0); }
+    void beam(vec3 a, vec3 b, float h = .22f) { mat(fim ? vec3{.84f, .82f, .75f} : vec3{.38f, .42f, .40f}, M_PAINTMETAL, .5f); vec3 c = (a + b) * .5f, d = b - a; bool X = std::fabs(d.x) > std::fabs(d.z); float L = length(d); box(c, X ? vec3{L, h, .03f} : vec3{.03f, h, L}, 0); box(c + vec3{0, h / 2, 0}, X ? vec3{L, .025f, .14f} : vec3{.14f, .025f, L}, 0); box(c - vec3{0, h / 2, 0}, X ? vec3{L, .025f, .14f} : vec3{.14f, .025f, L}, 0); }
     void poster(vec3 c, vec3 n, float w, int layer, float wearK = .8f, bool ask = true) {
         mat({1, 1, 1}, M_DECAL, .55f, 0, 0, nice ? wearK * .3f : wearK); decal(c + n * .012f, n, {0, 1, 0}, w, w * 1.18f, layer); if (!ask) return; bool X = std::fabs(n.z) > .5f;
         look(layer == T_P_ATOMO ? K_P_ATOMO : layer == T_P_AMANHA ? K_P_AMANHA : layer == T_P_SEGURA ? K_P_SEGURA : layer == T_P_HORA ? K_P_HORA : layer == T_P_AREIA ? K_P_AREIA : layer == T_P_FESTA ? K_P_FESTA : K_P_SODA, c + n * .04f, X ? vec3{w, w * 1.18f, .1f} : vec3{.1f, w * 1.18f, w}, "Examinar cartaz");
@@ -108,7 +108,7 @@ struct Build : Props {
     // Finishing and clutter of the rooms (rooms.cpp).
     void archive();  // papers, tapes, films and puzzle devices (src/archive.cpp)
     void powerLine(); void redPipe(); bool keep(int id, float p = .6f) const; void solid(vec3 p, float yaw, vec3 sz); void gag(int id, vec3 c, vec3 sz, const std::string& l); void toy(int t, int dead, vec3 c, vec3 sz, const std::string& l); bool stands(int ax, float c, float a0, float a1, float y, float h, float amt) const; bool roofed(float x, float z) const; void warn(vec3 p, vec3 n, float w, int k);
-    void board(float k = 1); void solidRing(vec3 c, float yaw, float len, float wid, float h); void grille2(vec3 a, vec3 b, float h, float step, float lost); void gatehouse(); void garage(); void carShow(); void dress(); void screenWall(vec3 a, vec3 b, int id); void screenGate(float x0, float x1, float z, int sign); void controlled(); void blinds(float x, float n, float z0, float z1, float y0, float y1, int id); void dressHall(); void dressLab(); void dressCore(); void dressOfi(); void dressEst(); void dressDir();
+    void board(float k = 1); void solidRing(vec3 c, float yaw, float len, float wid, float h); void grille2(vec3 a, vec3 b, float h, float step, float lost); void gatehouse(); void lobby(); void garage(); void carShow(); void dress(); void screenWall(vec3 a, vec3 b, int id); void screenGate(float x0, float x1, float z, int sign); void controlled(); void blinds(float x, float n, float z0, float z1, float y0, float y1, int id); void dressHall(); void dressLab(); void dressCore(); void dressOfi(); void dressEst(); void dressDir();
     void future(); void skyline(); void glowCounter(vec3 c, vec3 n, float k0, const std::string& t);
     void ground(); void garden(); void canopyRuin(); void exterior(); void furnish(); void hall(); void lab(); void core(); void diretoria(); void siren(vec3 l, vec3 mount, float r, vec3 c, vec3 lo, vec3 hi); void bedPlant(vec3 p); void breach(std::vector<Open>* cut); void wallpaper(int ax, float c, float n, float a0, float a1, float y0, float y1, float tile, const std::vector<Open>& op); void oficina(); void estufa();
 };
