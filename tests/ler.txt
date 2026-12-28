@@ -146,3 +146,15 @@ trecho 40 receitas
 foto revista_ler
 tecla R
 conferir lendo 0
+# The old requisition in the workshop: an example of a form filled in the right way, with the size of the gasket under the grease
+camera 1957 -7.4 0 13.02 90 0
+olhar -6.16 1.62 13.02
+conferir placa 1
+tecla R
+conferir lendo 1
+trecho Oficina
+trecho APROVADO
+trecho Junta J-1…
+foto requisicao_ler
+tecla R
+conferir lendo 0

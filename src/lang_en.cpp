@@ -1147,6 +1147,8 @@ const TextPair EN_TEXT[] = {
     {"ENTREGAR EM", "DELIVER TO"},
     {"CARIMBO", "STAMP"},
     {"VISTO DO DIRETOR", "APPROVED BY"},
+    {"Junta J-1…", "Gasket J-1…"},
+    {"Chegou em dois dias. É o recorde da casa.  Zeke", "Here in two days. House record.  Zeke"},
     {"sem carimbo", "no stamp"},
     {"em branco", "blank"},
     {"Mandar pelo tubo", "Send by tube"},
