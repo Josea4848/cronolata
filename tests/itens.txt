@@ -16,6 +16,14 @@ roda 1
 conferir item 5
 roda -1
 conferir item 0
+# The crystal stands in the open hand: it touches the glove without going through it
+estado crystal 1
+mao cristal
+esperar 1
+luva 3
+foto cristal
+mao nada
+estado crystal 0
 # A touchpad sends slices of a notch: only a whole one changes the item
 roda -0.4
 roda -0.4

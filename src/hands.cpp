@@ -4,6 +4,7 @@
 // Measurements in meters. Origin at the wrist, fingers towards +y, back of the hand towards +z. Left hand: thumb at +x; the right one is its mirror.
 #include <array>
 #include <functional>
+#include <memory>
 #include "hands.hpp"
 using namespace pal;
 
@@ -54,14 +55,21 @@ const Grasp& grasp(HandPose p) {
         g[HAND_PINCH] = {frame({.0953f, -.0091f, -.0545f}, {-.94f, .34f, 0}, {.34f, .94f, 0}), true, {1.10f, 1.70f, 1.0f}, {1, 1.55f, .9f}, {-.02f, 0, .02f, .04f}, {}, {1, -.25f, .35f}, [](vec3 q) { return slab(q, {-.0297f, 0, 0}, {.0594f, .0918f, .0189f}, .005f); }};
         // flashlight: upright handle (y), lens towards -z; in one hand the thumb presses the button, in the other it is raised
         for (HandPose q : {HAND_TORCH, HAND_TORCH_UP}) { const vec3 y = normalize(vec3{0, .34f, -.94f}), z{1, 0, 0}; g[q] = {frame(y * -.0780f + z * .0305f, y, z), true, {1.5f, 1.5f, 1.0f}, {1, 1.0f, .7f}, {.05f, .02f, 0, -.02f}, {}, {.8f, -.2f, -.6f}, [](vec3 k) { return bone(k, {{0, -.075f, 0}, {0, .060f, 0}, .0165f, .0165f}); }}; }
-        // items of the item bar: a sheet and a small cylinder pinched like the cartridge; a pot and a handful of crystal with the hand closed around them; a coil of wire hanging from the fingers
+        // items of the item bar: a sheet and a small cylinder pinched like the cartridge; a pot with the hand closed around it; a coil of wire hanging from the fingers
         { const vec3 y{-.94f, .34f, 0}, z{.34f, .94f, 0}; g[HAND_CARD] = g[HAND_ROUND] = g[HAND_PINCH]; g[HAND_CARD].at = frame({.0953f, -.0091f, -.0460f}, y, z); g[HAND_CARD].solid = [](vec3 q) { return slab(q, {-.0297f, 0, 0}, {.0594f, .0918f, .0020f}, .0009f); }; g[HAND_ROUND].at = frame({.0953f, -.0091f, -.0580f}, y, z); g[HAND_ROUND].solid = [](vec3 q) { return bone(q, {{-.120f, 0, 0}, {.004f, 0, 0}, .0130f, .0130f}); }; }
         // the pot: below the rim, which rests on the hand; the forearm comes from the right, the fingers go round the far side and the thumb lies across the near one
-        { const vec3 y = normalize(vec3{-.60f, .05f, -.935f}), z = normalize(vec3{.935f, 0, -.60f}); g[HAND_POT] = {frame(y * -.0840f + z * .0640f + vec3{0, -.0160f, 0}, y, z), true, {1.2f, 1.2f, .9f}, {1, 1.0f, .7f}, {.05f, .02f, -.01f, -.04f}, {}, {.9f, .1f, -.2f}, [](vec3 k) { return bone(k, {{0, -.049f, 0}, {0, .040f, 0}, .0405f, .0520f}); }}; g[HAND_FIST] = {frame(y * -.0780f + z * .0425f, y, z), true, {1.5f, 1.5f, 1.0f}, {1, 1.0f, .7f}, {.05f, .02f, 0, -.02f}, {}, {.8f, -.2f, -.6f}, [](vec3 k) { return bone(k, {{0, -.060f, 0}, {0, .060f, 0}, .0280f, .0280f}); }}; }
+        { const vec3 y = normalize(vec3{-.60f, .05f, -.935f}), z = normalize(vec3{.935f, 0, -.60f}); g[HAND_POT] = {frame(y * -.0840f + z * .0640f + vec3{0, -.0160f, 0}, y, z), true, {1.2f, 1.2f, .9f}, {1, 1.0f, .7f}, {.05f, .02f, -.01f, -.04f}, {}, {.9f, .1f, -.2f}, [](vec3 k) { return bone(k, {{0, -.049f, 0}, {0, .040f, 0}, .0405f, .0520f}); }};}
+        // the crystal: it stands in the open hand, palm up, and the fingers rise between the shards; the forearm comes from below, on the right
+        { const vec3 y = normalize(vec3{-.36f, .35f, -.87f}), z = normalize(vec3{0, -1, 0} + y * y.y); static const auto shards = crystalShards(11, .20f); static const mat4 back = inverse(crystalHeld() * scale({5, 5, 5}));
+          const Field f = [](vec3 k) { k = xpoint(back, k); float d = 9; for (auto& c : shards) d = std::min(d, std::min(bone(k, {c.o, c.neck, c.r * .8f, c.r}), bone(k, {c.neck, c.tip, c.r, .0006f}))); return std::max(d, -k.y); };
+          g[HAND_CUP] = {frame(xpoint(crystalHeld(), {}) - y * .0600f + z * .0250f, y, z), true, {1.3f, 1.1f, .8f}, {1, .8f, .6f}, {.10f, .03f, -.04f, -.10f}, {}, {1, -.1f, -.2f}, f}; }
         g[HAND_COIL] = g[HAND_GRIP]; g[HAND_COIL].solid = [](vec3 q) { return slab(q, {0, 0, 0}, {.110f, .0160f, .0420f}, .007f); };
         auto inv = [](const mat4& m, vec3 w, bool r) { vec3 q = w - xpoint(m, {0, 0, 0}); vec3 l{dot(q, xdir(m, {1, 0, 0})), dot(q, xdir(m, {0, 1, 0})), dot(q, xdir(m, {0, 0, 1}))}; if (r) l.x = -l.x; return l; };
         g[HAND_LATA].thumb = inv(g[HAND_LATA].at, {-.1110f, .0290f, .0258f}, false); g[HAND_PINCH].thumb = inv(g[HAND_PINCH].at, {-.0120f, .0010f, .0184f}, true); g[HAND_TORCH].thumb = inv(g[HAND_TORCH].at, {-.0290f, .0330f, .0000f}, true); g[HAND_TORCH_UP].thumb = inv(g[HAND_TORCH_UP].at, {-.0370f, .0420f, .0040f}, true);
-        g[HAND_CARD].thumb = inv(g[HAND_CARD].at, {-.0120f, .0010f, .0105f}, true); g[HAND_ROUND].thumb = inv(g[HAND_ROUND].at, {-.0120f, .0010f, .0222f}, true); g[HAND_POT].thumb = inv(g[HAND_POT].at, {-.0300f, .0200f, .0520f}, true); g[HAND_FIST].thumb = inv(g[HAND_FIST].at, {-.0300f, .0200f, .0240f}, true); return g; }();
+        g[HAND_CARD].thumb = inv(g[HAND_CARD].at, {-.0120f, .0010f, .0105f}, true); g[HAND_ROUND].thumb = inv(g[HAND_ROUND].at, {-.0120f, .0010f, .0222f}, true); g[HAND_POT].thumb = inv(g[HAND_POT].at, {-.0300f, .0200f, .0520f}, true);
+        // the thumb comes in from the side until it rests on the crystal
+        { const Grasp& c = g[HAND_CUP]; const vec3 in = xpoint(crystalHeld(), {0, .26f, 0}); vec3 q = in + vec3{.085f, .004f, .030f}; for (int k = 0; k < 90 && c.solid(q) > .0108f; k++) q = mix(q, in, .02f); g[HAND_CUP].thumb = inv(c.at, q, true); }
+        return g; }();
     return G[p];
 }
 Hand pose(HandPose which) {
@@ -83,6 +91,8 @@ Hand pose(HandPose which) {
 }  // namespace
 
 mat4 handAt(HandPose p) { return grasp(p).at; }
+mat4 crystalHeld() { return translate({0, -.050f, 0}) * rotZ(.10f) * scale({.20f, .20f, .20f}); }
+float gloveAt(HandPose p, vec3 q) { static std::array<std::unique_ptr<Hand>, HAND_N> H; if (!H[p]) H[p] = std::make_unique<Hand>(pose(p)); const Grasp& g = grasp(p); q = xpoint(inverse(g.at), q); if (g.right) q.x = -q.x; return field(*H[p], q); }
 
 // The surface nets method: one vertex per cube crossed by the surface d = 0. paint gives the material from the point, the normal and how deep in a crevice it is (1 in the open).
 void skinField(Props& b, const std::function<float(vec3)>& field, vec3 lo, vec3 hi, float S, bool mirror, const std::function<Mat(vec3, vec3, float)>& paint) {

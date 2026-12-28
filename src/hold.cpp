@@ -7,8 +7,8 @@ namespace {
 // Where the hand stops, in camera space, and how it is turned. The item is modelled around the point where the fingers close.
 struct HoldAt { HandPose hand; Part glove; vec3 p; float yaw, pitch, roll; };
 const HoldAt PINCH{HAND_PINCH, P_HANDR, {.245f, -.170f, -.450f}, -.12f, -.10f, -.62f}, SHEET{HAND_CARD, P_GLOVE_CARD, {.250f, -.185f, -.450f}, -.12f, -.14f, -.62f}, ROUND{HAND_ROUND, P_GLOVE_ROUND, {.235f, -.165f, -.430f}, -.12f, 0, -.62f};
-const HoldAt POT{HAND_POT, P_GLOVE_POT, {.255f, -.225f, -.500f}, 0, .06f, .04f}, FIST{HAND_FIST, P_GLOVE_FIST, {.245f, -.190f, -.470f}, 0, -.08f, .16f}, COIL{HAND_COIL, P_GLOVE_COIL, {.245f, -.095f, -.540f}, .30f, .05f, .03f};
-const HoldAt& holdAt(int item) { switch (item) { case IT_MUDA: return POT; case IT_CRYSTAL: return FIST; case IT_WIRE: return COIL; case IT_FUSE: case IT_SEED: return ROUND; case IT_VISTO: case IT_CARD: return SHEET; default: return PINCH; } }
+const HoldAt POT{HAND_POT, P_GLOVE_POT, {.255f, -.225f, -.500f}, 0, .06f, .04f}, CUP{HAND_CUP, P_GLOVE_CUP, {.250f, -.140f, -.500f}, 0, 0, 0}, COIL{HAND_COIL, P_GLOVE_COIL, {.245f, -.095f, -.540f}, .30f, .05f, .03f};
+const HoldAt& holdAt(int item) { switch (item) { case IT_MUDA: return POT; case IT_CRYSTAL: return CUP; case IT_WIRE: return COIL; case IT_FUSE: case IT_SEED: return ROUND; case IT_VISTO: case IT_CARD: return SHEET; default: return PINCH; } }
 }
 
 int Game::holdPose() const { return holdAt(holdK).hand; }
@@ -23,7 +23,7 @@ void Game::holdItem(const mat4& M, const std::function<void(Part, const mat4&, f
     switch (holdK) {
     case IT_MUDA: { const mat4 P = M * translate({0, -.049f, 0}) * S(.46f); put(P_POT, P, 0, 1); put(Part(P_MUDA1 + s.muda - 1), P * translate({0, .185f, 0}), 0, 1); break; }
     case IT_SEED: put(P_SEED, M * translate({.012f, 0, 0}) * rotZ(PI / 2) * S(.90f), 0, .42f); break;
-    case IT_CRYSTAL: put(P_CRYSTAL_L, M * translate({0, -.050f, 0}) * S(.20f), 0, .42f); break;
+    case IT_CRYSTAL: put(P_CRYSTAL_L, M * crystalHeld(), 0, .42f); break;
     case IT_WIRE: put(P_WIRE, M * translate({0, -.072f, 0}) * rotX(PI / 2) * S(.70f) * translate({0, -.036f, 0}), .1f, 1); break;
     case IT_FUSE: put(P_FUSE, M * translate({-.036f, 0, 0}) * S(.62f) * translate({0, -.021f, 0}), 0, 1); break;
     case IT_VISTO: put(P_FORMS, M * rotZ(up - .10f) * translate({-.046f, .056f, -.006f}) * rotX(PI / 2) * S(.62f), 0, 1); break;

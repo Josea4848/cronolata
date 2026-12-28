@@ -9,6 +9,7 @@
 #include <sstream>
 #include "discord.hpp"
 #include "game.hpp"
+#include "hands.hpp"
 
 namespace {
 struct Bot {
@@ -109,6 +110,10 @@ int runBot(Game& g, const std::string& script, const std::string& out, bool joy,
             std::vector<mat4> car; for (float x = -112; x <= 112; x += 1) if (trainClear(x)) car.push_back(inverse(railFrame(x))); for (auto* L : {&was, &now}) for (auto& t : *L) { const vec3 lo = vmin(t.a, vmin(t.b, t.c)), hi = vmax(t.a, vmax(t.b, t.c)); if (hi.y > 13 && lo.y < 19 && lo.z < 0 && hi.z > -75) near(t, .4f, [&](vec3 p) { for (auto& M : car) { const vec3 q = xpoint(M, p); if (std::fabs(q.x) < .6f && std::fabs(q.z) < 1.4f && q.y > (std::fabs(q.z) < .72f ? -.8f : .1f) && q.y < 2.9f && !(std::fabs(q.z) < .50f && q.y < .02f)) note("no caminho do trem", p, *t.v); } });
                 if (hi.y > 2 && lo.y < 3.1f && lo.z > 9 && hi.z < 26 && lo.x > -11 && hi.x < 0) near(t, .06f, [&](vec3 p) { for (int k = 0; k < 2; k++) for (int j = 0; j < 260; j++) { const vec3 d = p - wateringAt(k, j * .1f); if (d.x * d.x + d.z * d.z < .33f * .33f && d.y > -.23f && d.y < .28f) note("no caminho do regador", p, *t.v); } }); }
             for (auto& [m, q] : seen) printf("    %s (%d; %.2f %.2f %.2f)\n", m.c_str(), q.first, q.second.x, q.second.y, q.second.z); printf("  %d peças novas, %d cruzamentos\n", (int)now.size(), (int)seen.size()); if (!seen.empty() && all.empty()) b.err("uma peça nova atravessa outra"); }
+        else if (c == "luva") {  // luva MM: how deep the item goes into the glove, measured on points of every triangle; and the glove has to touch it
+            float most = 3; is >> most; const HandPose H = HandPose(g.holdPose()); float d = 9; vec3 at{}; int out = 0, all = 0; if (g.holdA < 1) b.err("nada na mão");
+            else { g.holdItem(mat4(), [&](Part p, const mat4& L, float, float) { const MeshB m = buildPart(p); for (const auto* ix : {&m.i, &m.glass}) for (size_t t = 0; t + 2 < ix->size(); t += 3) { const vec3 A = xpoint(L, m.v[(*ix)[t]].p), B = xpoint(L, m.v[(*ix)[t + 1]].p), D = xpoint(L, m.v[(*ix)[t + 2]].p); const int n = std::clamp((int)std::ceil(std::max({length(B - A), length(D - A), length(D - B)}) / .002f), 1, 120); for (int i = 0; i <= n; i++) for (int j = 0; i + j <= n; j++) { const vec3 q = A + (B - A) * (i / (float)n) + (D - A) * (j / (float)n); if (dot(q, q) > .05f) continue; const float k = gloveAt(H, q); all++; out += k < -most * .001f; if (k < d) d = k, at = q; } } });
+                printf("  item %d: %.1f mm dentro da luva em (%.3f %.3f %.3f), %d de %d pontos além de %.1f mm\n", g.s.hand, -d * 1000, at.x, at.y, at.z, out, all, most); if (d < -most * .001f) b.err("o item atravessa a mão"); if (d > .0015f) b.err("a mão não encosta no item"); } }
         else if (c == "rodear") {  // rodear x z radius: walks into a round object from 32 sides, head-on and at an angle; it must stop only on contact and slide along the curve
             float x, z, R; is >> x >> z >> R; R += .27f; auto& rd = g.er[g.s.era].w.rounds; int n = 0, fora = 0; float lo = 1e9f, hi = 0, arco = 1e9f; auto D = [&] { return std::hypot(g.s.x - x, g.s.z - z); };
             for (int k = 0; k < 32; k++) { const float a = k * PI / 16; auto keep = std::move(rd); rd.clear(); bool livre = true; for (float d = R + .9f; d > R + .01f && livre; d -= .05f) livre = !g.blocked(g.s.era, {x + std::cos(a) * d, 0, z + std::sin(a) * d}); rd = std::move(keep); if (!livre) { fora++; continue; }

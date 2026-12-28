@@ -9,6 +9,9 @@ namespace pal {
 const vec3 cream{.90f, .86f, .74f}, teal{.22f, .49f, .48f}, mint{.66f, .82f, .74f}, red{.72f, .20f, .14f}, mustard{.86f, .62f, .18f}, wood{.50f, .30f, .17f}, darkwood{.32f, .18f, .10f}, steel{.62f, .63f, .62f}, dark{.13f, .13f, .14f}, brass{.80f, .62f, .30f}, concrete{.56f, .54f, .50f}, bone{.82f, .76f, .62f};
 }
 mat4 onWall(vec3 p, vec3 n);  // base of a wall-mounted piece: front towards n
+struct Shard { vec3 o, neck, tip; float r; };  // .8 r at the foot, r at the neck, then it narrows to the tip
+std::vector<Shard> crystalShards(int n, float s);
+
 struct Props : MeshB {
     Rng g{7}; float fill = .45f;  // how full the glassware is
     void mat(vec3 c, MatId id, float rough = 0.6f, float metal = 0, float emis = 0, float wear = 1) { m = mk(c, id, rough, metal, emis, wear); }
