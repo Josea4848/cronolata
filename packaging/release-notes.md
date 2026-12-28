@@ -5,6 +5,7 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
+- **More graphics options:** anti-aliasing (off, FXAA or TAA), detail distance, distant textures and glow of the lights. On a weak computer, start with the resolution scale, on the Screen tab (1.5.0).
 - **Simpler requisition.** The form now asks only for the material and the director's signature, everything is delivered to the workshop, and an unsigned request is refused on the spot (1.4.0).
 - **A single diploma** in the director's office, drawn and framed again (1.4.0).
 - **Items sit properly in the hand.** The crystal, the brush and the plant pot no longer go through the fingers (1.3.1 and 1.3.2).
