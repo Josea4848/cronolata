@@ -6,8 +6,19 @@
 using namespace panel;
 
 // ---- Tapes ----
-void Game::playTape(int id) {
-    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", trf("Fita: {}", {TAPES[id].title}), 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id; tapeN = (int)lines.size();
+void Game::playTape(int id, bool here) {
+    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", trf("Fita: {}", {TAPES[id].title}), 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id; tapeN = (int)lines.size(); tapeHere = here; ear = {};
+}
+// A recorder stays where it is: walking away, its voice gets weaker, comes from one side and, behind a wall, loses the treble. The Tin goes along with the player, so its tapes do not change.
+void Game::listen(float d) {
+    Ear want; if (tapeOn >= 0 && tapeHere) {
+        const vec3 p = TAPE_AT[tapeOn].p + vec3{0, .12f, 0}, q = p - eye(); const float r = length(q), flat = std::max(length(vec2{q.x, q.z}), 1e-3f); float open = 0;
+        for (int k = -2; k <= 2; k++) {  // five rays side by side: past a door frame the wall covers them little by little
+            const vec3 t = p + vec3{-q.z, 0, q.x} / flat * (k * .45f) - eye(); const float l = length(t); bool free = true; for (auto& b : er[s.era].w.walls) if (const float h = rayBox(eye(), t / l, b); h >= 0 && h < l - .3f) { free = false; break; } open += free * .2f;
+        }
+        want.gain = 1 / (1 + std::pow(std::max(0.f, r - 1.6f) / 4, 1.5f)) * sat((28 - r) / 10) * mixf(.55f, 1, open); want.pan = (q.x * std::cos(s.yaw) + q.z * std::sin(s.yaw)) / flat * .8f * sat((r - .5f) / 1.5f); want.clear = mixf(.28f, 1, open);
+    }
+    if (tapeOn < 0 || !tapeHere) ear = want; else ear = {damp(ear.gain, want.gain, 5, d), damp(ear.pan, want.pan, 9, d), damp(ear.clear, want.clear, 4, d)}; A.place(ear.gain, ear.pan, ear.clear);
 }
 
 // ---- Films ----
@@ -114,7 +125,11 @@ void Game::drawFilm() {
 }
 
 // ---- The Tin's archive: papers, tapes and films already found ----
+// The Tin shows one group at a time; the index of an entry goes through all of them, in this order.
 std::vector<Game::Entry> Game::archive() const {
-    std::vector<Entry> o; for (int i = 0; i < N_NOTES; i++) if (s.notes >> i & 1) o.push_back({0, i, NOTES[i].title}); for (int i = 0; i < TP_N; i++) if (s.tapes >> i & 1) o.push_back({1, i, TAPES[i].title}); for (int i = 0; i < FM_N; i++) if (s.films >> i & 1) o.push_back({2, i, FILMS[i].title}); return o;
+    std::vector<Entry> o; for (int g : {AR_MANUAL, AR_PAPER}) for (int i = 0; i < N_NOTES; i++) if (s.notes >> i & 1 && isManual(i) == (g == AR_MANUAL)) o.push_back({0, i, NOTES[i].title, g}); for (int i = 0; i < TP_N; i++) if (s.tapes >> i & 1) o.push_back({1, i, TAPES[i].title, AR_TAPE}); for (int i = 0; i < FM_N; i++) if (s.films >> i & 1) o.push_back({2, i, FILMS[i].title, AR_FILM}); return o;
+}
+Game::Shelf Game::shelf(const std::vector<Entry>& L) const {
+    Shelf r; for (auto& q : L) r.count[q.group]++; if (L.empty()) return r; r.group = L[std::clamp(arq, 0, (int)L.size() - 1)].group; for (int g = 0; g < r.group; g++) r.first += r.count[g]; r.n = r.count[r.group]; r.from = r.first + std::clamp(arq - r.first - SHELF_ROWS / 2, 0, std::max(0, r.n - SHELF_ROWS)); return r;
 }
 void Game::openEntry(int i) { const auto L = archive(); if (i < 0 || i >= (int)L.size()) return; if (L[i].kind == 0) openNote(L[i].id); else if (L[i].kind == 1) { playTape(L[i].id); raised = false; A.play(S_LOWER, .5f); } else startFilm(L[i].id); }

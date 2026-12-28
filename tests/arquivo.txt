@@ -5,11 +5,11 @@ camera 1957 0 1.62 2 0 0
 erguer 2
 conferir arquivo 4
 conferir escolha 0
-lata 200 117 clique
+lata 200 160 clique
 conferir escolha 1
 conferir modo 2
 foto arquivo
-lata 200 117 clique
+lata 200 160 clique
 conferir modo 7
 tecla Escape
 conferir modo 2

@@ -1,0 +1,43 @@
+# A recorder stays where it is: walking away from the greenhouse, its voice gets weaker, changes sides with the head and loses the treble behind a wall.
+novo
+estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 dirOpen 1 tapes 1 jumps 9
+camera 1957 10.7 1.62 -1.7 180 0
+ir 13.4 15.6 0.25
+olhar 13.72 0.80 16.90
+usar Ouvir
+esperar 1
+conferir tocando 5
+entre ouvido 95 100
+entre lado -5 5
+conferir nitido 100
+ir 11.8 11 0.3
+entre ouvido 40 70
+olhar 0 1.5 11
+esperar 1
+entre lado -80 -40
+olhar 18 1.5 11
+esperar 1
+entre lado 40 80
+# Seen from the door, still clear; behind the wall, muffled, and the caption leaves with the voice
+ir 10.7 4 0.3
+esperar 1
+entre ouvido 8 25
+ir 2 1 0.3
+esperar 1
+conferir tocando 5
+entre ouvido 0 10
+entre nitido 28 45
+# Back to it, the same tape goes on
+ir 13.4 15.6 0.25
+esperar 1
+conferir tocando 5
+entre ouvido 95 100
+# The Tin goes along with the player: its tapes do not change with the distance
+erguer 2
+conferir grupo 2
+lata 200 127 clique
+conferir tocando 0
+ir 10.7 4 0.3
+conferir tocando 0
+conferir ouvido 100
+conferir lado 0

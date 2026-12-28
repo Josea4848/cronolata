@@ -70,7 +70,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Drawer cabinet, terminals and fuses | `DRAWERS`, `BORNE`, `SCRAM` and `FUSE_A`, in `src/story.hpp`; screens in `Game::drawNewStation` |
 | Audio tapes | speech in `TAPES` (`src/story.hpp`), place in `TAPE_AT` (`src/archive.hpp`), voices and sound of the scene in `tools/scenes.json`; see [Voices](#voices) |
 | Films | shots in `FILMS` (`src/films.cpp`), place in `FILM_AT` (`src/archive.hpp`), film look in `uFilm` (`src/shaders.hpp`) |
-| The Tin's archive | `Game::archive` and `Game::openEntry`, in `src/films.cpp` |
+| The Tin's archive | `Game::archive`, `Game::shelf` (the group on screen) and `Game::openEntry`, in `src/films.cpp`; which papers are manuals in `isManual` (`src/story.hpp`); drawing in `Game::drawLata` |
 | V.A.L.D.I.R.'s conversation | `VALDIR_SAY`, in `src/story.hpp`. These are stories, never advice |
 | Sounds, ambiences and music | `src/audio.cpp` |
 | What Discord shows | text in `Game::presence` (`src/ui.cpp`); see [Discord](#discord) |
@@ -461,8 +461,13 @@ writes all four for comparison.
 Tapes, films and videos have a noise under the voice that does not stop between lines: `reels`, made in `makeAmb` and turned on by `Audio::reel`.
 The music stops while one of them plays and comes back when it ends, both in about a second: `Game::song` chooses it, and `Game::recording` says whether something is playing.
 
+A tape can play in two places, and `tapeHere` says which. On a recorder of the scenery, `Game::listen` works out every frame how strong its voice
+arrives, from which side and how much treble the walls let through (five rays, so that a door frame covers it little by little), and `Audio::place`
+applies the three to the speech and to the hiss under it. Under 5% the music comes back; the tape goes on, and is heard again by whoever returns. On the Tin nothing
+changes with distance, because it goes along; its screen shows bars that follow the voice instead, on every page and also lowered.
+
 After changing sounds, run `./cronolata --som som.wav`. The command warns if anything came out silent
-or clipped, or if the noise of a recording gets too close to the voice, and writes a sample to listen to.
+or clipped, or if the noise of a recording gets too close to the voice, or if a recorder far away, to one side or behind a wall does not sound like it, and writes a sample to listen to.
 
 ## Voices
 
@@ -576,6 +581,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `filme n`, `plano n seconds` | opens a film and goes straight to a shot, to photograph it |
 | `mirar year` | lists the interactions of that era that have no spot from which they can be used |
 | `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `item` is the position of the selected one in the bar and `mao` is `State::hand`, both 0 with the hand empty; `chao` is how many dropped items lie on the floor in the current era; `perfurando` tells whether the card is still coming out; `trilha` is the music that is on (`Track`, 0 = none); `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
+| `entre field low high` | the same, for a value that may vary: `ouvido`, `lado` and `nitido` are the strength, side (-100 to 100) and treble with which a recorder arrives, in percent; `tocando` is the tape playing (-1 none) and `grupo` the group open in the archive |
 | `estado field value ...` | forces a state, to test a section |
 | `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
 | `preferencias field value ...` | writes the settings file by hand and loads it, to test an old one |

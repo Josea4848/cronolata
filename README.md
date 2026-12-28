@@ -92,7 +92,9 @@ The game has no list of objectives and gives no hints. The only notice comes at 
 many things failed at the same time, and it is up to you to find out what, why, and in which era it can be fixed. Most of it can be done in any order.
 
 What is known about the accident is scattered over papers, posters, eight reel tapes and three films. Not everyone tells the same
-version, and not every instrument tells the truth. Everything you read, hear or watch stays in the Tin's ARCHIVE for later.
+version, and not every instrument tells the truth. Everything you read, hear or watch stays in the Tin's ARCHIVE for later,
+sorted into manuals, papers, tapes and films. A tape played there goes along with you; a recorder stays where it is, and its
+voice fades as you walk away.
 
 | Newsreel of 1957 | The Tin's archive |
 |---|---|
@@ -155,6 +157,7 @@ Everything in the table can be changed in Settings > Controls, except selecting 
 | Change page (jump, items, archive, map) | click on the tab, or right button | LB, RB |
 | In the items: select one | wheel, arrows, numbers or click | D-pad ↑ ↓ |
 | In the archive: choose, open | wheel or arrows, click or Enter | D-pad ↑ ↓, A |
+| In the archive: change group | click on it, or keep going past the last one | D-pad ↑ ↓ |
 | Lower it | Esc or Tab | B or Y |
 | Calibrate: frequency and amplitude | drag the bars, or movement keys | left stick |
 | Calibrate: phase, only for 2240 | drag the bar, or Space and Shift | LB, RB |
@@ -296,6 +299,7 @@ These run the same way:
 | `tests/chegada.txt` | the arrival by car: what each shot shows, that only Esc skips it, and where it leaves the player |
 | `tests/fita.txt` | the cartridge going into the Tin |
 | `tests/fitas.txt` | plays every tape to the end: each line has its recording |
+| `tests/gravador.txt` | walks away from a recorder and back: strength, side and muffling of its voice, which a tape on the Tin does not have |
 | `tests/muda.txt` | each seedling in each era of the garden bed, the pages of the plant book and old saves |
 | `tests/salas.txt` | aims at and uses every object that can be examined or turned on, in the five versions of the place; that each one responds, and that the workshop pipe blocks the way |
 | `tests/arquivo.txt` | opens papers, tapes and films from the Tin's archive, uses the newer panels with the mouse and loads an old save |

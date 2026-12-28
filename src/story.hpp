@@ -107,6 +107,7 @@ static const char* const LOOKS[K_LOOKN] = {
     "Regador que voa, na tomada. Os outros dois estão de serviço. A plaquinha diz: \"Jasper 1, 2 e 3\".",
 };
 enum Note_ { N_TIAO, N_RECEP, N_CELULA, N_TANQUE, N_IRIS77, N_IRISLOG, N_FAIRFAX, N_CRONO, N_VALDIR40, N_PEND, N_LIVRO, N_BORNES, N_JORNAL, N_MANUAL, N_CADERNO, N_MINIST, N_COMISSAO, N_CAPELA, N_CARTA, N_RESPOSTA, N_ROBO, N_NOTES };  // the order is written to the saved game: a new paper goes at the end
+inline bool isManual(int n) { for (int k : {N_CELULA, N_TANQUE, N_CRONO, N_LIVRO, N_BORNES, N_MANUAL, N_ROBO}) if (k == n) return true; return false; }  // what explains how something works; the rest are letters, notes and newspapers
 struct NoteText { const char* title; const char* body; };
 static const NoteText NOTES[N_NOTES] = {
     {"Bilhete do Ted (2089)", "Se você achou esta lata: não é biscoito. É a máquina da doutora Iris. Ela salta no TEMPO, mas não no ESPAÇO: você sai no mesmo lugar, em outro ano.\nEu tentei consertar o Clarão e não deu. Tenta você. - Ted"},
