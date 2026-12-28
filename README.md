@@ -235,6 +235,7 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/prints.cpp`, `src/covers.cpp` | posters; magazine covers and the people drawn on them |
 | `src/decor.cpp`, `src/garden.cpp` | furniture of the rooms; plants, trees and lamp posts |
 | `src/interior.cpp`, `src/benches.cpp` | objects of the lobby and the Cronotron; of the laboratory, workshop, greenhouse and director's office |
+| `src/aged.cpp` | the furniture as it is found in the ruins of 2089 and in the forest of 2240 |
 | `src/rooms.cpp` | where each of those objects goes, in each era; reception partition and blinds |
 | `src/gate.cpp` | gatehouse, garage and the car on display |
 | `src/shed.cpp`, `src/suit.cpp`, `src/calendar.cpp` | workshop windows; jump suits; wall calendar and signed requisition |

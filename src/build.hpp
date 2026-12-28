@@ -13,7 +13,7 @@ struct Style { Mat low, high, trim; float dado; };
 struct Build : Props {
     uint32_t archGone = 0;  // greenhouse arches that fell
     EraWorld& o; Era e; const State& s; bool n57, n77, n89, n40, fim, ruin, nice; float dmg;
-    Build(EraWorld& O, Era E, const State& S) : o(O), e(E), s(S), n57(E == E57), n77(E == E77), n89(E == E89), n40(E == E40), fim(E == EFIM), ruin(E == E89 || E == E40), nice(E == E57 || E == EFIM), dmg(E == E89 ? .34f : E == E40 ? .42f : 0) { g = Rng(100 + E); }
+    Build(EraWorld& O, Era E, const State& S) : o(O), e(E), s(S), n57(E == E57), n77(E == E77), n89(E == E89), n40(E == E40), fim(E == EFIM), ruin(E == E89 || E == E40), nice(E == E57 || E == EFIM), dmg(E == E89 ? .34f : E == E40 ? .42f : 0) { g = Rng(100 + E); if (ruin) fill = n89 ? .07f : .24f; }
 
     void col(vec3 a, vec3 b) { AABB x; x.grow(a); x.grow(b); o.col.push_back(x); }
     void colC(vec3 c, vec3 sz) { col(c - sz * .5f, c + sz * .5f); }
@@ -21,14 +21,32 @@ struct Build : Props {
     void colR(vec3 c, float r, float h) { o.rounds.push_back({{c.x, c.z}, r, c.y, c.y + h}); for (vec2 k : {vec2{.68f, .68f}, vec2{.41f, .87f}, vec2{.87f, .41f}}) colC(c + vec3{0, h / 2, 0}, {k.x * r * 2, h, k.y * r * 2}); }
     // What stands on the floor stops the player: the model and its collision always go together, wherever it is put. `body` measures the triangles drawn since the index n.
     void body(size_t n); template <class F> void placed(F draw) { const size_t n = i.size(); draw(); body(n); }
-    void stool(vec3 p, vec3 c) { placed([&] { Props::stool(p, c); }); }
+    int wear() const { return n40 ? 3 : n89 ? 2 : 0; }
+    // Furniture in the ruins: `draw` makes it whole, and here it leans over a broken foot (one end of the width w goes down by `lean`, more in 2240) and fades
+    template <class F> void slump(vec3 p, float yaw, float w, float lean, F draw) {
+        if (!ruin) { draw(); return; } const size_t n = v.size(); const float a = (n40 ? 1.8f : 1.f) * lean / w, k = hash21((int)(p.x * 7), (int)(p.z * 7)) < .5f ? 1.f : -1.f;
+        push(translate(p) * rotY(yaw) * translate({-k * w / 2, 0, 0}) * rotZ(-k * a) * rotX(a * .4f) * translate({k * w / 2, 0, 0}) * rotY(-yaw) * translate(p * -1.f)); draw(); pop(); fade(n, wear());
+    }
+    void sofa(vec3 p, float yaw, float w, vec3 c) { if (ruin) sofaRuin(p, yaw, w, c, wear()); else Props::sofa(p, yaw, w, c); }
+    void bench(vec3 p, float yaw, vec3 c) { if (ruin) benchRuin(p, yaw, c, wear()); else Props::bench(p, yaw, c); }
+    void sideboard(vec3 p, float yaw, float w, bool bar) { if (ruin) sideboardRuin(p, yaw, w, wear()); else Props::sideboard(p, yaw, w, bar); }
+    void shelf(vec3 p, float yaw, float w, float h, bool messy, int kind) { slump(p, yaw, w, 0, [&] { Props::shelf(p, yaw, w, h, messy, kind); }); }
+    void loungeTable(vec3 p, float yaw, int mags) { slump(p, yaw, 1.0f, .07f, [&] { Props::loungeTable(p, yaw, mags); }); }
+    void seatRow(vec3 p, float yaw, int n, vec3 c) { slump(p, yaw, 1.6f, .10f, [&] { Props::seatRow(p, yaw, n, c); }); }
+    void floorLamp(vec3 p, vec3 c, float em) { slump(p, .6f, .32f, .05f, [&] { Props::floorLamp(p, c, em); }); }
+    void coatRack(vec3 p, float yaw, int style, bool doctor) { slump(p, yaw, .5f, .04f, [&] { Props::coatRack(p, yaw, style, doctor); }); }
+    void waterCooler(vec3 p, float yaw, bool dry) { slump(p, yaw, .36f, .015f, [&] { Props::waterCooler(p, yaw, dry); }); }
+    void vending(vec3 p, float yaw, float em) { slump(p, yaw, .9f, .035f, [&] { Props::vending(p, yaw, em); }); }
+    void filing(vec3 p, float yaw, int n, vec3 c, int open = -1) { slump(p, yaw, .46f, .008f, [&] { Props::filing(p, yaw, n, c, open); }); }
+    void cart(vec3 p, float yaw, int kind) { slump(p, yaw, .7f, .025f, [&] { Props::cart(p, yaw, kind); }); }
+    void stool(vec3 p, vec3 c) { placed([&] { if (ruin) stoolRuin(p, c, wear()); else Props::stool(p, c); }); }
     void chair(vec3 p, float yaw, vec3 c, bool fallen = false) { placed([&] { Props::chair(p, yaw, c, fallen); }); }
     void trashCan(vec3 p, vec3 c, bool lying) { placed([&] { Props::trashCan(p, c, lying); }); }
     void mopBucket(vec3 p, float yaw) { placed([&] { Props::mopBucket(p, yaw); }); }
     void suitcase(vec3 p, float yaw, vec3 c) { placed([&] { Props::suitcase(p, yaw, c); }); }
-    void plantPot(vec3 p, float k, int leaf, vec3 c, bool dead) { placed([&] { Props::plantPot(p, k, leaf, c, dead); }); }
-    void potStack(vec3 p, int n) { placed([&] { Props::potStack(p, n); }); }
-    void wateringCan(vec3 p, float yaw, vec3 c) { placed([&] { Props::wateringCan(p, yaw, c); }); }
+    void plantPot(vec3 p, float k, int leaf, vec3 c, bool dead) { placed([&] { Props::plantPot(p, k, leaf, c, dead, wear()); }); }
+    void potStack(vec3 p, int n) { placed([&] { if (ruin) potStackRuin(p, n, wear()); else Props::potStack(p, n); }); }
+    void wateringCan(vec3 p, float yaw, vec3 c) { placed([&] { const size_t n = v.size(); if (ruin) push(translate(p + vec3{0, .105f, 0}) * rotY(yaw + .8f) * rotX(1.45f) * rotY(-yaw) * translate(p * -1.f)); Props::wateringCan(p, yaw, c); if (ruin) { pop(); fade(n, wear()); } }); }
     void toolbox(vec3 p, float yaw, vec3 c, bool open) { placed([&] { Props::toolbox(p, yaw, c, open); }); }
     void boxes(vec3 p, float yaw, int n, uint32_t seed) { placed([&] { Props::boxes(p, yaw, n, seed); }); }
     void paintCans(vec3 p, int n) { placed([&] { Props::paintCans(p, n); }); }

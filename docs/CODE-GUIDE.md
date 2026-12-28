@@ -38,7 +38,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Translations | `src/lang_en.cpp`; see [Languages](#languages) |
 | Walls, doors and puzzle pieces | the function of each room, in `src/world.cpp` |
 | Furniture and clutter of the rooms | `Build::furnish`, in `src/world.cpp`; the models are in `src/props.cpp` and `src/decor.cpp` |
-| Objects of each room | `Build::dress`, in `src/rooms.cpp` (place and era); the models are in `src/interior.cpp` and `src/benches.cpp` |
+| Objects of each room | `Build::dress`, in `src/rooms.cpp` (place and era); the models are in `src/interior.cpp` and `src/benches.cpp`, and the worn-out ones of the ruins in `src/aged.cpp` |
 | Gatehouse, garage and the car in the plaza | `Build::gatehouse`, `Build::garage` and `Build::carShow`, in `src/gate.cpp`; texts `K_GUARITA`, `K_GARAGEM*` and `K_CARRO*`, in `src/story.hpp` |
 | Partition between the reception and the plant's areas | `Build::controlled`, with `screenWall` (a stretch) and `screenGate` (an opening), in `src/rooms.cpp`. Two stretches go up to the wall and enclose the entrance to the Cronotron: without them, it can be reached without passing the turnstile |
 | Lobby blinds | `Build::blinds`, in `src/rooms.cpp` |
@@ -168,6 +168,17 @@ before hanging anything, or the object will float in 2089 and 2240.
 Nothing repairs itself between 2089 and 2240. Whatever fell in 2089 is still on the ground in 2240, in more pieces, sunk and overgrown.
 The canopy over the entrance is the largest case: `Build::canopyRuin`, in `src/world.cpp`. V.A.L.D.I.R. cleared a passage there; keep it
 free between x = -1.3 and 1.3, because it is the only way into the building in that era.
+
+So avoid `if (!n89)` for something that broke: it makes the object come back whole in 2240. Use `ruin`, which covers the two eras.
+
+Furniture ages in shape too, not only in color. There are two ways, both already behind the `Build` version of each model:
+
+- **A model of its own for the ruins**, in `src/aged.cpp`: `sofaRuin`, `benchRuin`, `stoolRuin`, `sideboardRuin`, `potStackRuin`, `sacksRuin` and the
+  furniture of the greenhouse. `wear` is 2 in 2089 and 3 in 2240, and what is broken at 2 is still broken, or gone, at 3.
+- **`Build::slump(p, yaw, w, lean, draw)`**, for the rest: draws the model as always, but leaning over a broken foot and faded (`Props::fade`). Use a
+  small `lean` when something stands on top of it, and call `act`, `look` and `solid` outside of `draw`, because they do not follow the slope.
+
+These models draw random numbers of their own and give `g` back as it was, so changing one does not move the other objects in the room.
 
 ### Making the object respond
 
