@@ -594,7 +594,7 @@ installer and only then keeps the files. To run it without publishing, use "Run 
 
 To publish a new version:
 
-1. Change the number in `project(cronolata VERSION ...)`, in `CMakeLists.txt`. The game, the .exe and the installer read it from there.
+1. Change the number in `project(cronolata VERSION ...)`, in `CMakeLists.txt`. The game (corner of the main menu), the .exe and the installer read it from there.
 2. Review `packaging/release-notes.md`.
 3. Commit, and push a tag with the same number, such as `v1.0.1`. The workflow creates the release, and the buttons of the
    README always point to the latest one, by the names `Cronolata-Setup.exe` and `Cronolata-x86_64.AppImage`.
