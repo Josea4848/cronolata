@@ -72,7 +72,7 @@ void Game::workerMain() {
     for (;;) { Job j; { std::unique_lock<std::mutex> l(mx); cv.wait(l, [&] { return stopWorker || !jobs.empty(); }); if (stopWorker) return; j = std::move(jobs.front()); jobs.pop_front(); curJob = j.era; cancelGI = false; } GIData g = bakeGI(*j.mesh, j.lights, j.look, &cancelGI, &gentle); std::lock_guard<std::mutex> l(mx); curJob = -1; if (!cancelGI) done.push_back({j.era, j.gen, std::move(g)}); }
 }
 void Game::queueGI(int e) { std::lock_guard<std::mutex> l(mx); for (auto it = jobs.begin(); it != jobs.end();) it = it->era == e ? jobs.erase(it) : it + 1; if (curJob == e) cancelGI = true; Job j{e, ++er[e].gen, std::make_shared<MeshData>(std::move(static_cast<MeshData&>(er[e].w.mesh))), er[e].w.lights, er[e].w.look}; if (e == s.era) jobs.push_front(std::move(j)); else jobs.push_back(std::move(j)); cv.notify_one(); }
-void Game::collectGI() { std::vector<Done> d; { std::lock_guard<std::mutex> l(mx); d.swap(done); } for (auto& x : d) if (x.gen == er[x.era].gen) { R.uploadGI(er[x.era].g, x.gi); giLeft--; } }
+void Game::collectGI() { std::vector<Done> d; { std::lock_guard<std::mutex> l(mx); d.swap(done); } for (auto& x : d) if (x.gen == er[x.era].gen) { R.uploadGI(er[x.era].g, x.gi); lit[x.era] = true; } }
 std::string Game::signature(int e) const {
     std::ostringstream o; int pl = s.ipe() ? 100 : s.plant(e) > PL_SPROUT ? s.bed * 10 + s.plant(e) + (s.bedEra == E57 ? 0 : 5) : 0;
     if (e == E57) o << s.labOpen << s.dirOpen << s.safeOpen << s.panel; else if (e == E77) o << pl << (s.cart40 > 0) << s.coreOpen << s.ofiOpen << s.done << (s.cell >= CELL_CAP57 && s.cell != CELL_FLOOR) << s.fuseIn << (s.pedido > 0) << (pedOk(s.pedido) && !pedPego(s.pedido)) << (s.junta == State::JUNTA_OK); else if (e == E89) o << pl << (s.cart77 > 0) << s.shield << s.wet(); else if (e == E40) o << pl << s.shield << s.wet() << (s.prog == 0x66); else o << pl;
@@ -357,11 +357,25 @@ void Game::updateLata() {
         if (waveDrag >= 0) wave[waveDrag] = sat((lm.x - 194) / 212); vec3 g = waveGoal(); float e = std::max(std::fabs(wave[0] - g.x), std::fabs(wave[1] - g.y)); if (ph) e = std::max(e, std::fabs(wave[2] - g.z)); if (e < WAVE_TOL) { waveOk += dt; if (waveOk > 1.0f) { int era = calEra(); if (era == E77) s.cart77 = 2; else s.cart40 = 2; sel = era; waveOk = 0; waveDrag = -1; lm = {224, 226}; wave[0] = wave[1] = wave[2] = .3f; snowT = .35f; A.play(S_WIN); A.play(S_CHANNEL, .5f); notify(trf("Nova época: {}", {std::to_string(ERA_YEAR[era])})); changed(); } } else waveOk = 0; if ((held[B_LEFT] || held[B_RIGHT] || held[B_FWD] || held[B_BACK] || length(j) > .2f || jp != 0) && (int)(time * 14) != (int)((time - dt) * 14)) A.play(S_DIAL, .5f); }
     if (transOld >= 0) { if (transT < TV_CUT && transT + dt >= TV_CUT) R.resetTAA = true; transT += dt; if (transT > TV_END) { transOld = -1; } }
 }
+// One step of the loading per frame. The menu opens as soon as the era it starts with has its light; the others are lit behind it, and whoever asks to play before that waits on this same screen.
+void Game::loadStep() {
+    static const int ORD[ERA_N] = {E89, E57, E77, E40, EFIM}; static const char* const MSG[ERA_N] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; const int built = 2 + ERA_N, want = early && goTo == GO_MENU ? 1 : ERA_N; int n = 0; for (bool b : lit) n += b;
+    if (loadStage < 0) loadMsg.clear();  // the first frame only shows the screen
+    else if (loadStage == 0) {  // the eras need what is written on the textures, to know which signs can be read
+        readSave(s); R.setTexArray(makeTextures()); pics = std::async(std::launch::async, makePictures); for (int p = 0; p < P_N; p++) madePart.push_back(std::async(std::launch::async, buildPart, (Part)p)); for (int e : ORD) madeEra.push_back(std::async(std::launch::async, make, e, s, signature(e))); loadMsg = "Recortando cartazes";
+    } else if (loadStage == 1) { for (int p = 0; p < P_N; p++) part[p].upload(madePart[p].get()); madePart.clear(); makeLamps(); loadMsg = "Soldando a lata"; }
+    else if (loadStage < built) { const int k = loadStage - 2; ready = madeEra[k].get(); stage.send(ready->w.mesh, sent, ~size_t(0)); install(); loadMsg = MSG[ORD[k]]; if (k == ERA_N - 1) madeEra.clear(); }
+    else if (want == 1 ? lit[E89] : settled()) { const int go = goTo; goTo = GO_MENU; setMode(G_MENU); if (go != GO_MENU) start(go); return; }
+    else loadMsg = "Espalhando a luz";
+    loadStage = std::min(loadStage + 1, built); loadPct = (loadStage + (loadStage < built ? 0 : std::min(n, want))) / float(built + want);
+}
+bool Game::settled() const { for (bool b : lit) if (!b) return false; return !pics.valid(); }
+void Game::start(int go) {  // from the menu into the game: the one that was saved, or a new one
+    if (!settled()) { goTo = go; loadPct = 0; setMode(G_LOADING); return; } if (go == GO_NEW) newGame(true); else if (load()) { R.resetTAA = true; raised = false; setMode(G_PLAY); }
+}
 void Game::update(float d) {
-    dt = d; time += d; R.time = time; collectGI(); if (mode == G_LOADING) {
-        if (loadStage == 0) { readSave(s); R.setTexArray(makeTextures()); pics = std::async(std::launch::async, makePictures); loadMsg = "Recortando cartazes"; } else if (loadStage == 1) { std::vector<std::future<MeshB>> f; for (int p = 0; p < P_N; p++) f.push_back(std::async(std::launch::async, buildPart, (Part)p)); for (int p = 0; p < P_N; p++) part[p].upload(f[p].get()); makeLamps(); loadMsg = "Soldando a lata"; } else if (loadStage < 2 + ERA_N) { int e = loadStage - 2; giLeft++; ensure(e); const char* m[5] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; loadMsg = m[e]; } else if (giLeft > 0) loadMsg = "Espalhando a luz"; else { if (pics.valid()) R.setTexLayers(pics.get()); setMode(G_MENU); return; }
-        if (loadStage < 2 + ERA_N) loadStage++; loadPct = (loadStage + (ERA_N - giLeft) * (loadStage >= 2 + ERA_N ? 1 : 0)) / (2.f + ERA_N * 2); return; }
-    gentle = mode != G_MENU; pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
+    dt = d; time += d; R.time = time; collectGI(); if (pics.valid() && pics.wait_for(std::chrono::seconds(0)) == std::future_status::ready) R.setTexLayers(pics.get()); if (mode == G_LOADING) { loadStep(); return; }
+    gentle = mode != G_MENU && settled(); if (mode == G_MENU) menuStep(); pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
     if (mode == G_PLAY || mode == G_STATION) { movePlayer(); stepBody(); } if (world) toyStep(); if (world || mode == G_MENU) stepRings(d); lampStep(); zoom = clampf(zoom + (mode == G_STATION ? 1 : -1) * d * 3, 0, 1); if (zoom <= 0 && mode != G_STATION) station = -1; R.activeScreen = station; updateLata(); animate(); findTarget(); if (punchT >= 0) punchStep(d); stepItems(d); stMsgT = std::max(0.f, stMsgT - d); toastT = std::max(0.f, toastT - d); padMute = std::max(0.f, padMute - d); bookT = std::max(0.f, bookT - d * 4); if (padTip > 0 && mode == G_PLAY) padTip = std::max(0.f, padTip - d);
     if (!lines.empty() && mode == G_PLAY) { lineT += d; if (lineT > lines.front().dur) { lines.pop_front(); if (tapeOn >= 0 && --tapeN <= 0) tapeOn = -1; startLine(); } }
     if (talking()) { const vec3 to = POS_VALDIR + vec3{0, 1.18f, 0} - eye(); const float k = 1 - std::exp(-3.2f * d); s.yaw = wrapPi(s.yaw + wrapPi(std::atan2(to.x, -to.z) - s.yaw) * k); s.pitch += (std::atan2(to.y, length(vec2{to.x, to.z})) - s.pitch) * k; }  // the head turns to the robot and stays there

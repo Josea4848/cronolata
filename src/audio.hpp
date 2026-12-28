@@ -33,6 +33,6 @@ struct Audio {
     struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; float g = 1, out = 0; };  // out: how much g drops per sample once silenced
     struct Loop { const Buf* b = nullptr; double pos = 0; float vol = 0, target = 0, lp = 1, zl = 0, zr = 0; };
     static constexpr int SR = 32000, VAR = 4;
-    Buf fx[S_N][VAR], amb[5], reels[3], tr[M_COUNT], hum, said[3]; int saidNow = 0;  /* said: the last lines spoken, unpacked */ bool talking() const; Voice v[40]; Loop la[5], lr[3], lm[M_COUNT], lh; float insideNow = 0; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, stop{false};
+    Buf fx[S_N][VAR], amb[5], reels[3], tr[M_COUNT], hum, said[3]; int saidNow = 0;  /* said: the last lines spoken, unpacked */ bool talking() const; Voice v[40]; Loop la[5], lr[3], lm[M_COUNT], lh; float insideNow = 0; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, fxReady{false}, stop{false};
     static void SDLCALL cb(void* u, SDL_AudioStream* s, int need, int total); void mix(float* out, int n); void makeFx(); void makeAmb(); void makeTracks();
 };

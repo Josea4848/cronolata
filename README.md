@@ -304,6 +304,7 @@ These run the same way:
 | `tests/ler.txt` | opens Read on a book, manual, sign, panel, drawer cabinet, requisition and the Tin, in both languages, with keys and with the button on screen |
 | `tests/piso.txt` | the footstep sound of each floor |
 | `tests/colisao.txt` | walks into the reactor, the laboratory tank and the rocket statue from 32 sides and in every era: no invisible barrier around them |
+| `tests/carga.txt` | the menu opens with one era lit, and playing waits for the others (needs `--rapido`) |
 | `tests/atravessar.txt` | sweeps the building in every era: nothing that stands on the floor can be walked through |
 | `tests/passo.txt` (with `--controle`) | that the supporting foot does not slip and that the leg always reaches the ground |
 | `tests/carro.txt` (with `--controle`) | runs into the car in the plaza from six sides and in every era: nobody gets inside it |

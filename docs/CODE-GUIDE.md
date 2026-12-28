@@ -382,6 +382,21 @@ The target is to stay under 5.5 ms per frame at 1920x1080, the time of a 180 Hz 
 
 To measure, use `perfil`, `cadencia`, `percurso` and `refazer` in the automatic player.
 
+### Loading
+
+A slow laptop must reach the menu in a few seconds, on the first run too: nothing is kept on the disk from one run to the next.
+
+- `Game::loadStep` does one step per frame. The parts, the pictures and the five eras are made at the same time, in other threads;
+  only the upload to the GPU happens in the main one. The eras come after the textures, because `legible` reads what is written on them.
+- The menu opens when the era it starts with (2089) has its light. The others are lit behind it, and `Game::menuStep` skips
+  an era with no light yet (`Game::lit`). Whoever asks to play before everything is ready waits on the loading screen (`Game::start`).
+- `bakeGI` traces its rays once and keeps what they found (`Hit`); the two bounces only look up the light of the pass before.
+  The tree is built by several threads and tests four boxes or four triangles at a time.
+- `Canvas::poly` measures distances only next to the edges. Do not go back to measuring every edge for every pixel: a mountain range
+  in the calendar took five seconds.
+- Automatic tests wait for all the eras. With `--rapido` they load as the game does, which is what `tests/carga.txt` needs.
+  `taskset -c 0,1 ./cronolata ...` shows how a weaker processor does.
+
 ## Style
 
 1950s retrofuturism: simple, rounded shapes, enamel-sign colors, wear

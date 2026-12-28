@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "font.hpp"
 #include "lang.hpp"
 #include "font_data.inc"
@@ -105,18 +106,22 @@ void Canvas::line(float x0, float y0, float x1, float y1, float wd, vec3 c, floa
         vec2 p{px - A.x, py - A.y}; float t = sat(dot(p, d) / L); return std::hypot(p.x - d.x * t, p.y - d.y * t) - wd / 2;
     });
 }
+// The distance only matters next to the edges, so it is measured there alone; the inside comes from counting the edges to the right of each point, row by row.
 void Canvas::poly(const std::vector<vec2>& p, vec3 c, float a) {
-    vec2 lo{1e9f, 1e9f}, hi{-1e9f, -1e9f};
-    for (auto& q : p) { lo.x = std::min(lo.x, q.x); lo.y = std::min(lo.y, q.y); hi.x = std::max(hi.x, q.x); hi.y = std::max(hi.y, q.y); }
-    sdf(*this, lo.x, lo.y, hi.x, hi.y, c, a, [&](float x, float y) {
-        float d = 1e9f; bool in = false;
-        for (size_t i = 0, j = p.size() - 1; i < p.size(); j = i++) {
-            vec2 e = p[j] - p[i], w{x - p[i].x, y - p[i].y}; float t = sat(dot(w, e) / std::max(dot(e, e), 1e-9f));
-            d = std::min(d, std::hypot(w.x - e.x * t, w.y - e.y * t));
-            if ((p[i].y > y) != (p[j].y > y) && x < e.x * (y - p[i].y) / e.y + p[i].x) in = !in;
+    vec2 lo{1e9f, 1e9f}, hi{-1e9f, -1e9f}; for (auto& q : p) { lo.x = std::min(lo.x, q.x); lo.y = std::min(lo.y, q.y); hi.x = std::max(hi.x, q.x); hi.y = std::max(hi.y, q.y); }
+    const int x0 = std::max(0, (int)lo.x - 1), y0 = std::max(0, (int)lo.y - 1), x1 = std::min(w - 1, (int)hi.x + 1), y1 = std::min(h - 1, (int)hi.y + 1), W = x1 - x0 + 1; if (p.empty() || W <= 0 || y1 < y0) return;
+    std::vector<float> near((size_t)W * (y1 - y0 + 1), 1e9f); std::vector<std::vector<float>> cross(y1 - y0 + 1);
+    for (size_t i = 0, j = p.size() - 1; i < p.size(); j = i++) {
+        const vec2 e = p[j] - p[i]; const float top = std::min(p[i].y, p[j].y), end = std::max(p[i].y, p[j].y), L = std::max(dot(e, e), 1e-9f);
+        for (int y = std::max(y0, (int)top - 2); y <= std::min(y1, (int)end + 2); y++) {
+            const float Y = y + 0.5f; if ((p[i].y > Y) != (p[j].y > Y)) cross[y - y0].push_back(e.x * (Y - p[i].y) / e.y + p[i].x);
+            float l = std::min(p[i].x, p[j].x), r = std::max(p[i].x, p[j].x); if (std::fabs(e.y) > 1e-3f) { const float u = e.x * (Y - 1 - p[i].y) / e.y + p[i].x, v = e.x * (Y + 1 - p[i].y) / e.y + p[i].x; l = std::max(l, std::min(u, v)); r = std::min(r, std::max(u, v)); }  // the stretch of the edge that passes by this row
+            for (int x = std::max((float)x0, l - 2); x <= std::min((float)x1, r + 2); x++) { const vec2 q{x + 0.5f - p[i].x, Y - p[i].y}; const float t = sat(dot(q, e) / L); float& o = near[(size_t)(y - y0) * W + x - x0]; o = std::min(o, std::hypot(q.x - e.x * t, q.y - e.y * t)); }
         }
-        return in ? -d : d;
-    });
+    }
+    for (int y = y0; y <= y1; y++) {
+        auto& X = cross[y - y0]; std::sort(X.begin(), X.end()); size_t k = 0; for (int x = x0; x <= x1; x++) { while (k < X.size() && X[k] <= x + 0.5f) k++; const float d = near[(size_t)(y - y0) * W + x - x0], v = sat(0.5f - ((X.size() - k) % 2 ? -d : d)); if (v > 0) put(x, y, c, v * a); }
+    }
 }
 void Canvas::rays(float x, float y, int n, float r, vec3 c, float a, float phase) {
     for (int i = 0; i < n; i++) {

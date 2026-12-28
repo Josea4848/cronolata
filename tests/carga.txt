@@ -1,0 +1,18 @@
+# Loading (needs --rapido): the menu opens with one era lit, and whoever asks to play waits for the others
+conferir modo 1
+conferir acesas 1
+tecla Return
+conferir modo 0
+# Keys do nothing while it loads
+tecla Escape Return
+conferir modo 0
+carregar
+conferir acesas 5
+conferir modo 10
+tecla Escape
+conferir modo 2
+# With everything lit, the menu goes straight into the game
+modo menu
+conferir modo 1
+tecla Return
+conferir modo 2
