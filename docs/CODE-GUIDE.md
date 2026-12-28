@@ -394,6 +394,7 @@ and the room's short echo. `TILE_SHOES` holds four options and `TILE_PICK` says 
 writes all four for comparison.
 
 Tapes, films and videos have a noise under the voice that does not stop between lines: `reels`, made in `makeAmb` and turned on by `Audio::reel`.
+The music stops while one of them plays and comes back when it ends, both in about a second: `Game::song` chooses it, and `Game::recording` says whether something is playing.
 
 After changing sounds, run `./cronolata --som som.wav`. The command warns if anything came out silent
 or clipped, or if the noise of a recording gets too close to the voice, and writes a sample to listen to.
@@ -507,7 +508,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `gaveta n`, `borne n` | opens drawer n (0 to 19) or connects the wire to terminal n (1 to 6) |
 | `filme n`, `plano n seconds` | opens a film and goes straight to a shot, to photograph it |
 | `mirar year` | lists the interactions of that era that have no spot from which they can be used |
-| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `item` is the position of the selected one in the bar and `mao` is `State::hand`, both 0 with the hand empty; `chao` is how many dropped items lie on the floor in the current era; `perfurando` tells whether the card is still coming out; `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
+| `conferir field value` | fails if the field (of the `State` or of the interface) does not have that value; `parede` tells whether the wall of the director's office is whole in 2240; `icone` is the button drawn in "Use" (-1 on the keyboard); `bolsos` is how many items the bar shows; `item` is the position of the selected one in the bar and `mao` is `State::hand`, both 0 with the hand empty; `chao` is how many dropped items lie on the floor in the current era; `perfurando` tells whether the card is still coming out; `musica` is the music that is on (`Track`, 0 = none); `vaso1` to `vaso4` tell whether the plant is on the greenhouse bench |
 | `estado field value ...` | forces a state, to test a section |
 | `gravado field value ...` | writes the save by hand, to test a save from an old version with `continuar` |
 | `preferencias field value ...` | writes the settings file by hand and loads it, to test an old one |

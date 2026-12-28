@@ -28,6 +28,7 @@ conferir escolha 3
 tecla Return
 conferir modo 10
 conferir filme 0
+conferir musica 0
 # One click too many, or another key, does not end the film
 clicar 400 300
 tecla W Return Space
@@ -36,6 +37,7 @@ esperar 4
 conferir plano 1
 tecla Escape
 conferir modo 2
+conferir musica 2
 # The film ends by itself and gives the game back
 filme 1
 plano 7 2.7

@@ -7,7 +7,7 @@ using namespace panel;
 
 // ---- Tapes ----
 void Game::playTape(int id) {
-    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", trf("Fita: {}", {TAPES[id].title}), 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id;
+    s.tapes |= 1 << id; save(); quiet(); A.play(S_LEVER, .5f, 1.6f); A.play(S_HISS, .35f); say("", trf("Fita: {}", {TAPES[id].title}), 1.6f); for (const TapeLine& l : TAPES[id].l) if (l.text) say(l.who, l.text); tapeOn = id; tapeN = (int)lines.size();
 }
 
 // ---- Films ----
@@ -60,6 +60,7 @@ Camera Game::exitCam(float t) {
 // What time the wall clocks show in the current shot. The robot's is right; the ones in the building run five minutes late.
 float Game::filmClock() const { if (film != FM_VALDIR) return -1; const Shot& q = FILMS[film].s[shot]; return q.n ? (q.n + shotT) / 60 - 5 : 23 * 60 + 47; }
 int Game::filmEra() const { return film < 0 ? s.era : FILMS[film].era; }
+int Game::song() const { const int e = mode == G_FILM ? filmEra() : s.era; return mode == G_MENU ? M_MENU : recording() ? M_NONE_ : mode == G_CREDITS || e == EFIM ? M_END : e == E57 ? M_57 : e == E77 ? M_77 : e == E89 ? M_89 : M_40; }
 int Game::filmReel() const { return FILMS[film].look == 2 ? 3 : 2; }  // the videos hiss, the films crackle
 void Game::filmVoice() { const Film& f = FILMS[film]; const Shot& q = f.s[shot]; filmV = filmL = 0; if (q.kind == SH_CARTAZ || !*q.text) return; std::string en; { const InTongue english(LG_EN); en = tr(q.text); } const auto k = speech::pieces(en); if (k.empty()) noVoice(en); filmV = filmL = A.speak(k); if (const float t = k.empty() ? 0 : speech::talk(k[0]); t > 0) { filmV = t; filmL -= speech::JOIN; } else if (filmL > 0) filmL += .9f; }
 // A shot waits for whoever is speaking in it.
