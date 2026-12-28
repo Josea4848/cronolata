@@ -3,28 +3,28 @@ novo
 estado device 1 cart77 2 cart40 2 labOpen 1 ofiOpen 1 coreOpen 1 jumps 9
 camera 2240 4.3 1.62 3.5 0 0
 olhar 4.62 0.6 2.62
-conferir musica 5
+conferir trilha 5
 usar Ouvir
 esperar 4
 # The music stops while a recording plays, also with a screen on top of it, and comes back when it ends
-conferir musica 0
+conferir trilha 0
 tecla Escape
-conferir musica 0
+conferir trilha 0
 tecla Escape
 foto fita_valdir
 esperar 50
-conferir musica 5
+conferir trilha 5
 # Whoever starts another conversation cuts the tape, and the music comes back at once
 camera 2240 4.3 1.62 3.5 0 0
 olhar 4.62 0.6 2.62
 usar Ouvir
 esperar 2
-conferir musica 0
+conferir trilha 0
 camera 2240 1.9 0 0.2 0 0
 olhar 3.25 1.1 1.6
 usar VALDIR
 tecla Escape
-conferir musica 5
+conferir trilha 5
 # 1977, 23:12
 camera 1977 3.6 1.62 -6.0 0 0
 olhar 4.03 0.85 -6.72
