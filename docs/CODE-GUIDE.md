@@ -82,6 +82,7 @@ What moves (doors, rings, robot, the Tin) does not go into the era's mesh. Those
 | Jump suits in the lockers | `src/suit.cpp` |
 | Windows of the workshop | `Build::shedWindow`, in `src/shed.cpp` |
 | Wall calendar of the director | `src/calendar.cpp`: page, picture and the mark on the 17th |
+| Dr. Fairfax's diploma | `src/calendar.cpp`: `diploma` draws the paper, `Props::framedDiploma` models the frame, the seal and the lamp |
 | Blast door lever | box in `Props::doorLever`, arm in `P_LEVER`; `Game::animate` lowers the arm (`AN_LEVER`) and only then releases the door (`AN_BLAST`) |
 | Time capsule | body in `Build::hall` (`src/world.cpp`), lid in `P_CAPLID` and the bar that holds it in `P_CAPARM`, both placed in `Game::dynList` from one angle (`AN_CAP57`, `AN_CAP77`). `State::lids` says in which eras it is open: storing the cell closes both, and in 1977 the first use opens the lid and the second takes the cell. The cell lights the inside while the lid is up (`Game::render`) |
 | The 2089 without the accident | what is new there is in `src/future.cpp`: `Build::future` puts it in the world after everything else (`EraWorld::added` marks where it starts) and `Game::futureItems` moves the train (`railAt`, `railX`) and the flying watering cans (`wateringAt`). `cleared` keeps the trees away. After changing any of it, run `tests/cruzar.txt` |

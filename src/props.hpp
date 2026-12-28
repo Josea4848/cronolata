@@ -122,7 +122,7 @@ struct Props : MeshB {
     void flagStand(vec3 p, float yaw, bool bare);
     void speech(vec3 p, float yaw);
     // Inside the plant (interior.cpp): small bits, finishing, lobby and Cronotron room.
-    void wallCalendar(vec3 p, vec3 n);  // calendar.cpp
+    void wallCalendar(vec3 p, vec3 n); void framedDiploma(vec3 p, vec3 n, float tilt, float glow, float wear);  // calendar.cpp
     void art(vec3 c, float w, float h, int layer, float emis = 0, vec2 uv0 = {0, 0}, vec2 uv1 = {1, 1}, float wear = .5f); void knob(vec3 c, float r); void bulb(vec3 c, float r, vec3 k, float emis); void gauge(vec3 c, float r, float turn, float emis); void handset(vec3 p, float yaw); void mug(vec3 p, vec3 c, float yaw = 0);
     std::vector<int> cobogo(vec3 p, float yaw, int nx, int ny, float cell, vec3 c, float gone = 0); void slats(vec3 a, vec3 b, vec3 n, float h, vec3 c, float lost = 0); void sconce(vec3 p, vec3 n, float emis); void grille(vec3 p, vec3 n, float w, float h);
     void duct(vec3 a, vec3 b, float w, float h, vec3 c, float up = 0); void cableTray(vec3 a, vec3 b, float w, int n); void fluor(vec3 p, float len, bool alongX, float emis, float drop); void wiring(vec3 p, vec3 n, int kind, float top = 0); void horn(vec3 p, vec3 n); void catwalk(vec3 a, vec3 b, float w, float gap0 = 2, float gap1 = 2); void guardRail(vec3 a, vec3 b);

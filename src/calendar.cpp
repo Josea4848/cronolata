@@ -1,4 +1,4 @@
-// Papers of the director's office in 1957: the wall calendar (picture, page and model) and the requisition form that comes already signed.
+// Papers of the director's office: the wall calendar of 1957 (picture, page and model) and the diploma in its frame.
 #include "prints.hpp"
 #include "lang.hpp"
 #include "props.hpp"
@@ -60,9 +60,26 @@ static void picture(Canvas& c) {
     }
     c.rect(0, B, CW, B + 5, INK); letters(c, {fontSlab(), 56, .92f, 0, 0, .04f, 0, 1, 1040}, CW / 2.f, B + 56, "ARMAZÉM DA SERRA", {{{.66f, .12f, .09f}, {.66f, .12f, .09f}}}); letters(c, {fontRoman(), 29}, CW / 2.f, B + 88, "ferragens · sementes · gasolina", {{INK, INK}}); paper(c, 91, .06f, false);
 }
-bool isCalendar(int id) { return id == T_CALENDAR || id == T_CALTOP; }
-void paintCalendar(Canvas& out, int id) {
-    const float W = CW, H = id == T_CALENDAR ? CH : TH; Canvas c(justText ? 1 : (int)W, justText ? 1 : (int)H); std::vector<Spot> v; { TextLog log; if (id == T_CALENDAR) page(c); else picture(c); v = log.v; } for (auto& s : v) logText(s.x / W * 512, s.y / H * 512, s.size / H * 512, s.s); reduce(c, out);
+// ---- The diploma: engraved border, swash capitals and two signatures. The seal and the ribbon are modelled on top of it ----
+static constexpr int DW = 1280, DH = 960;
+static void diploma(Canvas& c) {
+    const vec3 P{.935f, .895f, .775f}, K{.13f, .11f, .12f}, B{.12f, .22f, .34f}, G{.62f, .44f, .14f}; c.fill(P);
+    if (!justText) {  // engraving: bundles of waves between two rules, crossing at the corners in rosettes
+        const auto wave = [&](float x0, float y0, float x1, float y1) { const vec2 d{x1 - x0, y1 - y0}; const float L = std::hypot(d.x, d.y); const vec2 u{d.x / L, d.y / L}, n{-u.y, u.x}; const float turns = std::round(L / 58); for (int k = 0; k < 10; k++) { vec2 o{}; for (float t = 0; t <= L; t += 3) { const float a = t / L * turns * 2 * PI, w = 17 * std::sin(a + k * PI / 5) * (.62f + .38f * std::cos(a * 2)); const vec2 q{x0 + u.x * t + n.x * w, y0 + u.y * t + n.y * w}; if (t > 0) c.line(o.x, o.y, q.x, q.y, 1.5f, k % 2 ? B : G, .62f); o = q; } } };
+        const float A = 58, X = DW - A, Y = DH - A; wave(A + 44, A, X - 44, A); wave(A + 44, Y, X - 44, Y); wave(A, A + 44, A, Y - 44); wave(X, A + 44, X, Y - 44);
+        for (float x : {A, X}) for (float y : {A, Y}) { for (int k = 0; k < 18; k++) { const float a = k * PI / 9; vec2 o{}; for (int i = 0; i <= 40; i++) { const float t = i * PI / 20; const vec2 e{22 + 20 * std::cos(t), 11 * std::sin(t)}, q{x + e.x * std::cos(a) - e.y * std::sin(a), y + e.x * std::sin(a) + e.y * std::cos(a)}; if (i) c.line(o.x, o.y, q.x, q.y, 1.4f, k % 2 ? B : G, .75f); o = q; } } c.circle(x, y, 7, G); }
+        c.frame(26, 26, DW - 26, DH - 26, 4, B); c.frame(92, 92, DW - 92, DH - 92, 3, B); c.frame(101, 101, DW - 101, DH - 101, 1.5f, G);
+        for (int k = 0; k < 24; k++) { const float a = k * PI / 12; c.line(DW / 2 + std::cos(a) * 44, 520 + std::sin(a) * 44, DW / 2 + std::cos(a) * 250, 520 + std::sin(a) * 250, 2, G, .10f); } for (int k = 0; k < 3; k++) { const float a = k * PI / 3; vec2 o{}; for (int i = 0; i <= 80; i++) { const float t = i * PI / 40; const vec2 e{230 * std::cos(t), 78 * std::sin(t)}, q{DW / 2 + e.x * std::cos(a) - e.y * std::sin(a), 520 + e.x * std::sin(a) + e.y * std::cos(a)}; if (i) c.line(o.x, o.y, q.x, q.y, 6, B, .085f); o = q; } }  // watermark: the atom
+    }
+    const float M = DW / 2.f; letters(c, {fontSwash(), 122, 1, 0, 0, .01f, 0, 1, 980}, M, 226, "Universidade Whitcombe", {{B, B, .004f}}); letters(c, {fontRoman(), 34}, M, 292, "por recomendação do corpo docente, confere a", {{K, K}}); letters(c, {fontSwash(), 112, 1, 0, 0, 0, 0, 1, 940}, M, 414, "Ambrose Fairfax", {{K, K, .004f}});
+    if (!justText) { c.line(250, 448, DW - 250, 448, 2.5f, G); c.poly({{M - 12, 448}, {M, 439}, {M + 12, 448}, {M, 457}}, G); }
+    letters(c, {fontRoman(), 34}, M, 502, "o grau de", {{K, K}}); letters(c, {fontRoman(), 70, 1, 0, 0, .04f, 0, 1, 960}, M, 580, "DOUTOR", {{B, B, .008f}}); letters(c, {fontRoman(), 46}, M, 642, "em física aplicada", {{K, K, .004f}}); letters(c, {fontRoman(), 34}, M, 706, "com distinção e um discurso de duas horas", {{K, K}}); for (int k = -1; k <= 1; k += 2) letters(c, {fontRoman(), 62}, M + k * 104, 812, k < 0 ? "19" : "49", {{K, K}}, false);  // the seal goes between the two halves of the year
+    if (!justText) for (int s = 0; s < 2; s++) { const float x = s ? 860 : 200, w = 230; c.line(x, 838, x + w, 838, 2, K, .8f); std::vector<vec2> v; for (int i = 0; i < 22; i++) v.push_back({x + 12 + i * 9.6f + 7 * hash21(i, 41 + s), 822 - 30 * hash21(i, 43 + s) * (i % 2 ? 1.f : .15f) * (1 - i * .028f)}); stroke(c, smoothLoop(v, false, 8), 3.4f, 1.6f, s ? K : B, .9f); }
+    paper(c, 49, .05f, false);
+}
+bool isOfficePaper(int id) { return id == T_CALENDAR || id == T_CALTOP || id == T_DIPLOMA; }
+void paintOfficePaper(Canvas& out, int id) {
+    const float W = id == T_DIPLOMA ? DW : CW, H = id == T_DIPLOMA ? DH : id == T_CALENDAR ? CH : TH; Canvas c(justText ? 1 : (int)W, justText ? 1 : (int)H); std::vector<Spot> v; { TextLog log; if (id == T_CALENDAR) page(c); else if (id == T_DIPLOMA) diploma(c); else picture(c); v = log.v; } for (auto& s : v) logText(s.x / W * 512, s.y / H * 512, s.size / H * 512, s.s); reduce(c, out);
 }
 
 // ---- The model: cardboard on a nail, the picture, and the block of months under a metal strip ----
@@ -76,4 +93,22 @@ void Props::wallCalendar(vec3 p, vec3 n) {
     mat({.90f, .86f, .76f}, M_PAINT, .95f); for (int i = 0; i < 46; i++) { const float x = mixf(-X + .004f, X - .004f, i / 45.f), h = .004f + .013f * hash21(i, 8) * hash21(i / 3, 9); box({x, Y1 - .004f - h / 2, .0222f + .0010f * hash21(i, 10)}, {.0105f, h, .0016f}, 0); }  // what is left of January to April
     steel(); box({0, Y1 + .006f, .0245f}, {2 * X + .012f, .021f, .0050f}, .0015f); for (int k = -1; k <= 1; k += 2) sphere({k * .17f, Y1 + .006f, .0270f}, {.0055f, .0055f, .0030f}, 8);
     mat(brass, M_BRASS, .35f, 1); torus({0, .384f, .0078f}, {0, 0, 1}, .0085f, .0022f, 16, 6); steel(); cyl({0, .387f, -.01f}, {0, .387f, .020f}, .0028f, .0028f, 8); cyl({0, .387f, .020f}, {0, .387f, .0235f}, .0068f, .0068f, 12); pop();
+}
+// ---- The diploma in its frame: a mitred walnut moulding with a gilt lip, a bevelled mat, the wax seal over the ribbon, and a brass lamp above. glow: the lamp is lit ----
+void Props::framedDiploma(vec3 p, vec3 n, float tilt, float glow, float wear) {
+    push(onWall(p, n) * rotZ(tilt)); const float W = .74f, H = .575f, w = .600f, h = .450f;
+    const auto ring = [&](float w0, float h0, std::initializer_list<vec2> pr) { const vec2* a = pr.begin(); for (size_t i = 0; i + 1 < pr.size(); i++) for (int k = 0; k < 4; k++) { const auto C = [&](int q, vec2 o) { q &= 3; return vec3{(q == 1 || q == 2 ? 1 : -1) * (w0 / 2 + o.x), (q < 2 ? 1 : -1) * (h0 / 2 + o.x), o.y}; }; quad(C(k, a[i]), C(k + 1, a[i]), C(k + 1, a[i + 1]), C(k, a[i + 1])); } };  // x: outwards from the opening; y: away from the wall
+    mat(darkwood * .8f, M_WOOD, .7f, 0, 0, wear); box({0, 0, .010f}, {W + .06f, H + .06f, .016f}, 0);
+    mat(brass, M_BRASS, .30f, 1, 0, wear); ring(W, H, {{0, .020f}, {0, .036f}, {.002f, .0385f}, {.005f, .0395f}, {.008f, .0385f}, {.010f, .036f}, {.010f, .030f}});
+    mat(darkwood, M_WOOD, .30f, 0, 0, wear); ring(W, H, {{.010f, .030f}, {.014f, .0285f}, {.020f, .0300f}, {.026f, .0355f}, {.031f, .0430f}, {.037f, .0485f}, {.044f, .0505f}, {.051f, .0490f}, {.056f, .0440f}, {.058f, .0370f}, {.058f, .0f}});
+    mat({.20f, .31f, .27f}, M_PAINT, .92f, 0, 0, wear); ring(w + .016f, h + .016f, {{0, .0225f}, {.0621f, .0225f}}); mat({.93f, .90f, .80f}, M_PAINT, .85f); ring(w, h, {{0, .0190f}, {.008f, .0225f}}); mat(brass, M_BRASS, .35f, 1); ring(w + .036f, h + .036f, {{0, .0228f}, {.0016f, .0228f}});
+    mat({1, 1, 1}, M_DECAL, .32f, 0, 0, wear * .5f); decal({0, 0, .0192f}, {0, 0, 1}, {0, 1, 0}, w, h, T_DIPLOMA);
+    // The seal, on the engraved border, between the two signatures
+    const vec3 S{0, -.144f, .0195f}; mat({.52f, .07f, .06f}, M_FABRIC, .75f, 0, 0, wear); for (int k = -1; k <= 1; k += 2) { push(translate(S + vec3{k * .010f, -.026f, .0006f + .0004f * k}) * rotZ(k * .26f)); box({0, 0, 0}, {.017f, .052f, .0010f}, 0); pop(); }
+    mat({.60f, .08f, .06f}, M_PAINT, .28f, 0, 0, 0); for (int i = 0; i < 14; i++) { const float a = i * PI / 7; sphere(S + vec3{std::cos(a) * .0215f, std::sin(a) * .0215f, .0016f}, {.0058f, .0055f, .0022f}, 8); } cyl(S, S + vec3{0, 0, .0036f}, .0225f, .0205f, 28); torus(S + vec3{0, 0, .0036f}, {0, 0, 1}, .0150f, .0010f, 28, 6);
+    for (int k = 0; k < 5; k++) { const float a = PI / 2 + k * 2 * PI / 5; cyl(S + vec3{0, 0, .0036f}, S + vec3{std::cos(a) * .0115f, std::sin(a) * .0115f, .0036f}, .0022f, .0007f, 8); }
+    // Picture lamp: an arm behind the frame and half a tube of brass, open below
+    mat(brass, M_BRASS, .26f, 1, 0, wear); const float y = H / 2 + .058f; for (int k = -1; k <= 1; k += 2) { tube({{k * .05f, y - .02f, .004f}, {k * .05f, y + .045f, .020f}, {k * .05f, y + .078f, .062f}, {k * .05f, y + .070f, .112f}}, .0042f, 8); }
+    const vec3 L{0, y + .056f, .118f}; const float R0 = .024f, X = .150f; for (int q = 0; q < 2; q++) skin(12, 1, [&](float u, float v) { const float a = -.15f * PI + u * 1.15f * PI, r = q ? R0 - .0016f : R0; return vec3{(v - .5f) * 2 * X, L.y + std::sin(a) * r, L.z + std::cos(a) * r}; }, q == 1);
+    for (int k = -1; k <= 1; k += 2) { sphere(L + vec3{k * X, .003f, 0}, {.0035f, R0, R0}, 14); } mat({1, .86f, .62f}, M_PAINT, .3f, 0, glow, 0); cyl(L + vec3{-X * .86f, .004f, 0}, L + vec3{X * .86f, .004f, 0}, .0085f, .0085f, 12); pop();
 }
