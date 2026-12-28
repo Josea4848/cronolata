@@ -37,7 +37,7 @@ struct Props : MeshB {
     void skeleton(const mat4& pose);
     void car(vec3 p, float yaw, vec3 c, bool wreck);
     // The 2089 without the accident (future.cpp)
-    void train(bool nose); void waterer(); void rotor(); void pod(vec3 p, float yaw, vec3 c); void chargePost(vec3 p, float yaw, vec3 to); void halo(vec3 p, float drop, float r, float emis); void speedGate(vec3 p, float side); void glassRail(vec3 a, vec3 b); void infoWall(vec3 p, vec3 n, float w, float h, int page); void lightBox(vec3 c, vec3 n, float w, float h, int layer, float emis); void globe(float r);
+    void train(bool nose); void waterer(); void rotor(); void pod(vec3 p, float yaw, vec3 c); void chargePost(vec3 p, float yaw, vec3 to); void halo(vec3 p, float drop, float r, float emis, bool cup = true); void speedGate(vec3 p, float side); void glassRail(vec3 a, vec3 b); void infoWall(vec3 p, vec3 n, float w, float h, int page); void lightBox(vec3 c, vec3 n, float w, float h, int layer, float emis); void globe(float r);
     void tree(vec3 p, float h, float r, uint32_t seed, int leaf, vec3 leafCol, int density, int depth = 4, vec3 barkCol = {.34f, .27f, .20f});
     void bush(vec3 p, float r, int leaf, vec3 c, int n);
     void grass(vec3 p, float h, vec3 c, int layer = T_GRASS);

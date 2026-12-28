@@ -57,8 +57,8 @@ void Props::chargePost(vec3 p, float yaw, vec3 to) {
     const vec3 a = p + xdir(rotY(yaw), {0, .55f, .15f}); mat({.07f, .07f, .07f}, M_PAINT, .6f); const vec3 k = to + vec3{.42f, 0, -.35f}; const float y = p.y + .027f; std::vector<vec3> c{a, a + vec3{0, -.06f, .09f}, {a.x, y + .16f, a.z + .20f}, {a.x - .02f, y, a.z + .42f}, {a.x + .06f, y, mixf(a.z, k.z, .55f)}, {k.x, y, k.z}, to + vec3{.27f, y - to.y + .10f, -.14f}, to + vec3{.17f, -.16f, -.04f}, to + vec3{.06f, -.01f, 0}, to}, q; for (size_t i = 0; i + 1 < c.size(); i++) for (int j = 0; j < 6; j++) { const float u = j / 6.f; const vec3 A = c[i ? i - 1 : 0], B = c[i], D = c[i + 1], E = c[std::min(i + 2, c.size() - 1)]; q.push_back((B * 2 + (D - A) * u + (A * 2 - B * 5 + D * 4 - E) * (u * u) + (B * 3 - A - D * 3 + E) * (u * u * u)) * .5f); } q.push_back(to); tube(q, .014f, 8);
 }
 // Ring lamp hung by three wires, in place of the old shades
-void Props::halo(vec3 p, float drop, float r, float emis) {
-    const vec3 q = p - vec3{0, drop, 0}; chrome(); cyl(p, p - vec3{0, .05f, 0}, .09f, .07f, 20); for (int k = 0; k < 3; k++) { const float a = k * 2 * PI / 3 + .4f; cyl(p, q + vec3{std::cos(a) * r, .05f, std::sin(a) * r}, .004f, .004f, 5); }
+void Props::halo(vec3 p, float drop, float r, float emis, bool cup) {
+    const vec3 q = p - vec3{0, drop, 0}; chrome(); if (cup) lathe(p - vec3{0, .05f, 0}, {{0, 0}, {.066f, 0}, {.072f, .006f}, {.090f, .044f}, {.088f, .05f}, {0, .05f}}, 32); for (int k = 0; k < 3; k++) { const float a = k * 2 * PI / 3 + (cup ? .4f : 1.45f); const vec3 d{std::cos(a), 0, std::sin(a)}; cyl(p + d * (cup ? .050f : .025f) - vec3{0, .048f, 0}, q + d * r + vec3{0, .055f, 0}, .004f, .004f, 6); }
     lathe(q, {{r - .055f, -.02f}, {r - .055f, .045f}, {r - .03f, .06f}, {r + .03f, .06f}, {r + .055f, .045f}, {r + .055f, -.02f}}, 56); mat({1, .90f, .72f}, M_PAINT, .3f, 0, emis, 0); torus(q - vec3{0, .02f, 0}, {0, 1, 0}, r, .046f, 56, 8); mat(brass, M_BRASS, .3f, 1); torus(q + vec3{0, .012f, 0}, {0, 1, 0}, r + .058f, .008f, 56, 6);
 }
 // One side of the gate of light: a white column with a lit edge towards the passage (side: 1 if it is at +x, -1 at -x). Same place and size as the turnstile that was here
@@ -66,10 +66,10 @@ void Props::speedGate(vec3 p, float side) {
     push(translate(p)); mat(CREAMY, M_PAINTMETAL, .22f); rbox({0, .485f, 0}, {.22f, .93f, .74f}, .09f, 5); mat(TEALY, M_PAINTMETAL, .3f); rbox({0, .057f, 0}, {.25f, .11f, .76f}, .04f, 3); chrome(); rbox({0, .958f, 0}, {.235f, .026f, .75f}, .012f, 2);
     mat(AQUA, M_PAINT, .2f, 0, 4.5f, 0); box({-side * .1105f, .60f, 0}, {.006f, .030f, .52f}, .002f); box({-side * .1105f, .36f, 0}, {.006f, .012f, .52f}, .002f); mat({.03f, .05f, .06f}, M_PAINT, .08f); cyl({0, .970f, .20f}, {0, .976f, .20f}, .062f, .060f, 28); mat(AQUA, M_PAINT, .2f, 0, 3.5f, 0); torus({0, .977f, .20f}, {0, 1, 0}, .046f, .005f, 28, 6); pop();
 }
-// Handrail with a glass panel under it, from a to b along x
+// Handrail with a glass panel hanging from it, along x: from the face of a column (a) to the middle of a post (b), which it holds with a collar. No feet of its own
 void Props::glassRail(vec3 a, vec3 b) {
-    const float L = b.x - a.x, s = L > 0 ? 1.f : -1.f; chrome(); cyl(a + vec3{0, .98f, 0}, b + vec3{0, .98f, 0}, .021f, .021f, 14); for (vec3 q : {a + vec3{s * .02f, 0, 0}, b - vec3{s * .02f, 0, 0}}) { cyl(q + vec3{0, .010f, 0}, q + vec3{0, .98f, 0}, .015f, .015f, 12); cyl(q + vec3{0, .002f, 0}, q + vec3{0, .015f, 0}, .038f, .038f, 16); }
-    mat({.78f, .92f, .92f}, M_GLASS, .05f, 0, 0, 0); box({(a.x + b.x) / 2, .50f, a.z}, {std::fabs(L) - .11f, .82f, .010f}, 0);
+    const float s = b.x > a.x ? 1.f : -1.f, x0 = a.x + s * .022f, x1 = b.x - s * .034f; chrome(); cyl(a, b - vec3{s * .019f, 0, 0}, .016f, .016f, 16); cyl(a, a + vec3{s * .008f, 0, 0}, .036f, .034f, 24); lathe(b, {{.0180f, -.028f}, {.0212f, -.028f}, {.0212f, .028f}, {.0180f, .028f}, {.0180f, -.028f}}, 24);
+    mat({.78f, .92f, .92f}, M_GLASS, .05f, 0, 0, 0); box({(x0 + x1) / 2, (.09f + a.y - .0165f) / 2, a.z}, {std::fabs(x1 - x0), a.y - .0165f - .09f, .010f}, 0);
 }
 // Flat picture that lights up by itself, in a thin frame. n: where it faces
 void Props::lightBox(vec3 c, vec3 n, float w, float h, int layer, float em) { push(onWall(c, n)); chrome(); rbox({0, 0, .016f}, {w + .05f, h + .05f, .032f}, .012f, 3); art({0, 0, .0335f}, w, h, layer, em, {0, 0}, {1, 1}, 0); pop(); }
@@ -90,7 +90,7 @@ void Props::globe(float r) {
 void Build::glowCounter(vec3 c, vec3 n, float k0, const std::string& t) {
     const float w = .26f, W = w * t.size() + .20f; push(onWall(c, n) * scale({k0, k0, k0})); mat(darkwood, M_WOOD, .35f); rbox({0, 0, .05f}, {W, .54f, .10f}, .04f, 4); chrome(); for (float y : {-.225f, .225f}) cyl({-W / 2 + .07f, y, .105f}, {W / 2 - .07f, y, .105f}, .008f, .008f, 8);
     for (size_t k = 0; k < t.size(); k++) { push(translate({(k - (t.size() - 1) / 2.f) * w, 0, .205f})); mat(brass, M_BRASS, .3f, 1); cyl({0, -.20f, 0}, {0, -.153f, 0}, .098f, .094f, 24); mat({.03f, .025f, .02f}, M_PAINT, .6f); box({0, -.02f, -.045f}, {.14f, .24f, .004f}, 0); const AuroraText q = auroraText(std::string(1, t[k]), .22f); mat({1, .42f, .10f}, M_PAINT, .3f, 0, 7, 0); for (auto& s : q.s) { std::vector<vec3> g3; for (auto& p : s) g3.push_back({(p.x - q.w / 2) * .23f, (p.y - .5f) * .23f, 0}); if (g3.size() > 1) tube(g3, .0085f, 6); }
-        mat({.90f, .80f, .70f}, M_GLASS, .05f, 0, 0, 0); lathe({0, -.15f, 0}, {{.088f, 0}, {.092f, .05f}, {.092f, .25f}, {.07f, .31f}, {.02f, .345f}, {0, .35f}}, 24); pop(); }
+        mat({.90f, .80f, .70f}, M_GLASS, .05f, 0, 0, 0); std::vector<vec2> dome{{.088f, 0}, {.092f, .05f}, {.092f, .25f}}; for (int j = 1; j <= 9; j++) dome.push_back({.092f * std::cos(j * PI / 18), .25f + .10f * std::sin(j * PI / 18)}); lathe({0, -.15f, 0}, dome, 40); pop(); }
     pop();
 }
 // The beam, its columns, the mouths of the two tunnels, and the town on the hill, with the tower
@@ -118,9 +118,9 @@ void Build::future() {
 // The lobby has to tell the years by itself: whoever comes out of the Cronotron crosses it once, straight to V.A.L.D.I.R., and the conversation ends the game. So everything new is
 // either on that way (gates, counter over the door) or behind the robot, seen from any side during the talk (screens, globe, lit beams, watering can).
 void Build::lobby() {
-    for (float x : {-13.5f, -6.f, 6.f, 13.5f}) { const float y = std::fabs(x) < 10 ? 5.21f : 5.44f; halo({x, y, 3.6f}, y - 4.42f, .50f, 6); halo({x, y - .05f, 3.6f}, y - .05f - 4.10f, .27f, 6); } for (float x : {-3.f, 3.f}) { halo({x, 5.21f, 1.0f}, .62f, .78f, 6); halo({x, 5.16f, 1.0f}, .95f, .46f, 6); }  // they hang below the beams where there is one
+    for (float x : {-13.5f, -6.f, 6.f, 13.5f}) { const float y = std::fabs(x) < 10 ? 5.222f : 5.44f; halo({x, y, 3.6f}, y - 4.42f, .50f, 6); halo({x, y, 3.6f}, y - 4.10f, .27f, 6, false); } for (float x : {-3.f, 3.f}) { halo({x, 5.222f, 1.0f}, .63f, .78f, 6); halo({x, 5.222f, 1.0f}, 1.01f, .46f, 6, false); }  // they hang below the beams where there is one
     mat({1, .90f, .72f}, M_PAINT, .3f, 0, 5, 0); for (float x = -15; x <= 15; x += 3) { const float z1 = std::fabs(x) == 9 || std::fabs(x) == 15 ? 4.05f : 5.5f; box({x, 5.2295f, (z1 - 3.5f) / 2}, {.055f, .012f, z1 + 3.5f}, 0); }  // a line of light under each beam, up to the column where there is one
-    for (int k = -1; k <= 1; k += 2) { const vec3 p{k * TRI_X, 0, TRI_Z}; speedGate(p, (float)k); glassRail(p + vec3{k * .16f, 0, 0}, p + vec3{k * 1.22f, 0, 0}); infoWall({k * 9.f, 0, 3.0f}, {-(float)k, 0, 0}, 2.20f, 2.52f, k > 0 ? T_TREM : T_HOJE); }
+    for (int k = -1; k <= 1; k += 2) { const vec3 p{k * TRI_X, 0, TRI_Z}; speedGate(p, (float)k); glassRail(p + vec3{k * .1085f, .84f, 0}, {k * 1.90f, .84f, TRI_Z}); infoWall({k * 9.f, 0, 3.0f}, {-(float)k, 0, 0}, 2.20f, 2.52f, k > 0 ? T_TREM : T_HOJE); }
     { const auto arc = [&](float o) { std::vector<vec3> q; for (int k = 0; k <= 40; k++) { const float a = k * PI / 40; q.push_back({(TRI_X - o) * std::cos(a), .955f + (1.22f - o) * std::sin(a), TRI_Z}); } return q; }; chrome(); tube(arc(0), .024f, 12); mat(AQUA, M_PAINT, .2f, 0, 5, 0); tube(arc(.026f), .009f, 8); }  // the arch between the two columns
     glowCounter({0, 3.62f, 5.85f}, {0, 0, -1}, 1.42f, "48213"); push(onWall({0, 4.18f, 5.775f}, {0, 0, -1})); letters(tr("DIAS SEM ACIDENTES"), .27f, {.62f, .20f, .13f}, {1, .82f, .52f}, 6, 0, .22f, false); pop();
     const vec3 g0{POS_GLOBE.x, 0, POS_GLOBE.z}; mat(CREAMY, M_PAINTMETAL, .24f); lathe(g0, {{.44f, .002f}, {.44f, .05f}, {.33f, .11f}, {.27f, .26f}, {.30f, .48f}, {.40f, .60f}, {.41f, .64f}}, 48); mat(TEALY, M_PAINTMETAL, .3f); torus(g0 + vec3{0, .035f, 0}, {0, 1, 0}, .435f, .022f, 48, 8); chrome(); torus(g0 + vec3{0, .64f, 0}, {0, 1, 0}, .40f, .018f, 48, 10); mat({.03f, .06f, .08f}, M_PAINT, .06f); disc(g0 + vec3{0, .642f, 0}, {0, 1, 0}, .385f, 48); mat(AQUA, M_PAINT, .2f, 0, 4, 0); for (float r : {.30f, .20f, .07f}) torus(g0 + vec3{0, .645f, 0}, {0, 1, 0}, r, .006f, 48, 6);
