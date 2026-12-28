@@ -30,11 +30,12 @@ bool Game::bootsOut() const { return arriving() && shotT >= CUT_BOOTS; }  // bef
 void Game::arriveStart() { bodyOk = false; vel = {}; gait = spd = 0; actP = driveAt(99).p; actYaw = 0; arrivePose(CUT_C); A.play(S_MOTOR); }
 void Game::arriveEnd() { film = -1; R.resetTAA = true; bodyOk = false; vel = {}; gait = spd = 0; stepPh = 0; hipYaw = s.yaw; A.hush({S_MOTOR, S_DOOR, S_SCREECH, S_HEAVY}); setMode(G_PLAY); welcome(); }
 
-// Getting out, in the space of the car: the outer boot finds the ground, the hips slide over the sill and rise, the other boot follows.
+// Getting out, in the space of the car: the left boot, on the side of the door, finds the ground, the hips slide over the sill and rise, and the right one follows.
+// Turned to the door (+x), the left of the body is -z: the left boot must land behind the right one, or the legs cross and it reads as the wrong leg.
 void Game::arrivePose(float t) {
     const float u = t - CUT_C; const mat4 M = driveAt(99).M; const auto key = [](std::initializer_list<std::pair<float, vec3>> k, float x) { auto a = k.begin(); if (x <= a->first) return a->second; for (auto b = a + 1; b != k.end(); a = b++) if (x < b->first) { const float q = (x - a->first) / (b->first - a->first); return mix(a->second, b->second, q * q * (3 - 2 * q)); } return a->second; };
     const vec3 hip = key({{.95f, {.42f, .60f, -.06f}}, {1.75f, {.72f, .60f, .02f}}, {2.05f, {.80f, .63f, .04f}}, {2.85f, {1.20f, .925f, .04f}}, {3.05f, {1.24f, .918f, .03f}}, {3.35f, {1.25f, .925f, .03f}}}, u);
-    const vec3 l = key({{.95f, {.52f, .335f, .43f}}, {1.30f, {.86f, .56f, .40f}}, {1.62f, {1.24f, .07f, .20f}}, {1.74f, {1.26f, 0, .17f}}}, u), r = key({{2.55f, {.36f, .335f, .40f}}, {2.85f, {.76f, .47f, .24f}}, {3.12f, {1.14f, .17f, .00f}}, {3.32f, {1.25f, 0, -.07f}}}, u);
+    const vec3 l = key({{.95f, {.52f, .335f, .43f}}, {1.30f, {.86f, .56f, .27f}}, {1.62f, {1.24f, .07f, -.02f}}, {1.74f, {1.26f, 0, -.05f}}}, u), r = key({{2.55f, {.36f, .335f, .40f}}, {2.85f, {.76f, .47f, .34f}}, {3.12f, {1.14f, .17f, .22f}}, {3.32f, {1.25f, 0, .17f}}}, u);
     const float turn = smooth(.95f, 1.95f, u) * 1.45f, tl = smooth(.95f, 1.6f, u) * 1.35f, tr2 = smooth(2.5f, 3.2f, u) * 1.55f; const auto yawOf = [&](float a) { const vec3 d = xdir(M, {std::sin(a), 0, std::cos(a)}); return std::atan2(d.x, -d.z); };
     pel = xpoint(M, hip); actP = {pel.x, xpoint(M, {0, 0, 0}).y, pel.z}; actYaw = hipA = hipYaw = yawOf(turn); gait = 0; airK = 0; bodyOk = true; const vec3 f[2] = {l, r}; const float a[2] = {tl, tr2}, pt[2] = {-.30f * smooth(1.30f, 1.5f, u) * (1 - smooth(1.62f, 1.78f, u)), .55f * smooth(2.5f, 2.75f, u) * (1 - smooth(2.9f, 3.3f, u))};
     for (int k = 0; k < 2; k++) { foot[k] = Foot(); foot[k].p = xpoint(M, f[k]); if (f[k].y < .01f) foot[k].p.y = .014f; foot[k].yaw = yawOf(a[k]); foot[k].pitch = pt[k]; foot[k].ank = ankleOf(foot[k]); }
