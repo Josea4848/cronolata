@@ -87,6 +87,7 @@ struct Renderer {
     int roofed = 0;  // 1 the camera is under a roof: the drops close to it would not be seen, so more of them fall farther out; 2 no view of the sky from there: none fall
     float rain = 1;  // turns the rain of the era off (the evening before the accident, in V.A.L.D.I.R.'s memory)
     GLuint lampTex = 0; mat4 lampVP;
+    GLuint still = 0; const EraGpu* stillOf = nullptr; void sunMap(EraGpu& e, const std::vector<DynItem>& dyn, bool all);  // sun shadows of what never moves, and the era they belong to
     vec4 bodyA[20], bodyB[20], bodyS; int bodyN = 0; float bodyK = 1;  // capsules of the body (radius in w), the sphere around it, strength of the shadow
     float time = 0; int frame = 0; int activeScreen = -1; bool resetTAA = true; float quality = 1;
     GLuint scr0 = 0, scr1 = 0, peek = 0; static constexpr int S0W = 640, S0H = 480, S1W = 832, S1H = 624, PW = 480, PH = 360;
@@ -101,7 +102,7 @@ struct Renderer {
     void uploadGI(EraGpu& e, const GIData& d);
     void updateShadows(EraGpu& e, const std::vector<DynItem>& dyn);
     void lampShadow(EraGpu& e, const std::vector<DynItem>& dyn, const Light& l);  // the flashlight moves with the player: redone on every frame in which it is on
-    void depthOnly(EraGpu& e, const std::vector<DynItem>& dyn, const mat4& vp, vec3 lp, float r);
+    void depthOnly(EraGpu& e, const std::vector<DynItem>& dyn, const mat4& vp, vec3 lp, float r, int what = 3);
     void rainMap(EraGpu& e, const std::vector<DynItem>& dyn);  // rain.cpp: what the drops hit first; redone with the shadows
     float openSky(EraGpu& e, vec3 p);  // the same question the shaders ask the rain map, for the tests: 1 = the drops reach p
     void drawRain(EraGpu& e, const Camera& cam, GLuint fbo, int w, int h, GLuint depth, GLuint g1);  // falling drops, splashes and dripping eaves, over a finished picture

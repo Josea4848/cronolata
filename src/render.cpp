@@ -120,8 +120,8 @@ void Renderer::setTexArray(const std::vector<Canvas>& L) {
 void Renderer::texFilter() { if (!texArr) return; static const float AN[3] = {1, 2, 8}, BIAS[3] = {1, .5f, 0}; glTextureParameterf(texArr, 0x84FE /*GL_TEXTURE_MAX_ANISOTROPY*/, AN[texQ]); glTextureParameterf(texArr, GL_TEXTURE_LOD_BIAS, BIAS[texQ]); }
 void Renderer::setDetail(int dist, int tex, bool gl) { static const float R[3] = {7, 15, 1e6f}; fineR = R[dist]; glow = gl; if (texQ != tex) { texQ = tex; texFilter(); } }
 void Renderer::setTexLayers(const std::vector<std::pair<int, Canvas>>& L) { for (auto& q : L) glTextureSubImage3D(texArr, 0, 0, 0, q.first, q.second.w, q.second.h, 1, GL_RGBA, GL_UNSIGNED_BYTE, q.second.px.data()); glGenerateTextureMipmap(texArr); }
-bool Renderer::setQuality(int sh, bool refl, bool occ, int li, int smooth) { static const int SU[3] = {1024, 2048, 4096}, CU[3] = {128, 256, 512}, FN[3] = {8, 14, 22}; ssr = refl; ao = occ; fogN = FN[li]; if (aa != smooth) aa = smooth, resetTAA = true; bool ch = sunRes != SU[sh]; sunRes = SU[sh]; cubeRes = CU[sh]; return ch; }
-void Renderer::dropShadows(EraGpu& e) { if (e.sunTex) glDeleteTextures(1, &e.sunTex); if (e.cubeTex) glDeleteTextures(1, &e.cubeTex); if (e.rainTex) glDeleteTextures(1, &e.rainTex); e.sunTex = e.cubeTex = e.rainTex = 0; e.cubes = 0; }
+bool Renderer::setQuality(int sh, bool refl, bool occ, int li, int smooth) { static const int SU[3] = {1024, 2048, 4096}, CU[3] = {128, 256, 512}, FN[3] = {8, 14, 22}; ssr = refl; ao = occ; fogN = FN[li]; if (aa != smooth) aa = smooth, resetTAA = true; bool ch = sunRes != SU[sh]; if (ch && still) glDeleteTextures(1, &still), still = 0, stillOf = nullptr; sunRes = SU[sh]; cubeRes = CU[sh]; return ch; }
+void Renderer::dropShadows(EraGpu& e) { if (stillOf == &e) stillOf = nullptr; if (e.sunTex) glDeleteTextures(1, &e.sunTex); if (e.cubeTex) glDeleteTextures(1, &e.cubeTex); if (e.rainTex) glDeleteTextures(1, &e.rainTex); e.sunTex = e.cubeTex = e.rainTex = 0; e.cubes = 0; }
 void Renderer::prepareEra(EraGpu& e) {
     if (!e.sunTex) {
         e.sunTex = tex2D(sunRes, sunRes, GL_DEPTH_COMPONENT32F); glTextureParameteri(e.sunTex, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE); glTextureParameteri(e.sunTex, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
@@ -140,8 +140,8 @@ void Renderer::uploadGI(EraGpu& e, const GIData& d) {
 static mat4 sunMatrix(const Look& k) { vec3 c{0, 2, 4}; return ortho01(72, 72, 1, 140) * lookDir(c + k.sunDir * 70, -k.sunDir, std::fabs(k.sunDir.y) > 0.95f ? vec3{0, 0, 1} : vec3{0, 1, 0}); }
 
 void Renderer::mark(const char* n) { if (!profOn) return; glFinish(); uint64_t t = SDL_GetTicksNS(); float ms = (t - profT) / 1e6f; profT = t; if (!n) return; for (auto& p : prof) if (p.first == n) { p.second += ms; return; } prof.push_back({n, ms}); }
-void Renderer::depthOnly(EraGpu& e, const std::vector<DynItem>& dyn, const mat4& vp, vec3 lp, float r) {
-    sShadow.m4("uVP", vp); sShadow.m4("uM", mat4()); vec4 pl[5]; planesOf(vp, pl); drawChunks(e.mesh, pl, lp, r);
+void Renderer::depthOnly(EraGpu& e, const std::vector<DynItem>& dyn, const mat4& vp, vec3 lp, float r, int what) {  // what: 1 the scenery, 2 what moves, 3 both
+    sShadow.m4("uVP", vp); sShadow.m4("uM", mat4()); vec4 pl[5]; planesOf(vp, pl); if (what & 1) drawChunks(e.mesh, pl, lp, r); if (!(what & 2)) return;
     for (auto& d : dyn) { if (!d.shadow) continue; vec3 c = xpoint(d.M, d.mesh->box.center()); float dr = length(d.mesh->box.hi - d.mesh->box.lo); if (length(c - lp) > r + dr || !seen(pl, c, {dr * .5f, dr * .5f, dr * .5f})) continue; sShadow.m4("uM", d.M); glBindVertexArray(d.mesh->vao); glDrawElements(GL_TRIANGLES, d.mesh->nOpaque, GL_UNSIGNED_INT, nullptr); }
 }
 void Renderer::lampShadow(EraGpu& e, const std::vector<DynItem>& dyn, const Light& l) {
@@ -150,12 +150,19 @@ void Renderer::lampShadow(EraGpu& e, const std::vector<DynItem>& dyn, const Ligh
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LESS); glDepthMask(GL_TRUE); glClearDepth(1); glBindFramebuffer(GL_FRAMEBUFFER, fShadow); glNamedFramebufferTexture(fShadow, GL_DEPTH_ATTACHMENT, lampTex, 0); glViewport(0, 0, N, N); glClear(GL_DEPTH_BUFFER_BIT);
     glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 2); depthOnly(e, dyn, lampVP, l.pos, l.radius); glDisable(GL_POLYGON_OFFSET_FILL);
 }
+// The sun map holds the whole valley: drawing it again at every frame of a door that opens, or of a car that arrives, would cost as much as the picture. So what never moves is drawn once, apart, and the rest goes over a copy of it.
+void Renderer::sunMap(EraGpu& e, const std::vector<DynItem>& dyn, bool all) {
+    const mat4 VP = sunMatrix(e.look); const auto into = [&](GLuint t) { glNamedFramebufferTexture(fShadow, GL_DEPTH_ATTACHMENT, t, 0); }; glViewport(0, 0, sunRes, sunRes); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 2);
+    if (all) { if (stillOf == &e) stillOf = nullptr; into(e.sunTex); glClear(GL_DEPTH_BUFFER_BIT); depthOnly(e, dyn, VP, {0, 0, 0}, 1e5f); }
+    else { if (stillOf != &e) { if (!still) still = tex2D(sunRes, sunRes, GL_DEPTH_COMPONENT32F); into(still); glClear(GL_DEPTH_BUFFER_BIT); depthOnly(e, dyn, VP, {0, 0, 0}, 1e5f, 1); stillOf = &e; } glCopyImageSubData(still, GL_TEXTURE_2D, 0, 0, 0, 0, e.sunTex, GL_TEXTURE_2D, 0, 0, 0, 0, sunRes, sunRes, 1); into(e.sunTex); depthOnly(e, dyn, VP, {0, 0, 0}, 1e5f, 2); }
+    glDisable(GL_POLYGON_OFFSET_FILL);
+}
 void Renderer::updateShadows(EraGpu& e, const std::vector<DynItem>& dyn) {
     if (!e.shadowDirty && e.moved.empty()) return;
     bool all = e.shadowDirty; std::vector<vec4> mv; mv.swap(e.moved); e.shadowDirty = false; sShadow.use(); glBindTextureUnit(1, texArr); sShadow.i("uTex", 1); sShadow.f("uTime", 0); sShadow.f("uWind", 0); sShadow.i("uBare", 0); glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LESS); glDepthMask(GL_TRUE); glClearDepth(1);
     auto drawAll = [&](const mat4& vp, vec3 lp, float r) { depthOnly(e, dyn, vp, lp, r); };
     glBindFramebuffer(GL_FRAMEBUFFER, fShadow);
-    if (dot(e.look.sunCol, vec3{1, 1, 1}) > 0) { glNamedFramebufferTexture(fShadow, GL_DEPTH_ATTACHMENT, e.sunTex, 0); glViewport(0, 0, sunRes, sunRes); glClear(GL_DEPTH_BUFFER_BIT); glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(1.5f, 2); drawAll(sunMatrix(e.look), {0, 0, 0}, 1e5f); glDisable(GL_POLYGON_OFFSET_FILL); }
+    if (dot(e.look.sunCol, vec3{1, 1, 1}) > 0) sunMap(e, dyn, all);
     if (all && e.look.rain > 0) rainMap(e, dyn);
     static const vec3 D[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}, U[6] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}}; int idx = 0; glViewport(0, 0, cubeRes, cubeRes);
     for (auto& l : e.lights) { if (!l.shadow) continue; bool hit = all; for (auto& q : mv) hit |= length(vec3{q.x, q.y, q.z} - l.pos) < q.w + l.radius; if (!hit) { idx++; continue; } mat4 P = persp01(PI / 2, 1, 0.04f, l.radius); for (int f = 0; f < 6; f++) { glNamedFramebufferTextureLayer(fShadow, GL_DEPTH_ATTACHMENT, e.cubeTex, 0, idx * 6 + f); glClear(GL_DEPTH_BUFFER_BIT); drawAll(P * lookDir(l.pos, D[f], U[f]), l.pos, l.radius); } idx++; }

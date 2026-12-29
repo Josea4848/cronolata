@@ -245,6 +245,7 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/aged.cpp` | the furniture as it is found in the ruins of 2089 and in the forest of 2240 |
 | `src/rooms.cpp` | where each of those objects goes, in each era; reception partition and blinds |
 | `src/gate.cpp` | gatehouse, garage and the car on display |
+| `src/sidewalk.cpp` | the sidewalk between the fence and the road |
 | `src/shed.cpp`, `src/suit.cpp`, `src/calendar.cpp` | workshop windows; jump suits; wall calendar and Dr. Fairfax's diploma |
 | `src/arrival.cpp`, `src/junker.cpp` | the arrival that opens a new game; the scrap car |
 | `src/toys.cpp`, `src/toys.hpp` | lines for examined objects, and machines that turn on |
