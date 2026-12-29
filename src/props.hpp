@@ -67,7 +67,7 @@ struct Props : MeshB {
     void vending(vec3 p, float yaw, float emis);
     void coatRack(vec3 p, float yaw, int style, bool doctor); void labCoat(vec3 at, float yaw, float L, int id, vec3 c, float torn); void feltHat(vec3 c);
     void trashCan(vec3 p, vec3 c, bool lying);
-    void extinguisher(vec3 p, vec3 n);
+    void extinguisher(vec3 p, vec3 n, bool old = false);  // p: on the wall, at the middle of the cylinder; old: the paper tag is long gone
     void giltFrame(vec3 c, float w, float h);  // stepped gold frame, with a screw in each corner (facing +z)
     void framed(vec3 c, vec3 n, float w, float h, int layer, vec3 frame, float tilt = 0, vec2 uv0 = {0, 0}, vec2 uv1 = {1, 1});
     void sputnik(vec3 p, float drop, float r, float emis);
