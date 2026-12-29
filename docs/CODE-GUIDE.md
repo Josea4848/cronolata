@@ -461,7 +461,7 @@ A slow laptop must reach the menu in a few seconds, on the first run too: nothin
 
 - The opening (`src/intro.cpp`) covers most of the wait: a card with the maker's mark, one with the warning about flashing lights and one that
   recommends headphones. `OPEN` has the seconds of each, `mark` draws the mark, and the name and the texts are in `Game::drawIntro`. It runs in the
-  mode `G_LOADING`, with `introCard` from 1 to 3, and the menu waits for it even when everything is ready.
+  mode `G_LOADING`, with `introCard` from 1 to 3, and the menu waits for it even when everything is ready. No key, click or button skips it: in this mode the game ignores them all.
 - The tune of the first card is `Audio::makeSting`, the first thing the sound thread makes. It follows the music volume. The chord falls
   when the star opens: change `STAR` and `hit` together.
 - Nothing in the loading may wait for another thread, or the opening stutters: a step that is not ready is asked for again on the next frame,

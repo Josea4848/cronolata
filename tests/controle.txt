@@ -268,3 +268,10 @@ foto sair_controle
 botao DIR A
 conferir pergunta 0
 conferir saindo 0
+# No button skips the opening
+abertura
+esperar .5
+botao A B X Y VIEW MENU LB RB CIMA BAIXO
+esperar 1
+conferir cartao 1
+conferir modo 0

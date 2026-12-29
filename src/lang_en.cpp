@@ -960,7 +960,6 @@ const TextPair EN_TEXT[] = {
     {"Uma porcentagem muito pequena de pessoas pode ter convulsões quando exposta a certas imagens, como luzes piscantes e padrões visuais que aparecem em jogos.", "A very small percentage of people may have a seizure when exposed to certain visual images, including flashing lights and patterns that appear in video games."},
     {"Se você ou alguém da sua família tem histórico de epilepsia, consulte um médico antes de jogar. Pare imediatamente se sentir tontura, visão alterada ou desorientação.", "If you or anyone in your family has a history of epilepsy, consult a doctor before playing. Stop immediately if you experience dizziness, altered vision or disorientation."},
     {"Para uma melhor experiência, use fones de ouvido.", "For the best experience, use headphones."},
-    {"[ENTER] avançar · [ESC] pular", "[ENTER] next · [ESC] skip"},
     {"Converse com o V.A.L.D.I.R.", "Talk to V.A.L.D.I.R."},
     {"OBJETIVO", "OBJECTIVE"},
     {"{}: andar · {}: olhar · {}: correr · {}: lanterna", "{}: move · {}: look · {}: run · {}: flashlight"},

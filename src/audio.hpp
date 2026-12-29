@@ -26,7 +26,6 @@ struct Audio {
     void rain(float open, float roof, float glass, float clear);  // the rain of 1977: around the listener, drumming on a roof, tapping on panes; clear: how much of the treble of the first one arrives
     void place(float gain, float pan, float clear);  // where the recorded speech and its hiss come from: strength, side (-1 to 1) and how much of the treble arrives; 1, 0, 1 = right here
     bool sting();     // the short tune of the opening; false: not ready yet, ask again (with no sound output there is nothing to wait for)
-    void stingOff();  // lets it fade away
     void reel(int kind);                            // what a recording has under the voice, without a break between lines: 0 nothing, 1 tape, 2 film, 3 video
     bool tileSamples(const char* dir);              // the options for the step on tile, one per WAV file
     bool report(const char* wav);                   // without playing anything: measures everything and writes a demo to a WAV file

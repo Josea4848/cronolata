@@ -14,33 +14,28 @@ conferir cartao 3
 esperar 4.2
 conferir cartao 0
 conferir modo 1
-# Any key goes to the next card; volume and print screen do not
-abertura
-tecla VolumeUp PrintScreen F5
-esperar .6
-conferir cartao 1
-tecla Space
-esperar .6
-conferir cartao 2
-tecla Return
-esperar .6
-conferir cartao 3
-tecla E
-esperar .6
-conferir modo 1
-# Esc goes straight to the menu, and the key does nothing there
+# Nothing skips it: every card stays for as long as it should, whatever is pressed
 abertura
 esperar .5
-tecla Escape
+tecla Escape Return Space E
+clicar 900 500
 esperar .6
-conferir cartao 0
-conferir modo 1
-abertura
-tecla Return
+conferir cartao 1
+conferir modo 0
+esperar 3.3
+conferir cartao 2
+tecla Escape Return Space
+esperar 6
+tecla Escape Return
 esperar .6
 conferir cartao 2
-tecla Escape
-esperar .6
+esperar 1.5
+conferir cartao 3
+tecla Escape Return
+esperar 2.5
+conferir cartao 3
+esperar 1.5
+conferir cartao 0
 conferir modo 1
 # The menu that comes after it works
 tecla Return

@@ -49,7 +49,7 @@ struct Game {
     // Eras
     struct EraRt { EraWorld w; EraGpu g; std::string sig; int gen = 0; } er[ERA_N]; GpuMesh part[P_N]; float an[AN_N] = {};
     // Opening (src/intro.cpp): who made it (1), the warning about flashing lights (2), the headphones (3); 0 = over, or never asked for. The loading goes on behind it
-    int introCard = 0; float introT = 0, introWait = 0, menuIn = 0, loadShow = 0; bool introAll = false, introSang = false; bool introOn() const { return introCard > 0; } void introStart(); void introStep(float d); void introSkip(bool all); void introKey(int k); void drawIntro();
+    int introCard = 0; float introT = 0, introWait = 0, menuIn = 0, loadShow = 0; bool introSang = false; bool introOn() const { return introCard > 0; } void introStart(); void introStep(float d); void drawIntro();
     int loadStage = -1; float loadPct = 0; std::string loadMsg; bool lit[ERA_N] = {}, early = true; enum { GO_MENU, GO_ON, GO_NEW }; int goTo = GO_MENU;  /* early: the menu opens with one era lit (the tests wait for all of them); goTo: what the loading ends in */ void loadStep(); bool settled() const; void start(int go);
     // Player
     vec3 vel; bool ground = true, held[B_N] = {}, space = false; float walk = 0, stepPh = 0, gait = 0, spd = 0, airK = 0, airT = 0, hipYaw = 0, hipY = .925f, hipA = 0, legErr = 0, wish = 0, bobA = 0, eyeY = 1.62f, shake = 0, landT = 0; Foot foot[2]; vec3 goDir{0, 0, -1}, pel; Cloth cloth[7]; vec3 lampD{0, 0, -1}; float lampK = 0, lampHit = 4, torchA = 0, torchT = 0, holdA = 0; int holdK = 0; bool lampOn = false, lamp = false, turning = false, showBody = false, bodyOk = false, wasAir = false, wasMv = false; int target = -1; int prevRoom = -1;

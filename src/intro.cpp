@@ -52,15 +52,10 @@ void headphones(Draw2D& d, float x, float y, float t) {
 }
 }  // namespace
 
-void Game::introStart() { introCard = 1; introT = introWait = 0; introAll = introSang = false; loadPct = 0; goTo = GO_MENU; setMode(G_LOADING); }
-// all: straight to the menu. Otherwise, only this card goes away, sooner but not suddenly.
-void Game::introSkip(bool all) { if (!introOn()) return; introAll |= all; introT = std::max(introT, OPEN[introCard] - FADE); if (introCard == 1) A.stingOff(); }
-void Game::introKey(int k) {  // volume keys, print screen and the ones that only go with others are not an answer
-    if (k >= SDL_SCANCODE_F1 && k <= SDL_SCANCODE_PAUSE) return; if (k >= SDL_SCANCODE_LCTRL || k == SDL_SCANCODE_CAPSLOCK || k == SDL_SCANCODE_MUTE || k == SDL_SCANCODE_VOLUMEUP || k == SDL_SCANCODE_VOLUMEDOWN) return; introSkip(k == SDL_SCANCODE_ESCAPE);
-}
+void Game::introStart() { introCard = 1; introT = introWait = 0; introSang = false; loadPct = 0; goTo = GO_MENU; setMode(G_LOADING); }
 void Game::introStep(float d) {
     if (!introOn()) return; if (introCard == 1 && !introSang) { if (!A.sting() && (introWait += d) < 1.5f) return; introSang = true; }  // the picture waits for the music, which is made while the window opens
-    if ((introT += d) < OPEN[introCard]) return; introT = 0; introCard = introAll || introCard == 3 ? 0 : introCard + 1; if (!introCard) menuIn = 1;
+    if ((introT += d) < OPEN[introCard]) return; introT = 0; introCard = introCard == 3 ? 0 : introCard + 1; if (!introCard) menuIn = 1;
 }
 void Game::drawIntro() {
     Draw2D& d = hud; const float vw = R.viewW(), x = vw / 2, t = introT; d.v.clear();
@@ -72,7 +67,7 @@ void Game::drawIntro() {
         const float size = warn ? 38 : 50; const auto say = [&](const char* p) { for (auto& l : wrapText(fontUi(), p, size, std::min(1340.f, vw - 120))) { d.text(x, y, size, l, CR, 1); y += size * 1.42f; } y += 26; };
         if (warn) say("Uma porcentagem muito pequena de pessoas pode ter convulsões quando exposta a certas imagens, como luzes piscantes e padrões visuais que aparecem em jogos."), say("Se você ou alguém da sua família tem histórico de epilepsia, consulte um médico antes de jogar. Pare imediatamente se sentir tontura, visão alterada ou desorientação."); else say("Para uma melhor experiência, use fones de ouvido.");
     }
-    const float in = std::min(1.f, t / FADE), out = sat((OPEN[introCard] - t) / FADE); d.rect(0, 0, vw, 1080, BACK, 1 - std::min(in, out)); if (introCard > 1 || t > 1.6f) d.text(vw - 40, 1030, 24, hintText("[ENTER] avançar · [ESC] pular"), CR, 2, .5f * std::min(sat(introCard > 1 ? 1.f : (t - 1.6f) * 2), introCard == 3 || introAll ? out : 1.f));
+    const float in = std::min(1.f, t / FADE), out = sat((OPEN[introCard] - t) / FADE); d.rect(0, 0, vw, 1080, BACK, 1 - std::min(in, out));
 }
 void Game::drawLoading() {
     Draw2D& d = hud; const float vw = R.viewW(), x = vw / 2, W = 960, y = 640; d.v.clear(); beams(d, x, 420, time, .13f); d.text(x, 318, 150, "CRONOLATA", CR, 1, 1, true);
