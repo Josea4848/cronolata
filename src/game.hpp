@@ -60,12 +60,12 @@ struct Game {
     int station = -1; float zoom = 0; std::string typed; int cursor = 0, tpage = 0; std::vector<std::string> words; int pass = 0, tries = 0; std::vector<std::pair<int, int>> tried; Panel panel; int safe[3] = {31, 65, 8}, form = 0, punch = 0, dial = 0;  /* safe dials; material on the requisition; holes of the card; radio station in 1957 */ std::string stMsg; float stMsgT = 0; int noteOpen = -1, bookPage = 0, bookId = -1; int bookPages() const; float bookT = 0; int bookDir = 1;
     // Interface
     int menuI = 0; int waitBind = -1; Draw2D d0, d1, hud; std::deque<Line> lines; float punchT = -1;  /* card being punched */ void punchStep(float d); void punchDone(); float punchCut() const; static float punchSlide(float t); float lineT = 0, lineV = 0;  /* lineV: how long the current speech lasts; the letters come out along with it */ bool voiced = false;  /* the voice of the line on screen is on */ void quiet(); std::string toast; float toastT = 0; float hintT = 0, radioOn = 1; bool mouseFree = true; vec2 mouse; std::vector<PadPage> pad{4}; int padPage = 0; bool drawing = false; float padMute = 0, padTip = 0;  /* notepad notice: seconds on screen, -1 once the player opens it */ float credT = 0;
-    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60; bool applyWindow = false; int fullWas = 1;  /* where F11 goes back to */ float resWait = -1;  // a new resolution waits for the arrows to rest
+    float endT = -1, rumbleT = 9, geigerT = 0, fps = 60, shown = 1 / 60.f; bool applyWindow = false; int fullWas = 1;  /* where F11 goes back to */ float resWait = -1;  // a new resolution waits for the arrows to rest
     std::vector<std::pair<int, int>> sizes; int ownSize = 0; void setSizes(std::vector<std::pair<int, int>> list, int own); int sizeAt() const;  // resolutions of the monitor, largest first, and which one is its own
     std::vector<Particle> parts;
 
     bool init(int w, int h); void shutdown(); void resize(int w, int h);
-    void update(float dt); void render();
+    void update(float dt); void render(); void clock(float real) { shown = damp(shown, std::min(real, 1.f), 2, real); fps = 1 / std::max(shown, 1e-4f); }  // the counter follows the real time between two pictures, not the one the rules receive
     void key(SDL_Scancode k, bool down, bool rep); void text(const char* t); void mouseMove(float dx, float dy, float x, float y); void mouseButton(int b, bool down); void wheel(float y); float wheelY = 0; void action(int bind);
     // Controller (src/gamepad.cpp)
     SDL_Gamepad* gp = nullptr; bool joyOn = false, joyHeld[B_N] = {}, joyRun = false, dpad[4] = {}; float ax[6] = {}; int navDir = 0; float navT = 0, rumbleN = 0;

@@ -404,7 +404,7 @@ The target is to stay under 5.5 ms per frame at 1920x1080, the time of a 180 Hz 
 - The sun's shadow map covers the whole valley. When something moves, only that is drawn again, over a kept copy of the map with everything that stands still (`Renderer::sunMap`). Whatever moves on its own must say so in `EraGpu::moved` at every step, or its shadow stays behind and the object looks as if it floats: that happened to the car of the arrival.
 - When the state changes, the era is rebuilt in another thread (`Game::make`) and uploaded to the GPU in parts
   (`Game::pumpBuild`). The indirect light uses fewer threads during play (`gentle`).
-- `Renderer::pace` keeps the GPU from piling up frames, and `Pace` (`src/pace.hpp`) smooths the time between them.
+- `Renderer::pace` keeps the GPU from piling up frames, and `Pace` (`src/pace.hpp`) smooths the time between them. Below 20 frames per second the rules take two or three steps for each picture (never more than 50 ms at a time), so a slow computer shows fewer pictures but the game keeps its speed; only below 7 does it slow down. The counter (`Game::clock`) measures the real time between two pictures.
   Without this the game stutters when the FPS is not limited, even with a high average.
 
 To measure, use `perfil`, `cadencia`, `percurso` and `refazer` in the automatic player.
