@@ -4,11 +4,11 @@
 static uint8_t u8(float x) { return (uint8_t)(sat(x) * 255 + 0.5f); }
 void MeshData::split(float cell) {
     box = {}; for (auto& q : v) box.grow(q.p); chunks.clear(); size_t n = i.size() / 3; if (!n) return; auto warp = [&](float a) { float q = std::fabs(a), k = q < 35 ? q : 35 + (q - 35) / 7; return a < 0 ? -k : k; }; auto at = [&](float a, float lo) { return (uint32_t)std::clamp((int)((warp(a) - warp(lo)) / cell), 0, 1023); };
-    std::vector<uint32_t> key(n), cnt; uint32_t nx = at(box.hi.x, box.lo.x) + 1, nz = at(box.hi.z, box.lo.z) + 1; cnt.assign(nx * nz * 2 + 1, 0);
-    for (size_t t = 0; t < n; t++) { const vec3 p = v[i[t * 3]].p, q = v[i[t * 3 + 1]].p, r = v[i[t * 3 + 2]].p, c = (p + q + r) * (1 / 3.f); const float e = std::max({dot(p - q, p - q), dot(q - r, q - r), dot(r - p, r - p)}); key[t] = (at(c.z, box.lo.z) * nx + at(c.x, box.lo.x)) * 2 + (e < .03f * .03f); cnt[key[t] + 1]++; }
-    for (size_t k = 1; k < cnt.size(); k++) cnt[k] += cnt[k - 1]; std::vector<uint32_t> out(i.size()), pos(cnt.begin(), cnt.end() - 1); std::vector<AABB> bx(nx * nz * 2);
+    std::vector<uint32_t> key(n), cnt; uint32_t nx = at(box.hi.x, box.lo.x) + 1, nz = at(box.hi.z, box.lo.z) + 1; const uint32_t K = CK_N * 2; cnt.assign(nx * nz * K + 1, 0);
+    for (size_t t = 0; t < n; t++) { const vec3 p = v[i[t * 3]].p, q = v[i[t * 3 + 1]].p, r = v[i[t * 3 + 2]].p, c = (p + q + r) * (1 / 3.f); const int id = v[i[t * 3]].m[0], kind = id == M_LEAF ? CK_LEAF : id == M_DECAL ? CK_PRINT : CK_SOLID; const float e = std::max({dot(p - q, p - q), dot(q - r, q - r), dot(r - p, r - p)}); key[t] = (at(c.z, box.lo.z) * nx + at(c.x, box.lo.x)) * K + kind * 2 + (e < .03f * .03f); cnt[key[t] + 1]++; }
+    for (size_t k = 1; k < cnt.size(); k++) cnt[k] += cnt[k - 1]; std::vector<uint32_t> out(i.size()), pos(cnt.begin(), cnt.end() - 1); std::vector<AABB> bx(nx * nz * K);
     for (size_t t = 0; t < n; t++) { uint32_t o = pos[key[t]]++ * 3; for (int k = 0; k < 3; k++) { out[o + k] = i[t * 3 + k]; bx[key[t]].grow(v[i[t * 3 + k]].p); } }
-    for (size_t k = 0; k + 1 < cnt.size(); k++) if (cnt[k + 1] > cnt[k]) chunks.push_back({bx[k], cnt[k] * 3, (cnt[k + 1] - cnt[k]) * 3, k % 2 == 1}); i.swap(out);
+    for (size_t k = 0; k + 1 < cnt.size(); k++) if (cnt[k + 1] > cnt[k]) chunks.push_back({bx[k], cnt[k] * 3, (cnt[k + 1] - cnt[k]) * 3, k % 2 == 1, (uint8_t)(k % K / 2)}); i.swap(out);
 }
 
 uint32_t MeshB::vert(vec3 p, vec3 n, vec2 uv) {

@@ -10,6 +10,7 @@
 #include "mesh.hpp"
 
 struct Shader {
+    static inline bool lite = false;  // the constant LITE of the shaders, for the ones built from now on
     GLuint id = 0; std::unordered_map<std::string, GLint> loc;
     bool build(const char* name, const std::string& vs, const std::string& fs);
     GLint at(const char* n);
@@ -96,6 +97,7 @@ struct Renderer {
     void resize(int w, int h, int ow, int oh);
     void setTexArray(const std::vector<Canvas>& layers);
     void setTexLayers(const std::vector<std::pair<int, Canvas>>& L);  // replaces some layers after the rest has been uploaded
+    void setLite(bool on);  // performance mode: the same picture with fewer samples, and a smaller fog. Call `resize` after it
     bool setQuality(int shadow, bool refl, bool occlusion, int fog, int smooth); void setDetail(int distance, int textures, bool glow);  // 0 to 2, the least to the most
      // shadow and fog from 0 to 2; smooth: 0 no anti-aliasing, 1 FXAA, 2 TAA; returns true if the shadows changed size
     void dropShadows(EraGpu& e);
@@ -127,10 +129,11 @@ struct Renderer {
     void makeRT(RT& r, int w, int h, bool full); void freeRT(RT& r);
     void sceneUniforms(Shader& s, EraGpu& e, const Camera& cam); void bindEra(EraGpu& e);
     void full() { glBindVertexArray(emptyVao); glDrawArrays(GL_TRIANGLES, 0, 3); }
-    void drawChunks(const GpuMesh& m, const vec4* planes, vec3 eye, float radius, float fine = 1e6f);  // only what is visible, from near to far; fine: how far the small pieces go
+    void drawChunks(const GpuMesh& m, const vec4* planes, vec3 eye, float radius, float fine = 1e6f, int kinds = 7);  // only what is visible, from near to far; fine: how far the small pieces go; kinds: one bit for each CK_
     GLsync fence = nullptr; std::vector<std::pair<float, const Chunk*>> vis; std::vector<GLsizei> mdN; std::vector<const void*> mdO;
-    Shader sGeo, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sRain, sTAA, sFXAA, sDown, sUp, sExpo, sFinal, s2D;
+    Shader sGeo, sSolid, sLeaf, sShadow, sLight, sAO, sAOB, sFog, sFogA, sGlass, sPart, sRain, sTAA, sFXAA, sDown, sUp, sExpo, sFinal, s2D;
     GLuint emptyVao = 0, noise = 0, texArr = 0, ubo = 0, fShadow = 0, partVao = 0, partVb = 0, monoTex = 0, dispTex = 0, uiTex = 0, fFace = 0, texW = 0, texH = 0, fS0 = 0, fS1 = 0;
+    bool lite = false; bool buildMain();  // the shaders that paint the whole screen, in the version for this mode
     EraGpu* wetEra = nullptr; Camera wetCam; void rainUniforms(Shader& s, EraGpu& e);  // the era on screen, when it rains there: the drops go in after the TAA, which would wipe them out
     GLuint fxaa = 0, fFxaa = 0, wetTex = 0, fWet = 0, hist[2] = {0, 0}, fHist[2] = {0, 0}, expo[2] = {0, 0}, fExpo[2] = {0, 0}; int histI = 0;
     std::vector<GLuint> bloom, fBloom; std::vector<std::pair<int, int>> bloomSz;

@@ -22,7 +22,8 @@ struct Vtx {
 };
 static_assert(sizeof(Vtx) == 40);
 
-struct Chunk { AABB box; uint32_t first, count; bool fine = false; };  // piece of the mesh that can be culled whole; fine: only triangles under 3 cm, which can be left out from afar
+struct Chunk { AABB box; uint32_t first, count; bool fine = false; uint8_t kind = 0; };  // piece of the mesh that can be culled whole; fine: only triangles under 3 cm, which can be left out from afar; kind: a CK_, each one drawn in its own way
+enum ChunkKind { CK_SOLID, CK_PRINT, CK_LEAF, CK_N };  // the last two are drawings with holes: papers and leaves
 struct MeshData {
     std::vector<Vtx> v; std::vector<uint32_t> i, glass; std::vector<Chunk> chunks; AABB box;
     void split(float cell);  // groups the triangles by proximity; doesn't use the GPU, so it can run in another thread
