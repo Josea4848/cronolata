@@ -437,7 +437,7 @@ Time per frame on a Radeon RX 6650 XT, average of eight views, with the image fi
 
 | | 1920x1080 |
 |---|---|
-| version 1.8.0, everything at the lowest | 3.0 ms |
+| everything at the lowest, before any of this | 3.0 ms |
 | everything at the lowest | 2.1 ms |
 | performance mode | 0.95 ms |
 | performance mode, smallest size | 0.57 ms |
