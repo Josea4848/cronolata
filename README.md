@@ -347,3 +347,16 @@ Measures all the effects, ambiences and music, and writes a demo.
 ./cronolata --passos saida
 ```
 Writes the four options for the footstep on tile, one per file, to compare by ear.
+
+## License
+
+The code is under the [MIT license](LICENSE): anyone may use, change and share it, also in paid work, as long as the copyright notice goes
+along. The models, textures, sounds and music come out of that code and follow the same license.
+
+These parts have terms of their own:
+
+- **Recorded voices** (`src/voices.bin`): not under the MIT license. They may be shared with the game and with versions made from it, but the
+  [Fish Audio Community License](https://github.com/fishaudio/fish-speech/blob/main/LICENSE) forbids, among other things, using the recordings
+  made with Drama 3 to train voice models.
+- **Fonts** (`src/font_data.inc`, `src/font_print.inc`): [SIL OFL 1.1](licencas/OFL-fontes.txt).
+- **SDL 3**, which goes inside the downloads: [zlib license](licencas/SDL3.txt).
