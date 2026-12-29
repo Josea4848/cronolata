@@ -41,8 +41,8 @@ tecla Escape
 conferir modo 2
 # Manual: on-screen button, with the mouse. Clicking Read does not close the manual
 camera 1957 -8.2 0 10.0 180 0
-ir -11.6 13.7 0.2
-olhar -12.7 0.05 13.16
+ir -12.7 8.4 0.2
+olhar -13.6 0.05 9.35
 usar Folhear manual
 # (the photo draws the screen: that is what tells where the button is)
 foto manual

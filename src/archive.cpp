@@ -115,7 +115,7 @@ void Build::archive() {
     // Papers
     const auto flat = [&](int id, vec3 p, float yaw, const char* l) { note(id, p, {0, 1, 0}, {std::sin(yaw), 0, -std::cos(yaw)}, l); };
     if (n57) {
-        { const vec3 p{-12.72f, .006f, 13.16f}; robotManual(p, -.55f); act(A_NOTE, N_ROBO, p + vec3{0, .05f, 0}, {.40f, .14f, .40f}, "Folhear manual"); }  // behind the generator: it can't be seen from the door
+        { const vec3 p{-13.60f, .006f, 9.35f}; robotManual(p, PI - .45f); act(A_NOTE, N_ROBO, p + vec3{0, .05f, 0}, {.40f, .14f, .40f}, "Folhear manual"); }  // on the bare floor between the door and the generator, away from the sun of the windows: players could not find it behind the machine
         flat(N_BORNES, {-6.75f, .925f, 10.86f}, 1.45f, "Ler tabela"); flat(N_PEND, {-4.80f, .845f, -5.45f}, .15f, "Ler lista"); flat(N_MINIST, {11.56f, .802f, -11.33f}, PI + .12f, "Ler carta"); flat(N_CAPELA, {8.90f, .93f, 6.72f}, PI + .15f, "Ler recorte"); openBook({-9.98f, .932f, -9.62f}, .25f, .15f, {.16f, .22f, .34f}); act(A_NOTE, N_CADERNO, {-9.98f, .98f, -9.62f}, {.36f, .20f, .30f}, "Ler caderno");
     }
     if (n77) { const mat4 T = translate(vec3{-4.25f, 0, -6.95f}) * rotY(.30f); const vec3 q = xpoint(T, {-.30f, .768f, .20f}); flat(N_MANUAL, q, -.30f, "Ler manual"); }

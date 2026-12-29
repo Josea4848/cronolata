@@ -201,10 +201,10 @@ foto mouse_requisicao
 clicar 957 838
 conferir pedido 4
 tecla Escape
-# The robot's manual, left on the floor behind the workshop generator: two double pages, which turn both ways and stop at the ends
+# The robot's manual, left on the workshop floor, in front of the generator: two double pages, which turn both ways and stop at the ends
 camera 1957 -8.2 0 10.0 180 0
-ir -11.6 13.7 0.2
-olhar -12.7 0.05 13.16
+ir -12.7 8.4 0.2
+olhar -13.6 0.05 9.35
 usar Folhear manual
 conferir modo 7
 conferir folha 1
