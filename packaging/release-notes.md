@@ -5,6 +5,11 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
+- **Performance mode for slower computers:** the first option in Settings > Graphics. It rules the shadows, distances, resolution and the rest at once, and draws fewer pixels by itself when the game falls below 40 FPS. It starts on where the graphics are built into the processor (1.9.0).
+- **Faster for everyone:** the scenery hidden behind other scenery is no longer painted (1.9.0).
+- **A sidewalk in front of the station,** in every era (1.9.0).
+- **Remodeled:** the fire extinguishers, now on a bracket on the wall (1.9.0).
+- **Fixed:** the FPS counter never showed less than 20, and the game ran in slow motion below that; the car of the arrival had no shadow and turned a little as it stopped; the turnstile clicked in the ending, where there is none; the robot's manual lay in the glare of the sun (1.9.0).
 - **It rains on the night of the accident.** In 1977 the rain wets the floor, the plants and the windows, leaves drops on the Tin, which dry indoors, and sounds muffled inside the station (1.8.0).
 - **Denser woods around the station,** with roots and branches on the nearest trees (1.8.0).
 - **Fixed:** the handrail, the lamp wires and the counter glass in the lobby of the ending (1.8.0).
@@ -12,7 +17,7 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 - **Fixed:** dotted shadows on the kerbs of the flower beds and on the water lilies (1.7.0).
 - **The Tin's archive is sorted** into manuals, papers, tapes and films, and its screen shows when a tape is playing (1.6.0).
 - **Tape recorders sound from where they are:** the voice fades as you walk away, comes from its side and is muffled behind walls (1.6.0).
-- **More graphics options:** anti-aliasing (off, FXAA or TAA), detail distance, distant textures and glow of the lights. On a weak computer, start with the resolution scale, on the Screen tab (1.5.0).
+- **More graphics options:** anti-aliasing (off, FXAA or TAA), detail distance, distant textures and glow of the lights (1.5.0).
 - **Simpler requisition.** The form now asks only for the material and the director's signature, everything is delivered to the workshop, and an unsigned request is refused on the spot (1.4.0).
 - **A single diploma** in the director's office, drawn and framed again (1.4.0).
 - **Items sit properly in the hand.** The crystal, the brush and the plant pot no longer go through the fingers (1.3.1 and 1.3.2).
