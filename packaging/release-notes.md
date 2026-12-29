@@ -5,6 +5,8 @@ A first-person 3D puzzle game: one place, four eras, and a biscuit tin that jump
 
 **New in this version**
 
+- **An opening for the game:** who made it, with a short tune, a photosensitivity warning and the advice to use headphones. The game loads behind it (1.10.0).
+- **A new loading screen,** with the four eras on a timeline, and loading that no longer freezes the picture (1.10.0).
 - **Performance mode for slower computers:** the first option in Settings > Graphics. It rules the shadows, distances, resolution and the rest at once, and draws fewer pixels by itself when the game falls below 40 FPS. It starts on where the graphics are built into the processor (1.9.0).
 - **Faster for everyone:** the scenery hidden behind other scenery is no longer painted (1.9.0).
 - **A sidewalk in front of the station,** in every era (1.9.0).
