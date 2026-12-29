@@ -646,6 +646,9 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `campo n` | changes the field of view |
 | `pes mm` | fails if, since the last `pes`, the supporting foot slipped or the leg fell short by more than that |
 | `retrato year x y z distance turn tilt fov name` | photographs a model up close, with no hand or interface |
+| `trilho year x y z yaw pitch fov x y z yaw pitch fov seconds [1]` | glides the camera from one place to another, with no hand or interface; `1` starts and stops softly. With 0 seconds it only puts the camera at the start and lets the light settle |
+| `limpo [0]` | takes all the text off the screen and gives the camera back to the player; `0` brings the text back |
+| `gravar file` | from here on, writes every frame to a file or a named pipe, raw RGB and upside down, 60 per second; with no file, stops |
 | `estudio turn tilt fov exposure name` | photographs the Chrono-Tin alone, on a transparent background, with the lights of `studio` (`src/bot.cpp`); needs a square `--tamanho` |
 | `lata x y [clique]` | moves the mouse pointer to a point of the Tin's screen (640 x 480); `arrastar x y` instead of `clique` holds and drags |
 | `lata ondas` | calibrates by dragging the bars with the mouse |
@@ -666,6 +669,16 @@ panels and jumps with it. `tecla` with arrows, Enter, Esc and numbers also becom
 The scripts run in Portuguese. With `--idioma en` at the end, they run in English, and the test fails if untranslated text appears.
 
 The test uses the output folder for its saves, so it does not touch the player's own game.
+
+## Trailer
+
+`python3 tools/trailer/make.py OUT.mp4` makes the trailer from nothing, without opening a window: the automatic player films each shot of `SHOTS` with
+`trilho` and `gravar`, `tools/trailer/music.cpp` makes the sound, and ffmpeg cuts the shots and writes `TEXTS` over them.
+
+- Everything is counted in beats, 104 per minute. The parts of the score begin at the beats in the `enum` of `music.cpp`, and the shots have to add up to them.
+- The score is the theme of the game played by its own instruments. The effects, the ambiences and the voices are the ones of the game too.
+- The shots stay in `build/trailer`. After changing one, film only that one: `make.py OUT.mp4 build/trailer --film robot pot`.
+- It shows no solution: no crystal in the hand, no shutdown board, no ending. Keep it that way.
 
 ## Posters and magazines
 

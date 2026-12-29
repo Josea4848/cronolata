@@ -263,6 +263,7 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/office.cpp` | the director's office: fireplace, chandelier, bust, globe, telescope, record player and so on |
 | `src/aurora.cpp` | the Station's big sign, with a font of its own |
 | `src/audio.cpp` | sounds and music, all synthesized |
+| `tools/trailer/` | films, cuts and scores the trailer |
 | `src/speech.cpp`, `src/voices.bin` | what the characters say, recorded by `tools/voices.py`; the scenes with people are in `tools/scenes.json` |
 | `src/discord.cpp` | what your Discord profile shows |
 | `src/bot.cpp`, `tests/` | automatic player and its scripts |
