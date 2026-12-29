@@ -112,7 +112,7 @@ void Game::toyStep() {
         const bool moving = t == TOY_HOIST ? std::fabs(r.v - was) > 1e-6f : r.v > .02f; if (!moving || TSND[t].snd == S_N) { r.lt = 0; continue; } const float pit = TSND[t].pitch * (SPIN[t] > 0 ? .45f + .55f * r.v : 1); r.lt -= dt; if (r.lt <= 0) { r.lt = TSND[t].len * .5f / pit; if (hear > .02f) A.play(TSND[t].snd, TSND[t].vol * hear * (SPIN[t] > 0 ? .3f + .7f * r.v : r.v), pit, pan); }
     }
     // Turnstiles: whoever brushes past pushes the arm
-    for (int k = 0; k < 2; k++) { const float side = k ? 1.f : -1.f, x = p.x * side, z = p.z - TRI_Z + side * .16f; if (x > -.25f && x < .50f && p.y < .5f && triZ[k] * z < 0 && std::fabs(z) < .4f && !(e == E89 && k)) { triTo[k] += (z < 0 ? 1 : -1) * 2 * PI / 3; A.play(S_RATCHET, .5f, .95f + .1f * hash21((int)(time * 100), 4)); } if (z != 0) triZ[k] = z; tri[k] = damp(tri[k], triTo[k], 9, dt); }
+    for (int k = 0; k < 2; k++) { const float side = k ? 1.f : -1.f, x = p.x * side, z = p.z - TRI_Z + side * .16f; if (x > -.25f && x < .50f && p.y < .5f && triZ[k] * z < 0 && std::fabs(z) < .4f && e != EFIM && !((e == E89 || e == E40) && k)) { triTo[k] += (z < 0 ? 1 : -1) * 2 * PI / 3; A.play(S_RATCHET, .5f, .95f + .1f * hash21((int)(time * 100), 4)); } if (z != 0) triZ[k] = z; tri[k] = damp(tri[k], triTo[k], 9, dt); }
 }
 float Game::cradleAmp(const ToyRt& r) const { return r.v * std::exp(-r.t * .055f); }
 void Game::toyItems(int e, std::vector<DynItem>& o) {

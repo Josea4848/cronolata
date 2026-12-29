@@ -5,3 +5,17 @@ cruzar
 # The same with the ipê planted in 1957, which changes the roof of the lobby
 estado bed 1 bedEra 0
 cruzar
+# The gate of light has no arms: nobody hears a turnstile there. In 1957 there is one, and it turns
+camera 1 0.45 0 -2.8 180 0
+conferir catraca 0
+ir 0.45 -0.4
+conferir catraca 0
+camera 1957 0.45 0 -2.8 180 0
+ir 0.45 -0.4
+entre catraca 1 9
+# In 2240 the one on the right lies on the floor, and the other still turns
+novo
+estado device 1 cart40 2 coreOpen 1
+camera 2240 -0.45 0 -2.8 180 0
+ir -0.45 -0.4
+entre catraca 1 9

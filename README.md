@@ -315,7 +315,7 @@ These run the same way:
 | `tests/colisao.txt` | walks into the reactor, the laboratory tank and the rocket statue from 32 sides and in every era: no invisible barrier around them |
 | `tests/carga.txt` | the menu opens with one era lit, and playing waits for the others (needs `--rapido`) |
 | `tests/atravessar.txt` | sweeps the building in every era: nothing that stands on the floor can be walked through |
-| `tests/cruzar.txt` | in the repaired 2089, no new object goes through another, and the way of the train is clear |
+| `tests/cruzar.txt` | in the repaired 2089, no new object goes through another, the way of the train is clear and no turnstile is heard at the gate of light |
 | `tests/passo.txt` (with `--controle`) | that the supporting foot does not slip and that the leg always reaches the ground |
 | `tests/carro.txt` (with `--controle`) | runs into the car in the plaza from six sides and in every era: nobody gets inside it |
 
