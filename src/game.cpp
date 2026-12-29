@@ -374,15 +374,18 @@ void Game::updateLata() {
         if (waveDrag >= 0) wave[waveDrag] = sat((lm.x - 194) / 212); vec3 g = waveGoal(); float e = std::max(std::fabs(wave[0] - g.x), std::fabs(wave[1] - g.y)); if (ph) e = std::max(e, std::fabs(wave[2] - g.z)); if (e < WAVE_TOL) { waveOk += dt; if (waveOk > 1.0f) { int era = calEra(); if (era == E77) s.cart77 = 2; else s.cart40 = 2; sel = era; waveOk = 0; waveDrag = -1; lm = {224, 226}; wave[0] = wave[1] = wave[2] = .3f; snowT = .35f; A.play(S_WIN); A.play(S_CHANNEL, .5f); notify(trf("Nova época: {}", {std::to_string(ERA_YEAR[era])})); changed(); } } else waveOk = 0; if ((held[B_LEFT] || held[B_RIGHT] || held[B_FWD] || held[B_BACK] || length(j) > .2f || jp != 0) && (int)(time * 14) != (int)((time - dt) * 14)) A.play(S_DIAL, .5f); }
     if (transOld >= 0) { if (transT < TV_CUT && transT + dt >= TV_CUT) R.resetTAA = true; transT += dt; if (transT > TV_END) { transOld = -1; } }
 }
-// One step of the loading per frame. The menu opens as soon as the era it starts with has its light; the others are lit behind it, and whoever asks to play before that waits on this same screen.
+// One step of the loading per frame, and none of them waits: what is not ready yet is asked for again on the next one, because the opening is moving on the screen.
+// The menu opens as soon as the era it starts with has its light; the others are lit behind it, and whoever asks to play before that waits on the loading screen.
 void Game::loadStep() {
-    static const int ORD[ERA_N] = {E89, E57, E77, E40, EFIM}; static const char* const MSG[ERA_N] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; const int built = 2 + ERA_N, want = early && goTo == GO_MENU ? 1 : ERA_N; int n = 0; for (bool b : lit) n += b;
+    static const int ORD[ERA_N] = {E89, E57, E77, E40, EFIM}; static const char* const MSG[ERA_N] = {"Inaugurando 1957", "Soando o alarme de 1977", "Empoeirando 2089", "Regando 2240", "Desenrolando o futuro"}; const int built = 3 + ERA_N, want = early && goTo == GO_MENU ? 1 : ERA_N; int n = 0; for (bool b : lit) n += b;
+    const auto made = [](auto& f) { return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready; };
     if (loadStage < 0) loadMsg.clear();  // the first frame only shows the screen
-    else if (loadStage == 0) {  // the eras need what is written on the textures, to know which signs can be read
-        readSave(s); R.setTexArray(makeTextures()); pics = std::async(std::launch::async, makePictures); for (int p = 0; p < P_N; p++) madePart.push_back(std::async(std::launch::async, buildPart, (Part)p)); for (int e : ORD) madeEra.push_back(std::async(std::launch::async, make, e, s, signature(e))); loadMsg = "Recortando cartazes";
-    } else if (loadStage == 1) { for (int p = 0; p < P_N; p++) part[p].upload(madePart[p].get()); madePart.clear(); makeLamps(); loadMsg = "Soldando a lata"; }
-    else if (loadStage < built) { const int k = loadStage - 2; ready = madeEra[k].get(); stage.send(ready->w.mesh, sent, ~size_t(0)); install(); loadMsg = MSG[ORD[k]]; if (k == ERA_N - 1) madeEra.clear(); }
-    else if (want == 1 ? lit[E89] : settled()) { const int go = goTo; goTo = GO_MENU; setMode(G_MENU); if (go != GO_MENU) start(go); return; }
+    else if (loadStage == 0) { readSave(s); madeTex = std::async(std::launch::async, makeTextures); loadMsg = "Recortando cartazes"; }
+    else if (loadStage == 1) {  // the eras need what is written on the textures, to know which signs can be read
+        if (!made(madeTex)) return; R.setTexArray(madeTex.get()); pics = std::async(std::launch::async, makePictures); for (int p = 0; p < P_N; p++) madePart.push_back(std::async(std::launch::async, buildPart, (Part)p)); for (int e : ORD) madeEra.push_back(std::async(std::launch::async, make, e, s, signature(e))); loadMsg = "Soldando a lata";
+    } else if (loadStage == 2) { for (auto& m : madePart) if (!made(m)) return; for (int p = 0; p < P_N; p++) part[p].upload(madePart[p].get()); madePart.clear(); makeLamps(); }
+    else if (loadStage < built) { const int k = loadStage - 3; if (!ready) { if (!made(madeEra[k])) return; ready = madeEra[k].get(); sent = 0; } if (!stage.send(ready->w.mesh, sent, 8u << 20)) return; install(); loadMsg = MSG[ORD[k]]; if (k == ERA_N - 1) madeEra.clear(); }
+    else if (want == 1 ? lit[E89] : settled()) { if (introOn()) return; const int go = goTo; goTo = GO_MENU; setMode(G_MENU); if (go != GO_MENU) start(go); return; }
     else loadMsg = "Espalhando a luz";
     loadStage = std::min(loadStage + 1, built); loadPct = (loadStage + (loadStage < built ? 0 : std::min(n, want))) / float(built + want);
 }
@@ -391,8 +394,8 @@ void Game::start(int go) {  // from the menu into the game: the one that was sav
     if (!settled()) { goTo = go; loadPct = 0; setMode(G_LOADING); return; } if (go == GO_NEW) newGame(true); else if (load()) { R.resetTAA = true; raised = false; setMode(G_PLAY); }
 }
 void Game::update(float d) {
-    dt = d; time += d; R.time = time; collectGI(); if (pics.valid() && pics.wait_for(std::chrono::seconds(0)) == std::future_status::ready) R.setTexLayers(pics.get()); if (mode == G_LOADING) { loadStep(); return; }
-    gentle = mode != G_MENU && settled(); if (mode == G_MENU) menuStep(); pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
+    dt = d; time += d; R.time = time; collectGI(); if (pics.valid() && pics.wait_for(std::chrono::seconds(0)) == std::future_status::ready) R.setTexLayers(pics.get()); if (mode == G_LOADING) { introStep(d); loadStep(); return; }
+    menuIn = std::max(0.f, menuIn - d * 1.6f); gentle = mode != G_MENU && settled(); if (mode == G_MENU) menuStep(); pumpBuild(); joyUpdate(d); bool world = mode == G_PLAY || mode == G_STATION || mode == G_PAPER || mode == G_PAD || mode == G_FILM; if (world && !s.done) s.time += d;
     if (mode == G_PLAY || mode == G_STATION) { movePlayer(); stepBody(); } if (world) toyStep(); if (world || mode == G_MENU) stepRings(d); lampStep(); zoom = clampf(zoom + (mode == G_STATION ? 1 : -1) * d * 3, 0, 1); if (zoom <= 0 && mode != G_STATION) station = -1; R.activeScreen = station; updateLata(); animate(); findTarget(); if (punchT >= 0) punchStep(d); stepItems(d); stMsgT = std::max(0.f, stMsgT - d); toastT = std::max(0.f, toastT - d); padMute = std::max(0.f, padMute - d); bookT = std::max(0.f, bookT - d * 4); if (padTip > 0 && mode == G_PLAY) padTip = std::max(0.f, padTip - d);
     if (!lines.empty() && mode == G_PLAY) { lineT += d; if (lineT > lines.front().dur) { lines.pop_front(); if (tapeOn >= 0 && --tapeN <= 0) tapeOn = -1; startLine(); } }
     if (talking()) { const vec3 to = POS_VALDIR + vec3{0, 1.18f, 0} - eye(); const float k = 1 - std::exp(-3.2f * d); s.yaw = wrapPi(s.yaw + wrapPi(std::atan2(to.x, -to.z) - s.yaw) * k); s.pitch += (std::atan2(to.y, length(vec2{to.x, to.z})) - s.pitch) * k; }  // the head turns to the robot and stays there
@@ -431,7 +434,7 @@ void Game::lampLights(std::vector<Light>& o, const Camera& c) const {
     float k = lampK * smooth(13, 6, lampHit); if (k < .01f) return; Light f; f.pos = c.pos + lampD * (lampHit - std::min(.8f, lampHit * .45f)); f.dir = lampD * -1.f; f.cosO = -1.5f; f.color = warm * (3.4f * k); f.radius = 7.5f; f.shadow = false; const AABB& q = box[room(f.pos)]; f.lo = q.lo; f.hi = q.hi; o.push_back(f);
 }
 void Game::render() {
-    if (mode == G_LOADING) { glBindFramebuffer(GL_FRAMEBUFFER, R.outFbo); glViewport(0, 0, R.OW, R.OH); glClearColor(.035f, .06f, .065f, 1); glClear(GL_COLOR_BUFFER_BIT); drawLoading(); R.overlay(hud); return; }
+    if (mode == G_LOADING) { glBindFramebuffer(GL_FRAMEBUFFER, R.outFbo); glViewport(0, 0, R.OW, R.OH); glClearColor(.030f, .052f, .056f, 1); glClear(GL_COLOR_BUFFER_BIT); introOn() ? drawIntro() : drawLoading(); R.overlay(hud); return; }
     int e = s.era; Camera c = camera(); if (mode == G_MENU) { e = menuEra(); c = menuCam(); } else if (mode == G_FILM) e = filmEra(); else if (transOld >= 0 && transT < TV_CUT) e = transOld; std::vector<DynItem> dy; std::vector<Light> ex; std::vector<Particle> none; lights(e); R.storm = e == E77 ? storm(time) : vec3{0, 0, 0}; R.rain = mode == G_FILM && film < FM_N ? 0.f : 1.f; vec3 rt = normalize(cross(c.dir, c.up));
     if (mode != G_MENU && mode != G_CREDITS && mode != G_FILM) { lampLights(ex, c); toyLights(ex); if (s.device && !freeCam) { Light l; l.pos = c.pos + c.dir * .5f - vec3{0, .25f, 0} - rt * .2f; l.color = vec3{.10f, .42f, .16f} * (.35f + raise); l.radius = 3; l.shadow = false; ex.push_back(l); } }
     if (const int k = e == E77; (e == E57 || k) && an[AN_CAP57 + k] > 0 && (k ? s.cell == CELL_CAP57 || s.cell == CELL_CAP77 : s.stored())) { Light l; l.pos = POS_CAPS + vec3{0, 1.12f, .06f}; l.color = vec3{1.5f, .82f, .24f} * smooth(0, .5f, an[AN_CAP57 + k]); l.radius = 1.4f; l.shadow = false; l.lo = POS_CAPS + vec3{-.43f, .55f, -.95f}; l.hi = POS_CAPS + vec3{.43f, 2.2f, .43f}; ex.push_back(l); }  // the glow of the cell, inside the capsule and on the lid

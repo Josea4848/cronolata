@@ -459,6 +459,13 @@ in the processor, so `src/gpu.cpp` reads the list of cards of the kernel and, wh
 
 A slow laptop must reach the menu in a few seconds, on the first run too: nothing is kept on the disk from one run to the next.
 
+- The opening (`src/intro.cpp`) covers most of the wait: a card with the maker's mark, one with the warning about flashing lights and one that
+  recommends headphones. `OPEN` has the seconds of each, `mark` draws the mark, and the name and the texts are in `Game::drawIntro`. It runs in the
+  mode `G_LOADING`, with `introCard` from 1 to 3, and the menu waits for it even when everything is ready.
+- The tune of the first card is `Audio::makeSting`, the first thing the sound thread makes. It follows the music volume. The chord falls
+  when the star opens: change `STAR` and `hit` together.
+- Nothing in the loading may wait for another thread, or the opening stutters: a step that is not ready is asked for again on the next frame,
+  and the eras go to the GPU in slices.
 - `Game::loadStep` does one step per frame. The parts, the pictures and the five eras are made at the same time, in other threads;
   only the upload to the GPU happens in the main one. The eras come after the textures, because `legible` reads what is written on them.
 - The menu opens when the era it starts with (2089) has its light. The others are lit behind it, and `Game::menuStep` skips
@@ -590,6 +597,7 @@ The commands are Portuguese words; the first column shows them as they are typed
 | Command | Effect |
 |---|---|
 | `novo`, `continuar` | starts or loads the game |
+| `abertura` | plays the opening from the start; `conferir cartao n` checks which card is on the screen, 0 when it is over. The tests start without it |
 | `ir x z tolerance` | walks to the point |
 | `barrado x z` | walks straight for three seconds and fails if it reaches the point |
 | `longe x z r` | fails if the player is less than `r` meters from the point |

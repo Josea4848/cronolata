@@ -420,11 +420,13 @@ void main(){ float F=uFilt.y,raw=1.-uFine; vec2 res=gl_FragCoord.xy/uv,cell=floo
 
 // ---------------------------------------------------------------- 2D (the Tin's screen, panels and interface)
 static const char* VS_2D = R"(
-layout(location=0) in vec2 aP; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aC; layout(location=3) in float aT; uniform vec2 uSize; uniform float uFlip; out vec2 uv; out vec4 c; flat out int t;
-void main(){ uv=aUV; c=aC; t=int(aT+.5); vec2 p=aP/uSize*2-1; gl_Position=vec4(p.x,-p.y*uFlip,0,1); })";
+layout(location=0) in vec2 aP; layout(location=1) in vec2 aUV; layout(location=2) in vec4 aC; layout(location=3) in float aT; uniform vec2 uSize; uniform float uFlip; out vec2 uv; out vec4 c; flat out int t; flat out float tq;
+void main(){ uv=aUV; c=aC; t=int(aT+.5); tq=aT-float(t); vec2 p=aP/uSize*2-1; gl_Position=vec4(p.x,-p.y*uFlip,0,1); })";
 static const char* FS_2D = R"(
-in vec2 uv; in vec4 c; flat in int t; out vec4 o; uniform sampler2D uMono,uDisp,uUi,uPeek; uniform sampler2DArray uTex; uniform float uTime;
+in vec2 uv; in vec4 c; flat in int t; flat in float tq; out vec4 o; uniform sampler2D uMono,uDisp,uUi,uPeek; uniform sampler2DArray uTex; uniform float uTime;
 void main(){ if(t==0){ o=c; } else if(t>=100){ o=texture(uTex,vec3(uv,t-100))*c; } else if(t==1||t==2||t==6){ float d=t==1?texture(uMono,uv).r:t==2?texture(uDisp,uv).r:texture(uUi,uv).r; float w=max(fwidth(d),.001)*.7; o=vec4(c.rgb,c.a*smoothstep(.5-w,.5+w,d)); }
   else if(t==3){ vec3 s=texture(uPeek,uv).rgb; float l=luma(s*c.a); l=l/(l+.55); l=pow(l,.85); vec2 px=1./vec2(textureSize(uPeek,0)); float e=abs(luma(texture(uPeek,uv+vec2(px.x,0)).rgb)-luma(texture(uPeek,uv-vec2(px.x,0)).rgb))+abs(luma(texture(uPeek,uv+vec2(0,px.y)).rgb)-luma(texture(uPeek,uv-vec2(0,px.y)).rgb)); l+=sat(e*c.a*.8)*.35; l*=.86+.14*sin(uv.y*700.); l+=(h12(uv*999.+uTime)-.5)*.10; o=vec4(c.rgb*l,1); } 
   else if(t==5){ float f=floor(uTime*40.); float n=h12(floor(uv*vec2(200,150))+vec2(fract(f*.37)*511.,fract(f*.73)*217.)); o=vec4(c.rgb*n*(.6+.4*sin(uv.y*11.+uTime*30.)),c.a); }
-  else if(t==4){ float r=length(uv); o=vec4(c.rgb,c.a*smoothstep(1.,.92,r)); } else o=c; })";
+  else if(t==4){ float r=length(uv); o=vec4(c.rgb,c.a*smoothstep(1.,.92,r)); }
+  else if(t==7){ o=vec4(c.rgb,c.a*sat((1.-abs(uv.y))/max(fwidth(uv.y),1e-5)+.5)); }
+  else if(t==8){ float r=length(uv),w=max(length(vec2(dFdx(uv.x),dFdy(uv.y)))*.7071,1e-5),i=tq/.4; o=vec4(c.rgb,c.a*sat((1.-r)/w+.5)*(i>.001?sat((r-i)/w+.5):1.)); } else o=c; })";

@@ -74,6 +74,11 @@ struct Draw2D {  // 2D batch: the Tin's screen, panels and interface
     void frame(float x0, float y0, float x1, float y1, float w, vec3 c, float a = 1);
     void line(float x0, float y0, float x1, float y1, float w, vec3 c, float a = 1);
     void circle(float x, float y, float r, float w, vec3 c, float a = 1, int seg = 48);
+    // Shapes with soft edges, whatever the size: strokes, discs (inner > 0: a ring, from 0 to 1), arcs and filled polygons
+    void band(float x0, float y0, float x1, float y1, float w, vec3 c, float a = 1); void disc(float x, float y, float r, vec3 c, float a = 1, float inner = 0);
+    void capsule(float x0, float y0, float x1, float y1, float w, vec3 c) { band(x0, y0, x1, y1, w, c); disc(x0, y0, w / 2, c); disc(x1, y1, w / 2, c); }
+    void stroke(const std::vector<vec2>& p, float w, vec3 c, float a = 1); void arc(float x, float y, float r, float t0, float t1, float w, vec3 c, float a = 1); void poly(const std::vector<vec2>& p, vec3 c);  // poly: convex or seen whole from its first point
+    void tri(vec2 p, vec2 q, vec2 r, vec3 c, float ap = 1, float aq = 1, float ar = 1);
     void dot(float x, float y, float r, vec3 c, float a = 1) { quad(x - r, y - r, x + r, y + r, {-1, -1}, {1, 1}, c, a, 4); }
     float text(float x, float y, float size, const std::string& s, vec3 c, int align = 0, float a = 1, bool disp = false);
     void button(float x, float cy, float s, int icon, vec3 c, float a = 1);  // icons.cpp; called by text()

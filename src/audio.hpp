@@ -25,6 +25,8 @@ struct Audio {
     void scene(int era, float inside, int track, float dt, float radio, float core, float duck);  // call every frame
     void rain(float open, float roof, float glass, float clear);  // the rain of 1977: around the listener, drumming on a roof, tapping on panes; clear: how much of the treble of the first one arrives
     void place(float gain, float pan, float clear);  // where the recorded speech and its hiss come from: strength, side (-1 to 1) and how much of the treble arrives; 1, 0, 1 = right here
+    bool sting();     // the short tune of the opening; false: not ready yet, ask again (with no sound output there is nothing to wait for)
+    void stingOff();  // lets it fade away
     void reel(int kind);                            // what a recording has under the voice, without a break between lines: 0 nothing, 1 tape, 2 film, 3 video
     bool tileSamples(const char* dir);              // the options for the step on tile, one per WAV file
     bool report(const char* wav);                   // without playing anything: measures everything and writes a demo to a WAV file
@@ -34,7 +36,7 @@ struct Audio {
     struct Buf { std::vector<short> d; int ch = 1; };
     struct Voice { const Buf* b = nullptr; double pos = 0; float rate = 1, l = 0, r = 0; float delay = 0; float g = 1, out = 0, low = 0; };  // out: how much g drops per sample once silenced; low: memory of the muffling
     struct Loop { const Buf* b = nullptr; double pos = 0; float vol = 0, target = 0, lp = 1, zl = 0, zr = 0; };
-    static constexpr int SR = 32000, VAR = 4;
-    Buf fx[S_N][VAR], amb[5], wet[3], reels[3], tr[M_COUNT], hum, said[3]; int saidNow = 0;  /* said: the last lines spoken, unpacked */ bool talking() const; Voice v[40]; Loop la[5], lw[3], lr[3], lm[M_COUNT], lh; float insideNow = 0; struct Spot { float l = 1, r = 1, clear = 1; } spot, spotNow; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, fxReady{false}, stop{false};
-    static void SDLCALL cb(void* u, SDL_AudioStream* s, int need, int total); void mix(float* out, int n); void makeFx(); void makeAmb(); void makeTracks();
+    static constexpr int SR = 32000, VAR = 4; Buf tune;  // the opening's
+    Buf fx[S_N][VAR], amb[5], wet[3], reels[3], tr[M_COUNT], hum, said[3]; int saidNow = 0;  /* said: the last lines spoken, unpacked */ bool talking() const; Voice v[40]; Loop la[5], lw[3], lr[3], lm[M_COUNT], lh; float insideNow = 0; struct Spot { float l = 1, r = 1, clear = 1; } spot, spotNow; SDL_AudioStream* st = nullptr; bool on = false; std::thread th; std::atomic<bool> tracksReady{false}, fxReady{false}, tuneReady{false}, stop{false};
+    static void SDLCALL cb(void* u, SDL_AudioStream* s, int need, int total); void mix(float* out, int n); void makeSting(); void makeFx(); void makeAmb(); void makeTracks();
 };

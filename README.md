@@ -26,6 +26,9 @@ All versions are in [Releases](https://github.com/Josea4848/cronolata/releases/l
 | **2089** | **2240** |
 | ![2089](imagens/2089.jpg) | ![2240](imagens/2240.jpg) |
 
+The game opens with who made it, a warning about flashing lights and the advice to wear headphones, while it loads behind them. Any key goes
+to the next card and Esc goes straight to the menu.
+
 A new game starts with you driving up to the gate, in 2089. Esc skips it.
 
 ![Arrival](imagens/chegada.jpg)
@@ -235,6 +238,7 @@ The comments are in English. The text of the game is written in Portuguese in th
 | `src/films.cpp` | audio tapes, film scripts and the Tin's archive |
 | `src/archive.cpp`, `src/archive.hpp` | where papers, tapes and projectors are; their models |
 | `src/ui.cpp` | the Tin's screen, the Station's panels, menus, notepad |
+| `src/intro.cpp` | what comes before the menu: the maker's mark, the warning about flashing lights, the headphones; the loading screen |
 | `src/read.cpp` | Read: finds the sign at the center of the screen, collects the text of the object and draws the box |
 | `src/lang.cpp`, `src/lang_en.cpp` | languages: looking up a translation, and the English table |
 | `src/drop.cpp` | dropping the selected item, which stays on the floor until it is picked up |
@@ -319,6 +323,7 @@ These run the same way:
 | `tests/piso.txt` | the footstep sound of each floor |
 | `tests/chuva.txt` | the rain of 1977 falls only where there is no roof; the Tin gets wet outside, dries inside and arrives wet in another year |
 | `tests/colisao.txt` | walks into the reactor, the laboratory tank and the rocket statue from 32 sides and in every era: no invisible barrier around them |
+| `tests/abertura.txt` | the opening: order and time of the three cards, what skips one and what skips them all |
 | `tests/carga.txt` | the menu opens with one era lit, and playing waits for the others (needs `--rapido`) |
 | `tests/atravessar.txt` | sweeps the building in every era: nothing that stands on the floor can be walked through |
 | `tests/cruzar.txt` | in the repaired 2089, no new object goes through another, the way of the train is clear and no turnstile is heard at the gate of light |

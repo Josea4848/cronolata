@@ -47,7 +47,7 @@ void Game::joyEvent(const SDL_Event& e) {
 void Game::joyClear() { for (bool& h : joyHeld) h = false; for (bool& h : dpad) h = false; joyRun = false; navT = .38f; }
 
 void Game::joyButton(int c, bool down) {
-    if (mode == G_LOADING) return; if (down) device(true); int dp = c - SDL_GAMEPAD_BUTTON_DPAD_UP; bool isDp = dp >= 0 && dp < 4;
+    if (mode == G_LOADING) { if (down) device(true), introSkip(c == SDL_GAMEPAD_BUTTON_EAST || c == SDL_GAMEPAD_BUTTON_START); return; } if (down) device(true); int dp = c - SDL_GAMEPAD_BUTTON_DPAD_UP; bool isDp = dp >= 0 && dp < 4;
     if (!down) { if (isDp) dpad[dp] = false; for (int i = 0; i < B_N; i++) if (cfg.joy[i] == c) joyHeld[i] = false; }
     if (waitBind >= 0) { if (!down) return; if (bindCol == 1 && c != SDL_GAMEPAD_BUTTON_START) cfg.joy[waitBind] = c; waitBind = -1; storeCfg(); facesDirty = true; A.play(S_OK, .5f); return; }
     if (mode == G_PAD) {

@@ -1,0 +1,48 @@
+# Opening: who made the game, the warning about flashing lights, the headphones and then the menu
+estado hints 7
+abertura
+conferir modo 0
+conferir cartao 1
+esperar 3.7
+conferir cartao 1
+esperar .4
+conferir cartao 2
+esperar 5.5
+conferir cartao 2
+esperar .6
+conferir cartao 3
+esperar 4.2
+conferir cartao 0
+conferir modo 1
+# Any key goes to the next card; volume and print screen do not
+abertura
+tecla VolumeUp PrintScreen F5
+esperar .6
+conferir cartao 1
+tecla Space
+esperar .6
+conferir cartao 2
+tecla Return
+esperar .6
+conferir cartao 3
+tecla E
+esperar .6
+conferir modo 1
+# Esc goes straight to the menu, and the key does nothing there
+abertura
+esperar .5
+tecla Escape
+esperar .6
+conferir cartao 0
+conferir modo 1
+abertura
+tecla Return
+esperar .6
+conferir cartao 2
+tecla Escape
+esperar .6
+conferir modo 1
+# The menu that comes after it works
+tecla Return
+esperar 1
+conferir modo 2

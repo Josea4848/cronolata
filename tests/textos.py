@@ -8,11 +8,11 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "src"
-FILES = "story.hpp toys.cpp toys.hpp ui.cpp game.cpp puzzle.cpp rings.cpp read.cpp films.cpp archive.cpp world.cpp rooms.cpp textures.cpp gate.cpp gamepad.cpp panel.hpp portraits.cpp build.hpp prints.cpp covers.cpp calendar.cpp drop.cpp future.cpp".split()
+FILES = "story.hpp toys.cpp toys.hpp ui.cpp intro.cpp game.cpp puzzle.cpp rings.cpp read.cpp films.cpp archive.cpp world.cpp rooms.cpp textures.cpp gate.cpp gamepad.cpp panel.hpp portraits.cpp build.hpp prints.cpp covers.cpp calendar.cpp drop.cpp future.cpp".split()
 LIT = re.compile(r'"((?:\\.|[^"\\\n])*)"|//[^\n]*|/\*.*?\*/|\'(?:\\.|[^\'\\])\'', re.S)
 
 # The same in both languages, proper names, key names and texts the player never sees.
-SAME = set("""kV|MW|bar|Hz|mm|28 mm|config.txt|CRONOLATA|- I.|notas.txt| FPS|BETA|joy|bind|keys|keys 2\\n|drop|\\ndrop|\\njoy|Mouse 4|Mouse 5|TAB|SHIFT|CTRL|ALT|ENTER|save.txt|valves|stops|sapling|FORMULA
+SAME = set("""JOSEA4848|kV|MW|bar|Hz|mm|28 mm|config.txt|CRONOLATA|- I.|notas.txt| FPS|BETA|joy|bind|keys|keys 2\\n|drop|\\ndrop|\\njoy|Mouse 4|Mouse 5|TAB|SHIFT|CTRL|ALT|ENTER|save.txt|valves|stops|sapling|FORMULA
 tela da Lata|sombras|interface|Au|MENU|DIPLOMA|Dr. FAIRFAX|SERRA · 1957|Dr. A. FAIRFAX|I. Vaughn, 1957|CIRC. 7|Cr$ 3,00|Fig. 1
 7 cronotron|Lab. I. Vaughn|LAB|DIR|EXT|ZL|ZR|SHARE|OPTIONS|[ENTER]|[ESC]|[BACKSPACE]|A. Fairfax|CAFÉ|AURORA|ESTAÇÃO|STATION|CRONOTRON|IRIS|TED|FAIRFAX|JASPER|NANCY
 DR. FAIRFAX|Bzzt...|MATERIAL|AMPLITUDE|OPERATOR|IRIS V.|A. FAIRFAX|CELIA|NORA|OTIS|BETTY|ROY|DORIS|PETER|IVY|ZEKE|LUCY|VALDIR|ipê|manacá|Ipê|Manacá|Zeke
