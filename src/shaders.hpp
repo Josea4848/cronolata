@@ -113,6 +113,7 @@ layout(location=0) out vec4 o0; layout(location=1) out vec4 o1; layout(location=
 uniform sampler3D uNoise; uniform sampler2DArray uTex; uniform sampler2D uScr0,uScr1;
 uniform vec4 uAge; uniform vec3 uDust; uniform float uTime,uEmis; uniform int uActive; uniform mat4 uM; uniform float uLocal,uOwn,uWet; uniform vec4 uBurn;  // uWet: how long what the player carries has been out in the rain
 vec4 nz(vec3 p){return texture(uNoise,p);}
+float dustN(vec3 w){return nz(w*.17).r*.6+nz(w*.9).r*.4;} float mossN(vec3 w){return nz(w*.13+.5).r*.6+nz(w*.7).r*.4;} float poolN(vec3 w){return nz(vec3(w.x*.09,.3,w.z*.09)).r;}
 vec2 planar(vec3 p,vec3 n){vec3 a=abs(n);return a.y>max(a.x,a.z)?p.xz:a.x>a.z?p.zy:p.xy;}
 vec3 bump(vec3 P,vec3 N,float h){vec3 dx=dFdx(P),dy=dFdy(P);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);return normalize(abs(det)*N-g+N*1e-12);}
 vec3 crt(sampler2D s,vec2 uv,float str){
@@ -198,11 +199,12 @@ void main(){
     c=mix(c,c*vec3(1.30,1.24,1.12),t.r*.55*(1.-bare)); c*=mix(vec3(1),vec3(.115,.100,.090),s); rough=mix(rough,.94,s*.7); }
   if(ground>.5&&vId!=9){
     float up=smoothstep(.45,.92,N.y); vec3 w=vW;
-    float du=up*uAge.y*smoothstep(.22,.52,nz(w*.17).r*.6+nz(w*.9).r*.4)*(vId==6||vId==15?.55:1.);
+    vec4 dn=vec4(0); if(uAge.z>0.) dn=vec4(dustN(w),mossN(w),nz(w*2.7).r,poolN(w)); else { if(uAge.y>0.) dn.x=dustN(w); if(uAge.w>0.) dn.w=poolN(w); }  // noise of the dust, of the moss, of its colour and of the puddles, read only where the era has them: it is a good part of the cost of the whole picture
+    float du=up*uAge.y*smoothstep(.22,.52,dn.x)*(vId==6||vId==15?.55:1.);
     c=mix(c,uDust*(.75+.5*n3),du*.9); rough=mix(rough,.96,du); metal*=1.-du; h=mix(h,h*.3+.004*n3,du); emis*=1.-du*.8;
-    float mk=nz(w*.13+.5).r*.6+nz(w*.7).r*.4; float mo=uAge.z*max(smoothstep(.1,.7,N.y)*smoothstep(.36,.50,mk),smoothstep(.46,.6,mk+.16*smoothstep(2.2,.0,w.y))*.9);
-    vec3 mc=mix(vec3(.035,.075,.018),vec3(.12,.20,.045),nz(w*2.7).r)*(.7+.6*a3.g); c=mix(c,mc,mo); rough=mix(rough,.95,mo); metal*=1.-mo; h+=.02*mo*a3.g; emis*=1.-mo*.7;
-    float pd=uAge.w*up*smoothstep(.50,.60,nz(vec3(w.x*.09,.3,w.z*.09)).r)*step(w.y,.6); c*=1.-.45*uAge.w*up; c=mix(c,c*.5,pd); rough=mix(rough,.035,pd); h*=1.-pd;
+    float mk=dn.y; float mo=uAge.z*max(smoothstep(.1,.7,N.y)*smoothstep(.36,.50,mk),smoothstep(.46,.6,mk+.16*smoothstep(2.2,.0,w.y))*.9);
+    vec3 mc=mix(vec3(.035,.075,.018),vec3(.12,.20,.045),dn.z)*(.7+.6*a3.g); c=mix(c,mc,mo); rough=mix(rough,.95,mo); metal*=1.-mo; h+=.02*mo*a3.g; emis*=1.-mo*.7;
+    float pd=uAge.w*up*smoothstep(.50,.60,dn.w)*step(w.y,.6); c*=1.-.45*uAge.w*up; c=mix(c,c*.5,pd); rough=mix(rough,.035,pd); h*=1.-pd;
   }
   // Rain: what lies under the open sky gets wet. Porous things darken, all of them shine, and the water stands where the floor sinks
   if(wet>.003){
