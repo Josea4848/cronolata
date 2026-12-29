@@ -5,7 +5,7 @@
 using namespace panel;
 
 namespace {
-constexpr float OPEN[4] = {0, 3.9f, 6.0f, 3.9f}, FADE = .40f;  // seconds of each card, and of its way in and out
+constexpr float OPEN[4] = {0, 3.9f, 8.0f, 3.9f}, FADE = .40f;  // seconds of each card, and of its way in and out
 constexpr float STAR = 1.05f;  // when the star opens: the last chord of Audio::makeSting
 const vec3 BACK{.030f, .052f, .056f}, YEARC[4] = {{.42f, .78f, .74f}, {.70f, .48f, .92f}, {.93f, .60f, .25f}, {.47f, .78f, .40f}};
 const Era LINE[4] = {E57, E77, E89, E40};
@@ -68,9 +68,9 @@ void Game::drawIntro() {
         beams(d, x, 430, time, .13f * sat(t * 1.5f)); mark(d, x, 430, t); const float n = outCubic((t - STAR) / .5f);
         if (n > 0) { d.alpha = n; spaced(d, x, 726 + 26 * (1 - n), 92, "JOSEA4848", CR, 9); const std::string s = tr("apresenta"); const float w = textWidth(fontUi(), s.c_str(), 36) / 2 + 28, L = 150 * n; d.rect(x - w - L, 875, x - w, 879, GOLD); d.rect(x + w, 875, x + w + L, 879, GOLD); d.text(x, 852, 36, s, GOLD, 1); d.alpha = 1; }
     } else if (introCard) {
-        const bool warn = introCard == 2; if (warn) hazard(d, x, 290, 118); else headphones(d, x, 350, t); float y = warn ? 500 : 580; d.text(x, y, 72, warn ? "CUIDADO: LUZES QUE PISCAM" : "JOGUE COM FONES DE OUVIDO", GOLD, 1, 1, true); y += 140;
-        const auto say = [&](const char* p) { for (auto& l : wrapText(fontUi(), p, 38, std::min(1340.f, vw - 120))) { d.text(x, y, 38, l, CR, 1); y += 54; } y += 26; };
-        if (warn) say("Este jogo tem relâmpagos, luzes que piscam e falhas de imagem, que podem causar crises em pessoas com epilepsia ou sensibilidade à luz."), say("Se você sentir tontura, mal-estar ou mudanças na visão, pare de jogar e procure um médico."); else say("Com eles, dá para perceber de onde vêm as vozes e os trovões.");
+        const bool warn = introCard == 2; if (warn) hazard(d, x, 290, 118); else headphones(d, x, 350, t); float y = warn ? 480 : 620; if (warn) d.text(x, y, 72, "AVISO DE FOTOSSENSIBILIDADE", GOLD, 1, 1, true), y += 130;
+        const float size = warn ? 38 : 50; const auto say = [&](const char* p) { for (auto& l : wrapText(fontUi(), p, size, std::min(1340.f, vw - 120))) { d.text(x, y, size, l, CR, 1); y += size * 1.42f; } y += 26; };
+        if (warn) say("Uma porcentagem muito pequena de pessoas pode ter convulsões quando exposta a certas imagens, como luzes piscantes e padrões visuais que aparecem em jogos."), say("Se você ou alguém da sua família tem histórico de epilepsia, consulte um médico antes de jogar. Pare imediatamente se sentir tontura, visão alterada ou desorientação."); else say("Para uma melhor experiência, use fones de ouvido.");
     }
     const float in = std::min(1.f, t / FADE), out = sat((OPEN[introCard] - t) / FADE); d.rect(0, 0, vw, 1080, BACK, 1 - std::min(in, out)); if (introCard > 1 || t > 1.6f) d.text(vw - 40, 1030, 24, hintText("[ENTER] avançar · [ESC] pular"), CR, 2, .5f * std::min(sat(introCard > 1 ? 1.f : (t - 1.6f) * 2), introCard == 3 || introAll ? out : 1.f));
 }
