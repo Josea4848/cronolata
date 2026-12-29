@@ -20,7 +20,7 @@ botao ESQ
 conferir fpsmax 30
 botao RB
 conferir aba 1
-botao ESQ ESQ
+botao BAIXO ESQ ESQ
 conferir sombra 0
 botao DIR DIR
 conferir sombra 2
