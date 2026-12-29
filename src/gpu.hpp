@@ -6,4 +6,5 @@ void begin(const std::string& folder, bool system);  // before SDL_Init: picks t
 bool right();                                        // with a context: is this the card that was asked for? If so, writes the way down
 void next(char** argv);                              // this way did not work: starts the program again on the next one. Returns only when there is none left
 std::string name();                                  // the card in use, without the driver's details
+bool weak(const std::string& name);                  // the graphics built into a processor, which start in performance mode
 }

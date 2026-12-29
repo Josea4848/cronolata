@@ -9,7 +9,7 @@ era is in another, and what you change in the past shows up in the future.
   <a href="https://github.com/Josea4848/cronolata/releases/latest/download/Cronolata-x86_64.AppImage"><img src="imagens/baixar-linux.png" width="326" alt="Download for Linux: AppImage, 64-bit, no install"></a>
 </p>
 
-You need a graphics card with OpenGL 4.5.
+You need a graphics card with OpenGL 4.5. On a slow computer, turn on Settings > Graphics > [Performance mode](#settings).
 
 - **Windows:** open the installer, choose the folder and whether you want an icon on the desktop. The installer has no paid
   signature, so Windows may show a blue notice: choose **More info** and then **Run anyway**.
@@ -197,10 +197,15 @@ or discard, and discarding brings back what was there before. Q and E, or LB and
 | Tab | Options |
 |---|---|
 | Screen | display mode (window, borderless or full screen); resolution (in full screen, the ones your monitor offers; in the other two, it is the size of the window); resolution scale, with the size the 3D is really drawn at beside it; brightness, on a bar you can drag, with the scene showing behind while you adjust it; VSync, maximum FPS, show FPS |
-| Graphics | shadows, reflections, ambient occlusion (on or off), fog, anti-aliasing (off, FXAA or TAA), detail distance, distant textures, glow of the lights, image filter, field of view |
+| Graphics | performance mode; shadows, reflections, ambient occlusion (on or off), fog, anti-aliasing (off, FXAA or TAA), detail distance, distant textures, glow of the lights, image filter, field of view |
 | Game | language; mouse and controller sensitivity, on bars you can drag; invert vertical axis, walking sway, screen shake, vibration, show on Discord |
 | Sound | master, music and effects volume, on bars you can drag with the mouse; the arrows move them one by one, and holding keeps going |
 | Controls | keys and buttons |
+
+**Performance mode** is one option for slower computers, such as laptops with only the graphics built into the processor, where the game starts
+with it on. It rules the shadows, reflections, occlusion, fog, anti-aliasing, distances, glow and resolution scale: it draws the 3D with at most as many
+pixels as 1280 x 720, and with fewer while the game does not reach 40 pictures per second. Texts and menus stay at full resolution. What
+you had chosen in those options comes back when you turn it off.
 
 The image filter puts a fine grain, monitor lines and a light dithering over the scene: Off, Light,
 Medium (default) or Strong. It goes away when you raise the Tin or use a device, so it doesn't get in the way of reading.

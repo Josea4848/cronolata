@@ -842,6 +842,8 @@ const TextPair EN_TEXT[] = {
     {"Sincronização vertical (VSync)", "Vertical sync (VSync)"},
     {"FPS máximo", "Maximum FPS"},
     {"Escala de resolução", "Resolution scale"},
+    {"Modo de desempenho", "Performance mode"},
+    {"para computadores mais fracos", "for slower computers"},
     {"Sombras", "Shadows"},
     {"Reflexos", "Reflections"},
     {"Oclusão de ambiente", "Ambient occlusion"},

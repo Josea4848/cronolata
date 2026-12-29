@@ -1,5 +1,6 @@
 #include <future>
 #include "game.hpp"
+#include "gpu.hpp"
 #include "speech.hpp"
 #include "hands.hpp"
 #include <cstdio>
@@ -58,13 +59,23 @@ static void channel(FrameFx& fx, float t) {
     fx.stat = b < .18f ? 1 : std::exp(-(b - .18f) * 9); if (fx.stat < .01f) fx.stat = 0; fx.sync = b < .18f ? 1 : std::exp(-(b - .18f) * 7); if (fx.sync < .02f) fx.sync = 0; fx.tape = 1 - smooth(.38f, .89f, b); float r = 1 - b / .64f; fx.roll = r > 0 ? r * r * 1.9f : 0; fx.roll -= std::floor(fx.roll);
 }
 bool Game::init(int w, int h) {
-    W = w; H = h; cfg.load(pref + "config.txt"); lang = cfg.lang; applyGfx(); float k = cfg.scale / 100.f; if (!R.init((int)(w * k), (int)(h * k), w, h)) return false;
+    W = w; H = h; cfg.load(pref + "config.txt"); lang = cfg.lang; applyGfx(); const float k = innerScale(w, h); if (!R.init(std::max(320, (int)(w * k)), std::max(180, (int)(h * k)), w, h)) return false;
     A.master = cfg.vMaster / 100.f; A.music = cfg.vMusic / 100.f; A.sfx = cfg.vSfx / 100.f; if (!headless) A.init(); worker = std::thread([this] { workerMain(); }); loadPad(); return true;
 }
 void Game::shutdown() { stopWorker = true; cancelGI = true; noPictures = true; cv.notify_all(); if (worker.joinable()) worker.join(); if (pics.valid()) pics.wait(); if (building.valid()) building.wait(); A.quit(); (mode == G_SETTINGS || mode == G_BINDS ? cfg0 : cfg).save(pref + "config.txt"); }  // closed the window without answering: what was saved stands
-void Game::applyGfx() { cfg.shadow = std::clamp(cfg.shadow, 0, 2); cfg.light = std::clamp(cfg.light, 0, 2); cfg.aa = std::clamp(cfg.aa, 0, 2); cfg.detail = std::clamp(cfg.detail, 0, 2); cfg.tex = std::clamp(cfg.tex, 0, 2); const bool p = cfg.perf; R.setLite(p); R.setDetail(p ? 0 : cfg.detail, p ? 0 : cfg.tex, !p && cfg.glow); if (R.setQuality(p ? 0 : cfg.shadow, !p && cfg.refl, !p && cfg.ao, p ? 0 : cfg.light, p ? 1 : cfg.aa)) for (auto& e : er) if (e.g.sunTex) { R.dropShadows(e.g); R.prepareEra(e.g); } }
+void Game::applyGfx() { if (cfg.perf < 0) cfg.perf = !headless && gpu::weak(card); cfg.shadow = std::clamp(cfg.shadow, 0, 2); cfg.light = std::clamp(cfg.light, 0, 2); cfg.aa = std::clamp(cfg.aa, 0, 2); cfg.detail = std::clamp(cfg.detail, 0, 2); cfg.tex = std::clamp(cfg.tex, 0, 2); const bool p = cfg.perf; R.setLite(p); R.setDetail(p ? 0 : cfg.detail, p ? 0 : cfg.tex, !p && cfg.glow); if (R.setQuality(p ? 0 : cfg.shadow, !p && cfg.refl, !p && cfg.ao, p ? 0 : cfg.light, p ? 1 : cfg.aa)) for (auto& e : er) if (e.g.sunTex) { R.dropShadows(e.g); R.prepareEra(e.g); } }
 // Some systems accept the resolution and keep the picture at the size it was (XWayland). There, the 3D is drawn with as many pixels as the chosen size would have.
-void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; float k = cfg.scale / 100.f; if (!headless && cfg.full == 1 && cfg.resW) k *= std::min(1.f, std::sqrt((float)cfg.resW * cfg.resH / ((float)w * h))); int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
+// How much of the window's size the 3D is drawn with. In performance mode the count of pixels has a ceiling, because it is what costs the most, and goes down in steps while the game cannot reach 40 pictures per second.
+static const float PERF_AREA = 1280 * 720, PERF_K[] = {1, .85f, .72f, .6f}; static const int PERF_LAST = 3;
+float Game::innerScale(int w, int h) const { const float a = (float)w * h; float k = cfg.scale / 100.f; if (!headless && cfg.full == 1 && cfg.resW) k *= std::min(1.f, std::sqrt((float)cfg.resW * cfg.resH / a)); return cfg.perf > 0 ? std::min(k, std::sqrt(PERF_AREA / a)) * PERF_K[perfStep] : k; }
+void Game::adapt(float real) {
+    if (cfg.perf <= 0) { perfStep = 0; perfStop = false; perfFirst = perfT = 0; return; } if ((mode != G_PLAY && mode != G_FILM) || real > .5f || !settled() || perfStop) { perfT = -.6f; perfN = 0; perfSum = 0; return; }  // the lights of the other eras, done behind the game, would count as a slow computer
+    if ((perfT += real) < 0) return; perfSum += real; perfN++; if (perfT < 2.5f) return; const float mean = perfSum / perfN; perfT = -.6f; perfSum = 0; perfN = 0; int to = perfStep;
+    if (perfStep == PERF_LAST && perfFirst > 0) { if (mean > perfFirst * .93f) to = 0, perfStop = true; perfFirst = 0; }  // not even the smallest one helped: the delay is somewhere else, so it goes back to the sharp picture
+    else if (perfStep < PERF_LAST && mean > std::max(1 / 40.f, cfg.fpsMax > 0 ? 1.1f / cfg.fpsMax : 0.f)) { if (!perfStep) perfFirst = mean; to++; }
+    if (to != perfStep) { perfStep = to; resize(W, H); }
+}
+void Game::resize(int w, int h) { if (w < 16 || h < 16) return; W = w; H = h; const float k = innerScale(w, h); int iw = std::max(320, (int)(w * k)), ih = std::max(180, (int)(h * k)); if (iw != R.W || ih != R.H || w != R.OW || h != R.OH) R.resize(iw, ih, w, h); }
 // The monitor's own size is kept as 0, so it follows a change of monitor. A size this monitor does not have goes back to it.
 void Game::setSizes(std::vector<std::pair<int, int>> list, int own) { sizes = std::move(list); ownSize = own; for (Config* c : {&cfg, &cfg0}) { bool has = false; for (int i = 0; i < (int)sizes.size(); i++) has |= i != own && sizes[i] == std::pair(c->resW, c->resH); if (!has) c->resW = c->resH = 0; } }
 int Game::sizeAt() const { for (int i = 0; i < (int)sizes.size(); i++) if (cfg.resW && sizes[i] == std::pair(cfg.resW, cfg.resH)) return i; return ownSize; }
@@ -426,7 +437,8 @@ void Game::render() {
     if (const int k = e == E77; (e == E57 || k) && an[AN_CAP57 + k] > 0 && (k ? s.cell == CELL_CAP57 || s.cell == CELL_CAP77 : s.stored())) { Light l; l.pos = POS_CAPS + vec3{0, 1.12f, .06f}; l.color = vec3{1.5f, .82f, .24f} * smooth(0, .5f, an[AN_CAP57 + k]); l.radius = 1.4f; l.shadow = false; l.lo = POS_CAPS + vec3{-.43f, .55f, -.95f}; l.hi = POS_CAPS + vec3{.43f, 2.2f, .43f}; ex.push_back(l); }  // the glow of the cell, inside the capsule and on the lid
     if (s.era == E89 && !s.device) { Light l; float b = std::fmod(time, 1.4f) < .25f ? 1.f : .35f; l.pos = {2.27f, .20f, 24.23f}; l.dir = normalize(vec3{-.891f, .25f, .2f}); l.cosO = -.55f; l.cosI = .8f; l.color = vec3{.40f, 1.9f, .70f} * b; /* leaves the Tin's screen */ l.radius = 4; l.shadow = false; ex.push_back(l); }
     if (facesDirty) drawFaces();
-    if (mode != G_MENU) { bool pk = raise > .3f && page == 0 && !calibrating() && sel != s.era && available(sel); if (pk) { vec3 keep = R.storm; R.storm = sel == E77 ? storm(time) : vec3{0, 0, 0}; std::vector<DynItem> d2; lights(sel); dynList(sel, d2); R.updateShadows(er[sel].g, d2); R.scene(1, er[sel].g, d2, none, camera(), {}); R.storm = keep; } drawLata(); R.drawScreen0(d0); if (station >= 0) { drawStation(station, true); R.drawScreen1(d1); } } else { drawLata(); R.drawScreen0(d0); }
+    const bool slow = cfg.perf > 0; slowTick++; const auto tin = [&] { drawLata(); if (!slow || slowTick % (raise > .3f ? 2 : 6) == 0) R.drawScreen0(d0); else d0.v.clear(); };  // in performance mode, the Tin's screen and the other era on it do not follow every picture
+    if (mode != G_MENU) { bool pk = raise > .3f && page == 0 && !calibrating() && sel != s.era && available(sel); if (!pk) peekAt = -1; else if (!slow || peekAt != sel || slowTick % 3 == 0) { peekAt = sel; vec3 keep = R.storm; R.storm = sel == E77 ? storm(time) : vec3{0, 0, 0}; std::vector<DynItem> d2; lights(sel); dynList(sel, d2); R.updateShadows(er[sel].g, d2); R.scene(1, er[sel].g, d2, none, camera(), {}); R.storm = keep; } tin(); if (station >= 0) { drawStation(station, true); R.drawScreen1(d1); } } else tin();
     R.mark("tela da Lata"); dynList(e, dy); R.updateShadows(er[e].g, dy); for (auto& l : ex) if (l.lamp) R.lampShadow(er[e].g, dy, l); R.mark("sombras"); Look lk = er[e].w.look; if (mode != G_MENU && mode != G_FILM && !outside()) { std::vector<DynItem> vm; viewModel(vm, c); poseBody(vm, c); for (auto& x : vm) x.wet = wetA, dy.push_back(x); } else R.bodyN = 0; if (bootsOut()) { std::vector<DynItem> vm; poseBody(vm, c); for (auto& x : vm) dy.push_back(x); }
     parts.clear(); particles(e, c.pos); R.scene(0, er[e].g, dy, parts, c, ex);
     FrameFx fx; if (mode == G_MENU) { float q = std::fmod(time, 14.f); channel(fx, q > 14 - TV_CUT ? q - 14 + TV_CUT : q + TV_CUT); } else if (transOld >= 0) channel(fx, transT); bool tuning = fx.tape > 0;

@@ -17,7 +17,7 @@
 enum Bind { B_FWD, B_BACK, B_LEFT, B_RIGHT, B_RUN, B_USE, B_LATA, B_LIGHT, B_PAD, B_E1, B_E2, B_E3, B_E4, B_READ, B_DROP, B_N };
 extern const char* const BIND_NAME[B_N];
 struct Config {
-    int perf = 0, full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, ao = 1, light = 2, aa = 2, detail = 2, tex = 2, glow = 1, filter = 2, lang = LG_PT, resW = 0, resH = 0, bright = 100, discord = 1;  // aa: 0 off, 1 FXAA, 2 TAA; detail: how far the small things are drawn; tex: how sharp the textures are from afar; glow: around the lights; filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own; bright: 50 to 150%
+    int perf = -1, full = 1, vsync = 1, fpsMax = 0, scale = 100, fov = 75, sens = 100, sensJoy = 100, invY = 0, bob = 1, shake = 1, rumble = 1, showFps = 0, vMaster = 80, vMusic = 60, vSfx = 90, shadow = 2, refl = 1, ao = 1, light = 2, aa = 2, detail = 2, tex = 2, glow = 1, filter = 2, lang = LG_PT, resW = 0, resH = 0, bright = 100, discord = 1;  // perf: performance mode, which overrules everything from shadow to glow and the scale; -1 = not chosen yet, on only if the graphics card is a weak one. aa: 0 off, 1 FXAA, 2 TAA; detail: how far the small things are drawn; tex: how sharp the textures are from afar; glow: around the lights; filter: 0 off, 1 light, 2 medium, 3 strong; full: 0 window, 1 full screen, 2 borderless; resW, resH: size of the picture in full screen, 0 = the monitor's own; bright: 50 to 150%
     int bind[B_N];  // SDL key code, or 1000 + mouse button
     int joy[B_N];   // controller button, or JOY_AXIS + trigger axis; -1 = none
     Config(); void defaults(); void load(const std::string& f); void save(const std::string& f) const; bool operator==(const Config&) const = default;
@@ -65,6 +65,8 @@ struct Game {
     std::vector<Particle> parts;
 
     bool init(int w, int h); void shutdown(); void resize(int w, int h);
+    void adapt(float real);  // performance mode: fewer pixels while the computer cannot keep up
+    int perfStep = 0, perfN = 0; bool perfStop = false; float perfT = 0, perfSum = 0, perfFirst = 0; float innerScale(int w, int h) const; int slowTick = 0, peekAt = -1;
     void update(float dt); void render(); void clock(float real) { shown = damp(shown, std::min(real, 1.f), 2, real); fps = 1 / std::max(shown, 1e-4f); }  // the counter follows the real time between two pictures, not the one the rules receive
     void key(SDL_Scancode k, bool down, bool rep); void text(const char* t); void mouseMove(float dx, float dy, float x, float y); void mouseButton(int b, bool down); void wheel(float y); float wheelY = 0; void action(int bind);
     // Controller (src/gamepad.cpp)

@@ -48,7 +48,7 @@ conferir salvo_brilho 100
 # Quality, on the next tab: everything to the minimum and back
 tecla E
 conferir aba 1
-tecla Left Left Down Left Down Left
+tecla Down Left Left Down Left Down Left
 conferir sombra 0
 conferir oclusao 0
 tecla Right
@@ -98,7 +98,7 @@ conferir fpsmax 0
 conferir brilho 100
 conferir sombra 0
 clicar 712 158
-clicar 600 825
+clicar 600 883
 conferir sombra 2
 conferir oclusao 1
 conferir bordas 2
@@ -112,7 +112,7 @@ conferir salvo_sombra 2
 # Discarding restores everything, on any tab: screen, graphics, language, volume and keys
 idioma pt
 tecla Down Down Return
-tecla Down Down Left Down Left Down Down Right E Left
+tecla Down Down Left Down Left Down Down Right E Down Left
 conferir escala 90
 conferir brilho 99
 conferir fpsmax 30
@@ -341,3 +341,54 @@ preferencias keys 2 full 1
 conferir modotela 1
 preferencias keys 2 full 7
 conferir modotela 2
+# Performance mode: one option rules everything from the shadows to the glow, and the scale. What was chosen before stays kept, and comes back when it is turned off
+preferencias keys 2 full 1 shadow 1
+conferir desempenho 0
+novo
+esperar .5
+tecla Escape Down Down Return
+esperar .3
+tecla E Right
+conferir sombra 1
+conferir desempenho 1
+foto desempenho
+tecla Down Right
+conferir sombra 1
+tecla Escape Return
+conferir salvo_desempenho 1
+conferir salvo_sombra 1
+# While it cannot reach 40 pictures per second it draws fewer pixels, in three steps; above that it stays as it is
+tecla Escape
+conferir modo 2
+conferir largurareal 1280
+ritmo 60 7
+conferir largurareal 1280
+ritmo 25 3.4
+conferir largurareal 1088
+ritmo 30 3.4
+conferir largurareal 921
+ritmo 45 9
+conferir largurareal 921
+ritmo 35 3.4
+conferir largurareal 768
+foto menor
+ritmo 38 7
+conferir largurareal 768
+# Turned off, everything goes back to what it was
+tecla Escape Down Down Return E Left
+esperar .3
+conferir desempenho 0
+conferir sombra 1
+conferir largurareal 1280
+# When not even the smallest size helps, the delay is somewhere else: it goes back to the sharp picture for good
+tecla Right Escape Escape
+conferir modo 2
+conferir desempenho 1
+ritmo 25 10
+conferir largurareal 768
+ritmo 25 3.4
+conferir largurareal 1280
+ritmo 20 20
+conferir largurareal 1280
+tecla Escape Down Down Return E Left Escape Return
+conferir salvo_desempenho 0

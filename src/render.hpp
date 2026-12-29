@@ -97,7 +97,7 @@ struct Renderer {
     void resize(int w, int h, int ow, int oh);
     void setTexArray(const std::vector<Canvas>& layers);
     void setTexLayers(const std::vector<std::pair<int, Canvas>>& L);  // replaces some layers after the rest has been uploaded
-    void setLite(bool on);  // performance mode: the same picture with fewer samples, and a smaller fog. Call `resize` after it
+    void setLite(bool on);  // performance mode: the same picture with fewer samples, and a smaller fog
     bool setQuality(int shadow, bool refl, bool occlusion, int fog, int smooth); void setDetail(int distance, int textures, bool glow);  // 0 to 2, the least to the most
      // shadow and fog from 0 to 2; smooth: 0 no anti-aliasing, 1 FXAA, 2 TAA; returns true if the shadows changed size
     void dropShadows(EraGpu& e);

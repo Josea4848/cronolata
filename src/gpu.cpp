@@ -4,6 +4,10 @@
 
 namespace gpu {
 std::string name() { const char* p = (const char*)glGetString(GL_RENDERER); std::string s = p ? p : ""; if (const size_t k = std::min(s.find(" ("), s.find('/')); k != std::string::npos) s.resize(k); return s; }
+bool weak(const std::string& n) {
+    const auto has = [&](const char* t) { return n.find(t) != std::string::npos; };  // "UHD Graphics 620", "Iris(R) Xe Graphics"; the recent Arc ones manage. On the AMD side the old ones have no number, or are a Vega with few units ("Vega 8 Graphics")
+    return (has("Intel") && !has("Arc")) || has("Radeon Graphics") || has("Radeon(TM) Graphics") || (has("Vega") && has(" Graphics")) || has("llvmpipe");
+}
 }
 
 #ifndef __linux__

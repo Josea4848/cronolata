@@ -90,7 +90,7 @@ bool Renderer::buildMain() {
     bool ok = geo(sGeo, "geo", -1); ok &= geo(sSolid, "geo-solido", CK_SOLID); ok &= geo(sLeaf, "geo-folha", CK_LEAF); ok &= sLight.build("luz", F, S + G + GLSL_RAIN + FS_LIGHT); ok &= sFog.build("nevoa", F, S + G + FS_FOG);
     ok &= sGlass.build("vidro", VS_GEO, S + G + GLSL_RAIN + FS_GLASS); ok &= sDown.build("down", F, FS_DOWN); ok &= sFinal.build("final", F, FS_FINAL); return ok;
 }
-void Renderer::setLite(bool on) { if (lite == on) return; lite = on; resetTAA = true; if (sGeo.id) buildMain(); }
+void Renderer::setLite(bool on) { if (lite == on) return; lite = on; resetTAA = true; if (sGeo.id) buildMain(), resize(W, H, OW, OH); }
 bool Renderer::init(int w, int h, int ow, int oh) {
     glEnable(GL_DEBUG_OUTPUT); glDebugMessageCallback(dbg, nullptr);
     glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE); glEnable(0x884F /*GL_TEXTURE_CUBE_MAP_SEAMLESS*/); glPixelStorei(GL_UNPACK_ALIGNMENT, 1); glPixelStorei(GL_PACK_ALIGNMENT, 1);

@@ -409,6 +409,39 @@ The target is to stay under 5.5 ms per frame at 1920x1080, the time of a 180 Hz 
 
 To measure, use `perfil`, `cadencia`, `percurso` and `refazer` in the automatic player.
 
+### What the picture costs
+
+Almost all the time goes into painting pixels: at 640x360 a frame takes a fifth of what it takes at 1920x1080, and the triangles hardly count.
+
+- **What is hidden is not painted.** A material with holes only knows whether it covers a point after running its shader, so the GPU cannot
+  skip what is behind it. `MeshData::split` keeps the pieces of each kind apart (`ChunkKind`): the solid ones go in `sSolid`, which has no holes and tests
+  the depth first; the leaves first mark only where they are (`sShadow`) and are painted afterwards (`sLeaf`). It is the same shader three times,
+  with the constant `KIND`. A new material with holes needs its own kind.
+- **Dust, moss and puddles** read their noise only in the eras that have them (`uAge`).
+
+### Performance mode
+
+`Config::perf` overrules the graphics options (`Game::applyGfx`, `ruled` in `src/ui.cpp`), and `Renderer::setLite` rebuilds the shaders of `Renderer::buildMain` with
+the constant `LITE` on. The look has to stay the same, so `LITE` only takes fewer samples of the same things:
+
+- one reading of the noise less per surface, no drops at rest on what is wet, and one ring instead of three on the puddles;
+- fewer shadow samples, always in the same places. With no noise there is nothing to average, so the TAA pass does not run;
+- the fog at a quarter of the resolution and in 5 steps;
+- the Tin's screen and the other era on it are not redrawn at every picture (`Game::render`).
+
+`Game::innerScale` gives the 3D at most the pixels of 1280x720, and `Game::adapt` takes three steps down from there while the game cannot reach 40 pictures
+per second. If not even the last one helps, the delay is somewhere else and it goes back to the first. It starts on when `gpu::weak` knows the card is built into a processor and nobody
+has chosen yet (`perf -1`).
+
+Time per frame on a Radeon RX 6650 XT, average of eight views, with the image filter off:
+
+| | 1920x1080 |
+|---|---|
+| version 1.8.0, everything at the lowest | 3.0 ms |
+| everything at the lowest | 2.1 ms |
+| performance mode | 0.95 ms |
+| performance mode, smallest size | 0.57 ms |
+
 ### Laptops with two graphics cards
 
 On Windows, two exports in `src/main.cpp` ask the drivers for the fast card. On Linux there is no such thing, and OpenGL goes to the card
@@ -612,7 +645,8 @@ The commands are Portuguese words; the first column shows them as they are typed
 | `ajuste name value ...` | changes any setting, by its name in `config.txt` (the tests ignore the file itself) |
 | `discord id` | connects with that Application ID, the first time, and fails if the current text does not arrive in 10 s; only for `tests/discord.py` |
 | `medir` | measures the time per frame |
-| `perfil` | measures each stage of the drawing |
+| `perfil` | measures each stage of the drawing, and counts the triangles. It waits for the GPU between stages, so the sum is more than a real frame: compare stages with it, and whole frames with `medir` |
+| `ritmo fps seconds` | pretends the computer reached that many pictures per second, for the performance mode |
 | `cadencia n` | measures the interval between n frames, as the player feels it |
 | `percurso x z x z ...` | walks straight through the points and reports the worst frame and where it happened |
 | `refazer year` | rebuilds an era in the background and measures the worst frame |
