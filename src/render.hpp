@@ -83,6 +83,7 @@ struct FrameFx { float warp = 0, fade = 0, stat = 0, roll = 0, sync = 0, tape = 
 struct Renderer {
     int W = 0, H = 0, OW = 0, OH = 0;  // internal and output resolution
     std::vector<std::pair<const char*, float>> prof; uint64_t profT = 0; bool profOn = false; void mark(const char* n);  // time of each stage, for the "perfil" command
+    size_t tris = 0;  // triangles sent to the GPU, for `perfil`
     vec3 storm{0, 0, 0};  // lightning of 1977: flash, drawing, direction
     int roofed = 0;  // 1 the camera is under a roof: the drops close to it would not be seen, so more of them fall farther out; 2 no view of the sky from there: none fall
     float rain = 1;  // turns the rain of the era off (the evening before the accident, in V.A.L.D.I.R.'s memory)

@@ -37,7 +37,7 @@ static bool seen(const vec4* p, vec3 c, vec3 h) { for (int k = 0; k < 5; k++) if
 static float boxDist2(const AABB& b, vec3 p) { vec3 q = vmax(vmax(b.lo - p, p - b.hi), {0, 0, 0}); return dot(q, q); }
 void Renderer::drawChunks(const GpuMesh& m, const vec4* pl, vec3 eye, float radius, float fine) {
     vis.clear(); for (auto& c : m.chunks) { float d = boxDist2(c.box, eye); if (d <= radius * radius && (!c.fine || d <= fine * fine) && seen(pl, c.box.center(), (c.box.hi - c.box.lo) * .5f + vec3{.2f, .2f, .2f})) vis.push_back({d, &c}); } if (vis.empty()) return;
-    std::sort(vis.begin(), vis.end(), [](auto& a, auto& b) { return a.first < b.first; }); mdN.clear(); mdO.clear(); for (auto& v : vis) { mdN.push_back(v.second->count); mdO.push_back((const void*)(size_t)(v.second->first * 4)); } glBindVertexArray(m.vao); glMultiDrawElements(GL_TRIANGLES, mdN.data(), GL_UNSIGNED_INT, mdO.data(), (GLsizei)mdN.size());
+    std::sort(vis.begin(), vis.end(), [](auto& a, auto& b) { return a.first < b.first; }); mdN.clear(); mdO.clear(); for (auto& v : vis) { tris += v.second->count / 3; mdN.push_back(v.second->count); mdO.push_back((const void*)(size_t)(v.second->first * 4)); } glBindVertexArray(m.vao); glMultiDrawElements(GL_TRIANGLES, mdN.data(), GL_UNSIGNED_INT, mdO.data(), (GLsizei)mdN.size());
 }
 void Renderer::pace() { GLsync f = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0); if (fence) { glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, 100000000); glDeleteSync(fence); } fence = f; }
 // Four copies in mapped memory, in rotation: the GPU reads one while the new frame is written to another (at most two frames are queued, see Renderer::pace).
@@ -187,7 +187,7 @@ void Renderer::scene(int target, EraGpu& e, const std::vector<DynItem>& dyn, con
     glBindFramebuffer(GL_FRAMEBUFFER, r.fG); glViewport(0, 0, r.w, r.h); glEnable(GL_DEPTH_TEST); glDepthMask(GL_TRUE); glDepthFunc(GL_GREATER); glClearDepth(0); glClear(GL_DEPTH_BUFFER_BIT); glDisable(GL_BLEND);
     Shader& g = sGeo; g.use(); g.i("uNoise", 8); g.i("uTex", 1); g.i("uScr0", 2); g.i("uScr1", 3); g.m4("uVP", VP); g.f("uTime", time); g.v3("uDust", k.dust); g.i("uActive", activeScreen); g.f("uWind", k.wind); g.v4("uBurn", k.burn);
     rainUniforms(g, e);
-    auto draw = [&](const GpuMesh& m, const mat4& M, vec4 age, float em, float local, int own, float wet) { g.f("uOwn", (float)own); g.f("uWet", wet); g.m4("uM", M); g.v4("uAge", age); g.f("uEmis", em); g.f("uLocal", local); glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.nOpaque, GL_UNSIGNED_INT, nullptr); };
+    auto draw = [&](const GpuMesh& m, const mat4& M, vec4 age, float em, float local, int own, float wet) { g.f("uOwn", (float)own); g.f("uWet", wet); g.m4("uM", M); g.v4("uAge", age); g.f("uEmis", em); g.f("uLocal", local); tris += m.nOpaque / 3; glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.nOpaque, GL_UNSIGNED_INT, nullptr); };
     for (auto& d : dyn) draw(*d.mesh, d.M, d.age, d.emis, 1, d.own, d.wet); g.f("uOwn", 0); g.f("uWet", 0); g.m4("uM", mat4()); g.v4("uAge", k.age); g.f("uEmis", 1); g.f("uLocal", 0); drawChunks(e.mesh, pl, cam.pos, 1e6f, fineR);
     glDisable(GL_DEPTH_TEST); mark("geometria");
     glBindTextureUnit(4, r.g0); glBindTextureUnit(5, r.g1); glBindTextureUnit(6, r.g2); glBindTextureUnit(7, r.d);

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <queue>
 #include <sstream>
@@ -74,6 +75,7 @@ void studio(Game& g, float turn, float tilt, float fov, float expo, const std::s
 }
 }  // namespace
 int runBot(Game& g, const std::string& script, const std::string& out, bool joy, bool early) {
+    { std::error_code ec; std::filesystem::create_directories(out, ec); }  // `ajuste` and the saved game are written there
     std::ifstream in(script); if (!in) { fprintf(stderr, "Roteiro não encontrado: %s\n", script.c_str()); return 2; } g.syncBuild = true; g.early = early; watchText(true); Bot b{g, out}; while (g.mode == G_LOADING) { g.update(1 / 60.f); g.render(); SDL_Delay(1); } if (joy) b.plug(); printf("Carregado em %.1f s\n", SDL_GetTicks() / 1000.f); std::string l; int ok = 0;
     while (std::getline(in, l)) {
         b.line++; std::istringstream is(l); std::string c; if (!(is >> c) || c[0] == '#') { if (!c.empty()) printf("%s\n", l.c_str()); continue; } int f0 = b.fails; std::string rest; auto R = [&] { std::getline(is >> std::ws, rest); return rest; };
@@ -183,7 +185,7 @@ int runBot(Game& g, const std::string& script, const std::string& out, bool joy,
             float x, y; std::string w; if (!g.raised) { b.err("a Lata está abaixada"); continue; } is >> w; if (w == "ondas") { vec3 q = g.waveGoal(); float v[3] = {q.x, q.y, q.z}; for (int i = 0; i < 3 && g.calibrating(); i++) { go(300, 326 + i * 40.f); g.mouseButton(1, true); b.step(2); go(194 + 212 * v[i], 326 + i * 40.f); b.step(4); g.mouseButton(1, false); b.step(2); } b.step(120); continue; } x = std::strtof(w.c_str(), nullptr); is >> y; w.clear(); go(x, y); if (is >> w) { g.mouseButton(1, true); b.step(2); if (w == "arrastar") { is >> x >> y; go(x, y); b.step(4); } g.mouseButton(1, false); b.step(3); } }
         else if (c == "medir") { glFinish(); uint64_t t0 = SDL_GetTicksNS(); for (int i = 0; i < 120; i++) { b.step(); g.render(); } glFinish(); printf("  %.2f ms por quadro\n", (SDL_GetTicksNS() - t0) / 120e6f); }
         else if (c == "mapa") { int an; is >> an; for (int e = 0; e < ERA_N; e++) if (ERA_YEAR[e] == an && e != EFIM) { for (auto& q : g.er[e].w.col) printf("C %.2f %.2f %.2f %.2f %.2f %.2f\n", q.lo.x, q.lo.y, q.lo.z, q.hi.x, q.hi.y, q.hi.z); for (auto& a : g.er[e].w.acts) printf("A %.2f %.2f %.2f %.2f %.2f %.2f %s\n", a.box.lo.x, a.box.lo.y, a.box.lo.z, a.box.hi.x, a.box.hi.y, a.box.hi.z, a.label.c_str()); printf("L %zu\n", g.er[e].w.lights.size()); } }
-        else if (c == "perfil") { g.R.prof.clear(); glFinish(); g.R.profOn = true; for (int i = 0; i < 60; i++) { b.step(); g.R.mark(nullptr); g.render(); } g.R.profOn = false; float t = 0; for (auto& p : g.R.prof) { printf("  %s %.2f ·", p.first, p.second / 60); t += p.second / 60; } printf(" total %.2f ms\n", t); }
+        else if (c == "perfil") { g.R.prof.clear(); glFinish(); g.R.profOn = true; g.R.tris = 0; for (int i = 0; i < 60; i++) { b.step(); g.R.mark(nullptr); g.render(); } g.R.profOn = false; float t = 0; for (auto& p : g.R.prof) { printf("  %s %.2f ·", p.first, p.second / 60); t += p.second / 60; } printf(" total %.2f ms · %.2f milhões de triângulos\n", t, g.R.tris / 60e6); }
         else if (c == "percurso") {  // walks straight through the points, drawing and timing every frame: finds stutters
             std::vector<std::pair<float, vec3>> f; float x, z; auto frame = [&] { uint64_t t0 = SDL_GetTicksNS(); b.step(); g.render(); glFinish(); f.push_back({(SDL_GetTicksNS() - t0) / 1e6f, g.pos()}); }; glFinish(); g.held[B_RUN] = true;
             while (is >> x >> z) for (int t = 0; t < 1200; t++) { float dx = x - g.s.x, dz = z - g.s.z; if (dx * dx + dz * dz < .06f) break; g.s.yaw = std::atan2(dx, -dz); g.held[B_FWD] = true; frame(); if (t == 1199) b.err("percurso preso"); } g.held[B_FWD] = g.held[B_RUN] = false;
